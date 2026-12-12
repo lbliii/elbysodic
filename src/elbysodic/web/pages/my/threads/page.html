@@ -56,7 +56,7 @@
 <div id="page-root">
 {% block page_root_inner %}
 {% block page_content %}
-{% call route_layout("writing", "my/threads", "Character threads" if dashboard.selected_character and character_lens_is_explicit else "My threads", viewer | default(none)) %}
+{% call route_layout("writing", "my/threads", "My scenes", viewer | default(none)) %}
 {% call container(max_width="72rem") %}
 {% call stack(gap="lg") %}
 
@@ -65,13 +65,11 @@
   <section class="elbysodic-queue-focus" aria-labelledby="queue-focus-heading">
     <div class="elbysodic-queue-focus__copy">
       <p class="elbysodic-section-kicker">Now</p>
-      <h2 id="queue-focus-heading">{% if dashboard.selected_character and character_lens_is_explicit %}{{ dashboard.selected_character.name }}'s replies{% elif dashboard.selected_character %}Active face first{% else %}Roster replies{% end %}</h2>
-      {% if dashboard.selected_character and character_lens_is_explicit %}
-      <p class="elbysodic-copy-section">Open the scenes that need this face first; use history when you need the broader tracker.</p>
-      {% elif dashboard.selected_character %}
-      <p class="elbysodic-copy-section">Open the scenes that need the active face first; use history when you need the broader tracker.</p>
+      <h2 id="queue-focus-heading">{% if dashboard.selected_character %}{{ dashboard.selected_character.name }}'s replies{% else %}Roster replies{% end %}</h2>
+      {% if dashboard.selected_character %}
+      <p class="elbysodic-copy-section">See where it’s your turn, who you’re waiting on and the scenes you’ve joined.</p>
       {% else %}
-      <p class="elbysodic-copy-section">Open scenes that need any of your faces first; use history when you need the broader tracker.</p>
+      <p class="elbysodic-copy-section">Follow every character you write in this realm.</p>
       {% end %}
     </div>
     <div class="elbysodic-queue-focus__metrics" aria-label="Queue totals">
@@ -84,13 +82,13 @@
     {% set next_reply = dashboard.needs_reply[0] %}
     <a class="eb-btn eb-btn--primary elbysodic-queue-focus__action"
        href="/boards/{{ next_reply.board.slug }}/threads/{{ next_reply.thread.slug }}{{ "#" ~ next_reply.jump_post.anchor if next_reply.jump_post else "" }}">
-      Open next reply
+      Continue scene
     </a>
     {% elif dashboard.waiting_on_others %}
     {% set waiting_scene = dashboard.waiting_on_others[0] %}
     <a class="eb-btn eb-btn--secondary elbysodic-queue-focus__action"
        href="/boards/{{ waiting_scene.board.slug }}/threads/{{ waiting_scene.thread.slug }}">
-      Check waiting scene
+      Read latest scene
     </a>
     {% endif %}
   </section>
@@ -99,19 +97,16 @@
   {% call surface(variant="elevated") %}
   <details class="elbysodic-management-disclosure elbysodic-action-disclosure elbysodic-queue-lens">
     <summary>
-      {% if dashboard.selected_character and character_lens_is_explicit %}
-      <span>Queue lens: {{ dashboard.selected_character.name }}</span>
-      <small>Switch faces or return to the whole roster.</small>
-      {% elif dashboard.selected_character %}
-      <span>Queue lens: active face</span>
-      <small>Switch faces or return to the whole roster.</small>
+      {% if dashboard.selected_character %}
+      <span>Showing {{ dashboard.selected_character.name }}</span>
+      <small>Switch characters or show your whole roster.</small>
       {% else %}
-      <span>Queue lens: whole roster</span>
-      <small>Switch to one face when you want a tighter writing lane.</small>
+      <span>Showing all characters</span>
+      <small>Filter by character.</small>
       {% end %}
     </summary>
-    <nav aria-label="Queue lens">
-    {% call filter_group("Face lens") %}
+    <nav aria-label="Filter scenes by character">
+    {% call filter_group("Characters") %}
       {{ filter_chip("Whole roster", href="/my/threads?character=all", active=not dashboard.selected_character) }}
       {% for activity in dashboard.roster_activity %}
       {{ filter_chip(activity.character.name ~ " · " ~ (activity.needs_reply | length), href="/my/threads?character=" ~ activity.character.slug, active=dashboard.selected_character and dashboard.selected_character.id == activity.character.id) }}
@@ -124,34 +119,34 @@
   {% set has_thread_activity = dashboard.needs_reply or dashboard.waiting_on_others or dashboard.started_by_me or dashboard.participated %}
   {% if dashboard.selected_character %}
   {% if not has_thread_activity %}
-  {{ empty_policy_block("No scenes for this face yet.", "Once this face enters a scene, reply needs and waiting lanes will appear here.", "Queue clear") }}
+  {{ empty_policy_block("No scenes for this character yet.", "Scenes appear here when this character joins them.", "Queue clear") }}
   {% else %}
   {% if not dashboard.needs_reply and not dashboard.waiting_on_others %}
-  {{ empty_policy_block("No scene turns need this face right now.", "Thread history is still here when you need to retrace where this face has written.", "Queue clear") }}
+  {{ empty_policy_block("You’re caught up.", "Find earlier posts in your scene history.", "Queue clear") }}
   {% end %}
 
   {% if dashboard.needs_reply %}
-  {{ thread_section("Needs reply", "Threads where another face currently has the last word.", dashboard.needs_reply, "Nothing is waiting on this face right now.", "needs-reply") }}
+  {{ thread_section("Needs reply", "Another character posted last.", dashboard.needs_reply, "Nothing is waiting on this character right now.", "needs-reply") }}
   {% end %}
 
   {% if dashboard.waiting_on_others %}
-  {{ thread_section("Waiting on others", "Threads where this character currently has the last word.", dashboard.waiting_on_others, "This face has the last word nowhere right now.", "waiting") }}
+  {{ thread_section("Waiting on others", "Your character posted last.", dashboard.waiting_on_others, "No scenes are waiting on other writers.", "waiting") }}
   {% end %}
 
   {% if dashboard.started_by_me or dashboard.participated %}
   {% call surface(variant="elevated") %}
   <details class="elbysodic-management-disclosure elbysodic-action-disclosure elbysodic-queue-history">
     <summary>
-      <span>Thread history</span>
-      <small>Started scenes and every visible scene touched by this face.</small>
+      <span>Scene history</span>
+      <small>Scenes this character started or joined.</small>
     </summary>
     <div class="elbysodic-queue-history__body">
       {% if dashboard.started_by_me %}
-      {{ compact_thread_section("Started by character", "Threads opened by this character.", dashboard.started_by_me, "This face has not opened any visible scenes yet.", "history") }}
+      {{ compact_thread_section("Started by character", "Scenes this character started.", dashboard.started_by_me, "This character has not opened any visible scenes yet.", "history") }}
       {% end %}
 
       {% if dashboard.participated %}
-      {{ compact_thread_section("All participated", "Every visible thread touched by this character.", dashboard.participated, "This face has not joined any visible scenes yet.", "history") }}
+      {{ compact_thread_section("All scenes", "Every scene this character joined.", dashboard.participated, "This character has not joined any visible scenes yet.", "history") }}
       {% end %}
     </div>
   </details>
@@ -160,34 +155,34 @@
   {% end %}
   {% else %}
   {% if not has_thread_activity %}
-  {{ empty_policy_block("No active thread queue yet.", "Once one of your faces enters a scene, reply needs, waiting lanes, and thread history will appear here.", "Queue clear") }}
+  {{ empty_policy_block("No scenes yet.", "Join a scene to track replies here.", "Queue clear") }}
   {% else %}
   {% if not dashboard.needs_reply and not dashboard.waiting_on_others %}
-  {{ empty_policy_block("No scene turns need your roster right now.", "Thread history is still here when you need to retrace where your faces have written.", "Queue clear") }}
+  {{ empty_policy_block("You’re caught up.", "Find earlier posts in your scene history.", "Queue clear") }}
   {% end %}
 
   {% if dashboard.needs_reply %}
-  {{ thread_section("Needs reply", "Participated threads where someone outside your roster posted last.", dashboard.needs_reply, "Your roster is caught up for now.", "needs-reply") }}
+  {{ thread_section("Needs reply", "Another writer posted last.", dashboard.needs_reply, "Your roster is caught up for now.", "needs-reply") }}
   {% end %}
 
   {% if dashboard.waiting_on_others %}
-  {{ thread_section("Waiting on others", "Threads where one of your characters currently has the last word.", dashboard.waiting_on_others, "No active scenes are waiting on other writers for you.", "waiting") }}
+  {{ thread_section("Waiting on others", "One of your characters posted last.", dashboard.waiting_on_others, "No active scenes are waiting on other writers for you.", "waiting") }}
   {% end %}
 
   {% if dashboard.started_by_me or dashboard.participated %}
   {% call surface(variant="elevated") %}
   <details class="elbysodic-management-disclosure elbysodic-action-disclosure elbysodic-queue-history">
     <summary>
-      <span>Thread history</span>
-      <small>Started scenes and every visible scene touched by your roster.</small>
+      <span>Scene history</span>
+      <small>Scenes you started or joined.</small>
     </summary>
     <div class="elbysodic-queue-history__body">
       {% if dashboard.started_by_me %}
-      {{ compact_thread_section("Started by me", "Threads opened by one of your community characters.", dashboard.started_by_me, "Your roster has not opened any visible scenes yet.", "history") }}
+      {{ compact_thread_section("Started by me", "Scenes you started in this realm.", dashboard.started_by_me, "Your roster has not opened any visible scenes yet.", "history") }}
       {% end %}
 
       {% if dashboard.participated %}
-      {{ compact_thread_section("All participated", "Every visible thread touched by your roster.", dashboard.participated, "Your roster has not joined any visible scenes yet.", "history") }}
+      {{ compact_thread_section("All scenes", "Every scene you joined in this realm.", dashboard.participated, "Your roster has not joined any visible scenes yet.", "history") }}
       {% end %}
     </div>
   </details>

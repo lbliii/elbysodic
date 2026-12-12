@@ -86,8 +86,8 @@ def test_auth_entry_templates_preserve_account_membership_face_language() -> Non
     doc = _DOC.read_text(encoding="utf-8")
 
     for snippet in [
-        "Choose the account first",
-        "community membership and active face",
+        "Sign in with your account",
+        "choose a realm and a character",
         "linked account request",
     ]:
         assert snippet in login

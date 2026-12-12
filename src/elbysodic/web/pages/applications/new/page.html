@@ -15,18 +15,18 @@
   {% call surface(variant="elevated") %}
   <section class="elbysodic-application-starter" aria-labelledby="application-starter-heading">
     <div>
-      <p class="elbysodic-section-kicker">Start a face · {{ viewer.community.name }}</p>
-      <h1 id="application-starter-heading">Begin a new face</h1>
+      <p class="elbysodic-section-kicker">{{ viewer.community.name }}</p>
+      <h1 id="application-starter-heading">Character application</h1>
       <p class="elbysodic-copy-section">
-        Start with a concise concept. The full application can grow from there.
+        Start with a name and a story idea. Save your draft now and submit it when you’re ready.
       </p>
       {% if not viewer.current_character %}
       <p class="elbysodic-copy-meta">
-        This will become your first active face in {{ viewer.community.name }} after the draft is created.
+        This will be your first character in {{ viewer.community.name }}.
       </p>
       {% end %}
       <div class="elbysodic-first-face-path" aria-label="After acceptance">
-        <p class="elbysodic-copy-meta">After this face is accepted</p>
+        <p class="elbysodic-copy-meta">After approval</p>
         <a class="eb-link" href="/claims">Claims and reserves</a>
         <a class="eb-link" href="/wanted">Open calls</a>
         <a class="eb-link" href="/locations">First scene</a>
@@ -57,13 +57,13 @@
   <form class="eb-stack eb-stack--md elbysodic-application-form"
         method="post"
         hx-boost="false"
-        data-elbysodic-submit-label="Creating draft face...">
+        data-elbysodic-submit-label="Saving draft…">
         {{ csrf_field() }}
     {% if error %}
     <p class="eb-field__error">{{ error }}</p>
     {% end %}
     <label>
-      <span class="eb-field__label">Face name</span>
+      <span class="eb-field__label">Character name</span>
       <input class="eb-field__input"
              name="name"
              value="{{ name }}"
@@ -142,7 +142,7 @@
           {% if claim_check and claim_check.status == "conflict" %}
           <span class="elbysodic-field-hint">
             Exclusive claim conflict: choose a different value or expect staff to
-            request revisions before this face can be accepted.
+            request revisions before this character can be accepted.
           </span>
           {% end %}
         </label>
@@ -168,8 +168,8 @@
     </fieldset>
     {% end %}
     {% call cluster(gap="sm") %}
-      <button type="submit" class="eb-btn eb-btn--primary">Create draft face</button>
-      <a class="eb-btn eb-btn--secondary" href="/applications">Back to Applications</a>
+      <button type="submit" class="eb-btn eb-btn--primary">Save draft</button>
+      <a class="eb-btn eb-btn--secondary" href="/applications">Back to applications</a>
     {% end %}
   </form>
   {% end %}

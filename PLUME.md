@@ -69,6 +69,23 @@ roster. If none qualifies, the active face remains selected. A submitted
 choice takes precedence on validation errors. The posting service checks
 authorship and reply permission again when the writer submits.
 
+## Names writers and directors see
+
+Keep the existing links when changing a label. The writer menu, page title and
+mobile tabs use **My scenes** for `/my/threads`. A character filter shows that
+character’s replies. **All scenes** opens the whole roster. **Wanted ads** are
+public openings, **Casting desk** tracks responses and reservations, and
+**Plotting rooms** are private spaces for planning a scene.
+
+**New character** on the roster starts with a profile, artwork and post style.
+**Start application** opens the realm’s questions. Both paths create a draft.
+A writer can return to Applications before submitting for review. Use
+**face claim** for the portrait or likeness a writer reserves.
+
+Studio uses **Boards** for the forum structure, **Application setup** for fields
+and claims, **Public listing** for how a realm appears in Explore and **Launch**
+for access, invitations and readiness.
+
 ## Interface checks
 
 The shared search view owns network, realm, top bar and claims searches.

@@ -34,10 +34,10 @@
     <nav class="elbysodic-place-path" aria-label="Studio path">
       <a href="/studio">Studio</a>
       <span class="elbysodic-place-path__separator" aria-hidden="true">/</span>
-      <span aria-current="page">Discovery profile</span>
+      <span aria-current="page">Public listing</span>
     </nav>
     <div class="eb-cluster eb-cluster--sm">
-      <a class="eb-btn eb-btn--secondary" href="/network">Open Network</a>
+      <a class="eb-btn eb-btn--secondary" href="/network">Explore realms</a>
       <a class="eb-btn eb-btn--secondary" href="/c/{{ viewer.community.slug }}">Preview realm</a>
     </div>
   </div>
@@ -45,12 +45,12 @@
   <section class="elbysodic-director-hero">
     <div>
       <p class="elbysodic-kicker">Writer Network</p>
-      <h1>Discovery profile</h1>
+      <h1>Public listing</h1>
       <p class="elbysodic-copy-lead">
-        Shape the public premise, fit, pace, roster posture, and first-face signals writers see before they join {{ viewer.community.name }}.
+        Tell writers what {{ viewer.community.name }} is about, how often people post and which roles are open.
       </p>
     </div>
-    <aside class="elbysodic-director-hero__signals" aria-label="Discovery profile state">
+    <aside class="elbysodic-director-hero__signals" aria-label="Public listing state">
       {{ preview_metric("Tags", editor.tags | length) }}
       {{ preview_metric("Faces", editor.preview_card.roster_count) }}
       {{ preview_metric("Wanted", editor.preview_card.open_wanted_count) }}
@@ -106,7 +106,7 @@
       </label>
       <p class="elbysodic-copy-helper">Format each tag as: tag_type | tag_key | label | search text.</p>
       <div class="eb-cluster elbysodic-cluster--end">
-        <button class="eb-btn eb-btn--primary" type="submit">Save discovery profile</button>
+        <button class="eb-btn eb-btn--primary" type="submit">Save public listing</button>
       </div>
     </form>
     {% end %}

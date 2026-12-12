@@ -89,27 +89,27 @@ class DeskOverview:
     @property
     def hero_summary(self) -> str:
         if self.needs_first_face:
-            return "Start with a face, then find a scene, hook, or place to begin."
+            return "Create a character, then find a scene or a writing partner."
         if self.activation.has_application_work:
-            return "Continue the application, check its status, and prepare the next move."
+            return "Review your draft, check its status or read feedback."
         if self.activation.stage == "active_scene":
             return "Return to a scene, catch up on reading, or move a plot forward."
         if self.activation.stage in {"plotting", "wanted_interest"}:
-            return "Follow the handoff, catch up on reading, or find another opening."
-        return "Find a playable move through claims, wanted hooks, and starter scenes."
+            return "Check your plotting rooms or find an open role."
+        return "Browse wanted ads or find a scene to join."
 
     @property
     def focus_kicker(self) -> str:
-        return "First face" if self.needs_first_face else "Up next"
+        return "First character" if self.needs_first_face else "Up next"
 
     @property
     def focus_title(self) -> str:
         if self.needs_first_face:
             return "Your story starts here"
         if self.activation.has_application_work:
-            return "Move a face toward play"
+            return "Your application"
         if self.activation.stage in {"plotting", "wanted_interest"}:
-            return "Turn a handoff into a scene"
+            return "Plan your next scene"
         if self.activation.stage == "active_scene":
             return "Pick up where you left off"
         return "Choose your next opening"
@@ -121,10 +121,10 @@ class DeskOverview:
     @property
     def next_queue_label(self) -> str:
         if self.queue.needs_reply:
-            return "Open next reply"
+            return "Continue scene"
         if self.queue.waiting_on_others:
-            return "Check waiting scene"
-        return "Open queue"
+            return "Read latest scene"
+        return "My scenes"
 
     @property
     def current_focus_label(self) -> str:
@@ -320,7 +320,7 @@ def _build_lanes(
                 "Needs reply",
                 "Scenes where another writer has the last beat.",
                 "/my/threads",
-                "Open queue",
+                "My scenes",
                 len(queue.needs_reply),
                 _thread_preview_items(queue.needs_reply[:3], "Needs reply"),
                 "",

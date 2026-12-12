@@ -145,7 +145,7 @@ def _primary_nav_items_for_viewer(
         ),
         ShellNavItem(
             key="wanted",
-            label="Wanted",
+            label="Wanted ads",
             href="/wanted",
             active=state.active_room == "wanted",
             icon_id="wanted",
@@ -447,14 +447,14 @@ def _desk_sections(
         [
             ShellNavItem(
                 key="queue",
-                label="Queue",
+                label="My scenes",
                 href="/my/threads",
                 active=state.queue_active,
                 icon_id="queue",
             ),
             ShellNavItem(
                 key="inbox",
-                label="Inbox",
+                label="Notifications",
                 href="/notifications",
                 active=state.notifications_active,
                 icon_id="inbox",
@@ -495,14 +495,14 @@ def _studio_sections(
         ),
         ShellNavItem(
             key="shape",
-            label="Shape",
+            label="Boards",
             href="/studio/structure",
             active=_studio_shape_active(state.path),
             icon_id="boards",
         ),
         ShellNavItem(
             key="open",
-            label="Open",
+            label="Launch",
             href="/studio/launch",
             active=_studio_open_active(state.path),
             icon_id="launch",
@@ -534,7 +534,7 @@ def _wanted_sections(
         items.append(
             ShellNavItem(
                 key="wanted-board",
-                label="Wanted board",
+                label="Wanted ads",
                 href="/wanted",
                 active=state.wanted_detail_active,
                 icon_id="wanted",
@@ -571,7 +571,7 @@ def _wanted_sections(
         sections.append(
             ShellNavSection(
                 key="open-wants",
-                label="Open Wants",
+                label="Open ads",
                 source="wanted",
                 items=tuple(
                     ShellNavItem(
@@ -588,7 +588,7 @@ def _wanted_sections(
         sections.append(
             ShellNavSection(
                 key="related-wants",
-                label="Related Wants",
+                label="Related ads",
                 source="wanted",
                 items=tuple(
                     ShellNavItem(

@@ -13,10 +13,10 @@
 
   <section class="elbysodic-claims-hero" aria-labelledby="claims-heading">
     <div>
-      <p class="elbysodic-section-kicker">Intake map</p>
-      <h2 id="claims-heading">What is claimed, reserved, and open.</h2>
+      <p class="elbysodic-section-kicker">Availability</p>
+      <h2 id="claims-heading">What can I claim?</h2>
       <p class="elbysodic-copy-section">
-        Face, canon, role, and faction claims stay readable before a writer commits.
+        Check face claims, canon characters, roles and factions before you apply.
       </p>
     </div>
     <div class="elbysodic-claims-hero__metrics">
@@ -26,7 +26,7 @@
     </div>
   </section>
 
-  <nav class="elbysodic-claim-lenses" aria-label="Claim status lenses">
+  <nav class="elbysodic-claim-lenses" aria-label="Filter by claim status">
     <a class="elbysodic-claim-lens {{ 'is-active' if not directory.status_filter else '' }}" href="/claims{{ '?q=' ~ search_query_encoded if directory.search_query else '' }}">
       <span>All</span>
       <strong>{{ directory.claim_count }}</strong>

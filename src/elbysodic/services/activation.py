@@ -101,12 +101,9 @@ def writer_activation(
             return _application_activation(open_applications[0], **counts)
         return WriterActivation(
             stage="needs_face",
-            headline="Start with a first face",
-            summary=(
-                "Create or apply with a posting face before reply queues, "
-                "plotting rooms, and scene lanes can form."
-            ),
-            primary_label="Start first face",
+            headline="Create your first character",
+            summary=("Start with a name and a story idea. You can finish the application later."),
+            primary_label="Start application",
             primary_href="/applications/new",
             secondary_label="Read application guide",
             secondary_href=_first_application_material_href(applications),
@@ -120,7 +117,7 @@ def writer_activation(
             summary="Open the next scene attached to your roster.",
             primary_label="Open scene",
             primary_href=_activation_thread_href(next_item),
-            secondary_label="Open queue",
+            secondary_label="My scenes",
             secondary_href="/my/threads",
             **counts,
         )

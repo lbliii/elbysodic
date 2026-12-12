@@ -16,7 +16,6 @@ def get(request: Request, services: AppServices) -> Page:
         current_path=request.url,
         viewer=viewer,
         dashboard=services.my_threads(character_slug=selected_character_slug),
-        character_lens_is_explicit=request.query.get("character") is not None,
     )
 
 

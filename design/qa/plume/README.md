@@ -26,7 +26,7 @@ The first screen answers a different question for each visitor. Where would I wr
 
 The checks cover the seeded visitor, writer and director paths in `scripts/visual_qa.py`. They inspect visible headings, control names and sizes, alignment on shared rows, page width, expanded panels, loaded images and script errors. Interactions exercise login failure, saved realms, navigation, filters, keyboard focus, searches, cast selection, scene tools, preview and a saved palette including isolation from the network. A failed comparison writes the actual view and its difference image under the output directory.
 
-The reference images cover selected desktop dark and phone light views and opened states. They use Chromium on macOS, local fonts, reduced motion and seeded artwork. Timestamps in selected components are hidden. A change in more than 0.4% of pixels at a luminance difference of at least 32 triggers review. Browser and font upgrades can require review too.
+The reference images cover selected desktop dark and phone light views and opened states. They use Chromium on macOS, local fonts, reduced motion and seeded artwork. Timestamps in selected components are hidden. Seeded wanted ads share an update time so their sort order is stable. The active room tab stays visible when the page resizes. A change in more than 0.4% of pixels at a luminance difference of at least 32 triggers review. Browser and font upgrades can require review too.
 
 ## Reproduce
 

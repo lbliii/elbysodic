@@ -39,7 +39,7 @@ SURFACE_COMPONENT_EXPECTATIONS = {
     "wanted/page.html": [
         'from "_components/ui.html" import empty_policy_block',
         'from "_components/wanted.html" import wanted_card',
-        "wanted hooks",
+        "Wanted ads",
     ],
     "wanted/{wanted_slug}/page.html": [
         'from "_components/facets.html" import facet_pills',

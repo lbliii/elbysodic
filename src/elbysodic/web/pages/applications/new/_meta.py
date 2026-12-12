@@ -1,3 +1,3 @@
 from chirp.pages.types import RouteMeta
 
-META = RouteMeta(title="Start a face", breadcrumb_label="Start a face")
+META = RouteMeta(title="Character application", breadcrumb_label="Character application")

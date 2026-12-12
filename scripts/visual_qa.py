@@ -158,6 +158,13 @@ def demo() -> Iterator[dict[str, dict[str, str]]]:
         db = Path(work) / "isolated.sqlite3"
         services = create_services(db)
         staff = resolve_seed_persona(services.repo, "xmen_staff")
+        # Demo inserts can span two clock seconds. Tie timestamps so the existing
+        # title tiebreaker consistently orders ads in this temporary realm.
+        with services.repo.transaction():
+            services.repo.connection.execute(
+                "UPDATE wanted_ads SET updated_at = ? WHERE community_id = ?",
+                ("2026-01-01T00:00:00+00:00", staff.community.id),
+            )
         admin = AppServices(
             services.repo, DemoSeed(staff.community, staff.user, staff.membership, staff.character)
         )
@@ -224,6 +231,13 @@ async def login(p: Page, role: str) -> None:
 
 BASELINES = ROOT / "design/qa/plume"
 ANCHORS = {
+    "queue",
+    "applications",
+    "casting",
+    "plot",
+    "intake",
+    "profile",
+    "launch",
     "home",
     "studio",
     "desk",
@@ -506,6 +520,8 @@ async def run(args: argparse.Namespace) -> int:
                 )
                 print("Checking", role, flush=True)
                 await login(p, role)
+                # Keep the sign-in click from hovering a portrait after a resize.
+                await p.mouse.move(0, 0)
                 print("Session ready", role, flush=True)
                 for name, path in paths.items():
                     if args.only and name not in args.only:

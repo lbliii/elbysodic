@@ -653,10 +653,10 @@ def test_writer_queue_batch_render_preserves_lenses() -> None:
 
         assert active_face.status == 200
         assert whole_roster.status == 200
-        assert "My threads" in active_face.text
-        assert "Queue lens: active face" in active_face.text
+        assert "My scenes" in active_face.text
+        assert re.search(r"<span>Showing (?!all characters)[^<]+</span>", active_face.text)
         assert "Needs reply" in active_face.text or "Queue clear" in active_face.text
-        assert "Queue lens: whole roster" in whole_roster.text
+        assert "Showing all characters" in whole_roster.text
         assert "Waiting" in whole_roster.text or "Queue clear" in whole_roster.text
 
     asyncio.run(run())
@@ -1419,9 +1419,9 @@ def test_tenant_prefixed_identity_and_casting_routes_scope_rendered_links() -> N
         )
 
         assert application.status == 200
-        assert "Start a face" in application.text
-        assert "Create draft face" in application.text
-        assert 'data-elbysodic-submit-label="Creating draft face..."' in application.text
+        assert "Character application" in application.text
+        assert "Save draft" in application.text
+        assert 'data-elbysodic-submit-label="Saving draft…"' in application.text
         assert f'href="/c/{community_slug}/applications"' in application.text
         assert 'href="/elbysodic-static/elbysodic-theme.css' in application.text
         assert f'href="/c/{community_slug}/elbysodic-static' not in application.text
@@ -2342,7 +2342,7 @@ def test_original_premise_discovery_routes_support_persona_qa() -> None:
 
             assert persona.persona.default_path == "/studio/discovery"
             assert studio.status == 200
-            assert "Discovery profile" in studio.text
+            assert "Public listing" in studio.text
             assert community_name in studio.text
             assert archetype_label in studio.text
             assert realm.status == 200
@@ -2406,13 +2406,13 @@ def test_original_premise_entry_paths_support_first_face_and_wanted_browsing() -
             assert "Pitch a new face for this" in wanted_detail.text
 
             assert applications.status == 200
-            assert "Start application" in applications.text
+            assert applications.text.count(">Start application</a>") == 1
             assert "Application Guide" in applications.text
 
             assert first_face.status == 200
-            assert "Start a face" in first_face.text
-            assert "Face name" in first_face.text
-            assert f"This will become your first active face in {community.name}" in first_face.text
+            assert "Character application" in first_face.text
+            assert "Character name" in first_face.text
+            assert f"This will be your first character in {community.name}" in first_face.text
             assert "Director fields" in first_face.text
             assert fields
             assert fields[0].label in first_face.text
@@ -3336,7 +3336,7 @@ def test_forum_pages_render_seeded_boards_and_thread() -> None:
             assert "/notifications" in identity_menu
             assert "Identity &amp; security" in identity_menu
             assert "/my/threads" not in identity_menu
-            assert ">Queue</a>" not in identity_menu
+            assert ">My scenes</a>" not in identity_menu
             assert ">Threads</a>" not in identity_menu
             assert "playing as Rogue" in index.text
             assert "Recent activity" not in index.text
@@ -3519,7 +3519,7 @@ def test_shell_groups_community_modes_in_topbar_and_context_in_sidebar() -> None
                 index.text,
             )
             assert ">Play</a>" not in index.text
-            assert 'aria-label="Wanted"' in index.text
+            assert 'aria-label="Wanted ads"' in index.text
             assert re.search(
                 r'<a href="/network"[^>]*>Explore</a>',
                 index.text,
@@ -3725,7 +3725,7 @@ def test_writer_desk_hub_keeps_meta_tools_reachable() -> None:
             assert 'data-plume="desk"' in desk.text
             assert "Writing as Rogue" not in desk.text
             assert "Pick up where you left off" in desk.text
-            assert "By face" in desk.text
+            assert "By character" in desk.text
             assert "Backstage" in desk.text
             assert "elbysodic-page-pulse--desk" in desk.text
             assert 'data-filter="reply"' in desk.text
@@ -3736,12 +3736,12 @@ def test_writer_desk_hub_keeps_meta_tools_reachable() -> None:
             assert "Accepted" not in desk.text
             assert "0 open" not in desk.text
             assert "playing as Rogue" in desk.text
-            assert "Queue" in desk.text
-            assert "Inbox" in desk.text
+            assert "My scenes" in desk.text
+            assert "Notifications" in desk.text
             assert "/my/threads" in desk.text
             assert "/notifications" in desk.text
-            assert '<span class="eb-sidebar__label">Queue</span>' in desk.text
-            assert '<span class="eb-sidebar__label">Inbox</span>' in desk.text
+            assert '<span class="eb-sidebar__label">My scenes</span>' in desk.text
+            assert '<span class="eb-sidebar__label">Notifications</span>' in desk.text
             assert '<span class="eb-sidebar__label">Roster</span>' not in desk.text
             assert '<span class="eb-sidebar__label">Plotting</span>' not in desk.text
             assert '<span class="eb-sidebar__label">Applications</span>' not in desk.text
@@ -3763,7 +3763,7 @@ def test_writer_hubs_give_faceless_members_a_first_face_path() -> None:
             applications = await client.get("/applications")
 
             assert realm_home.status == 200
-            assert "Start with a first face" in realm_home.text
+            assert "Create your first character" in realm_home.text
             assert "You are a member of X-Men Apocalypse" in realm_home.text
             assert "Finish a first" in realm_home.text
             assert 'href="/c/x-men-apocalypse/applications/new"' in realm_home.text
@@ -3773,26 +3773,26 @@ def test_writer_hubs_give_faceless_members_a_first_face_path() -> None:
             assert desk.status == 200
             assert "Your story starts here" in desk.text
             assert "Choose who enters the realm first." in desk.text
-            assert "No faces on your roster yet." not in desk.text
-            assert "Start first face" in desk.text
-            assert desk.text.count("Start first face") == 1
+            assert "Your roster is empty." not in desk.text
+            assert "Start application" in desk.text
+            assert desk.text.count("Start application") == 1
             assert 'href="/applications/new"' in desk.text
             assert "Your roster is caught up" not in desk.text
 
             assert threads.status == 200
             assert "Roster replies" in threads.text
-            assert "No active thread queue yet." in threads.text
-            assert "Thread history" not in threads.text
+            assert "No scenes yet." in threads.text
+            assert "Scene history" not in threads.text
 
             assert roster.status == 200
-            assert "No faces on your roster yet." in roster.text
-            assert "Add face" in roster.text
-            assert "Add character" not in roster.text
+            assert "Your roster is empty." in roster.text
+            assert "New character" in roster.text
+            assert "Save profile draft" in roster.text
 
             assert applications.status == 200
-            assert "No application drafts need work." in applications.text
-            assert "Start application" in applications.text
-            assert "Accepted faces live in the roster." in applications.text
+            assert "No applications in progress" in applications.text
+            assert applications.text.count(">Start application</a>") == 1
+            assert "Approved characters appear on your roster." in applications.text
 
     asyncio.run(run())
 
@@ -4034,8 +4034,8 @@ def test_director_studio_surfaces_community_production_work() -> None:
             assert "Hooks with movement" in studio.text
             assert "Studio rooms" not in studio.text
             assert "Today" in studio.text
-            assert "Shape" in studio.text
-            assert "Open" in studio.text
+            assert "Boards" in studio.text
+            assert "Launch" in studio.text
             assert 'href="/studio/launch"' in studio.text
             assert 'href="/studio/structure"' in studio.text
             assert 'id="chirp-shell-actions"' in studio.text
@@ -4046,7 +4046,7 @@ def test_director_studio_surfaces_community_production_work() -> None:
             assert 'id="casting-applications"' not in _page_content(studio.text)
             assert 'id="continuity-events"' not in _page_content(studio.text)
             assert structure.status == 200
-            assert "Shape" in structure.text
+            assert "Boards" in structure.text
             assert 'href="/studio/appearance"' in structure.text
             assert 'href="/studio/intake"' in structure.text
             assert 'href="/studio/content"' in structure.text
@@ -4113,7 +4113,7 @@ def test_director_studio_surfaces_community_production_work() -> None:
             launch = await staff_client.get("/studio/launch")
 
         assert launch.status == 200
-        assert "Open realm" in launch.text
+        assert "Realm launch" in launch.text
         assert "Keep the story easy to enter." in launch.text
         assert "Opening checklist" in launch.text
         assert 'class="elbysodic-launch-checklist"' in launch.text
@@ -4122,10 +4122,10 @@ def test_director_studio_surfaces_community_production_work() -> None:
         assert "Realm identity" in launch.text
         assert "Scene hubs" in launch.text
         assert "Director materials" in launch.text
-        assert "Intake and claims" in launch.text
-        assert "Wanted hooks" in launch.text
+        assert "Application setup" in launch.text
+        assert "Wanted ads" in launch.text
         assert "Appearance" in launch.text
-        assert "Discovery profile" in launch.text
+        assert "Public listing" in launch.text
         assert 'href="/studio/discovery"' in launch.text
         assert "Public preview is live" in launch.text
         assert "Open Studio" not in _page_content(launch.text)
@@ -5096,7 +5096,7 @@ def test_realm_launch_room_keeps_public_preview_distinct_from_incomplete_lanes()
         assert "Required left" in launch.text
         assert "Scene hubs" in launch.text
         assert "Director materials" in launch.text
-        assert "Intake and claims" in launch.text
+        assert "Application setup" in launch.text
         assert "Needed" in launch.text
         assert "Set the stage before writers arrive." not in launch.text
         assert all(program.community.id != community.id for program in public_directory.programs)
@@ -5212,7 +5212,7 @@ def test_director_can_update_discovery_profile_from_studio() -> None:
         results = services.network_explore("studio-mystery").results
 
         assert editor.status == 200
-        assert "Discovery profile" in editor.text
+        assert "Public listing" in editor.text
         assert "X-Men Apocalypse" in editor.text
         assert "data-elbysodic-discovery-preview-form" in editor.text
         assert "data-elbysodic-discovery-preview-card" in editor.text
@@ -5739,11 +5739,11 @@ def test_invited_writer_without_first_face_continues_to_application_form() -> No
         assert _response_header(accepted, "location") == "/c/x-men-apocalypse/applications/new"
         assert membership.default_character_id is None
         assert application.status == 200
-        assert "Start a face" in application.text
-        assert "Face name" in application.text
-        assert "This will become your first active face in X-Men Apocalypse" in application.text
+        assert "Character application" in application.text
+        assert "Character name" in application.text
+        assert "This will be your first character in X-Men Apocalypse" in application.text
         assert desk.status == 200
-        assert "Start with a face, then find a scene, hook, or place to begin." in desk.text
+        assert "Create a character, then find a scene or a writing partner." in desk.text
         assert "Your story starts here" in desk.text
 
     asyncio.run(run())
@@ -6665,7 +6665,7 @@ def test_board_sidebar_section_controls_direct_board_sidebar_realm() -> None:
                 r'[^>]*href="/boards/applications"[^>]*aria-current="page"',
                 board_page.text,
             )
-            assert "Shape" in board_page.text
+            assert "Boards" in board_page.text
 
     asyncio.run(run())
 
@@ -6726,12 +6726,12 @@ def test_sidebar_modes_follow_major_product_paths() -> None:
             desk = await client.get("/desk")
             assert desk.status == 200
             assert "Writer Desk" in desk.text
-            assert "Queue" in desk.text
-            assert "Inbox" in desk.text
+            assert "My scenes" in desk.text
+            assert "Notifications" in desk.text
             assert "World Map" not in desk.text
             assert 'class="eb-sidebar__section-title">On Your Desk</span>' in desk.text
-            assert '<span class="eb-sidebar__label">Queue</span>' in desk.text
-            assert '<span class="eb-sidebar__label">Inbox</span>' in desk.text
+            assert '<span class="eb-sidebar__label">My scenes</span>' in desk.text
+            assert '<span class="eb-sidebar__label">Notifications</span>' in desk.text
             assert '<span class="eb-sidebar__label">Roster</span>' not in desk.text
             assert '<span class="eb-sidebar__label">Plotting</span>' not in desk.text
             assert '<span class="eb-sidebar__label">Applications</span>' not in desk.text
@@ -6742,7 +6742,7 @@ def test_sidebar_modes_follow_major_product_paths() -> None:
             assert wanted.status == 200
             assert "Casting" in wanted.text
             assert "Wanted board" not in wanted.text
-            assert "Open Wants" in wanted.text
+            assert "Open ads" in wanted.text
             assert "World Map" not in wanted.text
             assert 'class="eb-sidebar__section-title">In Wanted</span>' in wanted.text
             assert '<span class="eb-sidebar__label">Casting desk</span>' in wanted.text
@@ -6774,8 +6774,8 @@ def test_sidebar_modes_follow_major_product_paths() -> None:
         assert 'class="eb-sidebar__section-title">In Studio</span>' in staff_studio.text
         assert 'class="eb-sidebar__section-title">Production</span>' not in staff_studio.text
         assert '<span class="eb-sidebar__label">Today</span>' in staff_studio.text
-        assert '<span class="eb-sidebar__label">Shape</span>' in staff_studio.text
-        assert '<span class="eb-sidebar__label">Open</span>' in staff_studio.text
+        assert '<span class="eb-sidebar__label">Boards</span>' in staff_studio.text
+        assert '<span class="eb-sidebar__label">Launch</span>' in staff_studio.text
         assert 'href="/studio/structure"' in staff_studio.text
         assert 'href="/studio/launch"' in staff_studio.text
 
@@ -6975,7 +6975,7 @@ def test_topbar_marks_active_community_mode() -> None:
             assert wanted.status == 200
             assert re.search(
                 r'<a class="[^"]*elbysodic-primary-rail__link[^"]*"'
-                r'\s+href="/wanted"[^>]*aria-label="Wanted"[^>]*aria-current="page"',
+                r'\s+href="/wanted"[^>]*aria-label="Wanted ads"[^>]*aria-current="page"',
                 wanted.text,
             )
 
@@ -6983,7 +6983,7 @@ def test_topbar_marks_active_community_mode() -> None:
             assert claims.status == 200
             assert re.search(
                 r'<a class="[^"]*elbysodic-primary-rail__link[^"]*"'
-                r'\s+href="/wanted"[^>]*aria-label="Wanted"[^>]*aria-current="page"',
+                r'\s+href="/wanted"[^>]*aria-label="Wanted ads"[^>]*aria-current="page"',
                 claims.text,
             )
             assert re.search(
@@ -7578,7 +7578,7 @@ def test_thread_page_renders_member_scoped_scene_writer_activity_drawer() -> Non
         assert "New replies" in content or "Caught up" in content
         assert "Needs reply" in content
         assert "Waiting" in content
-        assert "Open Desk queue" in content
+        assert "My scenes" in content
         assert "/my/threads" in content
         assert "Other Realm Obligation" not in content
         assert "This other realm reply should stay out of this scene drawer." not in content
@@ -8193,8 +8193,8 @@ def test_applications_desk_tracks_character_statuses() -> None:
             applications = await client.get("/applications")
             assert applications.status == 200
             assert "Applications" in applications.text
-            assert "Active application work" in applications.text
-            assert "No application drafts need work." in applications.text
+            assert "Application status" in applications.text
+            assert "No applications in progress" in applications.text
             assert 'href="/applications/rogue"' not in applications.text
             assert '<span class="eb-badge__text">Accepted</span>' not in applications.text
             assert "Application Guide" in applications.text
@@ -8203,7 +8203,7 @@ def test_applications_desk_tracks_character_statuses() -> None:
             roster = await client.get("/characters")
             assert roster.status == 200
             assert "Accepted" in roster.text
-            assert "Start a draft application" in roster.text
+            assert "Saving this profile also starts a draft application" in roster.text
             tabs, body = _page_content(roster.text).split('<div class="rb-content">', 1)
             assert 'href="/applications"' in tabs
             assert 'href="/applications"' not in body
@@ -8604,11 +8604,11 @@ def test_wanted_ads_render_board_detail_and_character_hub() -> None:
                 assert casting.status == 200
                 assert "Casting desk" in casting.text
                 assert "elbysodic-casting-desk-hero__identity" in casting.text
-                assert "Active face casting" in casting.text
-                assert "Wanted handoffs" in casting.text
+                assert "Casting for " in casting.text
+                assert "Wanted ad activity" in casting.text
                 assert "Community reserves" in casting.text
                 assert "Human UN liaison for B-24 talks" in casting.text
-                assert "Active face reserves" in casting.text
+                assert "Character reserves" in casting.text
                 assert "Browse wanted" not in _page_content(casting.text)
                 assert "Open face" not in _page_content(casting.text)
 
@@ -8740,12 +8740,12 @@ def test_handoff_desks_collapse_empty_work_sections() -> None:
             plotting = await client.get("/plotting")
 
         assert casting.status == 200
-        assert "No casting handoffs need work right now." in _page_content(casting.text)
+        assert "No casting activity yet." in _page_content(casting.text)
         assert "No raised hands yet." not in _page_content(casting.text)
         assert "No active reserves right now." not in _page_content(casting.text)
 
         assert plotting.status == 200
-        assert "No plotting handoffs need work right now." in _page_content(plotting.text)
+        assert "No new requests to plot." in _page_content(plotting.text)
         assert "Nothing is at the planning table yet." not in _page_content(plotting.text)
         assert "Nothing is waiting for a room." not in _page_content(plotting.text)
         services.close()
@@ -8814,9 +8814,9 @@ def test_application_start_form_creates_draft_face_and_review_room() -> None:
         facets = services.repo.list_character_facets(community.id, character.id)
 
         assert form.status == 200
-        assert "Begin a new face" in form.text
+        assert "Start with a name and a story idea" in form.text
         assert "Application Guide" in form.text
-        assert "After this face is accepted" in form.text
+        assert "After approval" in form.text
         assert "Claims and reserves" in form.text
         assert 'href="/claims"' in form.text
         assert "Open calls" in form.text
@@ -8944,7 +8944,7 @@ def test_application_start_form_creates_draft_face_and_review_room() -> None:
             status=None,
         )
         assert review_room.status == 200
-        assert "Intake Fields" in review_room.text
+        assert "Application fields" in review_room.text
         assert accept_response.status == 302
         assert {claim.label for claim in accepted_claims} == {
             "Sophie Turner",
@@ -9249,7 +9249,7 @@ def test_direct_application_path_switches_to_realm_form() -> None:
         assert _response_header(response, "location") == "/c/hp-universe/applications/new"
         assert form.status == 200
         assert '<span class="elbysodic-community-brand__name">HP Universe</span>' in form.text
-        assert "Begin a new face" in form.text
+        assert "Start with a name and a story idea" in form.text
 
     asyncio.run(run())
 
@@ -9266,7 +9266,7 @@ def test_claims_directory_renders_seeded_claims_and_studio_summary() -> None:
             studio = await client.get("/studio/content")
 
         assert claims.status == 200
-        assert "What is claimed, reserved, and open." in claims.text
+        assert "What can I claim?" in claims.text
         assert "Claimed" in claims.text
         assert "Reserved" in claims.text
         assert "Open slots" in claims.text
@@ -9276,7 +9276,7 @@ def test_claims_directory_renders_seeded_claims_and_studio_summary() -> None:
         assert "Brotherhood" in claims.text
         assert "Collected by Face claim on the application template." in claims.text
         assert open_claims.status == 200
-        assert "What is claimed, reserved, and open." in open_claims.text
+        assert "What can I claim?" in open_claims.text
         assert "X-Men" in open_claims.text
         assert "Magneto visual reference" not in open_claims.text
         assert "No available claims match this type yet." in open_claims.text
@@ -9291,7 +9291,7 @@ def test_claims_directory_renders_seeded_claims_and_studio_summary() -> None:
         assert 'value="not-a-real-claim"' in no_results.text
         assert 'No claims match "not-a-real-claim" in this type.' in no_results.text
         assert studio.status == 200
-        assert "Intake tables" in studio.text
+        assert "Claim tables" in studio.text
         assert 'href="/claims"' in studio.text
 
     asyncio.run(run())
@@ -11877,11 +11877,11 @@ def test_my_threads_tracks_obligations_after_threads_are_read() -> None:
 
             dashboard = await client.get("/my/threads?character=all")
             assert dashboard.status == 200
-            assert "My threads" in dashboard.text
+            assert "My scenes" in dashboard.text
             assert "Needs reply" in dashboard.text
             assert "Waiting on others" in dashboard.text
             assert "Started by me" in dashboard.text
-            assert "All participated" in dashboard.text
+            assert "All scenes" in dashboard.text
             assert "Open thread roster" in dashboard.text
             assert "Obligation Face" in dashboard.text
             assert "elbysodic-thread-card__poster" in dashboard.text
@@ -11905,16 +11905,16 @@ def test_my_threads_defaults_to_current_face_lens() -> None:
             whole_roster = await client.get("/my/threads?character=all")
 
         assert dashboard.status == 200
-        assert "My threads" in dashboard.text
-        assert "Active face first" in dashboard.text
-        assert "Queue lens: active face" in dashboard.text
+        assert "My scenes" in dashboard.text
+        assert "Rogue's replies" in dashboard.text
+        assert "Showing Rogue" in dashboard.text
         assert "Rogue's writing lane" not in dashboard.text
         assert 'href="/my/threads?character=all"' in dashboard.text
         assert "Open thread roster" in dashboard.text
         assert "Welcome to the rebuild" not in dashboard.text
         assert whole_roster.status == 200
-        assert "My threads" in whole_roster.text
-        assert "Queue lens: whole roster" in whole_roster.text
+        assert "My scenes" in whole_roster.text
+        assert "Showing all characters" in whole_roster.text
 
     asyncio.run(run())
 
@@ -12023,7 +12023,7 @@ def test_character_activity_center_tracks_identity_specific_threads() -> None:
             assert "Casting as Rogue" not in _page_content(profile.text)
             assert "Browse wanted" not in _page_content(profile.text)
             assert "Scenes" in profile.text
-            assert "Open filtered queue" in profile.text
+            assert "View character scenes" in profile.text
             assert "Open thread roster" in profile.text
             assert "Sentinel drill after midnight" in profile.text
             assert "needs reply" in profile.text
@@ -12031,7 +12031,7 @@ def test_character_activity_center_tracks_identity_specific_threads() -> None:
 
             filtered = await client.get("/my/threads?character=rogue")
             assert filtered.status == 200
-            assert "Character threads" in filtered.text
+            assert "My scenes" in filtered.text
             assert "Rogue · 2" in filtered.text
             assert "Open thread roster" in filtered.text
             assert "Sentinel drill after midnight" in filtered.text

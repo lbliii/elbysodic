@@ -35,7 +35,7 @@
       {{ metric_item(desk.waiting_count, "Waiting") }}
       {% end %}
       {% if desk.unread_notifications %}
-      {{ metric_item(desk.unread_notifications, "Inbox") }}
+      {{ metric_item(desk.unread_notifications, "Notifications") }}
       {% end %}
     </div>
     {% end %}
@@ -53,7 +53,7 @@
   {% end %}
 
   {% if desk.actionable_roster_activity %}
-  {% call page_section("By face", "") %}
+  {% call page_section("By character", "") %}
     <div class="elbysodic-desk-face-lanes">
       {% for activity in desk.actionable_roster_activity %}
       <a class="elbysodic-desk-face-lane" href="/my/threads?character={{ activity.character.slug }}">

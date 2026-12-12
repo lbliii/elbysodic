@@ -92,8 +92,8 @@ def test_studio_launch_checklist_destinations_and_status_clarity(
                 "Realm identity": "/studio/appearance#identity-appearance",
                 "Scene hubs": "/studio/structure#world-structure",
                 "Director materials": "/studio/content#continuity-events",
-                "Intake and claims": "/studio/intake",
-                "Wanted hooks": "/wanted",
+                "Application setup": "/studio/intake",
+                "Wanted ads": "/wanted",
                 "Appearance": "/studio/appearance#appearance-theme",
                 "Opening checklist": "/studio/launch#launch-checklist-heading",
             }

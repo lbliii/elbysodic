@@ -8,7 +8,7 @@
 <div id="page-root">
 {% block page_root_inner %}
 {% block page_content %}
-{% call route_layout("cast", "wanted", "Wanted", viewer | default(none)) %}
+{% call route_layout("cast", "wanted", "Wanted ads", viewer | default(none)) %}
 <div class="elbysodic-stack elbysodic-stack--lg">
 
 
@@ -19,7 +19,7 @@
     {% end %}
   </div>
   {% else %}
-  {{ empty_policy_block("No open wanted hooks yet.", "When directors or writers publish wanted hooks, they will appear here for browsing.", "Quiet board") }}
+  {{ empty_policy_block("No open wanted ads yet.", "Check back for characters and connections writers are looking for.", "Quiet board") }}
   {% end %}
 </div>
 {% end %}

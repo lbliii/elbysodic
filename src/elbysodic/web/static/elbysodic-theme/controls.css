@@ -181,3 +181,7 @@
 @media(forced-colors:active) {
   .rb-shell select:not([multiple]):not([size]) {appearance:auto;background-image:none}
 }
+
+@media(max-width:35rem) {
+  .rb-header .elbysodic-realm-switcher {min-inline-size:var(--rb-compact)}
+}

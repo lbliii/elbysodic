@@ -57,16 +57,16 @@
         <div>
           <h2>
             {% if desk.active_face %}
-            Active face casting
+            Casting for {{ desk.active_face.name }}
             {% else %}
-            No face selected
+            No character selected
             {% end %}
           </h2>
           <p class="elbysodic-copy-section">
             {% if desk.active_face %}
-            Casting views prioritize the face you are wearing now.
+            Your character’s reservations appear first.
             {% else %}
-            Choose a face to personalize casting filters and claims.
+            Choose a character to see their reservations.
             {% end %}
           </p>
         </div>
@@ -74,7 +74,7 @@
     </div>
     <div class="elbysodic-cluster elbysodic-cluster--sm">
       {% if desk.active_face %}
-      {{ metric_item(desk.active_face_reserves | length, "Active face reserves") }}
+      {{ metric_item(desk.active_face_reserves | length, "Character reserves") }}
       {% end %}
       {{ metric_item(desk.my_reserves | length, "My active reserves") }}
       {{ metric_item(desk.wanted_with_interest | length, "Hooks with interest") }}
@@ -85,12 +85,12 @@
 
   {% set has_handoffs = desk.active_face_reserves or desk.wanted_with_interest or desk.active_reserves %}
   {% if not has_handoffs %}
-  {{ empty_policy_block("No casting handoffs need work right now.", "Interest, active face reserves, and wanted reserves will appear here when they need movement.", "Casting clear") }}
+  {{ empty_policy_block("No casting activity yet.", "When a writer responds to an ad or reserves a role, you’ll see it here.", "Casting clear") }}
   {% else %}
 
   {% if desk.active_face %}
   {% if desk.active_face_reserves %}
-  {% call page_section("Active face reserves", "Hooks and claims attached to the active face.") %}
+  {% call page_section("Character reserves", "Wanted ads and claims held for this character.") %}
     <div class="elbysodic-interest-list">
       {% for item in desk.active_face_reserves %}
       {{ reserve_card(item) }}
@@ -101,7 +101,7 @@
   {% end %}
 
   {% if desk.wanted_with_interest %}
-  {% call page_section("Wanted handoffs", "Hooks with raised hands, plotting movement, or created reserves.") %}
+  {% call page_section("Wanted ad activity", "Responses, plotting rooms and reservations for each ad.") %}
     <div class="elbysodic-interest-list">
       {% for item in desk.wanted_with_interest %}
       <div class="eb-surface eb-surface--elevated">
@@ -181,7 +181,7 @@
   {% end %}
 
   {% if desk.active_reserves %}
-  {% call page_section("Community reserves", "Current holds across every face in the realm.") %}
+  {% call page_section("Community reserves", "Roles currently held across the realm.") %}
     <div class="elbysodic-interest-list">
       {% for item in desk.active_reserves %}
       {{ reserve_card(item) }}

@@ -57,17 +57,17 @@ def _assert_rows_match_service_read_model(services: AppServices, markup: str) ->
     assert f"{len(desk.wanted_with_interest)} Hooks with interest" in visible_text
     assert f"{len(desk.my_reserves)} My active reserves" in visible_text
     if desk.active_face is None:
-        assert "No face selected" in visible_text
-        assert "Choose a face to personalize casting filters and claims." in visible_text
-        assert "Active face reserves" not in visible_text
+        assert "No character selected" in visible_text
+        assert "Choose a character to see their reservations." in visible_text
+        assert "Character reserves" not in visible_text
     else:
-        assert "Active face casting" in visible_text
-        assert f"{len(desk.active_face_reserves)} Active face reserves" in visible_text
+        assert f"Casting for {desk.active_face.name}" in visible_text
+        assert f"{len(desk.active_face_reserves)} Character reserves" in visible_text
 
     if desk.active_face_reserves:
-        assert "Active face reserves" in visible_text
+        assert "Character reserves" in visible_text
     if desk.wanted_with_interest:
-        assert "Wanted handoffs" in visible_text
+        assert "Wanted ad activity" in visible_text
     if desk.active_reserves:
         assert "Community reserves" in visible_text
 
@@ -151,10 +151,10 @@ def test_faceless_member_gets_the_empty_casting_handoff_state() -> None:
             page.feed(markup)
             visible_text = " ".join(page.text)
 
-            assert "No face selected" in visible_text
-            assert "No casting handoffs need work right now." in visible_text
-            assert "Active face reserves" not in visible_text
-            assert "Wanted handoffs" not in visible_text
+            assert "No character selected" in visible_text
+            assert "No casting activity yet." in visible_text
+            assert "Character reserves" not in visible_text
+            assert "Wanted ad activity" not in visible_text
             assert "Active Reserves" not in visible_text
         finally:
             base_services.close()

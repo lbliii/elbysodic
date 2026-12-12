@@ -63,7 +63,7 @@ def test_primary_nav_items_share_shell_route_active_state() -> None:
     assert [item.label for item in items] == [
         "World Home",
         "Locations",
-        "Wanted",
+        "Wanted ads",
     ]
     assert [item.key for item in items if item.active] == ["wanted"]
 

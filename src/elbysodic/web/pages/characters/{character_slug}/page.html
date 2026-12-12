@@ -121,7 +121,7 @@
   {% call surface(variant="elevated") %}
   <section class="elbysodic-face-writing-lane" aria-labelledby="face-writing-lane-heading">
     <div class="elbysodic-face-writing-lane__copy">
-      <p class="elbysodic-section-kicker">Queue</p>
+      <p class="elbysodic-section-kicker">Scenes</p>
       <h2 id="face-writing-lane-heading">{{ profile.character.name }}'s replies</h2>
       {% if profile.activity.needs_reply %}
       {% set next_reply = profile.activity.needs_reply[0] %}
@@ -155,7 +155,7 @@
     {% if profile.can_manage %}
     <a class="eb-btn eb-btn--primary elbysodic-face-writing-lane__action"
        href="/my/threads?character={{ profile.character.slug }}">
-      Open filtered queue
+      View character scenes
     </a>
     {% else %}
     <a class="eb-btn eb-btn--secondary elbysodic-face-writing-lane__action"

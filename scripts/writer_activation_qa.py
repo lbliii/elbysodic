@@ -46,14 +46,14 @@ async def _accept_invitation_without_face(page: Page, base_url: str, invite_path
     await page.get_by_label("Password").fill("activation-password")
     await page.get_by_role("button", name="Enter realm").click()
     await page.wait_for_url(f"**{COMMUNITY_PATH}/applications/new")
-    await page.get_by_role("button", name="Create draft face").wait_for()
+    await page.get_by_role("button", name="Save draft").wait_for()
     await page.goto(urljoin(base_url, f"{COMMUNITY_PATH}/desk"), wait_until="domcontentloaded")
-    await page.get_by_text("Start with a first face").wait_for()
+    await page.get_by_role("link", name="Start application").wait_for()
 
 
 async def _create_first_face_draft(page: Page, base_url: str) -> None:
     await page.goto(urljoin(base_url, f"{COMMUNITY_PATH}/applications/new"))
-    await page.get_by_label("Face name").fill(f"Activation Face {int(time.time())}")
+    await page.get_by_label("Character name").fill(f"Activation Face {int(time.time())}")
     await page.get_by_label("Concept summary").fill("Browser QA first-face activation draft.")
     await page.get_by_label("Application notes").fill(
         "A short browser QA application note for the activation path."
@@ -73,7 +73,7 @@ async def _create_first_face_draft(page: Page, base_url: str) -> None:
         )
         if options:
             await select.select_option(options[0])
-    await page.get_by_role("button", name="Create draft face").click()
+    await page.get_by_role("button", name="Save draft").click()
     await page.wait_for_url("**/applications/*")
     await page.get_by_text("Application Review Room").wait_for()
     await page.goto(urljoin(base_url, f"{COMMUNITY_PATH}/desk"), wait_until="domcontentloaded")
@@ -84,12 +84,12 @@ async def _check_existing_play_path(page: Page, base_url: str) -> None:
     await _login(page, base_url, "writer@example.com", next_path=f"{COMMUNITY_PATH}/desk")
     await page.get_by_role("heading", name="Writer Desk").wait_for()
     await page.goto(urljoin(base_url, f"{COMMUNITY_PATH}/wanted"), wait_until="domcontentloaded")
-    await page.get_by_role("heading", name="Wanted").wait_for()
+    await page.get_by_role("heading", name="Wanted ads").wait_for()
     wanted_link = page.locator('#page-content a[href*="/wanted/"]').first
     await wanted_link.click()
     await page.wait_for_url("**/wanted/*")
     await page.goto(urljoin(base_url, f"{COMMUNITY_PATH}/plotting"), wait_until="domcontentloaded")
-    await page.get_by_role("heading", name="Plotting Rooms").wait_for()
+    await page.get_by_role("heading", name="Plotting rooms").wait_for()
 
 
 async def _run(base_url: str) -> int:

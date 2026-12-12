@@ -102,13 +102,12 @@
 <div class="elbysodic-stack elbysodic-stack--lg">
 
 
-  {% call command_panel("Applications", "Active application work", "Drafts, submissions, and requested revisions stay here. Accepted faces move to the roster and profile pages.", "application-pipeline-heading") %}
+  {% call command_panel("Overview", "Application status", "Track drafts, submissions and requested changes. Approved characters appear on your roster.", "application-pipeline-heading") %}
+    {% if desk.application_materials %}
     <div class="elbysodic-command-panel__actions">
-      {% if desk.application_materials %}
       <a class="elbysodic-btn" href="/world/{{ desk.application_materials[0].material.slug }}">Open guide</a>
-      {% end %}
-      <a class="elbysodic-btn elbysodic-btn--primary" href="/applications/new">Start application</a>
     </div>
+    {% end %}
     <div class="elbysodic-command-panel__metrics" aria-label="Application pipeline totals">
       {{ metric_item(active_my_applications | length, "Active drafts") }}
       {{ metric_item(desk.review_queue | length, "Review queue") }}
@@ -116,7 +115,7 @@
     </div>
   {% end %}
 
-  {% call page_section("My Applications", "Drafts, submitted faces, and revision requests that still need movement.") %}
+  {% call page_section("My applications", "Open a draft to keep writing or review feedback.") %}
     {% if active_my_applications %}
     <div class="elbysodic-interest-list">
       {% for item in active_my_applications %}
@@ -124,7 +123,7 @@
       {% end %}
     </div>
     {% else %}
-    {{ empty_policy_block("No application drafts need work.", "Start an application when you are ready to bring in a new face. Accepted faces live in the roster.", "No active drafts", "Start application", "/applications/new") }}
+    {{ empty_policy_block("No applications in progress", "You can start with a character profile instead if you’d like to choose their artwork and post style first.", "New character", "Create a profile", "/characters#new-character") }}
     {% end %}
   {% end %}
 

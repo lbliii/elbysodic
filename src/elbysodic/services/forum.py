@@ -5976,16 +5976,16 @@ def _realm_launch_readiness(
                 is_complete=bool(premise_materials),
             ),
             RealmLaunchChecklistItem(
-                label="Intake and claims",
+                label="Application setup",
                 summary="Application guidance and claim tables are visible to directors.",
                 href="/studio/intake",
-                cta="Review intake",
+                cta="Review application setup",
                 is_complete=bool(application_materials)
                 and (bool(claims.groups) or bool(applications.application_materials)),
             ),
             RealmLaunchChecklistItem(
-                label="Wanted hooks",
-                summary="Open hooks can give incoming writers a first plotting lane.",
+                label="Wanted ads",
+                summary="Show new writers which roles and connections are open.",
                 href="/wanted",
                 cta="Review wanted",
                 is_complete=bool(open_wanted_ads),

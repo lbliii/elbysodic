@@ -29,6 +29,10 @@
     const r=rect(el);
     check(r.left>=-1 && r.right <=innerWidth+1,"offscreen panel "+key(el));
   }
+  for (const tab of $all(".rb-room-tabs [aria-current]").filter(visible)) {
+    const r=rect(tab), rail=rect(tab.parentElement);
+    check(r.left>=rail.left-1 && r.right<=rail.right+1, "selected tab clipped");
+  }
   for (const group of $all("[data-search]").filter(visible)) {
     const input=group.querySelector("input[type=search]"), button=group.querySelector("[type=submit]");
     const r=rect(input), s=rect(button);

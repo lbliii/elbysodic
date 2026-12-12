@@ -279,12 +279,12 @@
     {% if operations %}
     {{ operations_desk(operations, today_queue_cards) }}
     {% else %}
-    {{ empty_policy_block("No daily staff queues need attention right now.", "Launch readiness is tracked separately in Open.", "Production calm") }}
+    {{ empty_policy_block("No daily staff queues need attention right now.", "Check Launch for remaining setup tasks.", "Production calm") }}
     {% end %}
     <p class="elbysodic-copy-section">
       Realm setup stays available in
-      <a class="eb-link" href="/studio/structure">Shape</a>
-      and <a class="eb-link" href="/studio/launch">Open</a>.
+      <a class="eb-link" href="/studio/structure">Boards</a>
+      and <a class="eb-link" href="/studio/launch">Launch</a>.
     </p>
   </section>
   {% end %}
@@ -974,7 +974,7 @@
     ) }}
     {{ studio_lane(
       "Claims",
-      "Intake tables",
+      "Claim tables",
       "Face, canon, faction, role, and realm-specific availability without manual table maintenance.",
       "/claims",
       "Open claims",
@@ -1079,7 +1079,7 @@
       <p class="elbysodic-director-note">No claim types have been configured yet.</p>
       {% end %}
       <div class="eb-cluster elbysodic-cluster--end">
-        <a class="eb-btn eb-btn--secondary" href="/studio/intake">Edit intake</a>
+        <a class="eb-btn eb-btn--secondary" href="/studio/intake">Edit application fields</a>
       </div>
     </article>
     {% end %}

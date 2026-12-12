@@ -26,12 +26,16 @@
       button.setAttribute('aria-pressed', String(saved.has(button.dataset.save)));
     });
   }
-  function initRibbon() {
+  function centerCurrentTab() {
     const selected = document.querySelector('.rb-room-tabs [aria-current]');
     if (selected) {
       const tabs = selected.parentElement;
       tabs.scrollLeft = selected.offsetLeft - (tabs.clientWidth - selected.offsetWidth) / 2;
     }
+  }
+  window.addEventListener('resize', centerCurrentTab);
+  function initRibbon() {
+    centerCurrentTab();
     document.querySelectorAll('[data-ribbon-theme]').forEach((field) => {
       field.value = document.documentElement.dataset.theme || 'dark';
     });

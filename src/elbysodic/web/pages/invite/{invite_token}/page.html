@@ -24,7 +24,7 @@
     <h1>{{ community.name }}</h1>
     <p>
       This invitation is for {{ invitation.email }}. Your login works across
-      Elbysodic, but your writer name, role, and faces belong to this realm.
+      Elbysodic, but your writer name, role, and characters belong to this realm.
     </p>
     {% if error %}
     <p class="elbysodic-form-error" role="alert">{{ error }}</p>
@@ -42,7 +42,7 @@
       <input name="password" type="password" autocomplete="new-password" required>
     </label>
     <label class="eb-field">
-      <span>First face</span>
+      <span>First character</span>
       <input name="first_face_name" value="{{ form.first_face_name }}" placeholder="Optional">
     </label>
     <div class="elbysodic-access-panel__actions">

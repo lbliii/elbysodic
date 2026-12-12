@@ -103,7 +103,7 @@
     {% end %}
   </div>
   {% else %}
-  {{ empty_policy_block("No faces on your roster yet.", "Start a draft face for this realm; once accepted, it becomes a playable roster identity.", "First face", "Use the form below", "#new-character") }}
+  {{ empty_policy_block("Your roster is empty.", "Build a profile below or start with the realm’s application questions.", "First character", "Start application", "/applications/new") }}
   {% end %}
 
   {% block character_create_form %}
@@ -117,8 +117,8 @@
         {{ csrf_field() }}
         <input type="hidden" name="_action" value="create_character">
     <div>
-      <h2>Add face</h2>
-      <p class="elbysodic-copy-helper">Start a draft application for {{ viewer.community.name }}</p>
+      <h2>Character profile</h2>
+      <p class="elbysodic-copy-helper">Choose a look and post style for {{ viewer.community.name }}. Saving this profile also starts a draft application.</p>
     </div>
     {% if error %}
     <p class="eb-field__error">{{ error }}</p>
@@ -298,10 +298,10 @@
     </div>
     <label class="elbysodic-checkbox">
       <input type="checkbox" name="make_default" {{ "checked" if make_default else "" }}>
-      <span>Set as current face</span>
+      <span>Make this my active character</span>
     </label>
     <div class="eb-cluster elbysodic-cluster--end">
-      <button type="submit" class="eb-btn eb-btn--primary">Add face</button>
+      <button type="submit" class="eb-btn eb-btn--primary">Save profile draft</button>
     </div>
   </form>
   {% end %}
