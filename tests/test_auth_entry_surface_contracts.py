@@ -133,10 +133,10 @@ def test_signed_out_auth_entry_stays_public_safe(monkeypatch) -> None:
             studio = await client.get("/studio")
 
         assert login.status == 200
-        assert "Invite/demo accounts use password" in login.text
+        assert "Try the demo as" in login.text
         assert 'href="/request-access"' in login.text
         assert "Request access" in login.text
-        assert "chirpui-sidebar__section-title" not in login.text
+        assert "eb-sidebar__section-title" not in login.text
         assert "Staff in X-Men Apocalypse" not in login.text
         assert "playing as" not in login.text
 
@@ -217,5 +217,16 @@ def test_cross_realm_recovery_renders_sanitized_switch_contract() -> None:
         assert "Staff in X-Men Apocalypse" not in recovery.text
         assert "Application Review Room" not in recovery.text
         assert "elbysodic_session" not in recovery.text
+
+    asyncio.run(run())
+
+
+def test_login_renders_without_a_local_demo_identity() -> None:
+    async def run() -> None:
+        app = create_app(debug=False, db_path=":memory:", seed_demo=False)
+        async with TestClient(app) as client:
+            response = await client.get("/login")
+            assert response.status == 200
+            assert 'name="email"' in response.text
 
     asyncio.run(run())

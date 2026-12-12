@@ -1,5 +1,5 @@
 {% imports %}
-  {% from "chirpui/surface.html" import surface %}
+  {% from "_components/ribbon.html" import surface %}
 {% end %}
 
 {% def post_style_preview(name, writer, tagline, summary, poster_url, poster_alt, accent_color, accent_source_label, post_profile_variant, post_accent_style, post_border_style, post_title_style, post_density, live=False) %}
@@ -23,7 +23,7 @@
            {% if live %}x-ref="previewRail" x-bind:aria-label="displayName() + ' preview profile'"{% end %}>
       <div class="elbysodic-post__poster-media">
         {% if live %}
-        <img x-show="hasPoster()" x-bind:src="posterUrl" x-bind:alt="previewAlt()" alt="{{ poster_alt or name }}">
+        <img x-show="hasPoster()" x-bind:src="posterUrl || null" x-bind:alt="previewAlt()" alt="{{ poster_alt or name }}">
         <span x-show="!hasPoster()" x-text="displayInitial()" aria-hidden="true">{{ name[:1] if name else "?" }}</span>
         <em x-show="tagline.trim()" x-text="tagline">{{ tagline }}</em>
         {% else %}

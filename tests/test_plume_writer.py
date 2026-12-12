@@ -46,6 +46,10 @@ def test_scoped_writer_replies_once_and_returns_to_waiting() -> None:
             root = await client.get("/")
             assert 'data-plume="home"' in root.text
             assert 'data-plume="desk"' not in root.text
+            assert 'data-plume="continue"' in root.text
+            assert 'class="rb-links"' in root.text
+            assert 'data-save="/c/' in root.text
+            assert "chirpui-" not in root.text
             desk = await client.get(desk_path)
             assert 'data-plume="desk"' in desk.text
             link = re.search(r'class="elbysodic-continue__card" href="([^"]+)"', desk.text)
@@ -101,7 +105,11 @@ def test_kida_gate_checks_calls_into_installed_components(tmp_path: Path) -> Non
     spec.loader.exec_module(checks)
     page = tmp_path / "page.html"
     app = create_app(debug=False, db_path=":memory:")
-    imported = '{% from "chirpui/badge.html" import badge %}'
+    (tmp_path / "_components").mkdir()
+    (tmp_path / "_components/ribbon.html").write_text(
+        (checks.PAGES_DIR / "_components/ribbon.html").read_text()
+    )
+    imported = '{% from "_components/ribbon.html" import badge %}'
     page.write_text(imported + '{{ badge("Waiting") }}')
     assert checks.check_pages(tmp_path, app._template_filters) == 0
     page.write_text(imported + '{{ badge("Waiting", misspelled_option=true) }}')

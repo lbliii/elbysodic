@@ -1,18 +1,18 @@
 {% imports %}
-  {% from "chirpui/badge.html" import badge %}
-  {% from "chirpui/layout.html" import container, stack, section_header %}
-  {% from "chirpui/surface.html" import surface %}
+  {% from "_components/ribbon.html" import badge %}
+  {% from "_components/ribbon.html" import container, stack, section_header %}
+  {% from "_components/ribbon.html" import surface %}
 {% end %}
 
 {% def persona_card(persona) %}
 {% call surface(variant="elevated") %}
-<article class="chirpui-stack chirpui-stack--sm">
-  <header class="chirpui-cluster elbysodic-cluster--between">
+<article class="eb-stack eb-stack--sm">
+  <header class="eb-cluster elbysodic-cluster--between">
     <div>
       <p class="elbysodic-kicker">{{ persona.key }}</p>
       <h2>{{ persona.label }}</h2>
     </div>
-    <div class="chirpui-cluster chirpui-cluster--xs">
+    <div class="eb-cluster eb-cluster--xs">
       {{ badge("current", variant="success") if persona.is_current else "" }}
       {% if persona.can_manage_studio %}
       {{ badge("staff tools", variant="info") }}
@@ -43,22 +43,22 @@
       <dd>{{ persona.character.name if persona.character else "No face" }}</dd>
     </div>
   </dl>
-  <div class="chirpui-cluster elbysodic-cluster--end">
+  <div class="eb-cluster elbysodic-cluster--end">
     {% if persona.can_switch %}
     <form action="/dev/personas" method="post" hx-boost="false">
         {{ csrf_field() }}
       <input type="hidden" name="persona_key" value="{{ persona.key }}">
       <input type="hidden" name="next" value="{{ persona.default_path }}">
-      <button class="chirpui-btn chirpui-btn--primary" type="submit">Use persona</button>
+      <button class="eb-btn eb-btn--primary" type="submit">Use persona</button>
     </form>
     <form action="/dev/personas" method="post" hx-boost="false">
         {{ csrf_field() }}
       <input type="hidden" name="persona_key" value="{{ persona.key }}">
       <input type="hidden" name="next" value="/dev/personas">
-      <button class="chirpui-btn chirpui-btn--secondary" type="submit">Switch and stay</button>
+      <button class="eb-btn eb-btn--secondary" type="submit">Switch and stay</button>
     </form>
     {% else %}
-    <button class="chirpui-btn chirpui-btn--secondary" type="button" disabled>Inactive membership</button>
+    <button class="eb-btn eb-btn--secondary" type="button" disabled>Inactive membership</button>
     {% end %}
   </div>
 </article>
@@ -76,7 +76,7 @@
   {% end %}
 
   {% call surface(variant="elevated") %}
-  <section class="chirpui-stack chirpui-stack--sm" aria-labelledby="current-persona-heading">
+  <section class="eb-stack eb-stack--sm" aria-labelledby="current-persona-heading">
     <p class="elbysodic-kicker">Current viewer</p>
     <h1 id="current-persona-heading">@{{ viewer.membership.username }} in {{ viewer.community.name }}</h1>
     <p class="elbysodic-copy-section">

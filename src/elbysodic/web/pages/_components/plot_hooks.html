@@ -1,17 +1,17 @@
 {% imports %}
-  {% from "chirpui/badge.html" import badge %}
-  {% from "chirpui/surface.html" import surface %}
+  {% from "_components/ribbon.html" import badge %}
+  {% from "_components/ribbon.html" import surface %}
   {% from "./facets.html" import facet_pills %}
 {% end %}
 
 {% def plot_hook_card(item) %}
 {% call surface(variant="elevated") %}
-<article class="chirpui-stack chirpui-stack--sm elbysodic-plot-hook-card">
-  <div class="chirpui-cluster elbysodic-cluster--between">
+<article class="eb-stack eb-stack--sm elbysodic-plot-hook-card">
+  <div class="eb-cluster elbysodic-cluster--between">
     <div>
       <p class="elbysodic-wanted-card__type">{{ item.hook_type_label }}</p>
       <h2>
-        <a class="chirpui-link" href="/characters/{{ item.character.slug }}/hooks/{{ item.plot_hook.slug }}">
+        <a class="eb-link" href="/characters/{{ item.character.slug }}/hooks/{{ item.plot_hook.slug }}">
           {{ item.plot_hook.title }}
         </a>
       </h2>
@@ -24,13 +24,13 @@
   <div class="elbysodic-wanted-card__meta">
     <span>
       plotted by
-      <a class="chirpui-link" href="/characters/{{ item.character.slug }}">
+      <a class="eb-link" href="/characters/{{ item.character.slug }}">
         {{ item.character.name }}
       </a>
     </span>
     {% if item.related_material %}
     <span>
-      <a class="chirpui-link" href="/world/{{ item.related_material.slug }}">
+      <a class="eb-link" href="/world/{{ item.related_material.slug }}">
         {{ item.related_material.title }}
       </a>
     </span>

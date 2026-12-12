@@ -1,9 +1,9 @@
 {% imports %}
-  {% from "chirpui/avatar.html" import avatar %}
-  {% from "chirpui/avatar_stack.html" import avatar_stack %}
-  {% from "chirpui/badge.html" import badge %}
-  {% from "chirpui/timeline.html" import timeline %}
-  {% from "chirpui/tooltip.html" import tooltip %}
+  {% from "_components/ribbon.html" import avatar %}
+  {% from "_components/ribbon.html" import avatar_stack %}
+  {% from "_components/ribbon.html" import badge %}
+  {% from "_components/ribbon.html" import timeline %}
+  {% from "_components/ribbon.html" import tooltip %}
 {% end %}
 
 {% def page_section(title, summary="", heading_id=none, cls="") %}
@@ -32,7 +32,7 @@
     <p>{{ summary }}</p>
   </div>
   {% if action_label and action_href %}
-  <a class="chirpui-btn chirpui-btn--secondary" href="{{ action_href }}">{{ action_label }}</a>
+  <a class="eb-btn eb-btn--secondary" href="{{ action_href }}">{{ action_label }}</a>
   {% end %}
 </div>
 {% end %}
@@ -92,22 +92,22 @@
 {% if beats %}
 {% call timeline(hoverable=true, cls="elbysodic-continuity-timeline") %}
   {% for beat in beats %}
-  {% set variant_class = " chirpui-timeline__item--info" if beat.variant == "info" else (" chirpui-timeline__item--success" if beat.variant == "success" else (" chirpui-timeline__item--warning" if beat.variant == "warning" else (" chirpui-timeline__item--error" if beat.variant == "error" else ""))) %}
-  {% set link_class = " chirpui-timeline__item--link" if beat.href else "" %}
-  <div class="chirpui-timeline__item{{ variant_class }}{{ link_class }}">
-    <div class="chirpui-timeline__dot" aria-hidden="true"></div>
-    <div class="chirpui-timeline__content">
-      <div class="chirpui-timeline__header">
+  {% set variant_class = " eb-timeline__item--info" if beat.variant == "info" else (" eb-timeline__item--success" if beat.variant == "success" else (" eb-timeline__item--warning" if beat.variant == "warning" else (" eb-timeline__item--error" if beat.variant == "error" else ""))) %}
+  {% set link_class = " eb-timeline__item--link" if beat.href else "" %}
+  <div class="eb-timeline__item{{ variant_class }}{{ link_class }}">
+    <div class="eb-timeline__dot" aria-hidden="true"></div>
+    <div class="eb-timeline__content">
+      <div class="eb-timeline__header">
         {% if beat.href %}
-        <a class="chirpui-link elbysodic-continuity-timeline__title-link" href="{{ beat.href }}">
+        <a class="eb-link elbysodic-continuity-timeline__title-link" href="{{ beat.href }}">
           {{ beat.title }}
         </a>
         {% else %}
-        <span class="chirpui-timeline__title">{{ beat.title }}</span>
+        <span class="eb-timeline__title">{{ beat.title }}</span>
         {% end %}
-        <span class="chirpui-timeline__date">{{ beat.date_label }}</span>
+        <span class="eb-timeline__date">{{ beat.date_label }}</span>
       </div>
-      <div class="chirpui-timeline__body">{{ beat.content }}</div>
+      <div class="eb-timeline__body">{{ beat.content }}</div>
     </div>
   </div>
   {% end %}
@@ -162,7 +162,7 @@
 {% end %}
 
 {% def scene_state_badges(thread, board_name=None, is_caught_up=False, is_watched=False) %}
-<div class="chirpui-cluster chirpui-cluster--sm elbysodic-state-row">
+<div class="eb-cluster eb-cluster--sm elbysodic-state-row">
   {% if board_name %}
   {{ badge(board_name, variant="muted") }}
   {% end %}

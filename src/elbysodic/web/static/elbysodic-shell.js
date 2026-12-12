@@ -1,91 +1,76 @@
 (function () {
-  const COOKIE_NAME = "elbysodic_sidebar_hidden_v2";
-  const HIDDEN_CLASS = "elbysodic-app-shell--sidebar-hidden";
-  const YEAR_SECONDS = 60 * 60 * 24 * 365;
-
-  function readCookiePreference() {
-    const match = document.cookie.match(new RegExp(`(^|; )${COOKIE_NAME}=([^;]*)`));
-    if (!match) {
-      return null;
-    }
-    return decodeURIComponent(match[2]) === "true";
+  function storageRead(key, fallback) {
+    try { return localStorage.getItem(key) || fallback; }
+    catch { return fallback; }
   }
-
-  function clearLegacyPreference() {
-    try {
-      window.localStorage.removeItem("chirpui-sidebar-collapsed");
-      window.localStorage.removeItem("elbysodic:sidebar-collapsed");
-    } catch (_error) {
-      // Best-effort cleanup only.
-    }
-  }
-
-  function writeCookiePreference(hidden) {
-    const secure = window.location.protocol === "https:" ? "; Secure" : "";
-    document.cookie = `${COOKIE_NAME}=${hidden ? "true" : "false"}; Max-Age=${YEAR_SECONDS}; Path=/; SameSite=Lax${secure}`;
-  }
-
-  function setServerHiddenStyle(hidden) {
-    const serverStyle = document.getElementById("elbysodic-sidebar-cookie-state");
-    if (serverStyle) {
-      serverStyle.disabled = !hidden;
-    }
-  }
-
-  function readHiddenPreference() {
-    const cookieValue = readCookiePreference();
-    if (cookieValue !== null) {
-      return cookieValue;
-    }
-
-    clearLegacyPreference();
-    return false;
-  }
-
-  function setToggleControlState(control, hidden) {
-    control.setAttribute("aria-expanded", hidden ? "false" : "true");
-    const label = hidden ? "Show navigation" : "Hide navigation";
-    control.setAttribute("aria-label", label);
-    control.setAttribute("title", label);
-  }
-
-  function setSidebarState(shell, controls, hidden) {
-    document.documentElement.classList.toggle(HIDDEN_CLASS, hidden);
-    shell.classList.toggle(HIDDEN_CLASS, hidden);
-    setServerHiddenStyle(hidden);
-    controls.forEach((control) => setToggleControlState(control, hidden));
-  }
-
-  function setupSidebarToggle() {
-    const shell = document.querySelector(".chirpui-app-shell");
-    const controls = Array.from(document.querySelectorAll("[data-elbysodic-sidebar-toggle]"));
-    if (!shell || controls.length === 0) {
-      return;
-    }
-
-    function toggle() {
-      const hidden = !shell.classList.contains(HIDDEN_CLASS);
-      setSidebarState(shell, controls, hidden);
-      writeCookiePreference(hidden);
-      clearLegacyPreference();
-    }
-
-    controls.forEach((control) => {
-      if (control.dataset.elbysodicSidebarReady === "true") {
-        return;
-      }
-      control.dataset.elbysodicSidebarReady = "true";
-      control.addEventListener("click", toggle);
-      control.addEventListener("keydown", (event) => {
-        if (event.key !== "Enter" && event.key !== " ") {
-          return;
-        }
-        event.preventDefault();
-        toggle();
-      });
+  const savedKey = 'elbysodic-saved-realms-v1';
+  const saved = new Set(storageRead(savedKey, '').split(' ').filter(Boolean));
+  function displaySaved() {
+    const section = document.querySelector('.rb-saved');
+    if (!section) return;
+    const list = section.querySelector('.rb-actions');
+    list.replaceChildren();
+    const seen = new Set();
+    document.querySelectorAll('[data-realm]').forEach((card) => {
+      const url = card.getAttribute('href');
+      if (!saved.has(url) || seen.has(url)) return;
+      seen.add(url);
+      const link = document.createElement('a');
+      link.className = 'eb-btn';
+      link.href = url;
+      link.textContent = card.dataset.realm;
+      list.append(link);
     });
-    setSidebarState(shell, controls, readHiddenPreference());
+    section.hidden = !seen.size;
+    document.querySelectorAll('[data-save]').forEach((button) => {
+      button.setAttribute('aria-pressed', String(saved.has(button.dataset.save)));
+    });
   }
+  function initRibbon() {
+    document.querySelectorAll('[data-ribbon-theme]').forEach((field) => {
+      field.value = document.documentElement.dataset.theme || 'dark';
+    });
+    displaySaved();
+  }
+  document.addEventListener('change', (event) => {
+    if (!event.target.matches('[data-ribbon-theme]')) return;
+    document.documentElement.dataset.theme = event.target.value;
+    try {localStorage.setItem('elbysodic-theme',event.target.value);}
+    catch { /* The page still uses the selected theme for this visit. */ }
+  });
+  document.addEventListener('htmx:configRequest', (event) => {
+    const csrf = document.querySelector('meta[name="csrf-token"]');
+    if (csrf) event.detail.headers['X-CSRF-Token'] = csrf.content;
+  });
+  document.addEventListener('click', (event) => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    if (button.matches('[data-slide],[data-step]')) {
+      const root = button.closest('.rb-billboard');
+      const slides = Array.from(root.querySelectorAll('[data-feature]'));
+      const current = slides.findIndex((slide) => !slide.hidden);
+      const next = button.hasAttribute('data-slide') ? Number(button.dataset.slide)
+        : (current + Number(button.dataset.step) + slides.length) % slides.length;
+      slides.forEach((slide, i) => {slide.hidden = i !== next;});
+      root.querySelectorAll('[data-slide]').forEach((dot,i) => dot.setAttribute('aria-pressed', String(i===next)));
+    }
+    if (button.dataset.save) {
+      const key = button.dataset.save;
+      if (saved.has(key)) saved.delete(key); else saved.add(key);
+      try {localStorage.setItem(savedKey, Array.from(saved).join(' '));}
+      catch {button.title = 'Saved for this visit only';}
+      displaySaved();
+    }
+    if (button.dataset.filter) {
+      const queue = button.closest('.rb-queue');
+      if (!queue) return;
+      queue.querySelectorAll('[data-filter]').forEach((tab) => tab.setAttribute('aria-pressed', String(tab===button)));
+      queue.querySelectorAll('[data-turn]').forEach((card) => {
+        card.hidden = button.dataset.filter !== 'all' && !card.dataset.turn.split(' ').includes(button.dataset.filter);
+      });
+      queue.querySelector('.rb-nothing').hidden = Boolean(queue.querySelector('[data-turn]:not([hidden])'));
+    }
+  });
 
   function submitControls(scope) {
     return Array.from(
@@ -157,7 +142,7 @@
     if (!target) {
       return;
     }
-    const badge = target.querySelector("[class*='chirpui-badge']");
+    const badge = target.querySelector("[class*='eb-badge']");
     setText(badge || target, value);
   }
 
@@ -504,7 +489,7 @@
   }
 
   function setupEnhancements() {
-    setupSidebarToggle();
+    initRibbon();
     setupSubmitGuards(document);
     setupSubmitOnChange(document);
     setupDiscoveryPreview(document);

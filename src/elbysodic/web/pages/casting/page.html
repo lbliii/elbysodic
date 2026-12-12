@@ -9,7 +9,7 @@
 {% end %}
 
 {% def reserve_card(item) %}
-<div class="chirpui-surface chirpui-surface--elevated">
+<div class="eb-surface eb-surface--elevated">
 <article class="elbysodic-interest-card elbysodic-interest-card--reserve">
   <a class="elbysodic-character-chip" href="/characters/{{ item.character.slug }}">
     <span class="elbysodic-character-avatar" aria-hidden="true">
@@ -23,7 +23,7 @@
   </a>
   <div>
     {% if item.wanted_ad %}
-    <h3><a class="chirpui-link" href="/wanted/{{ item.wanted_ad.slug }}">{{ item.reserve.title }}</a></h3>
+    <h3><a class="eb-link" href="/wanted/{{ item.wanted_ad.slug }}">{{ item.reserve.title }}</a></h3>
     {% else %}
     <h3>{{ item.reserve.title }}</h3>
     {% end %}
@@ -43,14 +43,14 @@
 <div id="page-root">
 {% block page_root_inner %}
 {% block page_content %}
-<div class="chirpui-container" style="--chirpui-container-max: 72rem">
+<div class="eb-container" style="--eb-container-max: 72rem">
 <div class="elbysodic-stack elbysodic-stack--lg">
   <header class="elbysodic-page-section__header">
     <h2>Casting desk</h2>
     <p>Interest, active reserves, and wanted handoffs across {{ viewer.community.name }}.</p>
   </header>
 
-  <div class="chirpui-surface chirpui-surface--elevated">
+  <div class="eb-surface eb-surface--elevated">
   <article class="elbysodic-stack elbysodic-stack--md elbysodic-casting-desk-hero">
     <div class="elbysodic-cluster elbysodic-cluster--between">
       <div class="elbysodic-casting-desk-hero__identity">
@@ -105,14 +105,14 @@
   {% call page_section("Wanted handoffs", "Hooks with raised hands, plotting movement, or created reserves.") %}
     <div class="elbysodic-interest-list">
       {% for item in desk.wanted_with_interest %}
-      <div class="chirpui-surface chirpui-surface--elevated">
+      <div class="eb-surface eb-surface--elevated">
       <article class="elbysodic-stack elbysodic-stack--md elbysodic-casting-thread-card">
         <div class="elbysodic-cluster elbysodic-cluster--between">
           <div class="elbysodic-wanted-card__heading">
             {{ thread_signal() }}
             <div>
               <h2>
-                <a class="chirpui-link" href="/wanted/{{ item.wanted_ad.wanted_ad.slug }}">
+                <a class="eb-link" href="/wanted/{{ item.wanted_ad.wanted_ad.slug }}">
                   {{ item.wanted_ad.wanted_ad.title }}
                 </a>
               </h2>

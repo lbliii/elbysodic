@@ -1,0 +1,1 @@
+Explore a sample realm before the first community opens, save public realms on your device and filter your writing queue by turn or unread status. The new Plume navigation, roster portraits and reader work across phone and desktop.

@@ -1,7 +1,7 @@
 {% imports %}
-  {% from "chirpui/badge.html" import badge %}
-  {% from "chirpui/layout.html" import container, stack, cluster %}
-  {% from "chirpui/surface.html" import surface %}
+  {% from "_components/ribbon.html" import badge %}
+  {% from "_components/ribbon.html" import container, stack, cluster %}
+  {% from "_components/ribbon.html" import surface %}
 {% end %}
 
 {% block page_root %}
@@ -10,7 +10,7 @@
 {% block page_content %}
 {% call container(max_width="72rem") %}
 {% call stack(gap="lg") %}
-  <a class="chirpui-link" href="/">← {{ preview.community.name }}</a>
+  <a class="eb-link" href="/">← {{ preview.community.name }}</a>
 
   <header class="elbysodic-thread-stage elbysodic-thread-stage--editorial">
     <div class="elbysodic-thread-stage__copy">
@@ -33,7 +33,7 @@
   {% if preview.cast %}
   <section aria-labelledby="public-preview-cast">
     <h2 id="public-preview-cast" class="elbysodic-kicker">Faces in this scene</h2>
-    <div class="chirpui-cluster chirpui-cluster--sm">
+    <div class="eb-cluster eb-cluster--sm">
       {% for face in preview.cast %}
       <span class="elbysodic-reader-chip">
         <span class="elbysodic-character-avatar" aria-hidden="true">
@@ -70,7 +70,7 @@
             <div class="elbysodic-post__meta-line">
               <strong class="elbysodic-post__author-name">{{ item.author.name }}</strong>
               <time datetime="{{ item.created_at }}" title="{{ item.created_at_label }}">{{ item.created_at_relative_label }}</time>
-              <a class="chirpui-link" href="#{{ item.anchor }}" aria-label="Permalink to preview post {{ item.post_number }}">#{{ item.post_number }}</a>
+              <a class="eb-link" href="#{{ item.anchor }}" aria-label="Permalink to preview post {{ item.post_number }}">#{{ item.post_number }}</a>
               {% if item.is_edited %}<span>edited</span>{% end %}
             </div>
           </header>
@@ -90,8 +90,8 @@
       You’ve reached the public preview boundary. Join {{ preview.community.name }} to read realm-only posts and participate with a face of your own.
     </p>
     {% call cluster(gap="sm") %}
-      <a class="chirpui-btn chirpui-btn--primary" href="/request-access">Request access</a>
-      <a class="chirpui-btn chirpui-btn--secondary" href="{{ login_entry_href(current_path) }}" data-elbysodic-global-link>Log in</a>
+      <a class="eb-btn eb-btn--primary" href="/request-access">Request access</a>
+      <a class="eb-btn eb-btn--secondary" href="{{ login_entry_href(current_path) }}" data-elbysodic-global-link>Log in</a>
     {% end %}
   </section>
   {% end %}

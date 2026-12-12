@@ -1,6 +1,6 @@
 {% imports %}
-  {% from "chirpui/layout.html" import container, stack, cluster, section_header %}
-  {% from "chirpui/surface.html" import surface %}
+  {% from "_components/ribbon.html" import container, stack, cluster, section_header %}
+  {% from "_components/ribbon.html" import surface %}
 {% end %}
 
 {% block page_root %}
@@ -39,7 +39,7 @@
   <form class="elbysodic-interaction-form" method="post" hx-boost="false">
         {{ csrf_field() }}
     {% if error %}
-    <p class="chirpui-field__error">{{ error }}</p>
+    <p class="eb-field__error">{{ error }}</p>
     {% end %}
     {% for question in detail.questions %}
     <fieldset class="elbysodic-interaction-question">
@@ -70,12 +70,12 @@
     </fieldset>
     {% end %}
     {% call cluster(gap="sm") %}
-      <button type="submit" class="chirpui-btn chirpui-btn--primary">
+      <button type="submit" class="eb-btn eb-btn--primary">
         {{ "Update response" if detail.summary.has_response else "Submit response" }}
       </button>
-      <a class="chirpui-btn chirpui-btn--secondary" href="/interactions">Back to artifacts</a>
+      <a class="eb-btn eb-btn--secondary" href="/interactions">Back to artifacts</a>
       {% if detail.summary.interaction.placement == "application" %}
-      <a class="chirpui-btn chirpui-btn--secondary" href="/applications/new">Start application</a>
+      <a class="eb-btn eb-btn--secondary" href="/applications/new">Start application</a>
       {% end %}
     {% end %}
   </form>

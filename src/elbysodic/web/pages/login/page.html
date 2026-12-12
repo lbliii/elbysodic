@@ -6,12 +6,12 @@
 <div id="page-root">
 {% block page_root_inner %}
 {% block page_content %}
-<div class="elbysodic-stack elbysodic-stack--lg">
+<div class="elbysodic-stack elbysodic-stack--lg rb-login">
   {{ product_identity() }}
   <div class="elbysodic-stack elbysodic-stack--sm">
     <h1>Log In</h1>
     <p class="elbysodic-copy-lead">
-      Choose the account first; Elbysodic will resolve the current community membership and active face after that.
+      Choose the account first. You can switch your community membership and active face after signing in.
     </p>
   </div>
 
@@ -32,7 +32,7 @@
     <div class="elbysodic-cluster elbysodic-cluster--between">
       <p class="elbysodic-copy-helper">
         {% if show_demo_login_hint %}
-        Invite/demo accounts use password: <code>password</code>.
+        Try the demo as <code>writer@example.com</code> with password <code>password</code>.
         {% else %}
         Already have an account? Use it before requesting realm access so directors can review the linked account request.
         {% end %}

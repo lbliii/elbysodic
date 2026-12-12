@@ -105,7 +105,7 @@ def _assert_check_passes_or_only_has_known_context_rail_warning(app, capsys) -> 
         known_warnings = 0
         if _KNOWN_PASSKEY_COOKIE_STORE_WARNING in output:
             known_warnings += 1
-        if _known_chirpui_context_rail_warning_active() and 'id="chirpui-context-rail"' in output:
+        if _known_chirpui_context_rail_warning_active() and 'id="eb-context-rail"' in output:
             assert "in chirpui/oob.html" in output
             known_warnings += 1
         if known_warnings == 0:
@@ -320,7 +320,7 @@ def test_production_seed_password_requires_demo_mode(monkeypatch) -> None:
         assert response.status == 200
         assert "Already have an account?" in page.text
         assert "linked account request" in page.text
-        assert "Invite/demo accounts use password" not in page.text
+        assert "Try the demo as" not in page.text
         assert "email or password is incorrect" in response.text
         assert "elbysodic_session=" not in "\n".join(_response_headers(response, "set-cookie"))
 
@@ -415,7 +415,7 @@ def test_production_routes_require_session(monkeypatch) -> None:
         assert "elbysodic-anonymous-actions" in root.text
         assert 'href="/request-access"' in root.text
         assert 'href="/login?next=/"' in root.text
-        assert "chirpui-theme-toggle" in root.text
+        assert "eb-theme-toggle" in root.text
         assert network.status == 200
         assert "Crownfall" in network.text
         assert "HP Universe" not in network.text
@@ -426,13 +426,13 @@ def test_production_routes_require_session(monkeypatch) -> None:
         assert login.status == 200
         assert "_csrf_token" in login.text
         assert 'href="/request-access"' in login.text
-        assert "chirpui-sidebar__section-title" not in login.text
+        assert "eb-sidebar__section-title" not in login.text
         assert "Staff in X-Men Apocalypse" not in login.text
         assert request_access.status == 200
         assert "Access opens through a director invitation." in request_access.text
         assert "Directors gate first entry" in request_access.text
         assert "_csrf_token" not in request_access.text
-        assert "chirpui-sidebar__section-title" not in request_access.text
+        assert "eb-sidebar__section-title" not in request_access.text
         assert studio.status == 302
         assert dict(studio.headers)["location"] == "/login?next=/studio"
         assert tenant.status == 200
@@ -1117,10 +1117,12 @@ def test_production_empty_network_renders_launch_state(monkeypatch) -> None:
 
         assert root.status == 200
         assert network.status == 200
+        assert 'data-plume="preview"' in root.text
+        assert "Sample realm" in root.text
+        assert "Nocturne Row" in root.text
+        assert "The first realms are opening soon." in network.text
         for response in (root, network):
-            assert "No public-ready realms" in response.text
-            assert "No public-ready realms are open yet." in response.text
-            assert "The request completed, but this database has no realm" in response.text
+            assert "this database" not in response.text
             assert 'href="/request-access"' in response.text
             assert 'href="/login?next=/"' in response.text
             assert "No programs are available yet." not in response.text
@@ -1162,9 +1164,11 @@ def test_production_backstage_realm_stays_out_of_public_network(monkeypatch) -> 
 
         assert root.status == 200
         assert network.status == 200
+        assert 'data-plume="preview"' in root.text
+        assert "Sample realm" in root.text
+        assert "Nocturne Row" in root.text
+        assert "The first realms are opening soon." in network.text
         for response in (root, network):
-            assert "No public-ready realms" in response.text
-            assert "No public-ready realms are open yet." in response.text
             assert "Starter Realm" not in response.text
             assert "starter-realm" not in response.text
         assert direct_preview.status == 404
@@ -1173,7 +1177,7 @@ def test_production_backstage_realm_stays_out_of_public_network(monkeypatch) -> 
         assert "Starter Director" not in direct_world.text
         assert login.status == 302
         assert director_network.status == 200
-        assert "No public-ready realms are open yet." in director_network.text
+        assert "The first realms are opening soon." in director_network.text
         assert "Starter Director" in director_network.text
         assert "Director in Starter Realm" in director_network.text
         assert services.repo.get_user_by_email("director@example.com").password_hash.startswith(

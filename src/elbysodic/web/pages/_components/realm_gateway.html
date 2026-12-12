@@ -4,7 +4,7 @@
 
 {% def gateway_action(action, variant="primary") %}
 {% if action %}
-<a class="chirpui-btn {{ "chirpui-btn--primary" if variant == "primary" else "chirpui-btn--secondary" }}"
+<a class="eb-btn {{ "eb-btn--primary" if variant == "primary" else "eb-btn--secondary" }}"
    href="{{ action.href }}"
    {{ 'hx-boost="false"' if not action.is_hx_boost_safe else "" }}>
   {{ action.label }}
@@ -42,7 +42,7 @@
       <p>{{ gateway.story_frame.writing_expectation }}</p>
       <p class="elbysodic-realm-gateway-first-face">{{ gateway.hero.first_face_path }}</p>
     </div>
-    <div class="chirpui-cluster elbysodic-realm-gateway-hero__actions">
+    <div class="eb-cluster elbysodic-realm-gateway-hero__actions">
       {{ gateway_action(gateway.hero.primary_action) }}
       {{ gateway_action(gateway.hero.secondary_action, "secondary") }}
     </div>
@@ -142,12 +142,12 @@
     </p>
     {% end %}
   </div>
-  <div class="chirpui-cluster">
+  <div class="eb-cluster">
     {{ gateway_action(gateway.continuation.primary_action) }}
     {{ gateway_action(gateway.continuation.secondary_action, "secondary") }}
     {% if gateway.continuation.audience == "applicant" %}
-    <a class="chirpui-btn chirpui-btn--secondary" href="{{ gateway.program.entry_href }}/wanted">Browse wanted</a>
-    <a class="chirpui-btn chirpui-btn--secondary" href="{{ gateway.program.entry_href }}/locations">Find a first scene</a>
+    <a class="eb-btn eb-btn--secondary" href="{{ gateway.program.entry_href }}/wanted">Browse wanted</a>
+    <a class="eb-btn eb-btn--secondary" href="{{ gateway.program.entry_href }}/locations">Find a first scene</a>
     {% end %}
   </div>
 </section>
@@ -162,9 +162,9 @@
     <h2>Not a member of {{ gateway.program.community.name }} yet</h2>
     <p>{{ account_visitor.display_label }} can browse the public preview, then request access when this realm fits.</p>
   </div>
-  <div class="chirpui-cluster">
-    <a class="chirpui-btn chirpui-btn--primary" href="{{ gateway.program.entry_href }}/request-access" hx-boost="false">Request access</a>
-    <a class="chirpui-btn chirpui-btn--secondary" href="/network" data-elbysodic-global-link>Browse your realms</a>
+  <div class="eb-cluster">
+    <a class="eb-btn eb-btn--primary" href="{{ gateway.program.entry_href }}/request-access" hx-boost="false">Request access</a>
+    <a class="eb-btn eb-btn--secondary" href="/network" data-elbysodic-global-link>Browse your realms</a>
   </div>
 </section>
 {% end %}
@@ -262,7 +262,7 @@
   </div>
   {% end %}
   <div>
-    <a class="chirpui-btn chirpui-btn--secondary" href="{{ gateway.program.entry_href }}/wanted">
+    <a class="eb-btn eb-btn--secondary" href="{{ gateway.program.entry_href }}/wanted">
       Browse all open calls
     </a>
   </div>

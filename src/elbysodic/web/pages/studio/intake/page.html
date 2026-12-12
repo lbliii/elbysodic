@@ -1,7 +1,7 @@
 {% imports %}
-  {% from "chirpui/badge.html" import badge %}
-  {% from "chirpui/layout.html" import container, stack, section_header %}
-  {% from "chirpui/surface.html" import surface %}
+  {% from "_components/ribbon.html" import badge %}
+  {% from "_components/ribbon.html" import container, stack, section_header %}
+  {% from "_components/ribbon.html" import surface %}
 {% end %}
 
 {% block page_root %}
@@ -16,9 +16,9 @@
       <span class="elbysodic-place-path__separator" aria-hidden="true">/</span>
       <span aria-current="page">Intake editor</span>
     </nav>
-    <div class="chirpui-cluster chirpui-cluster--sm">
-      <a class="chirpui-btn chirpui-btn--secondary" href="/claims">View claims</a>
-      <a class="chirpui-btn chirpui-btn--secondary" href="/applications/new">Preview form</a>
+    <div class="eb-cluster eb-cluster--sm">
+      <a class="eb-btn eb-btn--secondary" href="/claims">View claims</a>
+      <a class="eb-btn eb-btn--secondary" href="/applications/new">Preview form</a>
     </div>
   </div>
 
@@ -48,13 +48,13 @@
 
   {% if error %}
   {% call surface(variant="elevated") %}
-  <p class="chirpui-field__error">{{ error }}</p>
+  <p class="eb-field__error">{{ error }}</p>
   {% end %}
   {% end %}
 
   {% if studio.can_manage %}
   {% call surface(variant="elevated") %}
-  <section class="chirpui-stack chirpui-stack--md" aria-labelledby="program-blueprint-preview">
+  <section class="eb-stack eb-stack--md" aria-labelledby="program-blueprint-preview">
     <div>
       <p class="elbysodic-kicker">Program Blueprint</p>
       <h2 id="program-blueprint-preview">Reviewed YAML intake</h2>
@@ -62,25 +62,25 @@
         Paste a director-authored Program Blueprint to validate its current-realm diff before choosing an explicit hydration mode.
       </p>
     </div>
-    <form method="post" hx-boost="false" class="chirpui-stack chirpui-stack--md">
+    <form method="post" hx-boost="false" class="eb-stack eb-stack--md">
         {{ csrf_field() }}
       <input type="hidden" name="intent" value="preview_blueprint">
       <input type="hidden"
              name="preview_fingerprint"
              value="{{ blueprint_preview.preview_fingerprint if blueprint_preview else '' }}">
       <label>
-        <span class="chirpui-field__label">Blueprint YAML</span>
-        <textarea class="chirpui-field__input"
+        <span class="eb-field__label">Blueprint YAML</span>
+        <textarea class="eb-field__input"
                   name="blueprint_yaml"
                   rows="10"
                   placeholder="elbysodic_blueprint: 1&#10;&#10;program:&#10;  slug: rl-small-town">{{ blueprint_yaml }}</textarea>
       </label>
-      <div class="chirpui-cluster elbysodic-cluster--end">
-        <button type="submit" class="chirpui-btn chirpui-btn--primary">Preview blueprint</button>
+      <div class="eb-cluster elbysodic-cluster--end">
+        <button type="submit" class="eb-btn eb-btn--primary">Preview blueprint</button>
       </div>
     </form>
     {% if blueprint_preview %}
-    <div class="chirpui-stack chirpui-stack--sm">
+    <div class="eb-stack eb-stack--sm">
       <div class="elbysodic-claim-group__badges">
         {{ badge("valid dry run", variant="success") if blueprint_preview.is_valid else badge("needs fixes", variant="warning") }}
         {{ badge(blueprint_preview.program_count ~ " program", variant="info") }}
@@ -94,7 +94,7 @@
       </div>
       {% if blueprint_preview.blueprint %}
       {% if blueprint_preview.applied %}
-      <p class="chirpui-alert chirpui-alert--success" role="status">
+      <p class="eb-alert eb-alert--success" role="status">
         Blueprint applied in {{ blueprint_preview.apply_mode_label }} mode.
       </p>
       {% end %}
@@ -106,8 +106,8 @@
       <p class="elbysodic-copy-meta">{{ blueprint_preview.appearance_summary }}</p>
       <p class="elbysodic-copy-meta">{{ blueprint_preview.board_media_summary }}</p>
       {% if blueprint_preview.diff_rows %}
-      <div class="chirpui-stack chirpui-stack--xs">
-        <p class="chirpui-field__label">Hydration diff preview</p>
+      <div class="eb-stack eb-stack--xs">
+        <p class="eb-field__label">Hydration diff preview</p>
         {% if blueprint_preview.preview_fingerprint %}
         <p class="elbysodic-copy-meta">Preview fingerprint: {{ blueprint_preview.preview_fingerprint }}</p>
         {% end %}
@@ -122,10 +122,10 @@
       {% end %}
       {% end %}
       {% if blueprint_preview.errors %}
-      <div class="chirpui-stack chirpui-stack--xs">
-        <p class="chirpui-field__label">Validation notes</p>
+      <div class="eb-stack eb-stack--xs">
+        <p class="eb-field__label">Validation notes</p>
         {% for item in blueprint_preview.errors %}
-        <p class="chirpui-field__error">{{ item }}</p>
+        <p class="eb-field__error">{{ item }}</p>
         {% end %}
       </div>
       {% else %}
@@ -134,35 +134,35 @@
         Current-realm rows and the accepted audit event committed together. Preview again before another reviewed change.
       </p>
       {% else %}
-      <div class="chirpui-stack chirpui-stack--xs">
+      <div class="eb-stack eb-stack--xs">
         <p class="elbysodic-copy-status">Hydration status: nothing has been applied from this preview.</p>
         <p class="elbysodic-copy-helper">
           Choose how existing live realm rows should be handled. Every apply rechecks this preview fingerprint and runs inside one transaction.
         </p>
         {% if blueprint_apply_readiness.can_check_gate %}
-        <form method="post" hx-boost="false" class="chirpui-stack chirpui-stack--xs">
+        <form method="post" hx-boost="false" class="eb-stack eb-stack--xs">
           {{ csrf_field() }}
           <input type="hidden" name="intent" value="apply_blueprint">
           <input type="hidden" name="preview_fingerprint" value="{{ blueprint_preview.preview_fingerprint }}">
-          <textarea class="chirpui-field__input elbysodic-visually-hidden"
+          <textarea class="eb-field__input elbysodic-visually-hidden"
                     name="blueprint_yaml"
                     aria-label="Blueprint YAML for gated apply">{{ blueprint_yaml }}</textarea>
           <label>
-            <span class="chirpui-field__label">Collision mode</span>
-            <select class="chirpui-field__input" name="apply_mode">
+            <span class="eb-field__label">Collision mode</span>
+            <select class="eb-field__input" name="apply_mode">
               <option value="create_only">Create only — stop on live collisions</option>
               <option value="skip_existing">Skip existing — preserve live rows</option>
               <option value="explicit_update">Explicit update — replace reviewed current-realm rows</option>
               <option value="dry_run">Dry run — write nothing</option>
             </select>
           </label>
-          <p class="chirpui-field__label">Apply readiness review</p>
+          <p class="eb-field__label">Apply readiness review</p>
           <ul class="elbysodic-copy-list">
             {% for item in blueprint_apply_readiness.items %}
             <li>{{ item }}</li>
             {% end %}
           </ul>
-          <button type="submit" class="chirpui-btn chirpui-btn--primary">Apply reviewed blueprint</button>
+          <button type="submit" class="eb-btn eb-btn--primary">Apply reviewed blueprint</button>
         </form>
         {% end %}
       </div>
@@ -175,13 +175,13 @@
   {% end %}
 
   <section class="elbysodic-intake-editor-layout">
-    <div class="chirpui-stack chirpui-stack--md">
+    <div class="eb-stack eb-stack--md">
       {% call section_header("Claim Types") %}
       Tables that track reserved, claimed, and shared production slots.
       {% end %}
 
       {% call surface(variant="elevated") %}
-      <form method="post" hx-boost="false" class="chirpui-stack chirpui-stack--md elbysodic-intake-editor-card elbysodic-intake-editor-card--new">
+      <form method="post" hx-boost="false" class="eb-stack eb-stack--md elbysodic-intake-editor-card elbysodic-intake-editor-card--new">
         {{ csrf_field() }}
         <input type="hidden" name="intent" value="create_claim_type">
         <header class="elbysodic-intake-editor-card__header">
@@ -193,21 +193,21 @@
         </header>
         <div class="elbysodic-form-grid">
           <label>
-            <span class="chirpui-field__label">Name</span>
-            <input class="chirpui-field__input" name="name" placeholder="Occupation Claim" required>
+            <span class="eb-field__label">Name</span>
+            <input class="eb-field__input" name="name" placeholder="Occupation Claim" required>
           </label>
           <label>
-            <span class="chirpui-field__label">Kind</span>
-            <input class="chirpui-field__input" name="claim_kind" placeholder="occupation" required>
+            <span class="eb-field__label">Kind</span>
+            <input class="eb-field__input" name="claim_kind" placeholder="occupation" required>
           </label>
           <label>
-            <span class="chirpui-field__label">Sort</span>
-            <input class="chirpui-field__input" type="number" name="sort_order" value="100" min="0" step="1">
+            <span class="eb-field__label">Sort</span>
+            <input class="eb-field__input" type="number" name="sort_order" value="100" min="0" step="1">
           </label>
         </div>
         <label>
-          <span class="chirpui-field__label">Description</span>
-          <textarea class="chirpui-field__input" name="description" rows="3" placeholder="What this table tracks for directors and applicants."></textarea>
+          <span class="eb-field__label">Description</span>
+          <textarea class="eb-field__input" name="description" rows="3" placeholder="What this table tracks for directors and applicants."></textarea>
         </label>
         <div class="elbysodic-board-editor-toggles">
           <label class="elbysodic-checkbox">
@@ -220,15 +220,15 @@
           </label>
         </div>
         <input type="hidden" name="visibility" value="public">
-        <div class="chirpui-cluster elbysodic-cluster--end">
-          <button type="submit" class="chirpui-btn chirpui-btn--primary">Create claim type</button>
+        <div class="eb-cluster elbysodic-cluster--end">
+          <button type="submit" class="eb-btn eb-btn--primary">Create claim type</button>
         </div>
       </form>
       {% end %}
 
       {% for group in directory.groups %}
       {% call surface(variant="elevated") %}
-      <form method="post" hx-boost="false" class="chirpui-stack chirpui-stack--md elbysodic-intake-editor-card">
+      <form method="post" hx-boost="false" class="eb-stack eb-stack--md elbysodic-intake-editor-card">
         {{ csrf_field() }}
         <input type="hidden" name="intent" value="claim_type">
         <input type="hidden" name="claim_type_id" value="{{ group.claim_type.id }}">
@@ -244,21 +244,21 @@
         </header>
         <div class="elbysodic-form-grid">
           <label>
-            <span class="chirpui-field__label">Name</span>
-            <input class="chirpui-field__input" name="name" value="{{ group.claim_type.name }}" required>
+            <span class="eb-field__label">Name</span>
+            <input class="eb-field__input" name="name" value="{{ group.claim_type.name }}" required>
           </label>
           <label>
-            <span class="chirpui-field__label">Kind</span>
-            <input class="chirpui-field__input" name="claim_kind" value="{{ group.claim_type.claim_kind }}" required>
+            <span class="eb-field__label">Kind</span>
+            <input class="eb-field__input" name="claim_kind" value="{{ group.claim_type.claim_kind }}" required>
           </label>
           <label>
-            <span class="chirpui-field__label">Sort</span>
-            <input class="chirpui-field__input" type="number" name="sort_order" value="{{ group.claim_type.sort_order }}" min="0" step="1">
+            <span class="eb-field__label">Sort</span>
+            <input class="eb-field__input" type="number" name="sort_order" value="{{ group.claim_type.sort_order }}" min="0" step="1">
           </label>
         </div>
         <label>
-          <span class="chirpui-field__label">Description</span>
-          <textarea class="chirpui-field__input" name="description" rows="3">{{ group.claim_type.description }}</textarea>
+          <span class="eb-field__label">Description</span>
+          <textarea class="eb-field__input" name="description" rows="3">{{ group.claim_type.description }}</textarea>
         </label>
         <div class="elbysodic-board-editor-toggles">
           <label class="elbysodic-checkbox">
@@ -271,21 +271,21 @@
           </label>
         </div>
         <input type="hidden" name="visibility" value="{{ group.claim_type.visibility }}">
-        <div class="chirpui-cluster elbysodic-cluster--end">
-          <button type="submit" class="chirpui-btn chirpui-btn--secondary">Save claim type</button>
+        <div class="eb-cluster elbysodic-cluster--end">
+          <button type="submit" class="eb-btn eb-btn--secondary">Save claim type</button>
         </div>
       </form>
       {% end %}
       {% end %}
     </div>
 
-    <div class="chirpui-stack chirpui-stack--md">
+    <div class="eb-stack eb-stack--md">
       {% call section_header("Application Fields") %}
       Questions applicants answer before directors approve the face.
       {% end %}
 
       {% call surface(variant="elevated") %}
-      <form method="post" hx-boost="false" class="chirpui-stack chirpui-stack--md elbysodic-intake-editor-card elbysodic-intake-editor-card--new">
+      <form method="post" hx-boost="false" class="eb-stack eb-stack--md elbysodic-intake-editor-card elbysodic-intake-editor-card--new">
         {{ csrf_field() }}
         <input type="hidden" name="intent" value="create_template_field">
         <header class="elbysodic-intake-editor-card__header">
@@ -297,20 +297,20 @@
         </header>
         <div class="elbysodic-form-grid">
           <label>
-            <span class="chirpui-field__label">Label</span>
-            <input class="chirpui-field__input" name="label" placeholder="Occupation" required>
+            <span class="eb-field__label">Label</span>
+            <input class="eb-field__input" name="label" placeholder="Occupation" required>
           </label>
           <label>
-            <span class="chirpui-field__label">Type</span>
-            <select class="chirpui-field__input" name="field_type">
+            <span class="eb-field__label">Type</span>
+            <select class="eb-field__input" name="field_type">
               {% for value in ["text", "textarea", "select"] %}
               <option value="{{ value }}">{{ value }}</option>
               {% end %}
             </select>
           </label>
           <label>
-            <span class="chirpui-field__label">Maps to</span>
-            <select class="chirpui-field__input" name="maps_to_claim_type_id">
+            <span class="eb-field__label">Maps to</span>
+            <select class="eb-field__input" name="maps_to_claim_type_id">
               <option value="">No claim table</option>
               {% for group in directory.groups %}
               <option value="{{ group.claim_type.id }}">{{ group.claim_type.name }}</option>
@@ -318,36 +318,36 @@
             </select>
           </label>
           <label>
-            <span class="chirpui-field__label">Sort</span>
-            <input class="chirpui-field__input" type="number" name="sort_order" value="100" min="0" step="1">
+            <span class="eb-field__label">Sort</span>
+            <input class="eb-field__input" type="number" name="sort_order" value="100" min="0" step="1">
           </label>
         </div>
         <label>
-          <span class="chirpui-field__label">Help text</span>
-          <textarea class="chirpui-field__input" name="help_text" rows="3" placeholder="What should the applicant know before answering?"></textarea>
+          <span class="eb-field__label">Help text</span>
+          <textarea class="eb-field__input" name="help_text" rows="3" placeholder="What should the applicant know before answering?"></textarea>
         </label>
         <label>
-          <span class="chirpui-field__label">Placeholder</span>
-          <input class="chirpui-field__input" name="placeholder" placeholder="Optional prompt text">
+          <span class="eb-field__label">Placeholder</span>
+          <input class="eb-field__input" name="placeholder" placeholder="Optional prompt text">
         </label>
         <label>
-          <span class="chirpui-field__label">Options</span>
-          <textarea class="chirpui-field__input" name="options" rows="4" placeholder="One option per line"></textarea>
+          <span class="eb-field__label">Options</span>
+          <textarea class="eb-field__input" name="options" rows="4" placeholder="One option per line"></textarea>
           <span class="elbysodic-field-hint">One option per line. Used by select fields.</span>
         </label>
         <label class="elbysodic-checkbox">
           <input type="checkbox" name="is_required">
           <span>Required for application</span>
         </label>
-        <div class="chirpui-cluster elbysodic-cluster--end">
-          <button type="submit" class="chirpui-btn chirpui-btn--primary">Create field</button>
+        <div class="eb-cluster elbysodic-cluster--end">
+          <button type="submit" class="eb-btn eb-btn--primary">Create field</button>
         </div>
       </form>
       {% end %}
 
       {% for item in onboarding.template_fields %}
       {% call surface(variant="elevated") %}
-      <form method="post" hx-boost="false" class="chirpui-stack chirpui-stack--md elbysodic-intake-editor-card">
+      <form method="post" hx-boost="false" class="eb-stack eb-stack--md elbysodic-intake-editor-card">
         {{ csrf_field() }}
         <input type="hidden" name="intent" value="template_field">
         <input type="hidden" name="field_id" value="{{ item.field.id }}">
@@ -362,20 +362,20 @@
         </header>
         <div class="elbysodic-form-grid">
           <label>
-            <span class="chirpui-field__label">Label</span>
-            <input class="chirpui-field__input" name="label" value="{{ item.field.label }}" required>
+            <span class="eb-field__label">Label</span>
+            <input class="eb-field__input" name="label" value="{{ item.field.label }}" required>
           </label>
           <label>
-            <span class="chirpui-field__label">Type</span>
-            <select class="chirpui-field__input" name="field_type">
+            <span class="eb-field__label">Type</span>
+            <select class="eb-field__input" name="field_type">
               {% for value in ["text", "textarea", "select"] %}
               <option value="{{ value }}" {{ "selected" if value == item.field.field_type else "" }}>{{ value }}</option>
               {% end %}
             </select>
           </label>
           <label>
-            <span class="chirpui-field__label">Maps to</span>
-            <select class="chirpui-field__input" name="maps_to_claim_type_id">
+            <span class="eb-field__label">Maps to</span>
+            <select class="eb-field__input" name="maps_to_claim_type_id">
               <option value="">No claim table</option>
               {% for group in directory.groups %}
               <option value="{{ group.claim_type.id }}" {{ "selected" if item.mapped_claim_type and item.mapped_claim_type.id == group.claim_type.id else "" }}>
@@ -385,29 +385,29 @@
             </select>
           </label>
           <label>
-            <span class="chirpui-field__label">Sort</span>
-            <input class="chirpui-field__input" type="number" name="sort_order" value="{{ item.field.sort_order }}" min="0" step="1">
+            <span class="eb-field__label">Sort</span>
+            <input class="eb-field__input" type="number" name="sort_order" value="{{ item.field.sort_order }}" min="0" step="1">
           </label>
         </div>
         <label>
-          <span class="chirpui-field__label">Help text</span>
-          <textarea class="chirpui-field__input" name="help_text" rows="3">{{ item.field.help_text }}</textarea>
+          <span class="eb-field__label">Help text</span>
+          <textarea class="eb-field__input" name="help_text" rows="3">{{ item.field.help_text }}</textarea>
         </label>
         <label>
-          <span class="chirpui-field__label">Placeholder</span>
-          <input class="chirpui-field__input" name="placeholder" value="{{ item.field.placeholder }}">
+          <span class="eb-field__label">Placeholder</span>
+          <input class="eb-field__input" name="placeholder" value="{{ item.field.placeholder }}">
         </label>
         <label>
-          <span class="chirpui-field__label">Options</span>
-          <textarea class="chirpui-field__input" name="options" rows="4">{{ item.options_text }}</textarea>
+          <span class="eb-field__label">Options</span>
+          <textarea class="eb-field__input" name="options" rows="4">{{ item.options_text }}</textarea>
           <span class="elbysodic-field-hint">One option per line. Used by select fields.</span>
         </label>
         <label class="elbysodic-checkbox">
           <input type="checkbox" name="is_required" {{ "checked" if item.field.is_required else "" }}>
           <span>Required for application</span>
         </label>
-        <div class="chirpui-cluster elbysodic-cluster--end">
-          <button type="submit" class="chirpui-btn chirpui-btn--secondary">Save field</button>
+        <div class="eb-cluster elbysodic-cluster--end">
+          <button type="submit" class="eb-btn eb-btn--secondary">Save field</button>
         </div>
       </form>
       {% end %}

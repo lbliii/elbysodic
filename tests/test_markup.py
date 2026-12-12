@@ -16,7 +16,7 @@ def test_post_markup_renders_small_safe_dialect() -> None:
     assert "<strong>Rogue</strong>" in rendered
     assert "<blockquote><p>Keep moving.<br><em>Now.</em></p></blockquote>" in rendered
     assert 'href="/boards/plotting"' in rendered
-    assert '<a class="chirpui-link" href="javascript:alert(1)"' not in rendered
+    assert '<a class="eb-link" href="javascript:alert(1)"' not in rendered
     assert "[bad](javascript:alert(1))" in rendered
 
 

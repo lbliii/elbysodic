@@ -1,7 +1,7 @@
 /* Character post shells, prose rhythm, revisions, and rendered scene cast. */
 
 .elbysodic-post-shell {
-    --elbysodic-character-accent: var(--chirpui-accent);
+    --elbysodic-character-accent: var(--eb-accent);
     isolation: isolate;
     overflow: hidden;
     position: relative;
@@ -28,14 +28,14 @@
 }
 
 .elbysodic-post-border--hairline {
-    outline: 1px solid color-mix(in srgb, var(--elbysodic-character-accent) 18%, var(--chirpui-border-subtle));
+    outline: 1px solid color-mix(in srgb, var(--elbysodic-character-accent) 18%, var(--eb-border-subtle));
     outline-offset: -1px;
 }
 
 .elbysodic-post-border--double {
     box-shadow:
-        var(--chirpui-elevation-2),
-        inset 0 0 0 1px color-mix(in srgb, var(--elbysodic-character-accent) 28%, var(--chirpui-border)),
+        var(--eb-elevation-2),
+        inset 0 0 0 1px color-mix(in srgb, var(--elbysodic-character-accent) 28%, var(--eb-border)),
         inset 0 0 0 6px color-mix(in srgb, var(--elbysodic-character-accent) 7%, transparent);
 }
 
@@ -46,15 +46,15 @@
 }
 
 .elbysodic-post-border--bracket::before {
-    border-left: 2px solid color-mix(in srgb, var(--elbysodic-character-accent) 52%, var(--chirpui-border));
-    border-top: 2px solid color-mix(in srgb, var(--elbysodic-character-accent) 52%, var(--chirpui-border));
+    border-left: 2px solid color-mix(in srgb, var(--elbysodic-character-accent) 52%, var(--eb-border));
+    border-top: 2px solid color-mix(in srgb, var(--elbysodic-character-accent) 52%, var(--eb-border));
     inset-block-start: 0.5rem;
     inset-inline-start: 0.5rem;
 }
 
 .elbysodic-post-border--bracket::after {
-    border-bottom: 2px solid color-mix(in srgb, var(--elbysodic-character-accent) 52%, var(--chirpui-border));
-    border-right: 2px solid color-mix(in srgb, var(--elbysodic-character-accent) 52%, var(--chirpui-border));
+    border-bottom: 2px solid color-mix(in srgb, var(--elbysodic-character-accent) 52%, var(--eb-border));
+    border-right: 2px solid color-mix(in srgb, var(--elbysodic-character-accent) 52%, var(--eb-border));
     inset-block-end: 0.5rem;
     inset-inline-end: 0.5rem;
 }
@@ -63,13 +63,13 @@
     background:
         radial-gradient(circle at 18% 12%, color-mix(in srgb, var(--elbysodic-character-accent) 14%, transparent), transparent 36%),
         radial-gradient(circle at 92% 86%, color-mix(in srgb, var(--elbysodic-character-accent) 9%, transparent), transparent 31%),
-        var(--chirpui-surface-elevated);
+        var(--eb-surface-elevated);
 }
 
 .elbysodic-post-accent--block .elbysodic-post__meta {
     background: color-mix(in srgb, var(--elbysodic-character-accent) 12%, transparent);
-    border: 1px solid color-mix(in srgb, var(--elbysodic-character-accent) 22%, var(--chirpui-border-subtle));
-    border-radius: var(--chirpui-radius-sm);
+    border: 1px solid color-mix(in srgb, var(--elbysodic-character-accent) 22%, var(--eb-border-subtle));
+    border-radius: var(--eb-radius-sm);
     padding: 0.65rem 0.75rem;
 }
 
@@ -88,7 +88,7 @@
     justify-self: center;
 }
 
-.elbysodic-post-list--editorial-wrap > .chirpui-surface {
+.elbysodic-post-list--editorial-wrap > .eb-surface {
     background: transparent;
     border-color: transparent;
     box-shadow: none;
@@ -112,11 +112,11 @@
     transition: opacity 160ms ease;
 }
 
-.elbysodic-post-list--editorial-wrap > .chirpui-surface:hover,
-.elbysodic-post-list--editorial-wrap > .chirpui-surface:focus-within {
-    background: color-mix(in srgb, var(--chirpui-surface-elevated) 42%, transparent);
-    box-shadow: 0 1.25rem 3rem color-mix(in srgb, var(--chirpui-shadow) 14%, transparent);
-    outline: 1px solid color-mix(in srgb, var(--elbysodic-character-accent) 22%, var(--chirpui-border-subtle));
+.elbysodic-post-list--editorial-wrap > .eb-surface:hover,
+.elbysodic-post-list--editorial-wrap > .eb-surface:focus-within {
+    background: color-mix(in srgb, var(--eb-surface-elevated) 42%, transparent);
+    box-shadow: 0 1.25rem 3rem color-mix(in srgb, var(--eb-shadow) 14%, transparent);
+    outline: 1px solid color-mix(in srgb, var(--elbysodic-character-accent) 22%, var(--eb-border-subtle));
     outline-offset: 0;
 }
 
@@ -131,20 +131,20 @@
     opacity: 0.62;
 }
 
-.elbysodic-post-list > .chirpui-surface:nth-child(even) .elbysodic-post {
+.elbysodic-post-list > .eb-surface:nth-child(even) .elbysodic-post {
     grid-template-columns: minmax(0, 1fr) minmax(11rem, 15rem);
 }
 
-.elbysodic-post-list > .chirpui-surface:nth-child(even) .elbysodic-post__poster {
+.elbysodic-post-list > .eb-surface:nth-child(even) .elbysodic-post__poster {
     order: 2;
 }
 
-.elbysodic-post-list > .chirpui-surface:nth-child(even) .elbysodic-post__body {
+.elbysodic-post-list > .eb-surface:nth-child(even) .elbysodic-post__body {
     order: 1;
 }
 
 .elbysodic-post__poster {
-    --elbysodic-character-accent: var(--chirpui-accent);
+    --elbysodic-character-accent: var(--eb-accent);
     --elbysodic-post-profile-rail-block: 32rem;
     --elbysodic-post-profile-media-block: 18rem;
     align-self: start;
@@ -170,11 +170,11 @@
     aspect-ratio: 4 / 5;
     background:
         radial-gradient(circle at 72% 18%, color-mix(in srgb, var(--elbysodic-character-accent) 42%, transparent), transparent 31%),
-        linear-gradient(140deg, var(--chirpui-surface-alt), var(--chirpui-bg-subtle));
-    border: 1px solid var(--chirpui-border);
-    border-radius: var(--chirpui-radius);
-    box-shadow: var(--chirpui-shadow-md);
-    color: color-mix(in srgb, var(--chirpui-text) 88%, transparent);
+        linear-gradient(140deg, var(--eb-surface-alt), var(--eb-bg-subtle));
+    border: 1px solid var(--eb-border);
+    border-radius: var(--eb-radius);
+    box-shadow: var(--eb-shadow-md);
+    color: color-mix(in srgb, var(--eb-text) 88%, transparent);
     display: flex;
     inline-size: 100%;
     isolation: isolate;
@@ -207,7 +207,7 @@
 
 .elbysodic-post__poster-media em {
     color: var(--elbysodic-on-media-text);
-    font-size: var(--chirpui-font-sm);
+    font-size: var(--eb-font-sm);
     font-style: normal;
     font-weight: 800;
     line-height: 1.2;
@@ -244,8 +244,8 @@
 }
 
 .elbysodic-post-profile--poster .elbysodic-post__poster-card {
-    background: color-mix(in srgb, var(--chirpui-bg) 88%, transparent);
-    border-color: color-mix(in srgb, var(--elbysodic-character-accent) 42%, var(--chirpui-border));
+    background: color-mix(in srgb, var(--eb-bg) 88%, transparent);
+    border-color: color-mix(in srgb, var(--elbysodic-character-accent) 42%, var(--eb-border));
     box-shadow: 0 1rem 2.5rem rgba(0, 0, 0, 0.32);
     max-height: calc(var(--elbysodic-post-profile-rail-block) - 1.5rem);
     opacity: 0;
@@ -294,11 +294,11 @@
 }
 
 .elbysodic-post-profile--dock .elbysodic-post__poster-card {
-    background: color-mix(in srgb, var(--chirpui-bg-subtle) 84%, transparent);
-    border-color: color-mix(in srgb, var(--elbysodic-character-accent) 38%, var(--chirpui-border));
+    background: color-mix(in srgb, var(--eb-bg-subtle) 84%, transparent);
+    border-color: color-mix(in srgb, var(--elbysodic-character-accent) 38%, var(--eb-border));
     border-start-start-radius: 0;
     border-start-end-radius: 0;
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--chirpui-bg) 36%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--eb-bg) 36%, transparent);
     max-block-size: 13rem;
     overflow: auto;
 }
@@ -337,7 +337,7 @@
 }
 
 .elbysodic-post-profile--crest .elbysodic-post__poster-media span {
-    color: color-mix(in srgb, var(--elbysodic-character-accent) 36%, var(--chirpui-text));
+    color: color-mix(in srgb, var(--elbysodic-character-accent) 36%, var(--eb-text));
     font-size: 4.4rem;
     text-shadow: none;
 }
@@ -399,9 +399,9 @@
 }
 
 .elbysodic-post__poster-card {
-    background: color-mix(in srgb, var(--chirpui-bg-subtle) 72%, transparent);
-    border: 1px solid var(--chirpui-border-subtle);
-    border-radius: var(--chirpui-radius);
+    background: color-mix(in srgb, var(--eb-bg-subtle) 72%, transparent);
+    border: 1px solid var(--eb-border-subtle);
+    border-radius: var(--eb-radius);
     display: grid;
     gap: 0.65rem;
     padding: 0.85rem;
@@ -431,7 +431,7 @@
 }
 
 .elbysodic-post__poster-name h2 {
-    font-size: var(--chirpui-font-xl);
+    font-size: var(--eb-font-xl);
     line-height: 1.1;
 }
 
@@ -441,27 +441,27 @@
 }
 
 .elbysodic-post-title--condensed .elbysodic-post__poster-name h2 {
-    font-family: var(--chirpui-font-sans);
+    font-family: var(--eb-font-sans);
     font-stretch: condensed;
     font-weight: 900;
     text-transform: uppercase;
 }
 
 .elbysodic-post-title--mono .elbysodic-post__poster-name h2 {
-    font-family: var(--chirpui-font-mono);
-    font-size: var(--chirpui-font-lg);
+    font-family: var(--eb-font-mono);
+    font-size: var(--eb-font-lg);
     font-weight: 800;
 }
 
 .elbysodic-post__poster-name p,
 .elbysodic-post__poster-summary {
-    color: var(--chirpui-text-muted);
-    font-size: var(--chirpui-font-sm);
+    color: var(--eb-text-muted);
+    font-size: var(--eb-font-sm);
 }
 
 .elbysodic-post__poster-tagline {
-    color: color-mix(in srgb, var(--elbysodic-character-accent) 82%, var(--chirpui-text));
-    font-size: var(--chirpui-font-sm);
+    color: color-mix(in srgb, var(--elbysodic-character-accent) 82%, var(--eb-text));
+    font-size: var(--eb-font-sm);
     font-weight: 800;
     overflow-wrap: anywhere;
     margin: 0;
@@ -475,23 +475,23 @@
 }
 
 .elbysodic-post__poster-stats div {
-    background: color-mix(in srgb, var(--chirpui-accent) 5%, transparent);
-    border: 1px solid var(--chirpui-border-subtle);
-    border-radius: var(--chirpui-radius-sm);
+    background: color-mix(in srgb, var(--eb-accent) 5%, transparent);
+    border: 1px solid var(--eb-border-subtle);
+    border-radius: var(--eb-radius-sm);
     display: grid;
     gap: 0.15rem;
     padding: 0.5rem;
 }
 
 .elbysodic-post__poster-stats dt {
-    color: var(--chirpui-text-muted);
-    font-size: var(--chirpui-font-xs);
+    color: var(--eb-text-muted);
+    font-size: var(--eb-font-xs);
     font-weight: 800;
     text-transform: uppercase;
 }
 
 .elbysodic-post__poster-stats dd {
-    font-size: var(--chirpui-font-lg);
+    font-size: var(--eb-font-lg);
     font-weight: 800;
     margin: 0;
 }
@@ -507,11 +507,11 @@
 
 .elbysodic-post-profile-disclosure > summary {
     align-items: center;
-    border-top: 1px solid var(--chirpui-border-subtle);
-    color: var(--chirpui-text-muted);
+    border-top: 1px solid var(--eb-border-subtle);
+    color: var(--eb-text-muted);
     cursor: pointer;
     display: flex;
-    font-size: var(--chirpui-font-xs);
+    font-size: var(--eb-font-xs);
     font-weight: 850;
     justify-content: space-between;
     letter-spacing: 0;
@@ -530,7 +530,7 @@
 
 .elbysodic-post-profile-disclosure > summary::after {
     content: "+";
-    font-size: var(--chirpui-font-base);
+    font-size: var(--eb-font-base);
     line-height: 1;
 }
 
@@ -552,7 +552,7 @@
 }
 
 .elbysodic-prose-body {
-    color: color-mix(in srgb, var(--chirpui-text) 92%, var(--chirpui-text-muted));
+    color: color-mix(in srgb, var(--eb-text) 92%, var(--eb-text-muted));
     font-size: 1.0625rem;
     line-height: 1.72;
     max-width: 68ch;
@@ -560,7 +560,7 @@
 }
 
 .elbysodic-prose-body--compact {
-    font-size: var(--chirpui-font-base);
+    font-size: var(--eb-font-base);
 }
 
 .elbysodic-prose-body p,
@@ -576,20 +576,20 @@
 }
 
 .elbysodic-prose-body blockquote {
-    background: color-mix(in srgb, var(--chirpui-accent) 7%, transparent);
-    border-left: 3px solid var(--chirpui-accent);
-    color: var(--chirpui-text-muted);
+    background: color-mix(in srgb, var(--eb-accent) 7%, transparent);
+    border-left: 3px solid var(--eb-accent);
+    color: var(--eb-text-muted);
     line-height: 1.62;
     padding: 0.85rem 1rem;
 }
 
 .elbysodic-prose-body strong {
-    color: var(--chirpui-text);
+    color: var(--eb-text);
     font-weight: 700;
 }
 
 .elbysodic-prose-body em {
-    color: color-mix(in srgb, var(--chirpui-text) 82%, var(--chirpui-accent));
+    color: color-mix(in srgb, var(--eb-text) 82%, var(--eb-accent));
 }
 
 .elbysodic-prose-body--canon {
@@ -599,12 +599,12 @@
 }
 
 .elbysodic-prose-body--canon blockquote {
-    background: color-mix(in srgb, var(--chirpui-link) 6%, transparent);
-    border-left-color: color-mix(in srgb, var(--chirpui-link) 74%, var(--chirpui-border));
+    background: color-mix(in srgb, var(--eb-link) 6%, transparent);
+    border-left-color: color-mix(in srgb, var(--eb-link) 74%, var(--eb-border));
 }
 
 .elbysodic-prose-body--hook {
-    font-size: var(--chirpui-font-base);
+    font-size: var(--eb-font-base);
     line-height: 1.64;
     max-width: 66ch;
 }
@@ -656,29 +656,29 @@
 }
 
 .elbysodic-post-accent--line .elbysodic-prose-body {
-    border-left: 3px solid color-mix(in srgb, var(--elbysodic-character-accent) 62%, var(--chirpui-border));
+    border-left: 3px solid color-mix(in srgb, var(--elbysodic-character-accent) 62%, var(--eb-border));
     padding-left: 1rem;
 }
 
 .elbysodic-post-accent--block .elbysodic-prose-body blockquote,
 .elbysodic-post-accent--glow .elbysodic-prose-body blockquote,
 .elbysodic-post-accent--line .elbysodic-prose-body blockquote {
-    border-left-color: color-mix(in srgb, var(--elbysodic-character-accent) 68%, var(--chirpui-accent));
+    border-left-color: color-mix(in srgb, var(--elbysodic-character-accent) 68%, var(--eb-accent));
 }
 
 .elbysodic-post__meta {
     align-items: center;
-    border-bottom: 1px solid var(--chirpui-border-subtle);
-    color: var(--chirpui-text-muted);
+    border-bottom: 1px solid var(--eb-border-subtle);
+    color: var(--eb-text-muted);
     display: flex;
-    font-size: var(--chirpui-font-sm);
+    font-size: var(--eb-font-sm);
     gap: 0.75rem;
     justify-content: space-between;
     padding-bottom: 0.75rem;
 }
 
 .elbysodic-post-accent--line .elbysodic-post__meta {
-    border-bottom-color: color-mix(in srgb, var(--elbysodic-character-accent) 42%, var(--chirpui-border-subtle));
+    border-bottom-color: color-mix(in srgb, var(--elbysodic-character-accent) 42%, var(--eb-border-subtle));
 }
 
 .elbysodic-post__meta-line,
@@ -690,12 +690,12 @@
 }
 
 .elbysodic-post__author-name {
-    color: var(--chirpui-text);
+    color: var(--eb-text);
     font-weight: 800;
 }
 
 @media (min-width: 64rem) {
-    .elbysodic-post-list--editorial-wrap > .chirpui-surface {
+    .elbysodic-post-list--editorial-wrap > .eb-surface {
         overflow: clip;
     }
 
@@ -723,7 +723,7 @@
     }
 
     .elbysodic-post-list--editorial-wrap
-        > .chirpui-surface:nth-child(even)
+        > .eb-surface:nth-child(even)
         .elbysodic-post__poster {
         float: inline-end;
         margin-inline: 1.35rem 0;
@@ -731,7 +731,7 @@
     }
 
     .elbysodic-post-list--editorial-wrap
-        > .chirpui-surface:nth-child(even)
+        > .eb-surface:nth-child(even)
         .elbysodic-post__body {
         order: initial;
     }
@@ -743,8 +743,8 @@
 
     .elbysodic-post-list--editorial-wrap .elbysodic-post__meta {
         border-bottom: 0;
-        color: color-mix(in srgb, var(--chirpui-text-muted) 88%, transparent);
-        font-size: var(--chirpui-font-xs);
+        color: color-mix(in srgb, var(--eb-text-muted) 88%, transparent);
+        font-size: var(--eb-font-xs);
         gap: 0.55rem;
         margin-block-end: 0.7rem;
         padding-bottom: 0;
@@ -756,7 +756,7 @@
 
     .elbysodic-post-list--editorial-wrap
         .elbysodic-post__meta-line
-        :where(time, .chirpui-link) {
+        :where(time, .eb-link) {
         opacity: 0;
         pointer-events: none;
         transform: translateY(-0.08rem);
@@ -774,17 +774,17 @@
             transform 160ms ease;
     }
 
-    .elbysodic-post-list--editorial-wrap > .chirpui-surface:hover .elbysodic-post__meta-actions,
+    .elbysodic-post-list--editorial-wrap > .eb-surface:hover .elbysodic-post__meta-actions,
     .elbysodic-post-list--editorial-wrap
-        > .chirpui-surface:focus-within
+        > .eb-surface:focus-within
         .elbysodic-post__meta-line
-        :where(time, .chirpui-link),
+        :where(time, .eb-link),
     .elbysodic-post-list--editorial-wrap
-        > .chirpui-surface:hover
+        > .eb-surface:hover
         .elbysodic-post__meta-line
-        :where(time, .chirpui-link),
+        :where(time, .eb-link),
     .elbysodic-post-list--editorial-wrap
-        > .chirpui-surface:focus-within
+        > .eb-surface:focus-within
         .elbysodic-post__meta-actions {
         opacity: 1;
         pointer-events: auto;
@@ -792,7 +792,7 @@
     }
 
     .elbysodic-post-list--editorial-wrap .elbysodic-post__author-name {
-        font-size: var(--chirpui-font-sm);
+        font-size: var(--eb-font-sm);
     }
 
     .elbysodic-post-list--editorial-wrap .elbysodic-prose-body {
@@ -812,9 +812,9 @@
     }
 
     .elbysodic-post-list--editorial-wrap .elbysodic-prose-body p:first-child::first-letter {
-        color: color-mix(in srgb, var(--elbysodic-character-accent) 72%, var(--chirpui-text));
+        color: color-mix(in srgb, var(--elbysodic-character-accent) 72%, var(--eb-text));
         float: left;
-        font-family: var(--chirpui-font-sans);
+        font-family: var(--eb-font-sans);
         font-size: 3.45rem;
         font-weight: 900;
         line-height: 0.82;
@@ -900,20 +900,20 @@
 }
 
 .elbysodic-revision h3 {
-    color: var(--chirpui-text-muted);
-    font-size: var(--chirpui-font-sm);
+    color: var(--eb-text-muted);
+    font-size: var(--eb-font-sm);
     margin: 0 0 0.5rem;
     text-transform: uppercase;
 }
 
 .elbysodic-revision pre {
-    background: color-mix(in srgb, var(--chirpui-accent) 5%, var(--chirpui-bg-subtle));
-    border: 1px solid var(--chirpui-border-subtle);
-    border-radius: var(--chirpui-radius);
-    color: var(--chirpui-text);
-    font-family: var(--chirpui-font-mono);
-    font-size: var(--chirpui-font-sm);
-    line-height: var(--chirpui-line-height-relaxed);
+    background: color-mix(in srgb, var(--eb-accent) 5%, var(--eb-bg-subtle));
+    border: 1px solid var(--eb-border-subtle);
+    border-radius: var(--eb-radius);
+    color: var(--eb-text);
+    font-family: var(--eb-font-mono);
+    font-size: var(--eb-font-sm);
+    line-height: var(--eb-line-height-relaxed);
     margin: 0;
     overflow-x: auto;
     padding: 1rem;
@@ -931,66 +931,66 @@
     flex-wrap: nowrap;
 }
 
-.elbysodic-scene-cast--stacked .chirpui-avatar-stack {
+.elbysodic-scene-cast--stacked .eb-avatar-stack {
     padding-inline-start: 0.75rem;
 }
 
-.elbysodic-scene-cast--stacked .chirpui-avatar-stack__link {
+.elbysodic-scene-cast--stacked .eb-avatar-stack__link {
     margin-inline-start: -0.75rem;
 }
 
-.elbysodic-scene-cast--stacked .chirpui-avatar-stack__link:first-child {
+.elbysodic-scene-cast--stacked .eb-avatar-stack__link:first-child {
     margin-inline-start: 0;
 }
 
-.elbysodic-scene-cast--stacked .chirpui-avatar-stack .chirpui-avatar,
-.elbysodic-scene-cast--stacked .chirpui-avatar-stack__link,
-.elbysodic-scene-cast--stacked .chirpui-avatar-stack__more {
+.elbysodic-scene-cast--stacked .eb-avatar-stack .eb-avatar,
+.elbysodic-scene-cast--stacked .eb-avatar-stack__link,
+.elbysodic-scene-cast--stacked .eb-avatar-stack__more {
     transition:
         margin-inline-start 0.18s ease,
         transform 0.18s ease;
 }
 
-.elbysodic-scene-cast--stacked:hover .chirpui-avatar-stack .chirpui-avatar,
-.elbysodic-scene-cast--stacked:focus-within .chirpui-avatar-stack .chirpui-avatar,
-.elbysodic-scene-cast--stacked:hover .chirpui-avatar-stack__link,
-.elbysodic-scene-cast--stacked:focus-within .chirpui-avatar-stack__link,
-.elbysodic-scene-cast--stacked:hover .chirpui-avatar-stack__more,
-.elbysodic-scene-cast--stacked:focus-within .chirpui-avatar-stack__more {
+.elbysodic-scene-cast--stacked:hover .eb-avatar-stack .eb-avatar,
+.elbysodic-scene-cast--stacked:focus-within .eb-avatar-stack .eb-avatar,
+.elbysodic-scene-cast--stacked:hover .eb-avatar-stack__link,
+.elbysodic-scene-cast--stacked:focus-within .eb-avatar-stack__link,
+.elbysodic-scene-cast--stacked:hover .eb-avatar-stack__more,
+.elbysodic-scene-cast--stacked:focus-within .eb-avatar-stack__more {
     margin-inline-start: -0.35rem;
 }
 
-.elbysodic-scene-cast--stacked:hover .chirpui-avatar-stack__link:first-child,
-.elbysodic-scene-cast--stacked:focus-within .chirpui-avatar-stack__link:first-child {
+.elbysodic-scene-cast--stacked:hover .eb-avatar-stack__link:first-child,
+.elbysodic-scene-cast--stacked:focus-within .eb-avatar-stack__link:first-child {
     margin-inline-start: 0;
 }
 
-.elbysodic-scene-cast--stacked:hover .chirpui-avatar-stack__link:nth-child(2),
-.elbysodic-scene-cast--stacked:focus-within .chirpui-avatar-stack__link:nth-child(2) {
+.elbysodic-scene-cast--stacked:hover .eb-avatar-stack__link:nth-child(2),
+.elbysodic-scene-cast--stacked:focus-within .eb-avatar-stack__link:nth-child(2) {
     transform: translateY(-0.08rem);
 }
 
-.elbysodic-scene-cast--stacked:hover .chirpui-avatar-stack__link:nth-child(3),
-.elbysodic-scene-cast--stacked:focus-within .chirpui-avatar-stack__link:nth-child(3) {
+.elbysodic-scene-cast--stacked:hover .eb-avatar-stack__link:nth-child(3),
+.elbysodic-scene-cast--stacked:focus-within .eb-avatar-stack__link:nth-child(3) {
     transform: translateY(0.08rem);
 }
 
 .elbysodic-scene-cast__face {
     align-items: center;
     border-radius: 999px;
-    color: var(--chirpui-text);
+    color: var(--eb-text);
     display: inline-flex;
     justify-content: center;
     text-decoration: none;
 }
 
-.elbysodic-scene-cast__face .chirpui-avatar {
-    border: 1px solid var(--chirpui-border);
+.elbysodic-scene-cast__face .eb-avatar {
+    border: 1px solid var(--eb-border);
 }
 
-.elbysodic-scene-cast__face:hover .chirpui-avatar {
-    border-color: var(--chirpui-card-hover-border);
-    color: var(--chirpui-accent);
+.elbysodic-scene-cast__face:hover .eb-avatar {
+    border-color: var(--eb-card-hover-border);
+    color: var(--eb-accent);
 }
 
 @media (max-width: 64rem) {
@@ -999,16 +999,16 @@
     }
 
     .elbysodic-post-list--editorial-wrap
-        > .chirpui-surface:nth-child(even)
+        > .eb-surface:nth-child(even)
         .elbysodic-post {
         grid-template-columns: minmax(0, 1fr);
     }
 
     .elbysodic-post-list--editorial-wrap
-        > .chirpui-surface:nth-child(even)
+        > .eb-surface:nth-child(even)
         .elbysodic-post__poster,
     .elbysodic-post-list--editorial-wrap
-        > .chirpui-surface:nth-child(even)
+        > .eb-surface:nth-child(even)
         .elbysodic-post__body {
         order: initial;
     }
@@ -1091,11 +1091,11 @@
     }
 
     .elbysodic-post-list--editorial-wrap .elbysodic-post__poster-name h2 {
-        font-size: var(--chirpui-font-lg);
+        font-size: var(--eb-font-lg);
     }
 
     .elbysodic-post-list--editorial-wrap .elbysodic-post__poster-tagline {
-        font-size: var(--chirpui-font-xs);
+        font-size: var(--eb-font-xs);
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;

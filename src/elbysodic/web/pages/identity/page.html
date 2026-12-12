@@ -1,6 +1,6 @@
 {% imports %}
-  {% from "chirpui/layout.html" import container, stack, section_header %}
-  {% from "chirpui/surface.html" import surface %}
+  {% from "_components/ribbon.html" import container, stack, section_header %}
+  {% from "_components/ribbon.html" import surface %}
 {% end %}
 
 {% block page_root %}
@@ -14,14 +14,14 @@
   {% end %}
 
   {% call surface(variant="elevated") %}
-  <div class="chirpui-stack chirpui-stack--md">
+  <div class="eb-stack eb-stack--md">
     <h2>Account</h2>
     <p class="elbysodic-copy-helper">Signed in as <strong>{{ account_email }}</strong>.</p>
   </div>
   {% end %}
 
   {% call surface(variant="elevated") %}
-  <div class="chirpui-stack chirpui-stack--md" id="passkey-settings">
+  <div class="eb-stack eb-stack--md" id="passkey-settings">
     <h2>Passkeys</h2>
     <p class="elbysodic-copy-helper">
       Passkeys sign this account in with your device's screen lock or security key instead of the password.
@@ -29,10 +29,10 @@
     </p>
 
     {% if passkeys %}
-    <ul class="chirpui-stack chirpui-stack--sm elbysodic-passkey-list">
+    <ul class="eb-stack eb-stack--sm elbysodic-passkey-list">
       {% for passkey in passkeys %}
       <li class="elbysodic-passkey-list__item">
-        <div class="chirpui-cluster elbysodic-cluster--between">
+        <div class="eb-cluster elbysodic-cluster--between">
           <span>
             <strong>{{ passkey.label or "Passkey" }}</strong>
             <small class="elbysodic-copy-helper">
@@ -40,25 +40,25 @@
               {% if passkey.last_used_at %} · last used {{ passkey.last_used_at[:10] }}{% else %} · never used{% end %}
             </small>
           </span>
-          <span class="chirpui-cluster">
+          <span class="eb-cluster">
             <form action="/identity" method="post" hx-boost="false" class="elbysodic-passkey-list__rename">
               {{ csrf_field() }}
               <input type="hidden" name="intent" value="rename_passkey">
               <input type="hidden" name="passkey_id" value="{{ passkey.id }}">
               <label class="elbysodic-visually-hidden" for="passkey-label-{{ passkey.id }}">New name for {{ passkey.label or "this passkey" }}</label>
               <input id="passkey-label-{{ passkey.id }}"
-                     class="chirpui-field__input"
+                     class="eb-field__input"
                      name="label"
                      maxlength="80"
                      value="{{ passkey.label }}"
                      required>
-              <button class="chirpui-btn chirpui-btn--sm" type="submit">Rename</button>
+              <button class="eb-btn eb-btn--sm" type="submit">Rename</button>
             </form>
             <form action="/identity" method="post" hx-boost="false">
               {{ csrf_field() }}
               <input type="hidden" name="intent" value="remove_passkey">
               <input type="hidden" name="passkey_id" value="{{ passkey.id }}">
-              <button class="chirpui-btn chirpui-btn--sm" type="submit">Remove</button>
+              <button class="eb-btn eb-btn--sm" type="submit">Remove</button>
             </form>
           </span>
         </div>
@@ -69,17 +69,17 @@
     <p class="elbysodic-empty-state">No passkeys yet. Add one to sign in without the password.</p>
     {% end %}
 
-    <div class="chirpui-stack chirpui-stack--sm">
+    <div class="eb-stack eb-stack--sm">
       <label class="elbysodic-form-field">
         <span>Name the new passkey</span>
         <input id="passkey-label" name="passkey_label" maxlength="80" placeholder="e.g. Laptop, Phone, Security key">
       </label>
       <p id="passkey-register-error" class="elbysodic-form-error" hidden></p>
-      <div class="chirpui-cluster elbysodic-cluster--between">
+      <div class="eb-cluster elbysodic-cluster--between">
         <p class="elbysodic-copy-helper" id="passkey-register-unsupported">
           Passkeys need a browser with WebAuthn support.
         </p>
-        <button class="chirpui-btn chirpui-btn--primary" type="button" id="passkey-register" hidden>
+        <button class="eb-btn eb-btn--primary" type="button" id="passkey-register" hidden>
           Add a passkey
         </button>
       </div>

@@ -1,6 +1,6 @@
 {% imports %}
-  {% from "chirpui/layout.html" import container, stack %}
-  {% from "chirpui/stat.html" import stat %}
+  {% from "_components/ribbon.html" import container, stack %}
+  {% from "_components/ribbon.html" import stat %}
   {% from "_components/boards.html" import board_signal, community_board_row %}
   {% from "_components/director_controls.html" import director_action_menu %}
   {% from "_components/realm_gateway.html" import realm_gateway_home %}
@@ -36,12 +36,12 @@
         <strong>{{ world_status_label }}</strong> {{ world_status_copy }}
       </p>
       {% if not viewer %}
-      <div class="chirpui-cluster">
-        <a class="chirpui-btn chirpui-btn--primary" href="/world">Open guidebook</a>
+      <div class="eb-cluster">
+        <a class="eb-btn eb-btn--primary" href="/world">Open guidebook</a>
         {% if public_program.open_wanted_count %}
-        <a class="chirpui-btn chirpui-btn--secondary" href="/wanted">Browse wanted</a>
+        <a class="eb-btn eb-btn--secondary" href="/wanted">Browse wanted</a>
         {% end %}
-        <a class="chirpui-btn chirpui-btn--secondary" href="/request-access" hx-boost="false">Request access</a>
+        <a class="eb-btn eb-btn--secondary" href="/request-access" hx-boost="false">Request access</a>
       </div>
       {% end %}
       {% if viewer %}
@@ -104,7 +104,7 @@
 
   {% if attention %}
   {{ home_section_header("Needs reply", "Threads where someone else posted last.") }}
-  <div class="chirpui-stack chirpui-stack--sm elbysodic-activity-list">
+  <div class="eb-stack eb-stack--sm elbysodic-activity-list">
     {% for item in attention %}
     {{ activity_item(item.board, item.thread, item.latest_post, item.snippet, "needs reply", "warning") }}
     {% end %}

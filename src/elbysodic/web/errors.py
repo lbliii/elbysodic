@@ -223,7 +223,7 @@ def _page_error(status: int, scenario: ErrorScenario) -> str:
     detail_markup = f'<p class="elbysodic-copy-helper">{safe_detail}</p>' if safe_detail else ""
     actions_markup = "\n".join(
         (
-            f'<a class="chirpui-btn chirpui-btn--{escape(action.variant)}" '
+            f'<a class="eb-btn eb-btn--{escape(action.variant)}" '
             f'href="{escape(action.href, quote=True)}">{escape(action.label)}</a>'
         )
         for action in scenario.actions
@@ -236,14 +236,14 @@ def _page_error(status: int, scenario: ErrorScenario) -> str:
   <title>{status_label} · Elbysodic</title>
   <link rel="stylesheet" href="/elbysodic-static/elbysodic-theme.css?v=sidebar-cookie-1">
 </head>
-<body class="chirpui">
+<body>
   <main class="elbysodic-error-page" aria-labelledby="elbysodic-error-heading">
     <article class="elbysodic-recovery">
       <p class="elbysodic-section-kicker">{status_label}</p>
       <h1 id="elbysodic-error-heading">{safe_title}</h1>
       <p class="elbysodic-copy-section">{safe_summary}</p>
       {detail_markup}
-      <div class="chirpui-cluster elbysodic-error-page__actions">
+      <div class="eb-cluster elbysodic-error-page__actions">
         {actions_markup}
       </div>
     </article>
@@ -255,7 +255,7 @@ def _page_error(status: int, scenario: ErrorScenario) -> str:
 def _fragment_error(status: int, scenario: ErrorScenario) -> str:
     action = scenario.actions[0] if scenario.actions else None
     action_markup = (
-        f'<a class="chirpui-btn chirpui-btn--{escape(action.variant)}" '
+        f'<a class="eb-btn eb-btn--{escape(action.variant)}" '
         f'href="{escape(action.href, quote=True)}">{escape(action.label)}</a>'
         if action is not None
         else ""

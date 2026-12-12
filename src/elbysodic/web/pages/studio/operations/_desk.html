@@ -7,7 +7,7 @@
   <header class="elbysodic-operations-card__header">
     <div>
       <p class="elbysodic-section-kicker">{{ card.kicker }}</p>
-      <h2><a class="chirpui-link" href="{{ card.href }}">{{ card.title }}</a></h2>
+      <h2><a class="eb-link" href="{{ card.href }}">{{ card.title }}</a></h2>
     </div>
     <strong>{{ card.count }}</strong>
   </header>
@@ -19,7 +19,7 @@
     {% end %}
   </ul>
   {% end %}
-  <a class="chirpui-btn chirpui-btn--secondary" href="{{ card.href }}">{{ card.cta }}</a>
+  <a class="eb-btn eb-btn--secondary" href="{{ card.href }}">{{ card.cta }}</a>
 </article>
 {% end %}
 
@@ -51,8 +51,8 @@
     <ul class="elbysodic-operations-list">
       {% for row in operations.parity_rows %}
       <li>
-        <a class="chirpui-link" href="{{ row.first_action_href }}">{{ row.label }}</a>
-        <span>{{ row.count }} - list <a class="chirpui-link" href="{{ row.list_href }}">source</a></span>
+        <a class="eb-link" href="{{ row.first_action_href }}">{{ row.label }}</a>
+        <span>{{ row.count }} - list <a class="eb-link" href="{{ row.list_href }}">source</a></span>
         <small>{{ row.action_scope }} - {{ row.notification_scope }} - {{ row.diagnostic_scope }}</small>
       </li>
       {% end %}

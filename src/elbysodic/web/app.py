@@ -9,12 +9,12 @@ from typing import Any, cast
 
 from chirp.app import App
 from chirp.config import AppConfig
-from chirp.ext.chirp_ui import use_chirp_ui
 from chirp.health import HealthCheck
 from chirp.middleware.auth_rate_limit import AuthRateLimitConfig, AuthRateLimitMiddleware
 from chirp.middleware.security_headers import SecurityHeadersConfig
 from chirp.middleware.stack import secure_stack
 from chirp.middleware.static import StaticFiles
+from chirp.templating.fragment_target_registry import PageShellContract, PageShellTarget
 
 from elbysodic.services import AppServices, create_services
 from elbysodic.web.errors import register_error_handlers
@@ -35,7 +35,6 @@ from elbysodic.web.security import (
     request_auth_config,
     resolve_web_security_config,
 )
-from elbysodic.web.shell import sidebar_is_hidden
 from elbysodic.web.state import (
     close_request_services,
     configure_services,
@@ -48,6 +47,7 @@ from elbysodic.web.worker_draining import (
     reset_worker_draining,
     wrap_worker_draining,
 )
+from elbysodic.web.writer_views import ribbon_navigation
 
 PAGES_DIR = Path(__file__).parent / "pages"
 STATIC_DIR = Path(__file__).parent / "static"
@@ -73,6 +73,8 @@ def create_app(
         allowed_hosts=security.allowed_hosts,
         strict_transport_security=security.strict_transport_security,
         htmx=True,
+        alpine=True,
+        csp_nonce_enabled=True,
         # Keep the existing SSE attributes and event contract during the Plume migration.
         htmx_version="2.0.10",
         # Injects the nonced window.chirp.passkeys JS bridge (CSP-safe, no CDN)
@@ -119,7 +121,36 @@ def create_app(
         ),
         web_security_config=security,
     )
-    use_chirp_ui(app)
+    app.template_global()(ribbon_navigation)
+    app.register_oob_region(
+        "title_oob", target_id="eb-document-title", swap="true", wrap=False, optional=True
+    )
+    app.register_page_shell_contract(
+        PageShellContract(
+            name="ribbon",
+            description="Elbysodic reader and form navigation",
+            targets=tuple(
+                PageShellTarget(
+                    target_id=target,
+                    fragment_block=block,
+                    description=f"Ribbon {scope}",
+                    scope_name=scope,
+                    triggers_shell_update=scope != "content",
+                )
+                for target, block, scope in (
+                    ("main", "page_root", "shell"),
+                    ("page-root", "page_root_inner", "page"),
+                    ("page-content-inner", "page_content", "content"),
+                )
+            ),
+        )
+    )
+    app.register_layout_preset(
+        "ribbon", target="body", swap_scope_name="shell", outlet_target_id="main"
+    )
+    app.register_swap_scope("shell", "main")
+    app.register_swap_scope("page", "page-root")
+    app.register_swap_scope("content", "page-content-inner")
     app.provide(AppServices, get_services)
     app.register_oob_region(
         "program_theme_oob",
@@ -145,7 +176,6 @@ def create_app(
     app.template_global()(location_nav_tree_items)
     app.template_global()(login_entry_href)
     app.template_global()(dev_tools_enabled)
-    app.template_global()(sidebar_is_hidden)
     app.template_global()(active_route_path)
     app.template_global()(board_section_for_path)
     app.template_global()(primary_nav_items)

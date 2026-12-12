@@ -68,11 +68,17 @@ def _render_login(
     next_url: str | None = None,
     error: str | None = None,
 ) -> Page:
-    services = get_services()
+    viewer = None
+    if not get_web_security_config().production:
+        try:
+            viewer = get_services().viewer()
+        except PermissionError:
+            # A fresh development database has no demo identity.
+            viewer = None
     return Page.mounted(
         "login/page.html",
         current_path=request.url,
-        viewer=None if get_web_security_config().production else services.viewer(),
+        viewer=viewer,
         email=email,
         next_url=next_url or _safe_next(str(getattr(request, "query", {}).get("next", "/"))),
         error=error,

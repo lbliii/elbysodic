@@ -146,7 +146,7 @@ def test_access_and_search_surfaces_keep_labelled_controls() -> None:
             assert snippet in text, f"{template_path} is missing {snippet!r}"
 
 
-def test_filter_navigation_uses_chirp_ui_components() -> None:
+def test_filter_navigation_uses_ribbon_components() -> None:
     shared_ui = (PAGES / "_components/ui.html").read_text(encoding="utf-8")
     board = (PAGES / "boards/{board_slug}/page.html").read_text(encoding="utf-8")
     world_material = (PAGES / "world/{material_slug}/page.html").read_text(encoding="utf-8")
@@ -154,19 +154,19 @@ def test_filter_navigation_uses_chirp_ui_components() -> None:
 
     assert "def inline_nav(" not in shared_ui
     assert "def inline_nav_link(" not in shared_ui
-    assert 'from "chirpui/filter_chips.html" import filter_group' in board
+    assert 'from "_components/ribbon.html" import filter_group' in board
     assert "def thread_filter_chip(option)" in board
     assert 'hx-disinherit="hx-select hx-target hx-swap"' in board
-    assert 'from "chirpui/chip_group.html" import chip, chip_group' in world_material
-    assert 'from "chirpui/filter_chips.html" import filter_chip, filter_group' in writer_queue
+    assert 'from "_components/ribbon.html" import chip, chip_group' in world_material
+    assert 'from "_components/ribbon.html" import filter_chip, filter_group' in writer_queue
 
 
-def test_metadata_hints_use_the_chirp_ui_tooltip() -> None:
+def test_metadata_hints_use_the_ribbon_tooltip() -> None:
     shared_ui = (PAGES / "_components/ui.html").read_text(encoding="utf-8")
     boards = (PAGES / "_components/boards.html").read_text(encoding="utf-8")
 
     for text in (shared_ui, boards):
-        assert 'from "chirpui/tooltip.html" import tooltip' in text
+        assert 'from "_components/ribbon.html" import tooltip' in text
         assert "{% call tooltip(" in text
 
     assert "{% def meta_hint(" not in shared_ui

@@ -1,6 +1,6 @@
 {% imports %}
-  {% from "chirpui/layout.html" import container, stack, section_header %}
-  {% from "chirpui/surface.html" import surface %}
+  {% from "_components/ribbon.html" import container, stack, section_header %}
+  {% from "_components/ribbon.html" import surface %}
   {% from "_components/access.html" import product_identity %}
 {% end %}
 
@@ -27,25 +27,25 @@
     {% if error %}
     <p class="elbysodic-form-error" role="alert">{{ error }}</p>
     {% end %}
-    <label class="chirpui-field">
+    <label class="eb-field">
       <span>Writer username</span>
       <input name="username" value="{{ form.username }}" autocomplete="username" required>
     </label>
-    <label class="chirpui-field">
+    <label class="eb-field">
       <span>Display name</span>
       <input name="display_name" value="{{ form.display_name }}" autocomplete="name" required>
     </label>
-    <label class="chirpui-field">
+    <label class="eb-field">
       <span>Password</span>
       <input name="password" type="password" autocomplete="new-password" required>
     </label>
-    <label class="chirpui-field">
+    <label class="eb-field">
       <span>First face</span>
       <input name="first_face_name" value="{{ form.first_face_name }}" placeholder="Optional">
     </label>
     <div class="elbysodic-access-panel__actions">
-      <button class="chirpui-btn chirpui-btn--primary" type="submit">Enter realm</button>
-      <a class="chirpui-btn chirpui-btn--secondary" href="/network">Explore realms</a>
+      <button class="eb-btn eb-btn--primary" type="submit">Enter realm</button>
+      <a class="eb-btn eb-btn--secondary" href="/network">Explore realms</a>
     </div>
   </form>
   {% end %}

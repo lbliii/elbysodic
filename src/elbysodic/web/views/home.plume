@@ -11,50 +11,49 @@ monogram = "str"
 wanted = "int"
 faces = "int"
 accent = "str"
+traits = "list[str]"
+pitch = "str"
 
 [types.Shelf]
 title = "str"
 url = "str"
 realms = "list[Realm]"
 
-[featured]
-type = "Realm"
-input = true
-[pitch]
-type = "str"
-input = true
-[secondary]
-type = "str"
-input = true
-[destination]
-type = "str"
+[showcases]
+type = "list[Realm]"
 input = true
 [shelves]
 type = "list[Shelf]"
 input = true
 
 @layout
-<div class="elbysodic-network-home-stack" data-plume="home">
-  <section class="elbysodic-network-home-showcase" aria-labelledby="network-home-heading"
-           style="--elbysodic-network-accent: {{ featured.accent }}">
-    {% if featured.image %}
-    <figure class="elbysodic-network-home-showcase__media">
-      <img src="{{ featured.image }}" alt="{{ featured.alt }}" fetchpriority="high">
-    </figure>
-    {% else %}
-    <div class="elbysodic-network-home-showcase__media elbysodic-network-home-showcase__media--fallback" aria-hidden="true"></div>
-    {% end %}
-    <div class="elbysodic-network-home-showcase__shade" aria-hidden="true"></div>
-    <div class="elbysodic-network-home-showcase__copy">
-      <p class="elbysodic-section-kicker">Featured realm</p>
-      <h1 id="network-home-heading">{{ featured.name }}</h1>
-      {% if pitch %}<p>{{ pitch }}</p>{% end %}
-      <div class="elbysodic-network-home-showcase__actions">
-        <a class="elbysodic-enter" href="{{ featured.url }}">Enter realm <span aria-hidden="true">→</span></a>
-        {% if destination %}<a class="elbysodic-more" href="{{ destination }}">{{ secondary }}</a>{% end %}
-      </div>
+<div class="rb-billboard" data-plume="home" aria-label="Featured realms">
+{% for featured in showcases %}
+<section class="rb-feature" data-feature {% if not loop.first %}hidden{% end %}>
+  {% if featured.image %}<img class="rb-art" src="{{ featured.image }}" alt="{{ featured.alt }}" {% if loop.first %}fetchpriority="high"{% else %}loading="lazy"{% end %}>{% end %}
+  <div class="rb-intro">
+    <span class="rb-kicker">Featured realm</span>
+    <h1>{{ featured.name }}</h1>
+    <div class="rb-traits">{% for trait in featured.traits %}<span>{{ trait }}</span>{% end %}</div>
+    {% if featured.pitch %}<p>{{ featured.pitch }}</p>{% end %}
+    <div class="rb-actions">
+      <a href="{{ featured.url }}" class="rb-primary">Enter realm <span aria-hidden="true">→</span></a>
+      {% if featured.wanted %}<a class="rb-secondary" href="{{ featured.url }}/wanted">Open calls <small>{{ featured.wanted }}</small></a>{% end %}
+      <button type="button" class="rb-secondary" data-save="{{ featured.url }}" aria-label="Save {{ featured.name }} on this device" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18l-7-5-7 5Z"/></svg></button>
     </div>
-  </section>
+  </div>
+</section>
+{% end %}
+{% if showcases | length > 1 %}
+<nav class="rb-pager" aria-label="Choose featured realm">
+  <button aria-label="Previous realm" data-step="-1">‹</button>
+  {% for item in showcases %}<button aria-label="Show {{ item.name }}" data-slide="{{ loop.index0 }}" aria-pressed="{{ 'true' if loop.first else 'false' }}"></button>{% end %}
+  <button aria-label="Next realm" data-step="1">›</button>
+</nav>
+{% end %}
+</div>
+<div class="elbysodic-network-home-stack rb-shelves">
+  <section class="rb-saved" hidden><h2>Saved on this device</h2><div class="rb-actions"></div></section>
   {% for shelf in shelves %}
   {% set ranked = loop.first %}
   <section class="elbysodic-network-home-slice" aria-label="{{ shelf.title }}">
@@ -66,7 +65,7 @@ input = true
       {% for realm in shelf.realms %}
       <article class="elbysodic-network-home-tile elbysodic-network-home-tile--{{ 'portrait' if ranked else 'landscape' }}"
                style="--elbysodic-network-accent: {{ realm.accent }}">
-        <a href="{{ realm.url }}" aria-label="Preview {{ realm.name }}">
+        <a data-realm="{{ realm.name }}" href="{{ realm.url }}" aria-label="Preview {{ realm.name }}">
           {% if realm.image %}
           <img src="{{ realm.image }}" alt="{{ realm.alt }}" loading="lazy">
           {% else %}

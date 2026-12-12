@@ -1,7 +1,7 @@
 {% imports %}
-  {% from "chirpui/breadcrumbs.html" import breadcrumbs %}
-  {% from "chirpui/filter_chips.html" import filter_group %}
-  {% from "chirpui/layout.html" import container, stack, cluster, section_header %}
+  {% from "_components/ribbon.html" import breadcrumbs %}
+  {% from "_components/ribbon.html" import filter_group %}
+  {% from "_components/ribbon.html" import container, stack, cluster, section_header %}
   {% from "_components/boards.html" import board_media_classes, board_media_image, board_stat_row, subboard_card %}
   {% from "_components/director_controls.html" import director_action_menu %}
   {% from "_components/facets.html" import facet_pills %}
@@ -12,7 +12,7 @@
 {# Chirp-UI's filter_chip does not yet expose hx-disinherit or hx-sync. Keep
    this board-region request local so shell selection cannot leak into it. #}
 {% def thread_filter_chip(option) %}
-<a class="chirpui-badge {{ "chirpui-badge--primary" if option.is_active else "chirpui-badge--muted" }} chirpui-filter-chip{{ " chirpui-filter-chip--active" if option.is_active else "" }}"
+<a class="eb-badge {{ "eb-badge--primary" if option.is_active else "eb-badge--muted" }} eb-filter-chip{{ " eb-filter-chip--active" if option.is_active else "" }}"
    href="{{ option.href }}"
    {% if option.is_active %}aria-current="page"{% end %}
    hx-boost="false"
@@ -22,11 +22,11 @@
    hx-sync="closest nav:replace"
    hx-disinherit="hx-select hx-target hx-swap"
    hx-select="#board-thread-region"
-   hx-push-url="true"><span class="chirpui-badge__text">{{ option.label }}</span></a>
+   hx-push-url="true"><span class="eb-badge__text">{{ option.label }}</span></a>
 {% end %}
 
 {% def next_unread_link(item) %}
-<a class="chirpui-btn chirpui-btn--secondary elbysodic-place-action"
+<a class="eb-btn eb-btn--secondary elbysodic-place-action"
    href="/boards/{{ item.board.slug }}/threads/{{ item.thread.slug }}{{ "#" ~ item.jump_post.anchor if item.jump_post else "" }}">
   Next unread here
 </a>
@@ -53,12 +53,12 @@
       ], cls="elbysodic-place-path", overflow="collapse", max_items=4) }}
       {% end %}
     </div>
-    <div class="chirpui-cluster chirpui-cluster--sm">
+    <div class="eb-cluster eb-cluster--sm">
       {% if next_unread_thread %}
       {{ next_unread_link(next_unread_thread) }}
       {% end %}
     {% if can_start_thread %}
-    <a class="chirpui-btn chirpui-btn--primary elbysodic-place-action" href="/boards/{{ board.slug }}/threads/new">Start scene here</a>
+    <a class="eb-btn eb-btn--primary elbysodic-place-action" href="/boards/{{ board.slug }}/threads/new">Start scene here</a>
     {% end %}
     {% if can_manage_board %}
     {% call director_action_menu("Manage " ~ ("place" if is_location_board else "board"), "Directors only") %}
@@ -72,7 +72,7 @@
 
   <section class="elbysodic-board-stage {{ board_media_classes(board) }}">
     {{ board_media_image(board, "elbysodic-board-stage__media") }}
-    <div class="chirpui-stack chirpui-stack--md elbysodic-board-stage__copy">
+    <div class="eb-stack eb-stack--md elbysodic-board-stage__copy">
       {% if parent_board %}
       <p class="elbysodic-kicker">{{ parent_board.name }}</p>
       {% elif is_location_board %}
@@ -171,7 +171,7 @@
       <h2>Choose a door inside {{ board.name }}</h2>
       <p class="elbysodic-copy-section">Rooms, districts, and pressure points that make this location playable.</p>
       {% if can_manage_board %}
-      <a class="chirpui-btn chirpui-btn--secondary" href="/studio/boards/{{ board.slug }}">Edit location doors</a>
+      <a class="eb-btn eb-btn--secondary" href="/studio/boards/{{ board.slug }}">Edit location doors</a>
       {% end %}
     </header>
     <div class="elbysodic-subboard-grid">
@@ -224,7 +224,7 @@
     {% end %}
     </nav>
 
-    <div class="chirpui-stack chirpui-stack--md elbysodic-thread-list">
+    <div class="eb-stack eb-stack--md elbysodic-thread-list">
       {% if threads %}
       {% for item in threads %}
       {{ thread_card(board, item.thread, item.author, item.author_membership, item.participants, item.facets, item.latest_post, item.jump_post, item.jump_label, None, item.reply_count, item.is_unread, item.badges, "h2", False, False, item.episode) }}

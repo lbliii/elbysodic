@@ -1,7 +1,7 @@
 {% imports %}
-  {% from "chirpui/badge.html" import badge %}
-  {% from "chirpui/layout.html" import container, stack, cluster, section_header %}
-  {% from "chirpui/surface.html" import surface %}
+  {% from "_components/ribbon.html" import badge %}
+  {% from "_components/ribbon.html" import container, stack, cluster, section_header %}
+  {% from "_components/ribbon.html" import surface %}
   {% from "_components/facets.html" import facet_pills %}
   {% from "_components/ui.html" import empty_policy_block %}
   {% from "_components/vocabulary.html" import room_header %}
@@ -24,7 +24,7 @@
   <div class="elbysodic-director-lane__header">
     <div>
       <p class="elbysodic-kicker">{{ kicker }}</p>
-      <h2><a class="chirpui-link" href="{{ href }}">{{ title }}</a></h2>
+      <h2><a class="eb-link" href="{{ href }}">{{ title }}</a></h2>
     </div>
     <span class="elbysodic-director-lane__count">{{ count }}</span>
   </div>
@@ -99,9 +99,9 @@
 {% end %}
 
 {% def theme_select(name, label, current, options) %}
-<label class="chirpui-field chirpui-field--outlined elbysodic-form-field">
-  <span class="chirpui-field__label">{{ label }}</span>
-  <select class="chirpui-field__input" name="{{ name }}">
+<label class="eb-field eb-field--outlined elbysodic-form-field">
+  <span class="eb-field__label">{{ label }}</span>
+  <select class="eb-field__input" name="{{ name }}">
     {% for value, option_label in options.items() %}
     <option value="{{ value }}" {% if current == value %}selected{% end %}>{{ option_label }}</option>
     {% end %}
@@ -114,14 +114,14 @@
   <legend>{{ "Light palette" if mode_name == "light" else "Dark palette" }}</legend>
   <div class="elbysodic-theme-token-grid">
     {% for key, label in fields %}
-    <label class="chirpui-field chirpui-field--outlined chirpui-field--dense elbysodic-theme-token-field">
-      <span class="chirpui-field__label">{{ label }}</span>
+    <label class="eb-field eb-field--outlined eb-field--dense elbysodic-theme-token-field">
+      <span class="eb-field__label">{{ label }}</span>
       <span class="elbysodic-theme-token-field__input">
-        <input class="chirpui-field__input elbysodic-theme-token-field__swatch" type="color"
+        <input class="eb-field__input elbysodic-theme-token-field__swatch" type="color"
                value="{{ mode.value_for(key) }}"
                aria-label="{{ label }} {{ mode_name }} color preview"
                disabled>
-        <input class="chirpui-field__input" name="theme_{{ mode_name }}_{{ key }}"
+        <input class="eb-field__input" name="theme_{{ mode_name }}_{{ key }}"
                value="{{ mode.value_for(key) }}"
                pattern="#[0-9a-fA-F]{6}"
                aria-label="{{ label }} {{ mode_name }} hex">
@@ -164,20 +164,20 @@
   </div>
   <div class="elbysodic-spotlight-item__actions">
     <span class="elbysodic-spotlight-item__rank" data-elbysodic-gateway-curation-rank></span>
-    <a class="chirpui-link" href="{{ choice.href }}">Preview</a>
-    <button class="chirpui-btn chirpui-btn--secondary elbysodic-spotlight-item__add"
+    <a class="eb-link" href="{{ choice.href }}">Preview</a>
+    <button class="eb-btn eb-btn--secondary elbysodic-spotlight-item__add"
             type="button"
             data-elbysodic-spotlight-add>
       Add to spotlight
     </button>
-    <button class="chirpui-btn chirpui-btn--secondary elbysodic-spotlight-item__remove"
+    <button class="eb-btn eb-btn--secondary elbysodic-spotlight-item__remove"
             type="button"
             data-elbysodic-spotlight-remove>
       Remove
     </button>
     <span class="elbysodic-spotlight-item__move" aria-label="Reorder {{ choice.title }}">
-      <button class="chirpui-btn chirpui-btn--secondary" type="button" aria-label="Move {{ choice.title }} up" data-elbysodic-gateway-curation-up>Move up</button>
-      <button class="chirpui-btn chirpui-btn--secondary" type="button" aria-label="Move {{ choice.title }} down" data-elbysodic-gateway-curation-down>Move down</button>
+      <button class="eb-btn eb-btn--secondary" type="button" aria-label="Move {{ choice.title }} up" data-elbysodic-gateway-curation-up>Move up</button>
+      <button class="eb-btn eb-btn--secondary" type="button" aria-label="Move {{ choice.title }} down" data-elbysodic-gateway-curation-down>Move down</button>
     </span>
   </div>
 </article>
@@ -257,7 +257,7 @@
   <p class="elbysodic-empty-state" data-elbysodic-spotlight-preview-empty>
     Visitors will see the default realm overview until you add spotlight items.
   </p>
-  <a class="chirpui-btn chirpui-btn--secondary" href="/c/{{ viewer.community.slug }}">Preview realm home</a>
+  <a class="eb-btn eb-btn--secondary" href="/c/{{ viewer.community.slug }}">Preview realm home</a>
 </aside>
 {% end %}
 
@@ -283,9 +283,9 @@
       <span class="elbysodic-place-path__separator" aria-hidden="true">/</span>
       <span aria-current="page">{{ current_studio_room.title }}</span>
     </nav>
-    <div class="chirpui-cluster chirpui-cluster--sm">
-      <a class="chirpui-btn chirpui-btn--secondary" href="/studio">Today</a>
-      <a class="chirpui-btn chirpui-btn--secondary" href="/c/{{ viewer.community.slug }}">Preview realm</a>
+    <div class="eb-cluster eb-cluster--sm">
+      <a class="eb-btn eb-btn--secondary" href="/studio">Today</a>
+      <a class="eb-btn eb-btn--secondary" href="/c/{{ viewer.community.slug }}">Preview realm</a>
     </div>
   </div>
   {% end %}
@@ -325,7 +325,7 @@
   {% end %}
 
   {% if studio_room == "overview" %}
-  <section class="elbysodic-studio-attention chirpui-stack chirpui-stack--md" aria-label="Director attention">
+  <section class="elbysodic-studio-attention eb-stack eb-stack--md" aria-label="Director attention">
     <p class="elbysodic-kicker">Today</p>
     {% call section_header("Needs attention") %}
     Current staff queues and their next actions.
@@ -337,14 +337,14 @@
     {% end %}
     <p class="elbysodic-copy-section">
       Realm setup stays available in
-      <a class="chirpui-link" href="/studio/structure">Shape</a>
-      and <a class="chirpui-link" href="/studio/launch">Open</a>.
+      <a class="eb-link" href="/studio/structure">Shape</a>
+      and <a class="eb-link" href="/studio/launch">Open</a>.
     </p>
   </section>
   {% end %}
 
   {% if studio_room == "structure" %}
-  <section class="chirpui-stack chirpui-stack--md" aria-label="Shape">
+  <section class="eb-stack eb-stack--md" aria-label="Shape">
     {% call section_header("Shape") %}
     Appearance, guidebook, and intake stay here as deep links, not inner-shell rooms.
     {% end %}
@@ -355,10 +355,10 @@
     </div>
   </section>
   {% if studio.can_manage %}
-  <section id="gateway-curation" class="elbysodic-studio-room chirpui-stack chirpui-stack--md" aria-labelledby="gateway-curation-heading">
+  <section id="gateway-curation" class="elbysodic-studio-room eb-stack eb-stack--md" aria-labelledby="gateway-curation-heading">
   {{ room_header("Public home", "Home spotlight audit", "Review the first scene hubs, wanted hooks, and guidebook materials visitors see before they request access or make a first face.", "gateway-curation-heading") }}
   {% call surface(variant="elevated") %}
-  <form class="elbysodic-spotlight-composer chirpui-stack chirpui-stack--md"
+  <form class="elbysodic-spotlight-composer eb-stack eb-stack--md"
         method="post"
         data-elbysodic-spotlight-composer>
     {{ csrf_field() }}
@@ -401,8 +401,8 @@
     {{ spotlight_preview(studio) }}
     <div class="elbysodic-spotlight-savebar">
       <span data-elbysodic-spotlight-dirty>Saved spotlight order</span>
-      <button class="chirpui-btn chirpui-btn--primary" type="submit">Save home spotlight</button>
-      <a class="chirpui-btn chirpui-btn--secondary" href="/c/{{ viewer.community.slug }}">Preview realm</a>
+      <button class="eb-btn eb-btn--primary" type="submit">Save home spotlight</button>
+      <a class="eb-btn eb-btn--secondary" href="/c/{{ viewer.community.slug }}">Preview realm</a>
     </div>
   </form>
   {% end %}
@@ -413,10 +413,10 @@
 
   {% if studio_room == "appearance" %}
   {% if not studio.can_manage %}
-  <section id="{{ identity_appearance_id }}" class="elbysodic-studio-room chirpui-stack chirpui-stack--md" aria-labelledby="identity-appearance-heading">
+  <section id="{{ identity_appearance_id }}" class="elbysodic-studio-room eb-stack eb-stack--md" aria-labelledby="identity-appearance-heading">
   {{ room_header("Identity and appearance", "The board's visual language", "Preview the accent source and post style vocabulary directors use to guide the board.", "identity-appearance-heading") }}
   {% call surface(variant="elevated") %}
-  <article class="chirpui-stack chirpui-stack--sm">
+  <article class="eb-stack eb-stack--sm">
     <p class="elbysodic-kicker">Community Direction</p>
     <h2>Inherited accents</h2>
     <p class="elbysodic-copy-status">
@@ -426,11 +426,11 @@
   {% end %}
   </section>
   {% else %}
-  <section id="{{ identity_appearance_id }}" class="elbysodic-studio-room chirpui-stack chirpui-stack--md" aria-labelledby="identity-appearance-heading">
+  <section id="{{ identity_appearance_id }}" class="elbysodic-studio-room eb-stack eb-stack--md" aria-labelledby="identity-appearance-heading">
   {{ room_header("Identity and appearance", "The board's visual language", "Set the defaults that make character identity and post styling feel guided, not accidental.", "identity-appearance-heading") }}
-  <section id="appearance-theme" class="chirpui-stack chirpui-stack--md" aria-label="Theme tokens">
+  <section id="appearance-theme" class="eb-stack eb-stack--md" aria-label="Theme tokens">
   {% call surface(variant="elevated") %}
-  <form class="chirpui-stack chirpui-stack--md" method="post">
+  <form class="eb-stack eb-stack--md" method="post">
         {{ csrf_field() }}
     <input type="hidden" name="intent" value="default_theme">
     <div>
@@ -444,13 +444,13 @@
     <p class="elbysodic-form-error">{{ error }}</p>
     {% end %}
     <div class="elbysodic-theme-editor-grid">
-      <label class="chirpui-field chirpui-field--outlined elbysodic-form-field">
-        <span class="chirpui-field__label">Theme slug</span>
-        <input class="chirpui-field__input" name="theme_slug" value="{{ studio.theme_editor.slug }}" required>
+      <label class="eb-field eb-field--outlined elbysodic-form-field">
+        <span class="eb-field__label">Theme slug</span>
+        <input class="eb-field__input" name="theme_slug" value="{{ studio.theme_editor.slug }}" required>
       </label>
-      <label class="chirpui-field chirpui-field--outlined elbysodic-form-field">
-        <span class="chirpui-field__label">Theme name</span>
-        <input class="chirpui-field__input" name="theme_name" value="{{ studio.theme_editor.name }}" required>
+      <label class="eb-field eb-field--outlined elbysodic-form-field">
+        <span class="eb-field__label">Theme name</span>
+        <input class="eb-field__input" name="theme_name" value="{{ studio.theme_editor.name }}" required>
       </label>
       {{ theme_select("theme_typography_display", "Display font", studio.theme_editor.typography_display, theme_font_labels) }}
       {{ theme_select("theme_typography_body", "Body font", studio.theme_editor.typography_body, theme_font_labels) }}
@@ -498,15 +498,15 @@
       <p class="elbysodic-empty-state">Theme contrast is healthy for the checked surfaces.</p>
       {% end %}
     </section>
-    <div class="chirpui-cluster elbysodic-cluster--end">
-      <button class="chirpui-btn chirpui-btn--primary" type="submit">Save theme tokens</button>
+    <div class="eb-cluster elbysodic-cluster--end">
+      <button class="eb-btn eb-btn--primary" type="submit">Save theme tokens</button>
     </div>
   </form>
   {% end %}
   </section>
-  <section id="appearance-media" class="chirpui-stack chirpui-stack--md" aria-label="Community media slots">
+  <section id="appearance-media" class="eb-stack eb-stack--md" aria-label="Community media slots">
   {% call surface(variant="elevated") %}
-  <form class="chirpui-stack chirpui-stack--md" method="post">
+  <form class="eb-stack eb-stack--md" method="post">
         {{ csrf_field() }}
     <input type="hidden" name="intent" value="community_media">
     <div>
@@ -517,34 +517,34 @@
       </p>
     </div>
     <div class="elbysodic-theme-editor-grid">
-      <label class="chirpui-field chirpui-field--outlined elbysodic-form-field">
-        <span class="chirpui-field__label">Community mark URL</span>
-        <input class="chirpui-field__input" name="community_mark_url" value="{{ viewer.community.community_mark_url or '' }}">
+      <label class="eb-field eb-field--outlined elbysodic-form-field">
+        <span class="eb-field__label">Community mark URL</span>
+        <input class="eb-field__input" name="community_mark_url" value="{{ viewer.community.community_mark_url or '' }}">
       </label>
-      <label class="chirpui-field chirpui-field--outlined elbysodic-form-field">
-        <span class="chirpui-field__label">Community mark alt text</span>
-        <input class="chirpui-field__input" name="community_mark_alt" value="{{ viewer.community.community_mark_alt }}">
+      <label class="eb-field eb-field--outlined elbysodic-form-field">
+        <span class="eb-field__label">Community mark alt text</span>
+        <input class="eb-field__input" name="community_mark_alt" value="{{ viewer.community.community_mark_alt }}">
       </label>
-      <label class="chirpui-field chirpui-field--outlined elbysodic-form-field">
-        <span class="chirpui-field__label">World hero image URL</span>
-        <input class="chirpui-field__input" name="world_hero_image_url" value="{{ viewer.community.world_hero_image_url or '' }}">
+      <label class="eb-field eb-field--outlined elbysodic-form-field">
+        <span class="eb-field__label">World hero image URL</span>
+        <input class="eb-field__input" name="world_hero_image_url" value="{{ viewer.community.world_hero_image_url or '' }}">
       </label>
-      <label class="chirpui-field chirpui-field--outlined elbysodic-form-field">
-        <span class="chirpui-field__label">World hero alt text</span>
-        <input class="chirpui-field__input" name="world_hero_image_alt" value="{{ viewer.community.world_hero_image_alt }}">
+      <label class="eb-field eb-field--outlined elbysodic-form-field">
+        <span class="eb-field__label">World hero alt text</span>
+        <input class="eb-field__input" name="world_hero_image_alt" value="{{ viewer.community.world_hero_image_alt }}">
       </label>
-      <label class="chirpui-field chirpui-field--outlined elbysodic-form-field">
-        <span class="chirpui-field__label">Hero treatment</span>
-        <select class="chirpui-field__input" name="world_hero_treatment">
+      <label class="eb-field eb-field--outlined elbysodic-form-field">
+        <span class="eb-field__label">Hero treatment</span>
+        <select class="eb-field__input" name="world_hero_treatment">
           <option value="split" {% if viewer.community.world_hero_treatment == "split" %}selected{% end %}>Split media</option>
           <option value="background" {% if viewer.community.world_hero_treatment == "background" %}selected{% end %}>Full background</option>
           <option value="poster" {% if viewer.community.world_hero_treatment == "poster" %}selected{% end %}>Poster masthead</option>
           <option value="text" {% if viewer.community.world_hero_treatment == "text" %}selected{% end %}>Text first</option>
         </select>
       </label>
-      <label class="chirpui-field chirpui-field--outlined elbysodic-form-field">
-        <span class="chirpui-field__label">Image focal point</span>
-        <select class="chirpui-field__input" name="world_hero_focal_point">
+      <label class="eb-field eb-field--outlined elbysodic-form-field">
+        <span class="eb-field__label">Image focal point</span>
+        <select class="eb-field__input" name="world_hero_focal_point">
           <option value="center" {% if viewer.community.world_hero_focal_point == "center" %}selected{% end %}>Center</option>
           <option value="top" {% if viewer.community.world_hero_focal_point == "top" %}selected{% end %}>Top</option>
           <option value="bottom" {% if viewer.community.world_hero_focal_point == "bottom" %}selected{% end %}>Bottom</option>
@@ -552,35 +552,35 @@
           <option value="right" {% if viewer.community.world_hero_focal_point == "right" %}selected{% end %}>Right</option>
         </select>
       </label>
-      <label class="chirpui-field chirpui-field--outlined elbysodic-form-field">
-        <span class="chirpui-field__label">Overlay strength</span>
-        <select class="chirpui-field__input" name="world_hero_overlay">
+      <label class="eb-field eb-field--outlined elbysodic-form-field">
+        <span class="eb-field__label">Overlay strength</span>
+        <select class="eb-field__input" name="world_hero_overlay">
           <option value="none" {% if viewer.community.world_hero_overlay == "none" %}selected{% end %}>None</option>
           <option value="light" {% if viewer.community.world_hero_overlay == "light" %}selected{% end %}>Light</option>
           <option value="medium" {% if viewer.community.world_hero_overlay == "medium" %}selected{% end %}>Medium</option>
           <option value="heavy" {% if viewer.community.world_hero_overlay == "heavy" %}selected{% end %}>Heavy</option>
         </select>
       </label>
-      <label class="chirpui-field chirpui-field--outlined elbysodic-form-field">
-        <span class="chirpui-field__label">Hero height</span>
-        <select class="chirpui-field__input" name="world_hero_height">
+      <label class="eb-field eb-field--outlined elbysodic-form-field">
+        <span class="eb-field__label">Hero height</span>
+        <select class="eb-field__input" name="world_hero_height">
           <option value="compact" {% if viewer.community.world_hero_height == "compact" %}selected{% end %}>Compact</option>
           <option value="standard" {% if viewer.community.world_hero_height == "standard" %}selected{% end %}>Standard</option>
           <option value="immersive" {% if viewer.community.world_hero_height == "immersive" %}selected{% end %}>Immersive</option>
         </select>
       </label>
     </div>
-    <div class="chirpui-cluster elbysodic-cluster--end">
-      <button class="chirpui-btn chirpui-btn--primary" type="submit">Save community media</button>
+    <div class="eb-cluster elbysodic-cluster--end">
+      <button class="eb-btn eb-btn--primary" type="submit">Save community media</button>
     </div>
   </form>
   {% end %}
   </section>
   {% call surface(variant="elevated") %}
-  <form class="chirpui-stack chirpui-stack--sm" method="post">
+  <form class="eb-stack eb-stack--sm" method="post">
         {{ csrf_field() }}
     <input type="hidden" name="intent" value="identity_accent">
-    <div class="chirpui-cluster elbysodic-cluster--between">
+    <div class="eb-cluster elbysodic-cluster--between">
       <div>
         <p class="elbysodic-kicker">Community Direction</p>
         <h2>Inherited accents</h2>
@@ -594,9 +594,9 @@
     {% if error %}
     <p class="elbysodic-form-error">{{ error }}</p>
     {% end %}
-    <label class="chirpui-field chirpui-field--outlined elbysodic-form-field">
-      <span class="chirpui-field__label">Accent source</span>
-      <select class="chirpui-field__input" name="identity_accent_facet_group_id">
+    <label class="eb-field eb-field--outlined elbysodic-form-field">
+      <span class="eb-field__label">Accent source</span>
+      <select class="eb-field__input" name="identity_accent_facet_group_id">
         <option value="">Theme default</option>
         {% for group in studio.facet_groups %}
         <option value="{{ group.id }}" {% if studio.identity_accent_group and studio.identity_accent_group.id == group.id %}selected{% end %}>
@@ -605,7 +605,7 @@
         {% end %}
       </select>
     </label>
-    <button class="chirpui-btn chirpui-btn--primary" type="submit">Save direction</button>
+    <button class="eb-btn eb-btn--primary" type="submit">Save direction</button>
   </form>
   {% end %}
   </section>
@@ -614,11 +614,11 @@
   {% end %}
 
   {% if studio_room == "structure" and studio.can_manage %}
-  <section id="{{ world_structure_id }}" class="elbysodic-studio-room chirpui-stack chirpui-stack--md" aria-labelledby="world-structure-heading">
+  <section id="{{ world_structure_id }}" class="elbysodic-studio-room eb-stack eb-stack--md" aria-labelledby="world-structure-heading">
   {{ room_header("Board map", "Boards, places, and community rooms", "Audit the board map after directors edit individual boards from their own pages.", "world-structure-heading") }}
   {% call surface(variant="elevated") %}
-  <section id="{{ board_taxonomy_id }}" class="chirpui-stack chirpui-stack--md" aria-labelledby="board-taxonomy-heading">
-    <div class="chirpui-cluster elbysodic-cluster--between">
+  <section id="{{ board_taxonomy_id }}" class="eb-stack eb-stack--md" aria-labelledby="board-taxonomy-heading">
+    <div class="eb-cluster elbysodic-cluster--between">
       <div>
         <p class="elbysodic-kicker">Board placement</p>
         <h2 id="{{ board_taxonomy_heading_id }}">Board map audit and bulk repair</h2>
@@ -640,7 +640,7 @@
         <input type="hidden" name="board_id" value="{{ item.board.id }}">
         <div class="elbysodic-board-taxonomy-row__identity">
           <p class="elbysodic-kicker">{{ item.kind_label }}</p>
-          <h3><a class="chirpui-link" href="/studio/boards/{{ item.board.slug }}">{{ item.board.name }}</a></h3>
+          <h3><a class="eb-link" href="/studio/boards/{{ item.board.slug }}">{{ item.board.name }}</a></h3>
           <p class="elbysodic-board-taxonomy-row__decision">
             {{ item.sidebar_section_label }} sidebar · {{ "visible" if item.board.show_in_navigation else "hidden from navigation" }}
             {% if item.parent %}
@@ -662,17 +662,17 @@
             <small>{{ item.sidebar_section_label }} · nav {{ item.board.navigation_order }}</small>
           </summary>
           <div class="elbysodic-board-taxonomy-row__controls">
-            <label class="chirpui-field chirpui-field--outlined elbysodic-form-field">
-              <span class="chirpui-field__label">Kind</span>
-              <select class="chirpui-field__input" name="board_kind">
+            <label class="eb-field eb-field--outlined elbysodic-form-field">
+              <span class="eb-field__label">Kind</span>
+              <select class="eb-field__input" name="board_kind">
                 {% for value, label in board_kind_labels.items() %}
                 <option value="{{ value }}" {% if item.board.board_kind == value %}selected{% end %}>{{ label }}</option>
                 {% end %}
               </select>
             </label>
-            <label class="chirpui-field chirpui-field--outlined elbysodic-form-field">
-              <span class="chirpui-field__label">Parent</span>
-              <select class="chirpui-field__input" name="parent_board_id">
+            <label class="eb-field eb-field--outlined elbysodic-form-field">
+              <span class="eb-field__label">Parent</span>
+              <select class="eb-field__input" name="parent_board_id">
                 <option value="">None</option>
                 {% for location in studio.location_boards %}
                 {% if location.board.id != item.board.id %}
@@ -683,17 +683,17 @@
                 {% end %}
               </select>
             </label>
-            <label class="chirpui-field chirpui-field--outlined elbysodic-form-field">
-              <span class="chirpui-field__label">Sidebar</span>
-              <select class="chirpui-field__input" name="sidebar_section">
+            <label class="eb-field eb-field--outlined elbysodic-form-field">
+              <span class="eb-field__label">Sidebar</span>
+              <select class="eb-field__input" name="sidebar_section">
                 {% for value, label in sidebar_section_labels.items() %}
                 <option value="{{ value }}" {% if item.board.sidebar_section == value %}selected{% end %}>{{ label }}</option>
                 {% end %}
               </select>
             </label>
-            <label class="chirpui-field chirpui-field--outlined elbysodic-form-field">
-              <span class="chirpui-field__label">Navigation order</span>
-              <input class="chirpui-field__input" type="number"
+            <label class="eb-field eb-field--outlined elbysodic-form-field">
+              <span class="eb-field__label">Navigation order</span>
+              <input class="eb-field__input" type="number"
                      name="navigation_order"
                      value="{{ item.board.navigation_order }}"
                      min="0"
@@ -705,7 +705,7 @@
                      {% if item.board.show_in_navigation %}checked{% end %}>
               <span>Show in navigation</span>
             </label>
-            <button class="chirpui-btn chirpui-btn--secondary" type="submit">Save</button>
+            <button class="eb-btn eb-btn--secondary" type="submit">Save</button>
           </div>
         </details>
       </form>
@@ -715,10 +715,10 @@
   {% end %}
   </section>
 
-  <section id="{{ navigation_id }}" class="elbysodic-studio-room chirpui-stack chirpui-stack--md" aria-labelledby="navigation-heading">
+  <section id="{{ navigation_id }}" class="elbysodic-studio-room eb-stack eb-stack--md" aria-labelledby="navigation-heading">
   {{ room_header("Navigation", "Sidebar language and health", "Audit how writers move through the board while keeping route meaning stable.", "navigation-heading") }}
   {% call surface(variant="elevated") %}
-  <section id="{{ navigation_composer_id }}" class="chirpui-stack chirpui-stack--md" aria-labelledby="navigation-composer-heading">
+  <section id="{{ navigation_composer_id }}" class="eb-stack eb-stack--md" aria-labelledby="navigation-composer-heading">
     <div>
       <p class="elbysodic-kicker">Community Direction</p>
       <h2 id="{{ navigation_composer_heading_id }}">Sidebar audit</h2>
@@ -738,23 +738,23 @@
           <h3>{{ section.label }}</h3>
           <p class="elbysodic-copy-summary">{{ section.description }}</p>
         </div>
-        <label class="chirpui-field chirpui-field--outlined elbysodic-form-field">
-          <span class="chirpui-field__label">Label</span>
-          <input class="chirpui-field__input" name="label" value="{{ section.label }}" required>
+        <label class="eb-field eb-field--outlined elbysodic-form-field">
+          <span class="eb-field__label">Label</span>
+          <input class="eb-field__input" name="label" value="{{ section.label }}" required>
         </label>
-        <label class="chirpui-field chirpui-field--outlined elbysodic-form-field">
-          <span class="chirpui-field__label">Description</span>
-          <input class="chirpui-field__input" name="description" value="{{ section.description }}">
+        <label class="eb-field eb-field--outlined elbysodic-form-field">
+          <span class="eb-field__label">Description</span>
+          <input class="eb-field__input" name="description" value="{{ section.description }}">
         </label>
-        <label class="chirpui-field chirpui-field--outlined elbysodic-form-field">
-          <span class="chirpui-field__label">Order</span>
-          <input class="chirpui-field__input" type="number" name="sort_order" value="{{ section.sort_order }}" min="0" step="1">
+        <label class="eb-field eb-field--outlined elbysodic-form-field">
+          <span class="eb-field__label">Order</span>
+          <input class="eb-field__input" type="number" name="sort_order" value="{{ section.sort_order }}" min="0" step="1">
         </label>
         <label class="elbysodic-checkbox">
           <input type="checkbox" name="show_label" {% if section.show_label %}checked{% end %}>
           <span>Show section label</span>
         </label>
-        <button class="chirpui-btn chirpui-btn--secondary" type="submit">Save</button>
+        <button class="eb-btn eb-btn--secondary" type="submit">Save</button>
       </form>
       {% end %}
     </div>
@@ -806,9 +806,9 @@
   {% end %}
 
   {% if studio_room == "appearance" and studio.can_manage %}
-  <section id="identity-appearance-style" class="elbysodic-studio-room chirpui-stack chirpui-stack--md" aria-label="Post style vocabulary">
+  <section id="identity-appearance-style" class="elbysodic-studio-room eb-stack eb-stack--md" aria-label="Post style vocabulary">
   {% call surface(variant="elevated") %}
-  <form class="chirpui-stack chirpui-stack--md" method="post">
+  <form class="eb-stack eb-stack--md" method="post">
         {{ csrf_field() }}
     <input type="hidden" name="intent" value="post_style_policy">
     <div>
@@ -880,8 +880,8 @@
         {% end %}
       </fieldset>
     </div>
-    <div class="chirpui-cluster elbysodic-cluster--end">
-      <button class="chirpui-btn chirpui-btn--primary" type="submit">Save style vocabulary</button>
+    <div class="eb-cluster elbysodic-cluster--end">
+      <button class="eb-btn eb-btn--primary" type="submit">Save style vocabulary</button>
     </div>
   </form>
   {% end %}
@@ -889,11 +889,11 @@
   {% end %}
 
   {% if studio_room == "structure" and not studio.can_manage %}
-  <section id="{{ world_structure_id }}" class="elbysodic-studio-room chirpui-stack chirpui-stack--md" aria-labelledby="world-structure-heading">
+  <section id="{{ world_structure_id }}" class="elbysodic-studio-room eb-stack eb-stack--md" aria-labelledby="world-structure-heading">
   {{ room_header("Board map", "Boards, places, and community rooms", "Preview how object-local board edits classify board kinds, parent and sub-forum relationships, sidebar placement, and navigation order.", "world-structure-heading") }}
   {% call surface(variant="elevated") %}
-  <section id="{{ board_taxonomy_id }}" class="chirpui-stack chirpui-stack--md" aria-labelledby="board-taxonomy-heading">
-    <div class="chirpui-cluster elbysodic-cluster--between">
+  <section id="{{ board_taxonomy_id }}" class="eb-stack eb-stack--md" aria-labelledby="board-taxonomy-heading">
+    <div class="eb-cluster elbysodic-cluster--between">
       <div>
         <p class="elbysodic-kicker">Board placement</p>
         <h2 id="{{ board_taxonomy_heading_id }}">Board map audit</h2>
@@ -912,7 +912,7 @@
       <article class="elbysodic-board-taxonomy-row">
         <div class="elbysodic-board-taxonomy-row__identity">
           <p class="elbysodic-kicker">{{ item.kind_label }}</p>
-          <h3><a class="chirpui-link" href="/studio/boards/{{ item.board.slug }}">{{ item.board.name }}</a></h3>
+          <h3><a class="eb-link" href="/studio/boards/{{ item.board.slug }}">{{ item.board.name }}</a></h3>
           <p class="elbysodic-board-taxonomy-row__decision">
             {{ item.sidebar_section_label }} sidebar · {{ "visible" if item.board.show_in_navigation else "hidden from navigation" }}
             {% if item.parent %}
@@ -934,10 +934,10 @@
   </section>
   {% end %}
   </section>
-  <section id="{{ navigation_id }}" class="elbysodic-studio-room chirpui-stack chirpui-stack--md" aria-labelledby="navigation-heading">
+  <section id="{{ navigation_id }}" class="elbysodic-studio-room eb-stack eb-stack--md" aria-labelledby="navigation-heading">
   {{ room_header("Navigation", "Sidebar language and health", "Preview the sidebar audit and health notes.", "navigation-heading") }}
   {% call surface(variant="elevated") %}
-  <section id="{{ navigation_composer_id }}" class="chirpui-stack chirpui-stack--md" aria-labelledby="navigation-composer-heading">
+  <section id="{{ navigation_composer_id }}" class="eb-stack eb-stack--md" aria-labelledby="navigation-composer-heading">
     <div>
       <p class="elbysodic-kicker">Community Direction</p>
       <h2 id="{{ navigation_composer_heading_id }}">Sidebar audit</h2>
@@ -991,7 +991,7 @@
   {% end %}
 
   {% if studio_room == "content" %}
-  <section id="casting-applications" class="elbysodic-studio-room chirpui-stack chirpui-stack--md" aria-labelledby="casting-applications-heading">
+  <section id="casting-applications" class="elbysodic-studio-room eb-stack eb-stack--md" aria-labelledby="casting-applications-heading">
   {{ room_header("Realm materials", "Content at a glance", "Guidebook, places, events, applications, and claims—each in its own working room.", "casting-applications-heading") }}
   <section class="elbysodic-director-grid elbysodic-director-grid--content-index" aria-label="Content rooms">
     {% set current_event_href = "/world/" ~ studio.current_event.material.slug if studio.current_event else "/world" %}
@@ -1043,7 +1043,7 @@
   </section>
   </section>
 
-  <section id="continuity-events" class="elbysodic-studio-room chirpui-stack chirpui-stack--md" aria-labelledby="continuity-events-heading">
+  <section id="continuity-events" class="elbysodic-studio-room eb-stack eb-stack--md" aria-labelledby="continuity-events-heading">
   {{ room_header("Publishing", "What needs a decision", "Drafts, open wants, and intake work that are waiting for director judgment.", "continuity-events-heading") }}
   {% call section_header("Open work") %}
   Only active work appears here.
@@ -1053,8 +1053,8 @@
   {% if has_open_content_work %}
   <section class="elbysodic-director-queue elbysodic-director-queue--open-work">
     {% if studio.draft_materials %}
-    <article class="elbysodic-studio-workstream chirpui-stack chirpui-stack--sm">
-      <div class="chirpui-cluster elbysodic-cluster--between">
+    <article class="elbysodic-studio-workstream eb-stack eb-stack--sm">
+      <div class="eb-cluster elbysodic-cluster--between">
         <p class="elbysodic-kicker">Canon</p>
         {{ badge(studio.draft_materials | length ~ " drafts", variant="warning") if studio.draft_materials else "" }}
       </div>
@@ -1066,16 +1066,16 @@
       <ul class="elbysodic-director-list">
         {% for item in studio.draft_materials[:4] %}
         <li>
-          <div class="chirpui-stack chirpui-stack--xs">
+          <div class="eb-stack eb-stack--xs">
             <a href="/world/{{ item.material.slug }}">{{ item.material.title }}</a>
-            <div class="chirpui-cluster">
+            <div class="eb-cluster">
               {{ badge(item.type_label, variant="muted") }}
               <form method="post">
         {{ csrf_field() }}
                 <input type="hidden" name="intent" value="material_status">
                 <input type="hidden" name="material_slug" value="{{ item.material.slug }}">
                 <input type="hidden" name="status" value="published">
-                <button class="chirpui-btn chirpui-btn--secondary" type="submit">Publish</button>
+                <button class="eb-btn eb-btn--secondary" type="submit">Publish</button>
               </form>
               {% if item.material.material_type == "event" %}
               <form method="post">
@@ -1084,7 +1084,7 @@
                 <input type="hidden" name="material_slug" value="{{ item.material.slug }}">
                 <input type="hidden" name="status" value="published">
                 <input type="hidden" name="is_featured" value="on">
-                <button class="chirpui-btn chirpui-btn--secondary" type="submit">Publish as current</button>
+                <button class="eb-btn eb-btn--secondary" type="submit">Publish as current</button>
               </form>
               {% end %}
             </div>
@@ -1099,7 +1099,7 @@
     {% end %}
 
     {% if studio.open_wanted_ads %}
-    <article class="elbysodic-studio-workstream chirpui-stack chirpui-stack--sm">
+    <article class="elbysodic-studio-workstream eb-stack eb-stack--sm">
       <p class="elbysodic-kicker">Casting</p>
       <h2>Open wants</h2>
       <p class="elbysodic-copy-helper">
@@ -1118,7 +1118,7 @@
     {% end %}
 
     {% if studio.claims.reserved_count %}
-    <article class="elbysodic-studio-workstream chirpui-stack chirpui-stack--sm">
+    <article class="elbysodic-studio-workstream eb-stack eb-stack--sm">
       <p class="elbysodic-kicker">Intake</p>
       <h2>Reserved claims</h2>
       <p class="elbysodic-copy-helper">
@@ -1137,8 +1137,8 @@
       {% else %}
       <p class="elbysodic-director-note">No claim types have been configured yet.</p>
       {% end %}
-      <div class="chirpui-cluster elbysodic-cluster--end">
-        <a class="chirpui-btn chirpui-btn--secondary" href="/studio/intake">Edit intake</a>
+      <div class="eb-cluster elbysodic-cluster--end">
+        <a class="eb-btn eb-btn--secondary" href="/studio/intake">Edit intake</a>
       </div>
     </article>
     {% end %}
@@ -1154,7 +1154,7 @@
   <article class="elbysodic-director-event elbysodic-studio-current-event">
     <div>
       <p class="elbysodic-kicker">{{ studio.current_event.type_label }}</p>
-      <h2><a class="chirpui-link" href="/world/{{ studio.current_event.material.slug }}">{{ studio.current_event.material.title }}</a></h2>
+      <h2><a class="eb-link" href="/world/{{ studio.current_event.material.slug }}">{{ studio.current_event.material.title }}</a></h2>
       <p class="elbysodic-copy-summary">{{ studio.current_event.rendered_summary }}</p>
     </div>
     {{ facet_pills(studio.current_event.facets) }}

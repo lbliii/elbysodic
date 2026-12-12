@@ -11,7 +11,7 @@ from elbysodic.services.network import network_empty_state
 from elbysodic.services.read_models import ForumView
 from elbysodic.web.state import get_services
 from elbysodic.web.tenant import request_tenant_slug
-from elbysodic.web.writer_views import catalog_home
+from elbysodic.web.writer_views import catalog_home, sample_preview, writing_queue
 
 
 def get(request: Request) -> Page:
@@ -19,6 +19,12 @@ def get(request: Request) -> Page:
     if tenant_slug is None:
         services, viewer = _network_services(request)
         network_home = services.network_home()
+        continuation = None
+        if viewer and network_home.featured:
+            queue = services.my_threads()
+            continuation = writing_queue(
+                viewer, (queue.needs_reply + queue.waiting_on_others)[:4], home=True
+            )
         return Page.mounted(
             "network/page.html",
             current_path=request.url,
@@ -28,6 +34,8 @@ def get(request: Request) -> Page:
             browse_facets=network_home.browse_facets,
             filter_groups=network_home.filter_groups,
             catalog=catalog_home(network_home),
+            continuation=continuation,
+            preview=sample_preview() if not network_home.featured else None,
             network_has_programs=network_home.featured is not None,
             relationship_lanes=[],
             return_path=network_home.return_path,

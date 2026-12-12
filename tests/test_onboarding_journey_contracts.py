@@ -304,10 +304,11 @@ def test_harbor_writer_desk_prioritizes_a_seeded_scene_reply() -> None:
 
         assert desk.status == 200
         assert "Pick up where you left off" in desk.text
-        assert "Return to a scene, catch up on reading, or move a plot forward." in desk.text
-        assert "Breakfast Before The Vote needs a reply" in desk.text
-        assert desk.text.count("Reply where owed") == 1
-        assert "Unread scenes" in desk.text
+        assert 'data-plume="desk"' in desk.text
+        assert "Breakfast Before The Vote" in desk.text
+        assert 'data-turn="reply' in desk.text
+        assert desk.text.count('data-filter="reply"') == 1
+        assert 'data-filter="unread"' in desk.text
         assert "The Ledger Page Under Table Six" in desk.text
         services.close()
 

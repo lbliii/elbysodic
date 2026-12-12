@@ -1,31 +1,31 @@
 /* Elbysodic primitive CSS (ADR 0002).
  *
  * Public API: elbysodic-btn, elbysodic-field, elbysodic-cluster, elbysodic-stack.
- * Leftover chirpui-* selectors are a drain bridge until page markup moves.
+ * Leftover eb-* selectors are a drain bridge until page markup moves.
  * Do not add new Chirp-UI class names here.
  */
 
 /* -------------------------------------------------------------------------- */
-/* Drain bridge — existing chirpui-* markup                                   */
+/* Drain bridge — existing eb-* markup                                   */
 /* -------------------------------------------------------------------------- */
 
-.chirpui-surface {
-    border-color: var(--chirpui-border-subtle);
-    border-radius: var(--chirpui-radius);
+.eb-surface {
+    border-color: var(--eb-border-subtle);
+    border-radius: var(--eb-radius);
     box-shadow: none;
 }
 
-.chirpui-field__input {
-    background: var(--chirpui-surface);
-    border-color: var(--chirpui-border);
-    color: var(--chirpui-text);
+.eb-field__input {
+    background: var(--eb-surface);
+    border-color: var(--eb-border);
+    color: var(--eb-text);
 }
 
-.chirpui-app-shell__topbar-end select.chirpui-field__input {
+.eb-app-shell__topbar-end select.eb-field__input {
     appearance: none;
     background-image:
-        linear-gradient(45deg, transparent 50%, var(--chirpui-text-muted) 50%),
-        linear-gradient(135deg, var(--chirpui-text-muted) 50%, transparent 50%);
+        linear-gradient(45deg, transparent 50%, var(--eb-text-muted) 50%),
+        linear-gradient(135deg, var(--eb-text-muted) 50%, transparent 50%);
     background-position:
         calc(100% - 1.15rem) 50%,
         calc(100% - 0.82rem) 50%;
@@ -35,8 +35,8 @@
     padding-inline-end: 2.4rem;
 }
 
-.chirpui-theme-toggle {
-    border-color: var(--chirpui-border);
+.eb-theme-toggle {
+    border-color: var(--eb-border);
 }
 
 /* -------------------------------------------------------------------------- */
@@ -97,12 +97,12 @@
 }
 
 .elbysodic-cluster--between,
-.chirpui-cluster.elbysodic-cluster--between {
+.eb-cluster.elbysodic-cluster--between {
     justify-content: space-between;
 }
 
 .elbysodic-cluster--end,
-.chirpui-cluster.elbysodic-cluster--end {
+.eb-cluster.elbysodic-cluster--end {
     justify-content: flex-end;
 }
 
@@ -127,11 +127,11 @@
     display: block;
     width: 100%;
     padding: var(--elbysodic-control-padding-block) var(--elbysodic-control-padding-inline);
-    border: 1px solid var(--chirpui-border);
+    border: 1px solid var(--eb-border);
     border-radius: var(--elbysodic-radius-sm);
     font: inherit;
-    background: var(--chirpui-surface);
-    color: var(--chirpui-text);
+    background: var(--eb-surface);
+    color: var(--eb-text);
     transition:
         border-color var(--elbysodic-motion-feedback),
         box-shadow var(--elbysodic-motion-feedback);
@@ -140,7 +140,7 @@
 .elbysodic-field__input:focus {
     outline: none;
     border-color: var(--elbysodic-identity-dye);
-    box-shadow: 0 0 0 3px var(--chirpui-focus-ring);
+    box-shadow: 0 0 0 3px var(--eb-focus-ring);
 }
 
 .elbysodic-field__input:focus-visible {
@@ -150,9 +150,9 @@
 
 .elbysodic-field__input:disabled,
 .elbysodic-field__input[readonly] {
-    background: var(--chirpui-bg-subtle);
-    color: var(--chirpui-text-muted);
-    border-color: var(--chirpui-border);
+    background: var(--eb-bg-subtle);
+    color: var(--eb-text-muted);
+    border-color: var(--eb-border);
 }
 
 .elbysodic-field__input[readonly] {
@@ -178,7 +178,7 @@
 .elbysodic-field__hint {
     display: block;
     font-size: var(--elbysodic-font-sm);
-    color: var(--chirpui-text-muted);
+    color: var(--eb-text-muted);
 }
 
 .elbysodic-field__error {
@@ -207,10 +207,10 @@ a.elbysodic-btn {
     font-weight: 500;
     line-height: 1.25;
     text-decoration: none;
-    border: 1px solid var(--chirpui-border);
+    border: 1px solid var(--eb-border);
     border-radius: var(--elbysodic-radius);
-    background: var(--chirpui-surface);
-    color: var(--chirpui-text);
+    background: var(--eb-surface);
+    color: var(--eb-text);
     cursor: pointer;
     box-shadow: none;
     transition:
@@ -221,11 +221,11 @@ a.elbysodic-btn {
 }
 
 .elbysodic-btn:hover:not(:disabled) {
-    background: var(--chirpui-bg-subtle);
+    background: var(--eb-bg-subtle);
 }
 
 .elbysodic-btn:active:not(:disabled) {
-    background: var(--chirpui-border);
+    background: var(--eb-border);
 }
 
 .elbysodic-btn:focus-visible {
@@ -242,7 +242,7 @@ a.elbysodic-btn {
 .elbysodic-btn--primary {
     background: var(--elbysodic-identity-dye);
     border-color: var(--elbysodic-identity-dye);
-    color: var(--chirpui-on-accent);
+    color: var(--eb-on-accent);
 }
 
 .elbysodic-btn--primary:hover:not(:disabled) {
@@ -256,12 +256,12 @@ a.elbysodic-btn {
 }
 
 .elbysodic-btn--secondary {
-    background: var(--chirpui-bg-subtle);
-    border-color: var(--chirpui-border);
+    background: var(--eb-bg-subtle);
+    border-color: var(--eb-border);
 }
 
 .elbysodic-btn--secondary:hover:not(:disabled) {
-    background: var(--chirpui-border);
+    background: var(--eb-border);
 }
 
 .elbysodic-btn--ghost {
@@ -271,13 +271,13 @@ a.elbysodic-btn {
 }
 
 .elbysodic-btn--ghost:hover:not(:disabled) {
-    background: var(--chirpui-bg-subtle);
+    background: var(--eb-bg-subtle);
 }
 
 .elbysodic-btn--danger {
     background: var(--elbysodic-state-error);
     border-color: var(--elbysodic-state-error);
-    color: var(--chirpui-on-accent);
+    color: var(--eb-on-accent);
 }
 
 .elbysodic-btn--danger:hover:not(:disabled) {
@@ -298,7 +298,7 @@ a.elbysodic-btn {
     .elbysodic-btn:active:not(:disabled) {
         transition: none;
         transform: scale(0.98) translateY(0);
-        box-shadow: var(--chirpui-shadow-sm);
+        box-shadow: var(--eb-shadow-sm);
     }
 
     .elbysodic-btn--ghost:hover:not(:disabled),
@@ -308,11 +308,11 @@ a.elbysodic-btn {
 }
 
 @layer app.overrides {
-    .chirpui-cluster.elbysodic-cluster--between {
+    .eb-cluster.elbysodic-cluster--between {
         justify-content: space-between;
     }
 
-    .chirpui-cluster.elbysodic-cluster--end {
+    .eb-cluster.elbysodic-cluster--end {
         justify-content: flex-end;
     }
 }

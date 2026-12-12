@@ -59,6 +59,6 @@ def test_realm_home_hero_title_and_actions_stay_clear_of_media() -> None:
     assert "max-inline-size: 100%;" in mobile_title
 
     title = component.index('<h1 id="realm-gateway-title">')
-    actions = component.index('class="chirpui-cluster elbysodic-realm-gateway-hero__actions"')
+    actions = component.index('class="eb-cluster elbysodic-realm-gateway-hero__actions"')
     media = component.index('class="elbysodic-realm-gateway-hero__media"')
     assert title < actions < media

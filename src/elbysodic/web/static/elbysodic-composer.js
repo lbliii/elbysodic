@@ -151,7 +151,7 @@
       rendered += renderMentions(value.slice(lastEnd, match.index), mentions);
       const href = safeHref(match[2]);
       if (href) {
-        rendered += `<a class="chirpui-link" href="${escapeHtml(href)}">${renderEmphasis(
+        rendered += `<a class="eb-link" href="${escapeHtml(href)}">${renderEmphasis(
           escapeHtml(match[1]),
         )}</a>`;
       } else {

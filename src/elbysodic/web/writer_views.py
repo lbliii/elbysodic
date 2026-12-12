@@ -1,4 +1,4 @@
-"""Typed Plume fragments in the existing Chirp shell. Only cache compiled layouts."""
+"""Typed Plume views for Elbysodic. Only cache compiled layouts."""
 
 from __future__ import annotations
 
@@ -9,20 +9,30 @@ from typing import Literal
 from kida import Markup
 from plume import Page
 
-from elbysodic.services.read_models import NetworkHomeView, PublicCatalogCard, ThreadView
+from elbysodic.services.read_models import (
+    ForumView,
+    NetworkHomeView,
+    PublicCatalogCard,
+    ThreadObligationItem,
+    ThreadView,
+)
 
 _VIEWS = Path(__file__).parent / "views"
 
 
 @cache
-def _layout(name: Literal["home", "desk", "scene"]) -> Page:
+def _layout(name: Literal["home", "desk", "scene", "navigation", "preview"]) -> Page:
     return Page.load(_VIEWS / f"{name}.plume")
 
 
 def _card(program: PublicCatalogCard) -> dict[str, object]:
     community = program.community
+    story = program.current_event or program.premise
     return {
         "name": community.name,
+        "traits": [tag.label for tag in program.discovery_tags[:3]],
+        "pitch": (program.discovery_profile.catalog_pitch if program.discovery_profile else "")
+        or (story.material.summary if story else ""),
         "url": program.entry_href,
         "image": community.world_hero_image_url,
         "alt": community.world_hero_image_alt,
@@ -38,23 +48,15 @@ def catalog_home(home: NetworkHomeView) -> Markup:
     featured = home.featured
     if not featured:
         return Markup("")
-    pitch = featured.discovery_profile.catalog_pitch if featured.discovery_profile else ""
-    story = featured.current_event or featured.premise
-    if not pitch and story:
-        pitch = story.material.summary
-    if featured.open_wanted_count:
-        label, url = "Open calls", f"{featured.entry_href}/wanted"
-    elif featured.current_event:
-        label, url = "Read chapter", featured.current_event_href
-    else:
-        label, url = "Premise", featured.premise_href
+    showcases = {featured.community.id: featured}
+    for shelf in home.slices:
+        for program in shelf.programs:
+            if program.community.world_hero_image_url and len(showcases) < 4:
+                showcases.setdefault(program.community.id, program)
     return Markup(
         _layout("home").render(
             {
-                "featured": _card(featured),
-                "pitch": pitch or "",
-                "secondary": label,
-                "destination": url or "",
+                "showcases": [_card(card) for card in showcases.values()],
                 "shelves": [
                     {
                         "title": shelf.title,
@@ -69,17 +71,59 @@ def catalog_home(home: NetworkHomeView) -> Markup:
     )
 
 
-def writing_queue(scenes: list[dict[str, str | None]], focus: str, action: str, url: str) -> Markup:
-    return Markup(
-        _layout("desk").render(
+def thread_href(item: ThreadObligationItem, *, include_jump: bool = True) -> str:
+    anchor = f"#{item.jump_post.anchor}" if include_jump and item.jump_post else ""
+    resume = "?resume=1" if item.last_own_post else ""
+    return f"/boards/{item.board.slug}/threads/{item.thread.slug}{resume}{anchor}"
+
+
+def writing_queue(
+    viewer: ForumView, items: list[ThreadObligationItem], *, home: bool = False
+) -> Markup:
+    if not items:
+        return Markup("")
+    boards = {entry.board.id: entry.board for entry in viewer.navigation_boards}
+    scenes = []
+    used_art: set[str] = set()
+    for item in items:
+        author = item.last_own_post.author if item.last_own_post else None
+        parent = boards.get(item.board.parent_board_id or -1)
+        backdrop = (
+            item.board.image_url
+            or (parent.image_url if parent else "")
+            or viewer.community.world_hero_image_url
+        )
+        if author and (not backdrop or backdrop in used_art):
+            backdrop = author.poster_url or author.avatar_url or backdrop
+        if backdrop:
+            used_art.add(backdrop)
+        scenes.append(
             {
-                "scenes": scenes,
-                "focus": focus,
-                "action": action,
-                "url": url,
+                "name": item.thread.title,
+                "board": item.board.name,
+                "href": thread_href(item, include_jump=item.needs_reply),
+                "face": author.name if author else "",
+                "portrait": author.avatar_url if author else None,
+                "art": backdrop,
+                "state": "Needs reply" if item.needs_reply else "Waiting on others",
+                "time": item.latest_post.created_at_relative_label if item.latest_post else "",
+                "summary": (
+                    f"{item.latest_post.author.name} · {item.latest_post.snippet}"
+                    if item.needs_reply and item.latest_post
+                    else item.thread.summary
+                    or (item.latest_post.snippet if item.latest_post else "")
+                ),
+                "unread": item.is_unread,
+                "count": item.episode.post_count,
             }
         )
+    return Markup(
+        _layout("desk").render({"scenes": scenes, "home": home, "realm": viewer.community.name})
     )
+
+
+def sample_preview() -> Markup:
+    return Markup(_layout("preview").render({}))
 
 
 def scene_heading(view: ThreadView, *, has_face: bool) -> Markup:
@@ -90,5 +134,13 @@ def scene_heading(view: ThreadView, *, has_face: bool) -> Markup:
                 "summary": view.thread.summary or "",
                 "can_reply": view.can_reply and has_face,
             }
+        )
+    )
+
+
+def ribbon_navigation(path: str, member: bool, realm: bool, unread: int) -> Markup:
+    return Markup(
+        _layout("navigation").render(
+            {"path": path, "member": member, "realm": realm, "unread": unread}
         )
     )

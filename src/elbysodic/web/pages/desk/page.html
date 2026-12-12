@@ -10,9 +10,10 @@
 <div class="elbysodic-stack elbysodic-stack--lg">
 <div class="elbysodic-editorial-page elbysodic-desk-page">
   <section class="elbysodic-desk-hero elbysodic-desk-hero--v2">
+    <span class="rb-kicker">{{ viewer.community.name }}</span>
     <div class="elbysodic-stack elbysodic-stack--sm">
       <h1>Writer Desk</h1>
-      <p class="elbysodic-copy-lead">{{ desk.hero_summary }}</p>
+      {% if not continuation %}<p class="elbysodic-copy-lead">{{ desk.hero_summary }}</p>{% end %}
     </div>
   </section>
 
@@ -50,11 +51,11 @@
   {% end %}
 
   {% if desk.actionable_roster_activity %}
-  {% call page_section("By face", "See the scenes waiting on each member of your roster.") %}
+  {% call page_section("By face", "") %}
     <div class="elbysodic-desk-face-lanes">
       {% for activity in desk.actionable_roster_activity %}
       <a class="elbysodic-desk-face-lane" href="/my/threads?character={{ activity.character.slug }}">
-        <span class="elbysodic-desk-face-lane__avatar">{{ activity.character.name[:1] }}</span>
+        <span class="elbysodic-desk-face-lane__avatar">{% if activity.character.avatar_url %}<img src="{{ activity.character.avatar_url }}" alt="">{% else %}{{ activity.character.name[:1] }}{% end %}</span>
         <span class="elbysodic-desk-face-lane__copy">
           <strong>{{ activity.character.name }}</strong>
           <span>{{ activity.needs_reply | length }} needs reply · {{ activity.waiting_on_others | length }} waiting</span>
@@ -66,10 +67,10 @@
   {% end %}
 
   {% if desk.lanes %}
-  {% call page_section("Everything else", "Reading, plotting, applications, and inbox work that is still moving.") %}
+  {% call page_section("Backstage") %}
     <div class="elbysodic-desk-grid elbysodic-desk-grid--lanes">
       {% for lane in desk.lanes %}
-      {{ lane_preview(lane) }}
+      {% if not continuation or lane.anchor not in ["attention","waiting","scenes"] %}{{ lane_preview(lane) }}{% end %}
       {% end %}
     </div>
   {% end %}

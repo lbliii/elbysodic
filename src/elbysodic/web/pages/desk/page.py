@@ -18,6 +18,7 @@ from elbysodic.services.read_models import (
     WriterActivationOpening,
 )
 from elbysodic.web.state import get_services
+from elbysodic.web.writer_views import thread_href as _thread_href
 from elbysodic.web.writer_views import writing_queue
 
 
@@ -192,32 +193,7 @@ def get(request: Request) -> Page:
             )
         ),
     )
-    continuation = None
-    if items := desk.continuation:
-        scenes = []
-        for item in items:
-            author = item.last_own_post.author if item.last_own_post else None
-            scenes.append(
-                {
-                    "name": item.thread.title,
-                    "board": item.board.name,
-                    "href": _thread_href(item, include_jump=item.needs_reply),
-                    "face": author.name if author else "",
-                    "portrait": author.avatar_url if author else None,
-                    "art": item.board.image_url
-                    or ((author.poster_url or author.avatar_url) if author else None)
-                    or viewer.community.world_hero_image_url,
-                    "state": "Needs reply" if item.needs_reply else "Waiting on others",
-                    "time": item.latest_post.created_at_relative_label if item.latest_post else "",
-                }
-            )
-        action = overview.next_action
-        continuation = writing_queue(
-            scenes,
-            overview.current_focus_label,
-            action.label if action else "",
-            action.href if action else "",
-        )
+    continuation = writing_queue(viewer, desk.continuation)
     return Page.mounted(
         "desk/page.html",
         continuation=continuation,
@@ -507,9 +483,3 @@ def _next_queue_href(queue: MyThreadsDashboard) -> str:
     if queue.waiting_on_others:
         return _thread_href(queue.waiting_on_others[0], include_jump=False)
     return "/my/threads"
-
-
-def _thread_href(item: ThreadObligationItem, *, include_jump: bool = True) -> str:
-    anchor = f"#{item.jump_post.anchor}" if include_jump and item.jump_post else ""
-    resume = "?resume=1" if item.last_own_post else ""
-    return f"/boards/{item.board.slug}/threads/{item.thread.slug}{resume}{anchor}"

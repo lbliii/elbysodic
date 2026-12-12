@@ -12,7 +12,7 @@
 }
 
 .elbysodic-notification-card--unread {
-    border-color: color-mix(in srgb, var(--chirpui-accent) 46%, var(--chirpui-border));
+    border-color: color-mix(in srgb, var(--eb-accent) 46%, var(--eb-border));
 }
 
 .elbysodic-notification-card__body {
@@ -50,17 +50,17 @@
 }
 
 .elbysodic-notification-empty h2 {
-    font-size: var(--chirpui-font-2xl);
+    font-size: var(--eb-font-2xl);
     line-height: 1.1;
 }
 
 .elbysodic-metric,
 .elbysodic-queue-metric {
     align-items: baseline;
-    background: color-mix(in srgb, var(--chirpui-accent) 8%, var(--chirpui-bg-subtle));
-    border: 1px solid var(--chirpui-border-subtle);
-    border-radius: var(--chirpui-radius-sm);
-    color: var(--chirpui-text-muted);
+    background: color-mix(in srgb, var(--eb-accent) 8%, var(--eb-bg-subtle));
+    border: 1px solid var(--eb-border-subtle);
+    border-radius: var(--eb-radius-sm);
+    color: var(--eb-text-muted);
     display: inline-flex;
     gap: 0.35rem;
     min-height: 2rem;
@@ -75,21 +75,21 @@ a.elbysodic-metric {
 
 a.elbysodic-metric:hover,
 a.elbysodic-metric:focus-visible {
-    background: color-mix(in srgb, var(--chirpui-accent) 14%, var(--chirpui-bg-subtle));
-    border-color: color-mix(in srgb, var(--chirpui-accent) 44%, var(--chirpui-border));
-    color: var(--chirpui-text);
+    background: color-mix(in srgb, var(--eb-accent) 14%, var(--eb-bg-subtle));
+    border-color: color-mix(in srgb, var(--eb-accent) 44%, var(--eb-border));
+    color: var(--eb-text);
 }
 
 .elbysodic-metric strong,
 .elbysodic-queue-metric strong {
-    color: var(--chirpui-text);
-    font-size: var(--chirpui-font-lg);
+    color: var(--eb-text);
+    font-size: var(--eb-font-lg);
     line-height: 1;
 }
 
 .elbysodic-metric span,
 .elbysodic-queue-metric span {
-    font-size: var(--chirpui-font-xs);
+    font-size: var(--eb-font-xs);
     font-weight: 800;
     letter-spacing: 0;
 }
@@ -101,16 +101,16 @@ a.elbysodic-metric:focus-visible {
 }
 
 .elbysodic-signal > span {
-    color: var(--chirpui-text-muted);
-    font-size: var(--chirpui-font-xs);
+    color: var(--eb-text-muted);
+    font-size: var(--eb-font-xs);
     font-weight: 900;
     text-transform: uppercase;
 }
 
 .elbysodic-signal strong,
 .elbysodic-signal a {
-    color: var(--chirpui-accent);
-    font-size: var(--chirpui-font-xl);
+    color: var(--eb-accent);
+    font-size: var(--eb-font-xl);
     font-weight: 900;
     line-height: 1.1;
     text-align: right;
@@ -118,10 +118,10 @@ a.elbysodic-metric:focus-visible {
 }
 
 .elbysodic-mention-link {
-    background: color-mix(in srgb, var(--chirpui-accent) 13%, transparent);
-    border: 1px solid color-mix(in srgb, var(--chirpui-accent) 34%, transparent);
+    background: color-mix(in srgb, var(--eb-accent) 13%, transparent);
+    border: 1px solid color-mix(in srgb, var(--eb-accent) 34%, transparent);
     border-radius: 999px;
-    color: var(--chirpui-accent);
+    color: var(--eb-accent);
     display: inline-block;
     font-size: 0.92em;
     font-weight: 700;
@@ -131,19 +131,19 @@ a.elbysodic-metric:focus-visible {
 }
 
 .elbysodic-mention-link:hover {
-    background: color-mix(in srgb, var(--chirpui-accent) 20%, transparent);
-    color: var(--chirpui-text);
+    background: color-mix(in srgb, var(--eb-accent) 20%, transparent);
+    color: var(--eb-text);
 }
 
 .elbysodic-notice {
-    --elbysodic-notice-accent: var(--chirpui-accent);
+    --elbysodic-notice-accent: var(--eb-accent);
     align-items: center;
     background:
         linear-gradient(90deg, color-mix(in srgb, var(--elbysodic-notice-accent) 10%, transparent), transparent 52%),
-        color-mix(in srgb, var(--chirpui-surface) 88%, transparent);
-    border: 1px solid color-mix(in srgb, var(--elbysodic-notice-accent) 34%, var(--chirpui-border-subtle));
-    border-radius: var(--chirpui-radius-sm);
-    box-shadow: inset 0.22rem 0 0 color-mix(in srgb, var(--elbysodic-notice-accent) 68%, var(--chirpui-border));
+        color-mix(in srgb, var(--eb-surface) 88%, transparent);
+    border: 1px solid color-mix(in srgb, var(--elbysodic-notice-accent) 34%, var(--eb-border-subtle));
+    border-radius: var(--eb-radius-sm);
+    box-shadow: inset 0.22rem 0 0 color-mix(in srgb, var(--elbysodic-notice-accent) 68%, var(--eb-border));
     display: grid;
     gap: 0.45rem 0.8rem;
     grid-template-columns: auto minmax(0, 1fr) auto;
@@ -155,7 +155,7 @@ a.elbysodic-metric:focus-visible {
 }
 
 .elbysodic-notice--event {
-    --elbysodic-notice-accent: var(--chirpui-link);
+    --elbysodic-notice-accent: var(--eb-link);
 }
 
 .elbysodic-notice--staff,
@@ -165,16 +165,16 @@ a.elbysodic-metric:focus-visible {
 }
 
 .elbysodic-notice--warning {
-    --elbysodic-notice-accent: var(--chirpui-warning);
+    --elbysodic-notice-accent: var(--eb-warning);
 }
 
 .elbysodic-notice--attention,
 .elbysodic-notice--error {
-    --elbysodic-notice-accent: var(--chirpui-error);
+    --elbysodic-notice-accent: var(--eb-error);
 }
 
 .elbysodic-notice--success {
-    --elbysodic-notice-accent: var(--chirpui-success);
+    --elbysodic-notice-accent: var(--eb-success);
 }
 
 .elbysodic-notice--private {
@@ -184,11 +184,11 @@ a.elbysodic-metric:focus-visible {
 .elbysodic-notice__mark {
     align-items: center;
     aspect-ratio: 1;
-    border: 1px solid color-mix(in srgb, var(--elbysodic-notice-accent) 50%, var(--chirpui-border));
+    border: 1px solid color-mix(in srgb, var(--elbysodic-notice-accent) 50%, var(--eb-border));
     border-radius: 999px;
     color: var(--elbysodic-notice-accent);
     display: inline-flex;
-    font-size: var(--chirpui-font-xs);
+    font-size: var(--eb-font-xs);
     font-weight: 900;
     grid-row: 1 / span 2;
     justify-content: center;
@@ -197,10 +197,10 @@ a.elbysodic-metric:focus-visible {
 }
 
 .elbysodic-notice__action {
-    border: 1px solid var(--chirpui-border-subtle);
+    border: 1px solid var(--eb-border-subtle);
     border-radius: 999px;
-    color: var(--chirpui-text);
-    font-size: var(--chirpui-font-xs);
+    color: var(--eb-text);
+    font-size: var(--eb-font-xs);
     font-weight: 850;
     grid-column: 3;
     grid-row: 1 / span 2;
@@ -217,8 +217,8 @@ a.elbysodic-metric:focus-visible {
 
 .elbysodic-notice__label,
 .elbysodic-event-bridge__label {
-    color: var(--chirpui-text-muted);
-    font-size: var(--chirpui-font-xs);
+    color: var(--eb-text-muted);
+    font-size: var(--eb-font-xs);
     font-weight: 850;
     grid-column: 2;
     letter-spacing: 0;
@@ -244,13 +244,13 @@ a.elbysodic-metric:focus-visible {
 
 .elbysodic-notice__summary,
 .elbysodic-event-bridge__summary {
-    color: var(--chirpui-text-muted);
-    font-size: var(--chirpui-font-sm);
+    color: var(--eb-text-muted);
+    font-size: var(--eb-font-sm);
     line-height: 1.35;
     margin: 0;
 }
 
-.elbysodic-notice .chirpui-field__error {
+.elbysodic-notice .eb-field__error {
     grid-column: 2 / -1;
     margin: 0.25rem 0 0;
 }
@@ -258,19 +258,19 @@ a.elbysodic-metric:focus-visible {
 .elbysodic-error-page {
     align-items: center;
     background:
-        linear-gradient(135deg, color-mix(in srgb, var(--chirpui-accent) 10%, transparent), transparent 34rem),
-        var(--chirpui-bg);
-    color: var(--chirpui-text);
+        linear-gradient(135deg, color-mix(in srgb, var(--eb-accent) 10%, transparent), transparent 34rem),
+        var(--eb-bg);
+    color: var(--eb-text);
     display: grid;
     min-block-size: 100svh;
     padding: clamp(1rem, 5vw, 3rem);
 }
 
 .elbysodic-error-page .elbysodic-recovery {
-    background: var(--chirpui-surface);
-    border: 1px solid var(--chirpui-border);
-    border-radius: var(--chirpui-radius);
-    box-shadow: var(--chirpui-shadow-lg);
+    background: var(--eb-surface);
+    border: 1px solid var(--eb-border);
+    border-radius: var(--eb-radius);
+    box-shadow: var(--eb-shadow-lg);
     inline-size: min(100%, 42rem);
     margin-inline: auto;
 }
@@ -289,7 +289,7 @@ a.elbysodic-metric:focus-visible {
 }
 
 .elbysodic-recovery h1 {
-    color: var(--chirpui-text);
+    color: var(--eb-text);
     font-family: var(--elbysodic-display-font-family);
     font-size: clamp(2rem, 4vw, 3.2rem);
     letter-spacing: 0;
@@ -304,9 +304,9 @@ a.elbysodic-metric:focus-visible {
 
 .elbysodic-director-context {
     align-items: center;
-    background: color-mix(in srgb, var(--chirpui-accent) 9%, var(--chirpui-surface));
-    border: 1px solid color-mix(in srgb, var(--chirpui-accent) 36%, var(--chirpui-border));
-    border-radius: var(--chirpui-radius-sm);
+    background: color-mix(in srgb, var(--eb-accent) 9%, var(--eb-surface));
+    border: 1px solid color-mix(in srgb, var(--eb-accent) 36%, var(--eb-border));
+    border-radius: var(--eb-radius-sm);
     display: grid;
     gap: 1rem;
     grid-template-columns: minmax(0, 1fr) auto;
@@ -329,14 +329,14 @@ a.elbysodic-metric:focus-visible {
 }
 
 .elbysodic-director-context__copy h2 {
-    font-size: var(--chirpui-font-lg);
+    font-size: var(--eb-font-lg);
     letter-spacing: 0;
     line-height: 1.15;
 }
 
 .elbysodic-director-context__copy p:not(.elbysodic-kicker) {
-    color: var(--chirpui-text-muted);
-    font-size: var(--chirpui-font-sm);
+    color: var(--eb-text-muted);
+    font-size: var(--eb-font-sm);
     line-height: 1.45;
     max-inline-size: 52rem;
 }
@@ -359,7 +359,7 @@ a.elbysodic-metric:focus-visible {
     border: 0;
     border-block-end: 1px solid transparent;
     border-radius: 0;
-    color: var(--chirpui-text-muted);
+    color: var(--eb-text-muted);
     cursor: pointer;
     display: flex;
     gap: 0.45rem;
@@ -377,19 +377,19 @@ a.elbysodic-metric:focus-visible {
 }
 
 .elbysodic-director-menu summary span {
-    color: var(--chirpui-text);
+    color: var(--eb-text);
     font-weight: 650;
     white-space: nowrap;
 }
 
 .elbysodic-director-menu summary small {
-    color: var(--chirpui-text-muted);
-    font-size: var(--chirpui-font-xs);
+    color: var(--eb-text-muted);
+    font-size: var(--eb-font-xs);
     font-weight: 600;
 }
 
 .elbysodic-director-menu summary::after {
-    color: var(--chirpui-text-muted);
+    color: var(--eb-text-muted);
     content: "";
     border-block-end: 1.5px solid currentColor;
     border-inline-end: 1.5px solid currentColor;
@@ -401,8 +401,8 @@ a.elbysodic-metric:focus-visible {
 }
 
 .elbysodic-director-menu[open] summary {
-    border-block-end-color: color-mix(in srgb, var(--chirpui-accent) 62%, transparent);
-    color: var(--chirpui-text);
+    border-block-end-color: color-mix(in srgb, var(--eb-accent) 62%, transparent);
+    color: var(--eb-text);
 }
 
 .elbysodic-director-menu[open] summary::after {
@@ -416,16 +416,16 @@ a.elbysodic-metric:focus-visible {
 
 @media (hover: hover) and (pointer: fine) {
     .elbysodic-director-menu summary:hover {
-        border-block-end-color: color-mix(in srgb, var(--chirpui-accent) 38%, transparent);
-        color: var(--chirpui-text);
+        border-block-end-color: color-mix(in srgb, var(--eb-accent) 38%, transparent);
+        color: var(--eb-text);
     }
 }
 
 .elbysodic-director-menu__panel {
-    background: var(--chirpui-surface);
-    border: 1px solid color-mix(in srgb, var(--chirpui-accent) 36%, var(--chirpui-border));
-    border-radius: var(--chirpui-radius-sm);
-    box-shadow: var(--chirpui-shadow-md);
+    background: var(--eb-surface);
+    border: 1px solid color-mix(in srgb, var(--eb-accent) 36%, var(--eb-border));
+    border-radius: var(--eb-radius-sm);
+    box-shadow: var(--eb-shadow-md);
     display: grid;
     gap: 0.2rem;
     inset-block-start: calc(100% + 0.35rem);
@@ -437,8 +437,8 @@ a.elbysodic-metric:focus-visible {
 }
 
 .elbysodic-director-menu__panel a {
-    border-radius: calc(var(--chirpui-radius-sm) - 2px);
-    color: var(--chirpui-text);
+    border-radius: calc(var(--eb-radius-sm) - 2px);
+    color: var(--eb-text);
     font-weight: 800;
     padding: 0.65rem 0.7rem;
     text-decoration: none;
@@ -446,7 +446,7 @@ a.elbysodic-metric:focus-visible {
 
 .elbysodic-director-menu__panel a:hover,
 .elbysodic-director-menu__panel a:focus-visible {
-    background: color-mix(in srgb, var(--chirpui-accent) 10%, transparent);
+    background: color-mix(in srgb, var(--eb-accent) 10%, transparent);
 }
 
 @media (max-width: 48rem) {

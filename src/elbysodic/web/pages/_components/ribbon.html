@@ -1,0 +1,77 @@
+{# Shared Kida primitives for Plume surfaces and server forms. #}
+{% def container(max_width="78rem") %}
+<div class="eb-container" style="--eb-container-max: {{ max_width }}">{% slot %}</div>
+{% end %}
+{% def stack(gap="md") %}<div class="eb-stack eb-stack--{{ gap }}">{% slot %}</div>{% end %}
+{% def cluster(gap="md") %}<div class="eb-cluster eb-cluster--{{ gap }}">{% slot %}</div>{% end %}
+{% def section_header(title) %}
+<header class="eb-section-header"><h2>{{ title }}</h2><div>{% slot %}</div></header>
+{% end %}
+{% def surface(variant="flat", cls="", style="") %}
+<div class="eb-surface eb-surface--{{ variant }} {{ cls }}"{% if style %} style="{{ style }}"{% end %}>{% slot %}</div>
+{% end %}
+{% def detail_header(title, summary="", eyebrow="", cls="") %}
+<header class="eb-detail-header {{ cls }}">
+  {% if eyebrow %}<p class="eb-detail-header__eyebrow">{{ eyebrow }}</p>{% end %}
+  <h1>{{ title }}</h1>{% if summary %}<p>{{ summary }}</p>{% end %}
+  <div class="eb-cluster">{% yield badges %}</div>{% yield meta %}{% yield aside %}
+</header>
+{% end %}
+{% def badge(label, variant="neutral", cls="") %}
+<span class="eb-badge eb-badge--{{ variant }}{% if cls %} {{ cls }}{% end %}">{{ label }}</span>
+{% end %}
+{% def stat(label, value) %}<div class="eb-stat"><strong>{{ value }}</strong><span>{{ label }}</span></div>{% end %}
+{% def avatar(src, initials, alt, size="sm") %}
+<span class="eb-avatar eb-avatar--{{ size }}">{% if src %}<img src="{{ src }}" alt="{{ alt }}">{% else %}{{ initials }}{% end %}</span>
+{% end %}
+{% def avatar_stack(max_visible=4, total=0, cls="") %}
+<div class="eb-avatar-stack {{ cls }}">{% slot %}{% if total > max_visible %}<span>+{{ total - max_visible }}</span>{% end %}</div>
+{% end %}
+{% def breadcrumbs(items, cls="", overflow="", max_items=5) %}
+<nav class="eb-breadcrumbs {{ cls }}" aria-label="Breadcrumb">
+{% for item in items %}
+{% if not loop.first %}<span aria-hidden="true">/</span>{% end %}
+{% if item | get("href", "") %}<a href="{{ item.href }}">{{ item.label }}</a>{% else %}<span aria-current="page">{{ item.label }}</span>{% end %}
+{% end %}
+</nav>
+{% end %}
+{% def chip_group(cls="") %}<nav class="eb-chip-group {{ cls }}">{% slot %}</nav>{% end %}
+{% def chip(label, href) %}<a class="eb-chip" href="{{ href }}">{{ label }}</a>{% end %}
+{% def filter_group(label, cls="") %}
+<nav class="eb-filter-group {{ cls }}" aria-label="{{ label }}">{% slot %}</nav>
+{% end %}
+{% def filter_chip(label, href, active=false) %}
+<a class="eb-filter-chip{% if active %} eb-filter-chip--active{% end %}" href="{{ href }}"{% if active %} aria-current="page"{% end %}>{{ label }}</a>
+{% end %}
+{% def facet_chip(label, href="", selected=false, color="", cls="") %}
+{% if href %}<a class="eb-facet-chip {{ cls }}" href="{{ href }}" style="--facet-color: {{ color }}"{% if selected %} aria-current="true"{% end %}>{{ label }}</a>
+{% else %}<span class="eb-facet-chip {{ cls }}" style="--facet-color: {{ color }}">{{ label }}</span>{% end %}
+{% end %}
+{% def timeline(hoverable=false, cls="") %}<ol class="eb-timeline {{ cls }}">{% slot %}</ol>{% end %}
+{% def tooltip(label, position="top", cls="") %}
+<span class="eb-tooltip eb-tooltip--{{ position }} {{ cls }}" tabindex="0" data-tooltip="{{ label }}" data-placement="{{ position }}">{% slot %}<span role="tooltip" class="eb-tooltip__content">{{ label }}</span></span>
+{% end %}
+{% def sidebar(cls="") %}<nav class="eb-sidebar {{ cls }}" aria-label="Realm navigation">{% slot %}</nav>{% end %}
+{% def sidebar_section(label) %}
+<section class="eb-sidebar__section">{% if label %}<span class="eb-sidebar__section-title">{{ label }}</span>{% end %}{% slot %}</section>
+{% end %}
+{% def drawer_trigger(id, label, cls="") %}
+<button class="{{ cls }}" type="button" popovertarget="{{ id }}" aria-controls="{{ id }}">{{ label }}</button>
+{% end %}
+{% def drawer(id, title, side="right", cls="") %}
+<aside popover id="{{ id }}" class="eb-drawer eb-drawer--{{ side }} {{ cls }}" aria-label="{{ title }}">
+<header class="eb-drawer__header"><strong>{{ title }}</strong><button type="button" aria-label="Close" popovertarget="{{ id }}" popovertargetaction="hide">×</button></header>
+<div class="eb-drawer__body">{% slot %}</div></aside>
+{% end %}
+{% def theme_toggle() %}
+<select class="eb-theme-toggle" aria-label="Theme" data-ribbon-theme><option value="dark">Dark</option><option value="light">Light</option><option value="system">System</option></select>
+{% end %}
+{% def thread_reader_layout(label, cls="") %}
+<section aria-label="{{ label }}" class="eb-thread-reader-layout {{ cls }}">
+{% yield header %}
+<nav class="eb-thread-reader-layout__nav" aria-label="Scene sections">{% yield local_nav %}</nav>
+<div class="eb-thread-reader-layout__posts">{% yield posts %}</div>
+<div class="eb-thread-reader-layout__attention-nav">{% yield attention_nav %}</div>
+<div class="eb-thread-reader-layout__composer">{% yield composer %}</div>
+</section>
+{% end %}

@@ -1,7 +1,7 @@
 {% imports %}
-  {% from "chirpui/badge.html" import badge %}
-  {% from "chirpui/layout.html" import container, stack, section_header %}
-  {% from "chirpui/surface.html" import surface %}
+  {% from "_components/ribbon.html" import badge %}
+  {% from "_components/ribbon.html" import container, stack, section_header %}
+  {% from "_components/ribbon.html" import surface %}
 {% end %}
 
 {% block page_root %}
@@ -41,19 +41,19 @@
     {% if launch_status_message %}
     <div class="elbysodic-quiet-empty" role="status">{{ launch_status_message }}</div>
     {% end %}
-    <form class="chirpui-stack chirpui-stack--sm" method="post" action="/studio/launch" hx-boost="false">
+    <form class="eb-stack eb-stack--sm" method="post" action="/studio/launch" hx-boost="false">
       {{ csrf_field() }}
       <input type="hidden" name="intent" value="launch_status">
-      <label class="chirpui-field chirpui-field--outlined elbysodic-form-field">
-        <span class="chirpui-field__label">Opening</span>
-        <select class="chirpui-field__input" name="launch_status">
+      <label class="eb-field eb-field--outlined elbysodic-form-field">
+        <span class="eb-field__label">Opening</span>
+        <select class="eb-field__input" name="launch_status">
           <option value="backstage" {{ "selected" if viewer.community.launch_status == "backstage" else "" }}>Backstage</option>
           <option value="invite-only" {{ "selected" if viewer.community.launch_status == "invite-only" else "" }}>Invite-only</option>
           <option value="public-preview" {{ "selected" if viewer.community.launch_status == "public-preview" else "" }}>Public preview</option>
         </select>
       </label>
       <div class="elbysodic-studio-actions">
-        <button class="chirpui-btn chirpui-btn--secondary" type="submit">Save opening</button>
+        <button class="eb-btn eb-btn--secondary" type="submit">Save opening</button>
       </div>
     </form>
   </section>
@@ -79,7 +79,7 @@
         </div>
         <div class="elbysodic-launch-checklist__actions">
           {{ badge(item.status_label, variant=item.status_variant) }}
-          <a class="chirpui-btn chirpui-btn--secondary" href="{{ item.href }}">{{ item.cta }}</a>
+          <a class="eb-btn eb-btn--secondary" href="{{ item.href }}">{{ item.cta }}</a>
         </div>
       </li>
       {% end %}
@@ -99,7 +99,7 @@
       Network listing, premise fit, pace expectations, and roster posture for writers finding this realm.
     </p>
     <div class="elbysodic-studio-actions">
-      <a class="chirpui-btn chirpui-btn--secondary" href="/studio/discovery">Edit discovery profile</a>
+      <a class="eb-btn eb-btn--secondary" href="/studio/discovery">Edit discovery profile</a>
     </div>
   </section>
   {% end %}
@@ -114,23 +114,23 @@
     {% if builder_message %}
     <div class="elbysodic-quiet-empty" role="status">{{ builder_message }}</div>
     {% end %}
-    <form class="chirpui-stack chirpui-stack--sm" method="post" action="/studio/launch" hx-boost="false">
+    <form class="eb-stack eb-stack--sm" method="post" action="/studio/launch" hx-boost="false">
       {{ csrf_field() }}
       <input type="hidden" name="intent" value="apply_builder">
-      <label class="chirpui-field chirpui-field--outlined elbysodic-form-field">
-        <span class="chirpui-field__label">Scene hub</span>
-        <input class="chirpui-field__input" name="scene_hub_name" value="{{ builder_form.scene_hub_name or 'Opening Scenes' }}" required>
+      <label class="eb-field eb-field--outlined elbysodic-form-field">
+        <span class="eb-field__label">Scene hub</span>
+        <input class="eb-field__input" name="scene_hub_name" value="{{ builder_form.scene_hub_name or 'Opening Scenes' }}" required>
       </label>
-      <label class="chirpui-field chirpui-field--outlined elbysodic-form-field">
-        <span class="chirpui-field__label">Premise</span>
-        <textarea class="chirpui-field__input" name="premise_summary" rows="3">{{ builder_form.premise_summary }}</textarea>
+      <label class="eb-field eb-field--outlined elbysodic-form-field">
+        <span class="eb-field__label">Premise</span>
+        <textarea class="eb-field__input" name="premise_summary" rows="3">{{ builder_form.premise_summary }}</textarea>
       </label>
-      <label class="chirpui-field chirpui-field--outlined elbysodic-form-field">
-        <span class="chirpui-field__label">Application guide</span>
-        <textarea class="chirpui-field__input" name="application_summary" rows="3">{{ builder_form.application_summary }}</textarea>
+      <label class="eb-field eb-field--outlined elbysodic-form-field">
+        <span class="eb-field__label">Application guide</span>
+        <textarea class="eb-field__input" name="application_summary" rows="3">{{ builder_form.application_summary }}</textarea>
       </label>
       <div class="elbysodic-studio-actions">
-        <button class="chirpui-btn chirpui-btn--primary" type="submit">Create opening packet</button>
+        <button class="eb-btn eb-btn--primary" type="submit">Create opening packet</button>
       </div>
     </form>
   </section>
@@ -144,7 +144,7 @@
       Directors choose whether a realm stays backstage, opens by invitation, or enters public preview. Public self-serve realm creation, billing, and custom domains remain future work. Studio Intake supports reviewed Program Blueprint preview and apply for this realm.
     </p>
     <div class="elbysodic-studio-actions">
-      <a class="chirpui-btn chirpui-btn--secondary" href="/studio/intake#program-blueprint-preview">Preview blueprint</a>
+      <a class="eb-btn eb-btn--secondary" href="/studio/intake#program-blueprint-preview">Preview blueprint</a>
     </div>
   </section>
   {% end %}
@@ -176,19 +176,19 @@
     {% end %}
     {% if invite_path %}
     <div class="elbysodic-quiet-empty" role="status">
-      Invitation ready for {{ invite_email }}: <a class="chirpui-link" href="{{ invite_path }}">{{ invite_path }}</a>
+      Invitation ready for {{ invite_email }}: <a class="eb-link" href="{{ invite_path }}">{{ invite_path }}</a>
       <span>Copy this link now; Studio stores only the token hash.</span>
     </div>
     {% end %}
-    <form class="chirpui-stack chirpui-stack--sm" method="post" action="/studio/launch" hx-boost="false">
+    <form class="eb-stack eb-stack--sm" method="post" action="/studio/launch" hx-boost="false">
       {{ csrf_field() }}
       <input type="hidden" name="intent" value="create_invite">
-      <label class="chirpui-field chirpui-field--outlined elbysodic-form-field">
-        <span class="chirpui-field__label">Writer email</span>
-        <input class="chirpui-field__input" name="email" type="email" value="{{ invite_email if invite_error else '' }}" autocomplete="email" required>
+      <label class="eb-field eb-field--outlined elbysodic-form-field">
+        <span class="eb-field__label">Writer email</span>
+        <input class="eb-field__input" name="email" type="email" value="{{ invite_email if invite_error else '' }}" autocomplete="email" required>
       </label>
       <div class="elbysodic-studio-actions">
-        <button class="chirpui-btn chirpui-btn--primary" type="submit">Create invitation</button>
+        <button class="eb-btn eb-btn--primary" type="submit">Create invitation</button>
       </div>
     </form>
     {% if invite_items %}
@@ -208,13 +208,13 @@
             {{ csrf_field() }}
             <input type="hidden" name="intent" value="reissue_invite">
             <input type="hidden" name="invitation_id" value="{{ item.invitation.id }}">
-            <button class="chirpui-btn chirpui-btn--primary" type="submit">Reissue invitation</button>
+            <button class="eb-btn eb-btn--primary" type="submit">Reissue invitation</button>
           </form>
           <form method="post" action="/studio/launch" hx-boost="false">
             {{ csrf_field() }}
             <input type="hidden" name="intent" value="revoke_invite">
             <input type="hidden" name="invitation_id" value="{{ item.invitation.id }}">
-            <button class="chirpui-btn chirpui-btn--danger chirpui-btn--outlined" type="submit">Revoke invitation</button>
+            <button class="eb-btn eb-btn--danger eb-btn--outlined" type="submit">Revoke invitation</button>
           </form>
           {% else %}
           {{ badge(item.status_label, variant="success" if item.status_label == "Accepted" else "muted") }}
@@ -225,13 +225,13 @@
     </ul>
     {% end %}
     {% if access_request_items %}
-    <section id="access-requests" class="chirpui-stack chirpui-stack--sm" aria-labelledby="access-requests-heading">
+    <section id="access-requests" class="eb-stack eb-stack--sm" aria-labelledby="access-requests-heading">
       <h3 id="access-requests-heading">Access requests</h3>
       <ul class="elbysodic-operations-list" aria-label="Access requests">
         {% for item in access_request_items %}
         <li>
           <div>
-            <strong><a class="chirpui-link" href="/studio/access-requests/{{ item.request.id }}">{{ item.display_label }}</a></strong>
+            <strong><a class="eb-link" href="/studio/access-requests/{{ item.request.id }}">{{ item.display_label }}</a></strong>
             <span>{{ item.status_label }} · {{ item.account_link_label }}</span>
             <span>{{ item.contact_label }}</span>
             {% if item.request.face_concept %}
@@ -256,7 +256,7 @@
               {{ csrf_field() }}
               <input type="hidden" name="intent" value="review_access_request">
               <input type="hidden" name="access_request_id" value="{{ item.request.id }}">
-              <button class="chirpui-btn chirpui-btn--secondary" type="submit">Mark reviewed</button>
+              <button class="eb-btn eb-btn--secondary" type="submit">Mark reviewed</button>
             </form>
             {% end %}
             {% if item.request.status in ("pending", "reviewed") %}
@@ -264,26 +264,26 @@
               {{ csrf_field() }}
               <input type="hidden" name="intent" value="invite_access_request">
               <input type="hidden" name="access_request_id" value="{{ item.request.id }}">
-              <button class="chirpui-btn chirpui-btn--primary" type="submit">Create invitation</button>
+              <button class="eb-btn eb-btn--primary" type="submit">Create invitation</button>
             </form>
             <form method="post" action="/studio/launch" hx-boost="false">
               {{ csrf_field() }}
               <input type="hidden" name="intent" value="decline_access_request">
               <input type="hidden" name="access_request_id" value="{{ item.request.id }}">
-              <button class="chirpui-btn chirpui-btn--danger chirpui-btn--outlined" type="submit">Decline request</button>
+              <button class="eb-btn eb-btn--danger eb-btn--outlined" type="submit">Decline request</button>
             </form>
             <form method="post" action="/studio/launch" hx-boost="false">
               {{ csrf_field() }}
               <input type="hidden" name="intent" value="expire_access_request">
               <input type="hidden" name="access_request_id" value="{{ item.request.id }}">
-              <button class="chirpui-btn chirpui-btn--secondary" type="submit">Expire request</button>
+              <button class="eb-btn eb-btn--secondary" type="submit">Expire request</button>
             </form>
             {% elif item.request.status in ("accepted", "declined", "withdrawn", "expired") %}
             <form method="post" action="/studio/launch" hx-boost="false">
               {{ csrf_field() }}
               <input type="hidden" name="intent" value="archive_access_request">
               <input type="hidden" name="access_request_id" value="{{ item.request.id }}">
-              <button class="chirpui-btn chirpui-btn--secondary" type="submit">Archive request</button>
+              <button class="eb-btn eb-btn--secondary" type="submit">Archive request</button>
             </form>
             {% else %}
             {{ badge(item.status_label, variant="success" if item.request.status == "invited" else "muted") }}

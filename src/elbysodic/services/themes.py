@@ -64,20 +64,20 @@ TEXTURE_TOKENS: dict[str, str] = {
     "scanline": "repeating-linear-gradient(180deg, rgba(255,255,255,.04) 0 1px, transparent 1px 4px)",
 }
 MODE_VARIABLES: dict[str, str] = {
-    "bg": "--chirpui-bg",
-    "bg_subtle": "--chirpui-bg-subtle",
-    "surface": "--chirpui-surface",
-    "surface_elevated": "--chirpui-surface-elevated",
-    "border": "--chirpui-border",
-    "text": "--chirpui-text",
-    "text_muted": "--chirpui-text-muted",
-    "accent": "--chirpui-accent",
-    "accent_hover": "--chirpui-accent-hover",
-    "accent_dim": "--chirpui-accent-dim",
-    "accent_secondary": "--chirpui-accent-secondary",
-    "success": "--chirpui-success",
-    "warning": "--chirpui-warning",
-    "error": "--chirpui-error",
+    "bg": "--eb-bg",
+    "bg_subtle": "--eb-bg-subtle",
+    "surface": "--eb-surface",
+    "surface_elevated": "--eb-surface-elevated",
+    "border": "--eb-border",
+    "text": "--eb-text",
+    "text_muted": "--eb-text-muted",
+    "accent": "--eb-accent",
+    "accent_hover": "--eb-accent-hover",
+    "accent_dim": "--eb-accent-dim",
+    "accent_secondary": "--eb-accent-secondary",
+    "success": "--eb-success",
+    "warning": "--eb-warning",
+    "error": "--eb-error",
 }
 DEFAULT_THEME_TOKENS: dict[str, Any] = {
     "slug": "studio-default",
@@ -352,14 +352,14 @@ def _base_variables(tokens: dict[str, Any]) -> tuple[tuple[str, str], ...]:
     texture = TEXTURE_TOKENS.get(str(tokens.get("texture") or "none"), TEXTURE_TOKENS["none"])
     density = str(tokens.get("density") or "calm")
     return (
-        ("--chirpui-ui-font-family", body_stack),
-        ("--chirpui-prose-font-family", body_stack),
-        ("--chirpui-font-family", body_stack),
-        ("--chirpui-code-font-family", mono_stack),
-        ("--chirpui-mono-font-family", mono_stack),
+        ("--eb-ui-font-family", body_stack),
+        ("--eb-prose-font-family", body_stack),
+        ("--eb-font-family", body_stack),
+        ("--eb-code-font-family", mono_stack),
+        ("--eb-mono-font-family", mono_stack),
         ("--elbysodic-display-font-family", display_stack),
-        ("--chirpui-radius", radius),
-        ("--chirpui-radius-sm", radius_sm),
+        ("--eb-radius", radius),
+        ("--eb-radius-sm", radius_sm),
         ("--elbysodic-program-texture", texture),
         ("--elbysodic-program-density", density),
     )
@@ -376,12 +376,10 @@ def _mode_variables(raw_mode: object) -> tuple[tuple[str, str], ...]:
             variables.append((variable_name, value))
     surface = mode.get("surface")
     if isinstance(surface, str) and _is_safe_css_value(surface):
-        variables.append(("--chirpui-surface-alt", surface))
+        variables.append(("--eb-surface-alt", surface))
     border = mode.get("border")
     if isinstance(border, str) and _is_safe_css_value(border):
-        variables.append(
-            ("--chirpui-border-subtle", f"color-mix(in srgb, {border} 72%, transparent)")
-        )
+        variables.append(("--eb-border-subtle", f"color-mix(in srgb, {border} 72%, transparent)"))
     accent = mode.get("accent")
     text = mode.get("text")
     text_muted = mode.get("text_muted")
@@ -391,16 +389,14 @@ def _mode_variables(raw_mode: object) -> tuple[tuple[str, str], ...]:
         and _is_safe_css_value(accent)
         and _is_safe_css_value(text)
     ):
-        variables.append(("--chirpui-link", f"color-mix(in srgb, {accent} 72%, {text})"))
+        variables.append(("--eb-link", f"color-mix(in srgb, {accent} 72%, {text})"))
     if (
         isinstance(accent, str)
         and isinstance(text_muted, str)
         and _is_safe_css_value(accent)
         and _is_safe_css_value(text_muted)
     ):
-        variables.append(
-            ("--chirpui-link-visited", f"color-mix(in srgb, {accent} 52%, {text_muted})")
-        )
+        variables.append(("--eb-link-visited", f"color-mix(in srgb, {accent} 52%, {text_muted})"))
     return tuple(variables)
 
 

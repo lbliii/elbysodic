@@ -1,6 +1,6 @@
 {% imports %}
-  {% from "chirpui/layout.html" import container, stack, section_header %}
-  {% from "chirpui/surface.html" import surface %}
+  {% from "_components/ribbon.html" import container, stack, section_header %}
+  {% from "_components/ribbon.html" import surface %}
   {% from "_components/network_catalog.html" import program_card, program_summary %}
   {% from "_components/vocabulary.html" import metric_item %}
 {% end %}
@@ -101,7 +101,7 @@
         {{ metric_item(explore_programs | length, "realms found") }}
       </div>
       {% if network_search_query %}
-      <a class="chirpui-btn chirpui-btn--secondary" href="/network">Clear search</a>
+      <a class="eb-btn eb-btn--secondary" href="/network">Clear search</a>
       {% end %}
     </div>
     {% if explore_programs %}
@@ -146,20 +146,22 @@
     {% end %}
   </section>
   {% else %}
+  <div class="rb-home">
   {{ catalog }}
+  {% if continuation %}{{ continuation }}{% end %}
+  </div>
   {{ network_access_posture(viewer, account_visitor | default(none)) }}
   {% end %}
+  {% elif network_mode == "home" %}
+  {{ preview }}
   {% else %}
-  {% call section_header("Studio Network") %}
-  The public catalog request completed without public-ready realms.
-  {% end %}
   {% call surface(variant="elevated") %}
   <div class="elbysodic-network-empty">
     <p class="elbysodic-section-kicker">{{ network_empty_state.kicker }}</p>
     <h2>{{ network_empty_state.title }}</h2>
     <p class="elbysodic-empty-state">{{ network_empty_state.summary }}</p>
     <div class="elbysodic-network-empty__actions">
-      <a class="chirpui-btn chirpui-btn--primary" href="/login?next=/">Log in</a>
+      <a class="eb-btn eb-btn--primary" href="/login?next=/">Log in</a>
     </div>
   </div>
   {% end %}

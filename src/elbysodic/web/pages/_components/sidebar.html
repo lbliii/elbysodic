@@ -1,4 +1,4 @@
-{% from "chirpui/sidebar.html" import sidebar, sidebar_section %}
+{% from "_components/ribbon.html" import sidebar, sidebar_section %}
 {% from "_components/icons.html" import icon %}
 
 {% def sidebar_svg_icon(icon_id) %}
@@ -12,7 +12,7 @@
 {% end %}
 
 {% def sidebar_link(href, label, is_active=False, count=0, cls="") %}
-<a class="chirpui-sidebar__link elbysodic-sidebar-link{{ " " ~ cls if cls else "" }}"
+<a class="eb-sidebar__link elbysodic-sidebar-link{{ " " ~ cls if cls else "" }}"
    href="{{ href }}"
    title="{{ label }}"
    hx-sync="#main:replace"
@@ -23,13 +23,13 @@
 {% end %}
 
 {% def sidebar_destination(href, label, icon_id, is_active=False, count=none) %}
-<a class="chirpui-sidebar__link elbysodic-sidebar-destination"
+<a class="eb-sidebar__link elbysodic-sidebar-destination"
    href="{{ href }}"
    title="{{ label }}"
    hx-sync="#main:replace"
    {% if is_active %}aria-current="page"{% end %}>
-  <span class="chirpui-sidebar__icon">{{ sidebar_svg_icon(icon_id) }}</span>
-  <span class="chirpui-sidebar__label">{{ label }}</span>
+  <span class="eb-sidebar__icon">{{ sidebar_svg_icon(icon_id) }}</span>
+  <span class="eb-sidebar__label">{{ label }}</span>
   {% if count is not none %}
   {{ sidebar_count(count) }}
   {% end %}
@@ -44,7 +44,7 @@
    data-rail-tooltip="{{ label }}"
    hx-sync="#main:replace"
    {% if is_active %}aria-current="page"{% end %}>
-  <span class="elbysodic-primary-rail__icon">{{ sidebar_svg_icon(icon_id) }}</span>
+  <span class="elbysodic-primary-rail__icon">{{ sidebar_svg_icon(icon_id) }}</span><span>{{ label }}</span>
   {% if count %}
   <span class="elbysodic-primary-rail__count">{{ count }}</span>
   {% end %}
@@ -78,14 +78,14 @@
 {% end %}
 
 {% def shell_nav_item(item, child=false) %}
-<a class="chirpui-sidebar__link{{ " elbysodic-sidebar-link" if not item.icon_id else " elbysodic-sidebar-destination" }}{{ " elbysodic-sidebar-tree__link elbysodic-sidebar-tree__link--child" if child else "" }}{{ " elbysodic-sidebar-tree__link--branch" if item.children else "" }}{{ " elbysodic-sidebar-tree__link--active" if item.active else "" }}"
+<a class="eb-sidebar__link{{ " elbysodic-sidebar-link" if not item.icon_id else " elbysodic-sidebar-destination" }}{{ " elbysodic-sidebar-tree__link elbysodic-sidebar-tree__link--child" if child else "" }}{{ " elbysodic-sidebar-tree__link--branch" if item.children else "" }}{{ " elbysodic-sidebar-tree__link--active" if item.active else "" }}"
    href="{{ item.href }}"
    title="{{ item.label }}"
    hx-sync="#main:replace"
    {% if item.active %}aria-current="page"{% end %}>
   {% if item.icon_id %}
-  <span class="chirpui-sidebar__icon">{{ sidebar_svg_icon(item.icon_id) }}</span>
-  <span class="chirpui-sidebar__label">{{ item.label }}</span>
+  <span class="eb-sidebar__icon">{{ sidebar_svg_icon(item.icon_id) }}</span>
+  <span class="eb-sidebar__label">{{ item.label }}</span>
   {% else %}
   <span>{{ item.label }}</span>
   {% end %}
@@ -129,7 +129,7 @@
 {% end %}
 
 {% def sidebar_plain_link(href, label, is_active=False) %}
-<a class="chirpui-sidebar__link"
+<a class="eb-sidebar__link"
    href="{{ href }}"
    title="{{ label }}"
    hx-sync="#main:replace"
@@ -139,7 +139,7 @@
 {% def sidebar_location_tree(items) %}
 <nav class="elbysodic-sidebar-tree" aria-label="Location map">
   {% for item in items %}
-  <a class="chirpui-sidebar__link elbysodic-sidebar-link elbysodic-sidebar-tree__link{{ " elbysodic-sidebar-tree__link--branch" if item.get("open") else "" }}{{ " elbysodic-sidebar-tree__link--active" if item.get("active") else "" }}"
+  <a class="eb-sidebar__link elbysodic-sidebar-link elbysodic-sidebar-tree__link{{ " elbysodic-sidebar-tree__link--branch" if item.get("open") else "" }}{{ " elbysodic-sidebar-tree__link--active" if item.get("active") else "" }}"
      href="{{ item.href }}"
      title="{{ item.title }}"
      hx-sync="#main:replace"
@@ -152,7 +152,7 @@
   {% if item.get("open") and item.get("children") %}
   <div class="elbysodic-sidebar-tree__children">
     {% for child in item.children %}
-    <a class="chirpui-sidebar__link elbysodic-sidebar-link elbysodic-sidebar-tree__link elbysodic-sidebar-tree__link--child{{ " elbysodic-sidebar-tree__link--active" if child.get("active") else "" }}"
+    <a class="eb-sidebar__link elbysodic-sidebar-link elbysodic-sidebar-tree__link elbysodic-sidebar-tree__link--child{{ " elbysodic-sidebar-tree__link--active" if child.get("active") else "" }}"
        href="{{ child.href }}"
        title="{{ child.title }}"
        hx-sync="#main:replace"

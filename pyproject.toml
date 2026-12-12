@@ -30,9 +30,8 @@ classifiers = [
     "Typing :: Typed",
 ]
 dependencies = [
-    "bengal-chirp[auth,config,forms,passkeys,sessions,ui]>=0.10.0",
+    "bengal-chirp[auth,config,forms,passkeys,sessions]>=0.10.0",
     "bengal-pounce>=0.9.1,<0.10.0",
-    "chirp-ui>=0.11.0",
     "plume-pages @ git+https://github.com/lbliii/plume.git@eb842103b4c5d52cbb0304242f35d701736cdfb0",
     "milo-cli>=0.4.2",
     "pyyaml>=6.0",
@@ -200,7 +199,7 @@ format-check = { cmd = "ruff format . --check", help = "Check formatting" }
 hooks = { cmd = "prek run --all-files", help = "Run all pre-commit hooks" }
 hooks-install = { cmd = "prek install", help = "Install pre-commit hooks" }
 app-check = { cmd = "python -c \"from elbysodic.web import create_app; create_app(debug=False, db_path=':memory:').check(warnings_as_errors=True)\"", help = "Run Chirp route/template check" }
-kida-check = { cmd = "python scripts/kida_check.py", help = "Static kida template validation (kida check --validate-calls with app filters + chirpui roots; --strict omitted: unified {% end %} closers are house style)" }
+kida-check = { cmd = "python scripts/kida_check.py", help = "Static kida template validation (kida check --validate-calls with app filters; --strict omitted: unified {% end %} closers are house style)" }
 contract-diff = { cmd = "chirp diff elbysodic.web.contract_app:app --base origin/main", help = "Diff hypermedia contracts vs origin/main" }
 contract-baseline-check = { cmd = "chirp check elbysodic.web.contract_app:app --baseline tests/fixtures/chirp_hypermedia_baseline.json", help = "Verify committed chirp contract JSON baseline" }
 

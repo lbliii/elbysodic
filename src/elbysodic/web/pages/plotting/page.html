@@ -1,7 +1,7 @@
 {% imports %}
-  {% from "chirpui/badge.html" import badge %}
-  {% from "chirpui/layout.html" import container, stack, section_header %}
-  {% from "chirpui/surface.html" import surface %}
+  {% from "_components/ribbon.html" import badge %}
+  {% from "_components/ribbon.html" import container, stack, section_header %}
+  {% from "_components/ribbon.html" import surface %}
   {% from "_components/ui.html" import empty_policy_block %}
   {% from "_components/vocabulary.html" import command_panel, metric_item %}
 {% end %}
@@ -18,7 +18,7 @@
       </div>
     </div>
     <div class="elbysodic-plotting-room-card__identity">
-      <h3><a class="chirpui-link" href="/plotting/{{ item.room.id }}">{{ item.room.title }}</a></h3>
+      <h3><a class="eb-link" href="/plotting/{{ item.room.id }}">{{ item.room.title }}</a></h3>
       {% if item.room.summary %}
       <p class="elbysodic-copy-summary">{{ item.room.summary }}</p>
       {% end %}
@@ -51,8 +51,8 @@
     </div>
   </div>
   <div class="elbysodic-plotting-room-card__actions">
-    <a class="chirpui-btn chirpui-btn--primary" href="/plotting/{{ item.room.id }}">Enter room</a>
-    <a class="chirpui-link" href="{{ item.source_href }}">Open source</a>
+    <a class="eb-btn eb-btn--primary" href="/plotting/{{ item.room.id }}">Enter room</a>
+    <a class="eb-link" href="{{ item.source_href }}">Open source</a>
   </div>
 </article>
 {% end %}
@@ -64,7 +64,7 @@
   <div class="elbysodic-plotting-interest-card__body">
     <p class="elbysodic-wanted-card__type">Plot hook</p>
     <h3>
-      <a class="chirpui-link" href="/characters/{{ item.hook.character.slug }}/hooks/{{ item.hook.plot_hook.slug }}">
+      <a class="eb-link" href="/characters/{{ item.hook.character.slug }}/hooks/{{ item.hook.plot_hook.slug }}">
         {{ item.hook.plot_hook.title }}
       </a>
     </h3>
@@ -81,7 +81,7 @@
       <span>{{ item.interest.created_at_label }}</span>
     </div>
     {% if item.room %}
-    <a class="chirpui-btn chirpui-btn--secondary" href="/plotting/{{ item.room.room.id }}">Open plotting room</a>
+    <a class="eb-btn eb-btn--secondary" href="/plotting/{{ item.room.room.id }}">Open plotting room</a>
     {% else %}
     <form method="post"
           action="/characters/{{ item.hook.character.slug }}/hooks/{{ item.hook.plot_hook.slug }}"
@@ -89,7 +89,7 @@
         {{ csrf_field() }}
       <input type="hidden" name="intent" value="start_plotting_room">
       <input type="hidden" name="interest_id" value="{{ item.interest.interest.id }}">
-      <button type="submit" class="chirpui-btn chirpui-btn--primary">Start plotting room</button>
+      <button type="submit" class="eb-btn eb-btn--primary">Start plotting room</button>
     </form>
     {% end %}
   </div>
@@ -102,7 +102,7 @@
 <article class="elbysodic-plotting-interest-card">
   <div class="elbysodic-plotting-interest-card__body">
     <p class="elbysodic-wanted-card__type">Wanted hook</p>
-    <h3><a class="chirpui-link" href="/wanted/{{ item.wanted_ad.wanted_ad.slug }}">{{ item.wanted_ad.wanted_ad.title }}</a></h3>
+    <h3><a class="eb-link" href="/wanted/{{ item.wanted_ad.wanted_ad.slug }}">{{ item.wanted_ad.wanted_ad.title }}</a></h3>
     <p class="elbysodic-copy-status">{{ item.interest.display_name }} raised a hand.</p>
     {% if item.interest.interest.note %}
     <p class="elbysodic-copy-summary">{{ item.interest.interest.note }}</p>
@@ -114,7 +114,7 @@
       <span>{{ item.interest.created_at_label }}</span>
     </div>
     {% if item.room %}
-    <a class="chirpui-btn chirpui-btn--secondary" href="/plotting/{{ item.room.room.id }}">Open plotting room</a>
+    <a class="eb-btn eb-btn--secondary" href="/plotting/{{ item.room.room.id }}">Open plotting room</a>
     {% else %}
     <form method="post"
           action="/wanted/{{ item.wanted_ad.wanted_ad.slug }}"
@@ -122,7 +122,7 @@
         {{ csrf_field() }}
       <input type="hidden" name="intent" value="start_plotting_room">
       <input type="hidden" name="interest_id" value="{{ item.interest.interest.id }}">
-      <button type="submit" class="chirpui-btn chirpui-btn--primary">Start plotting room</button>
+      <button type="submit" class="eb-btn eb-btn--primary">Start plotting room</button>
     </form>
     {% end %}
   </div>
@@ -174,7 +174,7 @@
   {% else %}
 
   {% if desk.rooms %}
-  <section class="chirpui-stack chirpui-stack--md">
+  <section class="eb-stack eb-stack--md">
     {% call section_header("Active rooms") %}
     Planning spaces you are part of.
     {% end %}
@@ -187,7 +187,7 @@
   {% end %}
 
   {% if desk.plot_hook_interests or desk.wanted_interests %}
-  <section id="interest-inbox" class="chirpui-stack chirpui-stack--md">
+  <section id="interest-inbox" class="eb-stack eb-stack--md">
     {% call section_header("Interest") %}
     Writers interested in hooks you can manage.
     {% end %}

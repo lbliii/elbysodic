@@ -1,7 +1,7 @@
 {% imports %}
-  {% from "chirpui/badge.html" import badge %}
-  {% from "chirpui/surface.html" import surface %}
-  {% from "chirpui/tooltip.html" import tooltip %}
+  {% from "_components/ribbon.html" import badge %}
+  {% from "_components/ribbon.html" import surface %}
+  {% from "_components/ribbon.html" import tooltip %}
   {% from "_components/facets.html" import facet_pills %}
   {% from "_components/icons.html" import icon, icon_counter %}
   {% from "_components/ui.html" import latest_line %}
@@ -53,7 +53,7 @@ elbysodic-board-media--{{ board.slug }} elbysodic-board-media-treatment--{{ boar
 {% else %}
 <div class="elbysodic-empty-cta">
   <p>No scenes have opened here yet.</p>
-  <a class="chirpui-btn chirpui-btn--secondary" href="{{ summary.href }}/threads/new">Start scene</a>
+  <a class="eb-btn eb-btn--secondary" href="{{ summary.href }}/threads/new">Start scene</a>
 </div>
 {% end %}
 {% end %}
@@ -87,7 +87,7 @@ elbysodic-board-media--{{ board.slug }} elbysodic-board-media-treatment--{{ boar
 
 {% def board_signal(summary, viewer, heading_level="h2") %}
 {% call surface(variant="elevated") %}
-<article class="chirpui-stack chirpui-stack--sm elbysodic-board-card elbysodic-location-card">
+<article class="eb-stack eb-stack--sm elbysodic-board-card elbysodic-location-card">
   {{ board_poster(summary, viewer, False, True, heading_level) }}
   <div class="elbysodic-board-card__body">
     <p class="elbysodic-board-card__description elbysodic-copy-summary">{{ summary.board.description }}</p>
@@ -141,7 +141,7 @@ elbysodic-board-media--{{ board.slug }} elbysodic-board-media-treatment--{{ boar
 
 {% def subboard_card(summary, viewer) %}
 {% call surface(variant="elevated") %}
-<article class="chirpui-stack chirpui-stack--sm elbysodic-subboard-card">
+<article class="eb-stack eb-stack--sm elbysodic-subboard-card">
   {{ board_poster(summary, viewer, True, True, "h3") }}
   <div class="elbysodic-subboard-card__body">
     <p class="elbysodic-board-card__description elbysodic-copy-summary">{{ summary.board.description }}</p>

@@ -17,7 +17,7 @@
 }
 
 .elbysodic-text-muted {
-    color: var(--chirpui-text-muted);
+    color: var(--eb-text-muted);
 }
 
 /* Faces & Threads: one optical grid for chrome, story objects, and actions. */

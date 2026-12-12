@@ -1,13 +1,13 @@
 {% imports %}
-  {% from "chirpui/surface.html" import surface %}
+  {% from "_components/ribbon.html" import surface %}
 {% end %}
 
 {% def post_profile_media(item) %}
 <a class="elbysodic-post__poster-media elbysodic-character-poster--{{ item.author.slug }}"
    href="/characters/{{ item.author.slug }}"
    aria-label="{{ item.author.name }}">
-  {% if item.author.poster_url %}
-  <img src="{{ item.author.poster_url }}" alt="{{ item.author.poster_alt or item.author.name }}">
+  {% if item.author.poster_url or item.author.avatar_url %}
+  <img src="{{ item.author.poster_url or item.author.avatar_url }}" alt="{{ item.author.poster_alt or item.author.name }}">
   {% else %}
   <span aria-hidden="true">{{ item.author.name[:1] }}</span>
   {% end %}
@@ -21,10 +21,10 @@
 <div class="elbysodic-post__poster-card">
   <div class="elbysodic-post__poster-name">
     <h2>
-      <a class="chirpui-link" href="/characters/{{ item.author.slug }}">{{ item.author.name }}</a>
+      <a class="eb-link" href="/characters/{{ item.author.slug }}">{{ item.author.name }}</a>
     </h2>
     <p class="elbysodic-copy-meta">
-      writer <a class="chirpui-link" href="/members/{{ item.author_membership.username }}">{{ item.author_membership.username }}</a>
+      writer <a class="eb-link" href="/members/{{ item.author_membership.username }}">{{ item.author_membership.username }}</a>
     </p>
   </div>
   {% if item.author.tagline %}
@@ -74,14 +74,14 @@
         <time datetime="{{ item.post.created_at }}" title="{{ item.created_at_label }}">
           {{ item.created_at_relative_label }}
         </time>
-        <a class="chirpui-link" href="#{{ item.anchor }}" aria-label="Permalink to post {{ item.post.post_number }}">
+        <a class="eb-link" href="#{{ item.anchor }}" aria-label="Permalink to post {{ item.post.post_number }}">
           #{{ item.post.post_number }}
         </a>
       </div>
       <div class="elbysodic-post__meta-actions">
         {% if item.is_edited %}
         {% if item.can_edit %}
-        <a class="chirpui-link"
+        <a class="eb-link"
            title="View revisions edited {{ item.updated_at_label }}"
            href="/boards/{{ board.slug }}/threads/{{ thread.slug }}/posts/{{ item.post.post_number }}/revisions">
           edited {{ item.updated_at_relative_label }}
@@ -91,7 +91,7 @@
         {% end %}
         {% end %}
         {% if item.can_edit %}
-        <a class="chirpui-link"
+        <a class="eb-link"
            href="/boards/{{ board.slug }}/threads/{{ thread.slug }}/posts/{{ item.post.post_number }}/edit">
           Edit
         </a>

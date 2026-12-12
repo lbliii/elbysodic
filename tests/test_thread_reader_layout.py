@@ -34,7 +34,8 @@ def _remove_first_author_poster(services: AppServices) -> str:
 def test_member_thread_reader_uses_one_path_and_compact_missing_art_context() -> None:
     async def run() -> None:
         services = create_services(path=":memory:")
-        first_author_name = _remove_first_author_poster(services)
+        _remove_first_author_poster(services)
+        author = services.read_thread("danger-room", "sentinel-drill").posts[0].author
         active_face = services.seed.default_character
         assert active_face is not None
         app = create_app(debug=False, services=services)
@@ -44,13 +45,15 @@ def test_member_thread_reader_uses_one_path_and_compact_missing_art_context() ->
 
         assert page.status == 200
         assert page.text.count('class="elbysodic-place-toolbar__breadcrumbs"') == 1
-        assert "chirpui-breadcrumbs" in page.text
+        assert "eb-breadcrumbs" in page.text
         assert 'class="elbysodic-scene-reader-breadcrumbs elbysodic-visually-hidden"' in page.text
         assert 'aria-label="Scene breadcrumbs" aria-hidden="true" inert' in page.text
         assert 'aria-labelledby="scene-title"' in page.text
         assert page.text.index('id="scene-title"') < page.text.index('id="post-1"')
         assert 'class="elbysodic-post__poster-media elbysodic-character-poster--' in page.text
-        assert f'<span aria-hidden="true">{first_author_name[:1]}</span>' in page.text
+        assert (
+            f'<img src="{author.avatar_url}" alt="{author.poster_alt or author.name}">' in page.text
+        )
         assert "elbysodic-scene-context-drawer" in page.text
         assert f'<option value="{active_face.id}" selected>' in page.text
 

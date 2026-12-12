@@ -1,8 +1,8 @@
 {% imports %}
-  {% from "chirpui/chip_group.html" import chip, chip_group %}
-  {% from "chirpui/detail_header.html" import detail_header %}
-  {% from "chirpui/layout.html" import container, stack, section_header %}
-  {% from "chirpui/surface.html" import surface %}
+  {% from "_components/ribbon.html" import chip, chip_group %}
+  {% from "_components/ribbon.html" import detail_header %}
+  {% from "_components/ribbon.html" import container, stack, section_header %}
+  {% from "_components/ribbon.html" import surface %}
   {% from "_components/boards.html" import board_signal %}
   {% from "_components/facets.html" import facet_pills %}
   {% from "_components/icons.html" import icon_counter %}
@@ -16,7 +16,7 @@
   <div>
     <p class="elbysodic-material-card__type">{{ item.board.name }}</p>
     <h3>
-      <a class="chirpui-link" href="/boards/{{ item.board.slug }}/threads/{{ item.thread.slug }}">
+      <a class="eb-link" href="/boards/{{ item.board.slug }}/threads/{{ item.thread.slug }}">
         {{ item.thread.title }}
       </a>
     </h3>
@@ -34,7 +34,7 @@
 {% end %}
 
 {% def event_action_card(action) %}
-<a class="chirpui-card chirpui-card--tonal chirpui-card--info elbysodic-event-action-card elbysodic-event-action-card--{{ action.kind }}"
+<a class="eb-card eb-card--tonal eb-card--info elbysodic-event-action-card elbysodic-event-action-card--{{ action.kind }}"
    href="{{ action.href }}">
   <span class="elbysodic-event-action-card__label">{{ action.label }}</span>
   <strong>{{ action.title }}</strong>
@@ -49,7 +49,7 @@
 {% block page_content %}
 {% call container(max_width="72rem") %}
 {% call stack(gap="lg") %}
-  <a class="chirpui-link" href="/world">← Guidebook</a>
+  <a class="eb-link" href="/world">← Guidebook</a>
 
   {% call detail_header(title=material.display_title, summary=material.material.summary, eyebrow=material.type_label, cls="elbysodic-material-hero elbysodic-material-hero--" ~ material.material.material_type) %}
     {% slot badges %}
@@ -102,7 +102,7 @@
   {% end %}
 
   {% call surface(variant="elevated", cls="elbysodic-material-detail-shell elbysodic-material-detail-shell--" ~ material.material.material_type) %}
-  <article id="canon" class="chirpui-stack chirpui-stack--md elbysodic-material-detail">
+  <article id="canon" class="eb-stack eb-stack--md elbysodic-material-detail">
     <div class="elbysodic-prose-body elbysodic-prose-body--canon elbysodic-material-body">
       {{ material.rendered_body }}
     </div>
@@ -110,7 +110,7 @@
   {% end %}
 
   {% if material.continuity_beats %}
-  <section id="event-progression" class="chirpui-stack chirpui-stack--md">
+  <section id="event-progression" class="eb-stack eb-stack--md">
   {% call section_header("What changed") %}
   Continuity beats showing how this event is moving through scenes, hooks, and playable locations.
   {% end %}
@@ -131,23 +131,23 @@
         <small>Update this world material in place</small>
       </span>
     </summary>
-    <form method="post" hx-boost="false" class="chirpui-stack chirpui-stack--md elbysodic-material-editor">
+    <form method="post" hx-boost="false" class="eb-stack eb-stack--md elbysodic-material-editor">
         {{ csrf_field() }}
       {% if error %}
-      <p class="chirpui-field__error">{{ error }}</p>
+      <p class="eb-field__error">{{ error }}</p>
       {% end %}
       <div class="elbysodic-form-grid">
         <div>
-          <label class="chirpui-field__label" for="material-title">Title</label>
+          <label class="eb-field__label" for="material-title">Title</label>
           <input id="material-title"
-                 class="chirpui-field__input"
+                 class="eb-field__input"
                  name="title"
                  value="{{ title }}"
                  required>
         </div>
         <div>
-          <label class="chirpui-field__label" for="material-type">Type</label>
-          <select id="material-type" class="chirpui-field__input" name="material_type">
+          <label class="eb-field__label" for="material-type">Type</label>
+          <select id="material-type" class="eb-field__input" name="material_type">
             {% for item_type in material_types %}
             <option value="{{ item_type }}" {{ "selected" if item_type == material_type else "" }}>
               {{ item_type.replace("_", " ").title() }}
@@ -156,8 +156,8 @@
           </select>
         </div>
         <div>
-          <label class="chirpui-field__label" for="material-status">Status</label>
-          <select id="material-status" class="chirpui-field__input" name="status">
+          <label class="eb-field__label" for="material-status">Status</label>
+          <select id="material-status" class="eb-field__input" name="status">
             {% for item_status in material_statuses %}
             <option value="{{ item_status }}" {{ "selected" if item_status == status else "" }}>
               {{ item_status.title() }}
@@ -171,21 +171,21 @@
         <span>Feature this material in the guidebook</span>
       </label>
       <div>
-        <label class="chirpui-field__label" for="material-summary">Summary</label>
+        <label class="eb-field__label" for="material-summary">Summary</label>
         <textarea id="material-summary"
-                  class="chirpui-field__input"
+                  class="eb-field__input"
                   name="summary"
                   rows="3">{{ summary }}</textarea>
       </div>
       <div>
-        <label class="chirpui-field__label" for="material-body">Body</label>
+        <label class="eb-field__label" for="material-body">Body</label>
         <textarea id="material-body"
-                  class="chirpui-field__input"
+                  class="eb-field__input"
                   name="body"
                   rows="10">{{ body }}</textarea>
       </div>
-      <div class="chirpui-cluster elbysodic-cluster--end">
-        <button type="submit" class="chirpui-btn chirpui-btn--primary">Save material</button>
+      <div class="eb-cluster elbysodic-cluster--end">
+        <button type="submit" class="eb-btn eb-btn--primary">Save material</button>
       </div>
     </form>
   </details>
@@ -193,7 +193,7 @@
   {% end %}
 
   {% if material.related_wanted_ads %}
-  <section id="wanted-hooks" class="chirpui-stack chirpui-stack--md">
+  <section id="wanted-hooks" class="eb-stack eb-stack--md">
   {% call section_header("Wanted hooks") %}
   Roles, rivals, and connections this material is actively asking writers to fill.
   {% end %}
@@ -206,7 +206,7 @@
   {% end %}
 
   {% if material.related_scenes %}
-  <section id="active-scenes" class="chirpui-stack chirpui-stack--md">
+  <section id="active-scenes" class="eb-stack eb-stack--md">
   {% call section_header("Active scenes") %}
   Threads currently carrying this canon into play.
   {% end %}
@@ -219,7 +219,7 @@
   {% end %}
 
   {% if material.related_locations %}
-  <section id="locations" class="chirpui-stack chirpui-stack--md">
+  <section id="locations" class="eb-stack eb-stack--md">
   {% call section_header("Locations") %}
   Places where this world material is especially relevant.
   {% end %}
@@ -232,15 +232,15 @@
   {% end %}
 
   {% if material.related_materials %}
-  <section id="related-materials" class="chirpui-stack chirpui-stack--md">
+  <section id="related-materials" class="eb-stack eb-stack--md">
   {% call section_header("Related guidebook") %}
   More lore that shares this lens.
   {% end %}
   <div class="elbysodic-material-grid">
     {% for item in material.related_materials %}
     {% call surface(variant="elevated", cls="elbysodic-material-card-shell elbysodic-material-card-shell--" ~ item.material.material_type) %}
-    <article class="chirpui-stack chirpui-stack--sm elbysodic-material-card elbysodic-material-card--{{ item.material.material_type }}">
-      <h2><a class="chirpui-link" href="/world/{{ item.material.slug }}">{{ item.display_title }}</a></h2>
+    <article class="eb-stack eb-stack--sm elbysodic-material-card elbysodic-material-card--{{ item.material.material_type }}">
+      <h2><a class="eb-link" href="/world/{{ item.material.slug }}">{{ item.display_title }}</a></h2>
       <p class="elbysodic-copy-summary">{{ item.rendered_summary }}</p>
       {{ facet_pills(item.facets) }}
     </article>

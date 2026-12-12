@@ -1,0 +1,27 @@
+@plume 1
+title = "Elbysodic"
+
+@data
+[path]
+type = "str"
+input = true
+[member]
+type = "bool"
+input = true
+[realm]
+type = "bool"
+input = true
+[unread]
+type = "int"
+input = true
+
+@layout
+<nav class="rb-links" aria-label="Global">
+  <a href="/" data-elbysodic-global-link hx-boost="false" {% if path == "/" and not realm %}aria-current="page"{% end %}>Home</a>
+  <a href="/network" aria-label="Explore realms" data-elbysodic-global-link hx-boost="false" {% if path == "/network" %}aria-current="page"{% end %}>Explore</a>
+  {% if member %}<a href="/desk" hx-boost="false" {% if path == "/desk" %}aria-current="page"{% end %}>Writer Desk</a>{% end %}
+</nav>
+{% if realm %}<button class="rb-icon rb-directions" popovertarget="ribbon-map" aria-label="Open navigation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>{% end %}
+<button class="rb-icon" type="button" aria-label="Search" popovertarget="ribbon-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button>
+{% if member %}<a href="/notifications" class="rb-icon rb-bell" aria-label="Notifications, {{ unread }} unread">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 16 0c0 4 1 5 2 7H2c1-2 2-3 2-7Zm6 10q2 3 4 0"/></svg>{% if unread %}<i></i>{% end %}</a>{% end %}

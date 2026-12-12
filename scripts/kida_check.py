@@ -1,19 +1,10 @@
-"""Check all first-party Kida and Plume sources with the installed component library.
-
-The normal gate owns pages, while imported definitions resolve against the
-same installed Chirp-UI as the web app. Passing --include-dependencies also
-lints the entire third-party package, even unused pages. Additional Kida CLI
-flags continue to select the full staged inspection.
-"""
+"""Check every first-party Kida component and Plume layout."""
 
 from __future__ import annotations
 
-import shutil
 import sys
-import tempfile
 from pathlib import Path
 
-import chirp_ui
 from kida import ChoiceLoader, Environment, FileSystemLoader, PrefixLoader
 from kida.cli import main as kida_main
 from kida.diagnostics import DiagnosticOptions
@@ -25,12 +16,11 @@ from elbysodic.web import create_app
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 PAGES_DIR = REPO_ROOT / "src" / "elbysodic" / "web" / "pages"
-CHIRPUI_TEMPLATES = Path(chirp_ui.__file__).resolve().parent / "templates" / "chirpui"
 
 
 def check_pages(root: Path, filters: dict) -> int:
     pages = FileSystemLoader(root)
-    libraries = PrefixLoader({"app": pages, "chirpui": FileSystemLoader(CHIRPUI_TEMPLATES)})
+    libraries = PrefixLoader({"app": pages})
     environment = Environment(loader=ChoiceLoader([pages, libraries]), bytecode_cache=False)
     environment.filters.update(filters)
     report = diagnose_roots(
@@ -58,11 +48,7 @@ def run() -> int:
     flags = [arg for arg in sys.argv[1:] if arg != "--include-dependencies"]
     DEFAULT_FILTERS.update(app._template_filters)
 
-    with tempfile.TemporaryDirectory(prefix="elbysodic-kida-check-") as tmp:
-        root = Path(tmp) / "pages"
-        shutil.copytree(PAGES_DIR, root)
-        shutil.copytree(CHIRPUI_TEMPLATES, root / "chirpui")
-        return kida_main(["check", str(root), "--validate-calls", *flags])
+    return kida_main(["check", str(PAGES_DIR), "--validate-calls", *flags])
 
 
 if __name__ == "__main__":

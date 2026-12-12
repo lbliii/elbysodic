@@ -14,7 +14,6 @@ from elbysodic.web import create_app
 _DOCUMENT_WRAPPERS = ("<!DOCTYPE", "<html", "<body")
 _SHELL_OUTLET_MARKERS = (
     'id="main"',
-    'hx-select="#page-content"',
     'id="page-content"',
     'id="page-root"',
 )
@@ -67,12 +66,15 @@ async def _assert_response_matrix(
         _assert_contains(
             boosted.text,
             (
-                *_DOCUMENT_WRAPPERS,
-                *_SHELL_OUTLET_MARKERS,
+                'id="page-root"',
                 route.content_marker,
                 "hx-swap-oob",
             ),
             case=boosted_case,
+        )
+
+        _assert_omits(
+            boosted.text, (*_DOCUMENT_WRAPPERS, 'id="page-content"', 'id="main"'), case=boosted_case
         )
 
         targeted = await client.fragment(route.path, target="page-root")
@@ -92,7 +94,7 @@ async def _assert_response_matrix(
 
 
 def test_member_response_shape_matrix_preserves_the_negotiated_shell() -> None:
-    """Boosted documents stay safe because #main selects only #page-content."""
+    """Boosted navigation returns only the page and out-of-band updates."""
 
     async def run() -> None:
         app = create_app(debug=False, services=create_services(path=":memory:"))

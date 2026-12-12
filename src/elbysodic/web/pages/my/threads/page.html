@@ -1,7 +1,7 @@
 {% imports %}
-  {% from "chirpui/filter_chips.html" import filter_chip, filter_group %}
-  {% from "chirpui/layout.html" import container, stack, section_header %}
-  {% from "chirpui/surface.html" import surface %}
+  {% from "_components/ribbon.html" import filter_chip, filter_group %}
+  {% from "_components/ribbon.html" import container, stack, section_header %}
+  {% from "_components/ribbon.html" import surface %}
   {% from "_components/thread_summary.html" import compact_thread_card, thread_card %}
   {% from "_components/ui.html" import empty_policy_block %}
   {% from "_components/vocabulary.html" import metric_item %}
@@ -20,7 +20,7 @@
 {% call section_header(title) %}
 {{ subtitle }}
 {% end %}
-<div class="chirpui-stack chirpui-stack--sm">
+<div class="eb-stack eb-stack--sm">
   {% if items %}
   {% for item in items %}
     {{ thread_item(item) }}
@@ -39,7 +39,7 @@
 {% call section_header(title) %}
 {{ subtitle }}
 {% end %}
-<div class="chirpui-stack chirpui-stack--sm">
+<div class="eb-stack eb-stack--sm">
   {% if items %}
   {% for item in items %}
     {{ compact_thread_item(item) }}
@@ -92,13 +92,13 @@
     </div>
     {% if dashboard.needs_reply %}
     {% set next_reply = dashboard.needs_reply[0] %}
-    <a class="chirpui-btn chirpui-btn--primary elbysodic-queue-focus__action"
+    <a class="eb-btn eb-btn--primary elbysodic-queue-focus__action"
        href="/boards/{{ next_reply.board.slug }}/threads/{{ next_reply.thread.slug }}{{ "#" ~ next_reply.jump_post.anchor if next_reply.jump_post else "" }}">
       Open next reply
     </a>
     {% elif dashboard.waiting_on_others %}
     {% set waiting_scene = dashboard.waiting_on_others[0] %}
-    <a class="chirpui-btn chirpui-btn--secondary elbysodic-queue-focus__action"
+    <a class="eb-btn eb-btn--secondary elbysodic-queue-focus__action"
        href="/boards/{{ waiting_scene.board.slug }}/threads/{{ waiting_scene.thread.slug }}">
       Check waiting scene
     </a>

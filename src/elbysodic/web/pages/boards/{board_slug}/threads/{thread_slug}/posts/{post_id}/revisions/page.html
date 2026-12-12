@@ -1,7 +1,7 @@
 {% imports %}
-  {% from "chirpui/badge.html" import badge %}
-  {% from "chirpui/layout.html" import container, stack, cluster, section_header %}
-  {% from "chirpui/surface.html" import surface %}
+  {% from "_components/ribbon.html" import badge %}
+  {% from "_components/ribbon.html" import container, stack, cluster, section_header %}
+  {% from "_components/ribbon.html" import surface %}
 {% end %}
 
 {% block page_root %}
@@ -10,7 +10,7 @@
 {% block page_content %}
 {% call container(max_width="72rem") %}
 {% call stack(gap="lg") %}
-  <a class="chirpui-link"
+  <a class="eb-link"
      href="/boards/{{ history.board.slug }}/threads/{{ history.thread.slug }}#{{ history.post.anchor }}">
     ← {{ history.thread.title }}
   </a>
@@ -21,16 +21,16 @@
   {% end %}
 
   {% call surface(variant="elevated") %}
-  <article class="chirpui-stack chirpui-stack--sm">
-    <div class="chirpui-cluster elbysodic-cluster--between">
+  <article class="eb-stack eb-stack--sm">
+    <div class="eb-cluster elbysodic-cluster--between">
       <div>
         <h2>{{ history.post.author.name }}</h2>
         <p class="elbysodic-copy-meta">
-          Posted by writer <a class="chirpui-link" href="/members/{{ history.post.author_membership.username }}">{{ history.post.author_membership.username }}</a>
+          Posted by writer <a class="eb-link" href="/members/{{ history.post.author_membership.username }}">{{ history.post.author_membership.username }}</a>
           · {{ history.post.created_at_label }}
         </p>
       </div>
-      <a class="chirpui-link"
+      <a class="eb-link"
          href="/boards/{{ history.board.slug }}/threads/{{ history.thread.slug }}/posts/{{ history.post.post.post_number }}/edit">
         Edit current post
       </a>
@@ -41,15 +41,15 @@
   </article>
   {% end %}
 
-  <div class="chirpui-stack chirpui-stack--md">
+  <div class="eb-stack eb-stack--md">
     {% if history.revisions %}
     {% for item in history.revisions %}
     {% call surface(variant="elevated") %}
-    <article class="elbysodic-revision chirpui-stack chirpui-stack--md">
+    <article class="elbysodic-revision eb-stack eb-stack--md">
       <div>
         <h2>Revision {{ history.revisions | length - loop.index0 }}</h2>
         <p class="elbysodic-copy-meta">
-          Edited by writer <a class="chirpui-link" href="/members/{{ item.editor_membership.username }}">{{ item.editor_membership.username }}</a>
+          Edited by writer <a class="eb-link" href="/members/{{ item.editor_membership.username }}">{{ item.editor_membership.username }}</a>
           · {{ item.created_at_label }}
         </p>
       </div>

@@ -115,7 +115,7 @@ def _render_inline(value: str, mentions: dict[str, MentionLink]) -> str:
         else:
             label = _render_emphasis(html.escape(match.group(1), quote=True))
             rendered.append(
-                f'<a class="chirpui-link" href="{html.escape(href, quote=True)}">{label}</a>'
+                f'<a class="eb-link" href="{html.escape(href, quote=True)}">{label}</a>'
             )
         last_end = match.end()
     rendered.append(_render_mentions(value[last_end:], mentions))
@@ -133,7 +133,7 @@ def _render_mentions(value: str, mentions: dict[str, MentionLink]) -> str:
             rendered.append(_render_emphasis(html.escape(match.group(0), quote=True)))
         else:
             rendered.append(
-                '<a class="chirpui-mention elbysodic-mention-link" '
+                '<a class="eb-mention elbysodic-mention-link" '
                 f'data-mention-kind="{html.escape(mention.kind, quote=True)}" '
                 f'href="{html.escape(mention.href, quote=True)}" '
                 f'title="{html.escape(mention.label, quote=True)}">'

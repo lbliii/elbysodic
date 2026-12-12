@@ -42,7 +42,7 @@ def test_app_owned_accessibility_utilities_preserve_behavior() -> None:
     ):
         assert declaration in css
     assert ".elbysodic-text-muted" in css
-    assert "color: var(--chirpui-text-muted);" in css
+    assert "color: var(--eb-text-muted);" in css
 
 
 def test_cluster_alignment_modifiers_have_owned_layout_rules() -> None:

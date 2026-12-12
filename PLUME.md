@@ -1,15 +1,14 @@
 # Elbysodic on Plume
 
-## Direction
+## Ribbon
 
-Elbysodic is prelaunch. Build the Ribbon design in Plume with Kida, Chirp
-and Pounce on the rewrite branch and switch over once. Consolidate duplicate
-routes and replace the shell, forms and Studio components. Retire Chirp-UI
-and its build checks with the last legacy template. The local preview still
-mounts Plume views inside that shell. No Chirp-UI release or compatibility
-layer is required for the rewrite.
+Plume renders global navigation, the featured catalog, the sample realm,
+the writing queue and scene entry. Chirp supplies routing, sessions, scoped
+fragments and form handling. Kida composes the shell, shared components,
+reader, Studio and forms from app templates. Chirp-UI is no longer installed.
+The standalone design study remains independent.
 
-## What works locally
+## Product behavior
 
 Home renders the featured realm and catalog shelves from the public catalog.
 Writer Desk draws up to four scenes from the current membership, with replies
@@ -20,13 +19,15 @@ default. Each face has its own local draft for the scene.
 Members with a face and permission to reply can jump to the composer directly
 from the new scene heading. Public previews keep their own rendering path.
 
-The three layouts live in `src/elbysodic/web/views`. Chirp routes continue
+The Plume layouts live in `src/elbysodic/web/views`. Chirp routes continue
 to authorize requests and mount the shell. Only the checked templates are
 cached. The page adapters construct fresh, restricted inputs for each render.
 The original posting service, CSRF forms, duplicate submission protection,
 read state, character policies and database remain the source of truth.
-The standalone study's sample content, browser storage and JavaScript router
-are separate from this app.
+An empty public catalog shows a read-only Nocturne Row sample on Home.
+Its portraits and scene ship in the package. Opening a realm to the public
+replaces the sample automatically. Explore lists only public realms.
+Saved realms are stored on the device and limited to available catalog cards.
 
 ## Run on a development machine
 
@@ -60,17 +61,14 @@ roster. If none qualifies, the active face remains selected. A submitted
 choice takes precedence on validation errors. The posting service checks
 authorship and reply permission again when the writer submits.
 
-## Remaining work before launch
+## Release
 
-1. Complete the Plume shell, navigation, reader and composer. Keep the
-   standalone study available as a visual reference. Use the application
-   services for every interaction that reads or writes membership data.
-2. Connect realm-defined facets to cast, wanted ads, plots and scenes.
-   Keep character styling within the director's policy. Defer custom
-   template execution until its isolation and permissions are defined.
-3. Verify sign-in, invitations, expiry, retries, draft recovery, editing and
-   live notifications on phone and desktop. Exercise a writer who belongs
-   to two realms with identical slugs and an outsider visiting public previews.
-4. Verify a clean locked build with access to the pinned Plume dependency.
-   Run `uv run python -m elbysodic.checks` and the Python suite. Rehearse
-   backup and restore on staging before inviting the first community.
+Run `uv run python -m elbysodic.checks` and `uv run pytest`. Build the
+wheel and check that it includes views, the theme and sample artwork.
+Deploy the same revision to staging first, then production. Verify `/ready`,
+sign-in and scene navigation in staging. Keep production demo mode off.
+Use a persistent volume at `/app/var` in each environment. Rehearse
+backup and restore before inviting the first community.
+
+Custom post template execution is deferred. Directors currently choose
+realm theme tokens and character styling policies.

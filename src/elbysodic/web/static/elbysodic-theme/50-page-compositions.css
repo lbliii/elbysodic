@@ -47,9 +47,9 @@
 }
 
 .elbysodic-realm-gateway-hero__context {
-    color: var(--chirpui-text-muted);
+    color: var(--eb-text-muted);
     display: grid;
-    font-size: var(--chirpui-font-sm);
+    font-size: var(--eb-font-sm);
     gap: 0.35rem;
     line-height: 1.45;
     max-inline-size: 34rem;
@@ -62,9 +62,9 @@
 .elbysodic-realm-gateway-hero__context .elbysodic-realm-gateway-first-face {
     background: transparent;
     border: 0;
-    border-block-start: 1px solid var(--chirpui-border-subtle);
+    border-block-start: 1px solid var(--eb-border-subtle);
     border-radius: 0;
-    color: var(--chirpui-text);
+    color: var(--eb-text);
     display: block;
     margin-block-start: 0.35rem;
     padding: 0.75rem 0 0;
@@ -84,7 +84,7 @@
 }
 
 .elbysodic-realm-gateway-story-frame {
-    border-block: 1px solid var(--chirpui-border-subtle);
+    border-block: 1px solid var(--eb-border-subtle);
     gap: 0;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     padding-block: 1.1rem;
@@ -93,7 +93,7 @@
 .elbysodic-realm-gateway-story-frame div {
     background: transparent;
     border: 0;
-    border-inline-start: 1px solid var(--chirpui-border-subtle);
+    border-inline-start: 1px solid var(--eb-border-subtle);
     border-radius: 0;
     gap: 0.35rem;
     padding: 0.15rem clamp(0.75rem, 2vw, 1.4rem);
@@ -105,7 +105,7 @@
 }
 
 .elbysodic-realm-gateway-story-frame dd {
-    color: var(--chirpui-text);
+    color: var(--eb-text);
     line-height: 1.45;
 }
 
@@ -117,10 +117,10 @@
 
 .elbysodic-realm-continuation,
 .elbysodic-realm-account-status {
-    background: color-mix(in srgb, var(--chirpui-accent) 8%, var(--chirpui-surface));
+    background: color-mix(in srgb, var(--eb-accent) 8%, var(--eb-surface));
     border: 0;
     border-radius: 0;
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--chirpui-accent) 18%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--eb-accent) 18%, transparent);
     padding: clamp(1.25rem, 3vw, 2.2rem);
 }
 
@@ -171,7 +171,7 @@
 }
 
 .elbysodic-realm-stage__beat {
-    border-block-start: 1px solid var(--chirpui-border-subtle);
+    border-block-start: 1px solid var(--eb-border-subtle);
     gap: 0.45rem;
     padding-block-start: 0.85rem;
 }
@@ -210,7 +210,7 @@
 .elbysodic-realm-wanted-card {
     background: transparent;
     border: 0;
-    border-block-start: 1px solid var(--chirpui-border-subtle);
+    border-block-start: 1px solid var(--eb-border-subtle);
     border-radius: 0;
     box-shadow: none;
     padding: 1rem 0 0;
@@ -223,7 +223,7 @@
 .elbysodic-realm-wanted-card:hover,
 .elbysodic-realm-wanted-card:focus-visible {
     background: transparent;
-    border-block-start-color: var(--chirpui-accent);
+    border-block-start-color: var(--eb-accent);
     transform: none;
 }
 
@@ -239,18 +239,18 @@
 }
 
 .elbysodic-realm-scene-row {
-    border-block-start: 1px solid var(--chirpui-border-subtle);
+    border-block-start: 1px solid var(--eb-border-subtle);
     padding: 1rem 0;
 }
 
 .elbysodic-realm-scene-row + .elbysodic-realm-scene-row {
-    border-block-start: 1px solid var(--chirpui-border-subtle);
+    border-block-start: 1px solid var(--eb-border-subtle);
 }
 
 .elbysodic-realm-entry-row {
     background: transparent;
     border: 0;
-    border-block-start: 1px solid var(--chirpui-border-subtle);
+    border-block-start: 1px solid var(--eb-border-subtle);
     border-radius: 0;
     padding: 0.9rem 0;
 }
@@ -268,14 +268,14 @@
 }
 
 .elbysodic-desk-hero .elbysodic-copy-lead {
-    color: var(--chirpui-text-muted);
+    color: var(--eb-text-muted);
     font-size: clamp(0.95rem, 1.3vw, 1.1rem);
     max-inline-size: 40rem;
 }
 
 .elbysodic-desk-page .elbysodic-page-pulse {
     align-items: start;
-    background: color-mix(in srgb, var(--chirpui-accent) 8%, var(--chirpui-surface));
+    background: color-mix(in srgb, var(--eb-accent) 8%, var(--eb-surface));
     gap: clamp(1rem, 2vw, 1.75rem);
     grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
     padding: clamp(1.25rem, 2.25vw, 1.75rem);
@@ -307,28 +307,28 @@
 .elbysodic-desk-page .elbysodic-command-action {
     background: transparent;
     border: 0;
-    border-block-start: 1px solid color-mix(in srgb, var(--chirpui-accent) 26%, var(--chirpui-border));
+    border-block-start: 1px solid color-mix(in srgb, var(--eb-accent) 26%, var(--eb-border));
     border-radius: 0;
     min-height: 0;
     padding: 0.75rem 0;
 }
 
 .elbysodic-desk-page .elbysodic-command-action--next {
-    background: color-mix(in srgb, var(--chirpui-accent) 12%, var(--chirpui-surface));
-    border: 1px solid color-mix(in srgb, var(--chirpui-accent) 54%, var(--chirpui-border));
-    border-radius: var(--chirpui-radius-sm);
+    background: color-mix(in srgb, var(--eb-accent) 12%, var(--eb-surface));
+    border: 1px solid color-mix(in srgb, var(--eb-accent) 54%, var(--eb-border));
+    border-radius: var(--eb-radius-sm);
     min-height: 0;
     padding: 0.9rem;
 }
 
 .elbysodic-desk-page .elbysodic-command-action--next strong {
-    font-size: var(--chirpui-font-lg);
+    font-size: var(--eb-font-lg);
 }
 
 .elbysodic-desk-page .elbysodic-command-action:hover,
 .elbysodic-desk-page .elbysodic-command-action:focus-visible {
-    border-block-start-color: var(--chirpui-accent);
-    color: var(--chirpui-link-hover);
+    border-block-start-color: var(--eb-accent);
+    color: var(--eb-link-hover);
 }
 
 .elbysodic-desk-page .elbysodic-page-section__header {
@@ -346,7 +346,7 @@
 .elbysodic-desk-page .elbysodic-desk-face-lane {
     background: transparent;
     border: 0;
-    border-block-start: 1px solid var(--chirpui-border-subtle);
+    border-block-start: 1px solid var(--eb-border-subtle);
     border-radius: 0;
     padding: 0.8rem 0;
 }
@@ -420,7 +420,7 @@
     }
 
     .elbysodic-realm-gateway-story-frame div:nth-child(n + 3) {
-        border-block-start: 1px solid var(--chirpui-border-subtle);
+        border-block-start: 1px solid var(--eb-border-subtle);
         margin-block-start: 0.8rem;
         padding-block-start: 0.8rem;
     }

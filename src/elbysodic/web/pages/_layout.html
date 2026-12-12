@@ -1,13 +1,11 @@
 {# target: body #}
-{% extends "chirpui/app_shell_layout.html" %}
-{% from "chirpui/drawer.html" import drawer, drawer_trigger %}
-{% from "chirpui/shell_frame.html" import shell_outlet_attrs %}
-{% from "chirpui/theme_toggle.html" import theme_toggle %}
+{% extends "chirp/layouts/shell.html" %}
+{% from "_components/ribbon.html" import theme_toggle %}
 {% from "_components/scene_context.html" import location_scene_lane %}
 {% from "_components/sidebar.html" import inner_sidebar_shell, primary_icon_rail %}
 
 {% set shell_has_community = show_community_shell | default(true) %}
-{% set shell_sidebar_hidden = shell_has_community and sidebar_is_hidden() %}
+
 
 {% block title %}
 {% set title_viewer = viewer | default(none) %}
@@ -53,71 +51,33 @@
 
 {% def product_shell_css(has_community) %}
 {% if not has_community %}
-      .chirpui-app-shell {
-        --chirpui-sidebar-width: 0rem;
+      .eb-app-shell {
+        --eb-sidebar-width: 0rem;
       }
 
-      .chirpui-app-shell__sidebar {
+      .eb-app-shell__sidebar {
         display: none;
       }
 {% end %}
 {% end %}
 
-{% block head_extra %}
+{% block head %}
+{% if csrf_token is defined %}<meta name="csrf-token" content="{{ csrf_token() }}">{% end %}
+<script nonce="{{ csp_nonce() }}">
+try {document.documentElement.dataset.theme=localStorage.getItem("elbysodic-theme")||"dark"} catch {document.documentElement.dataset.theme="dark"}
+</script>
 {% if robots_noindex | default(false) %}
     <meta name="robots" content="noindex, nofollow">
 {% end %}
-    <script>
-    (function () {
-      var cookieName = "elbysodic_sidebar_hidden_v2";
-      var cookieMatch = document.cookie.match(new RegExp("(^|; )" + cookieName + "=([^;]*)"));
-      if (cookieMatch) {
-        return;
-      }
-      var hiddenClass = "elbysodic-app-shell--sidebar-hidden";
-      try {
-        window.localStorage.removeItem("chirpui-sidebar-collapsed");
-        window.localStorage.removeItem("elbysodic:sidebar-collapsed");
-      } catch (_error) {
-        document.documentElement.classList.remove(hiddenClass);
-      }
-    })();
-    </script>
     <link rel="icon" href="/elbysodic-static/brand/elbysodic-favicon.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="/elbysodic-static/elbysodic-theme.css?v=ribbon-1">
+    <link rel="stylesheet" href="/elbysodic-static/elbysodic-theme.css?v=ribbon-3">
     <style id="elbysodic-program-theme">
 {{ program_theme_css(shell_has_community, viewer) }}
     </style>
     <style id="elbysodic-product-shell">
 {{ product_shell_css(shell_has_community) }}
     </style>
-{% if shell_sidebar_hidden %}
-    <style id="elbysodic-sidebar-cookie-state">
-      @media (min-width: 48.001rem) {
-        .chirpui-app-shell {
-          --chirpui-sidebar-width: var(--elbysodic-primary-rail-width);
-        }
-
-        .chirpui-app-shell__sidebar {
-          background: color-mix(in srgb, var(--chirpui-bg) 94%, transparent);
-          border-right-color: color-mix(in srgb, var(--chirpui-border) 58%, transparent);
-          box-shadow: none;
-          overflow: visible;
-        }
-
-        .chirpui-sidebar {
-          opacity: 0;
-          pointer-events: none;
-          transform: translateX(-0.5rem);
-        }
-      }
-
-      .elbysodic-sidebar-resize::before {
-        left: calc(var(--elbysodic-primary-rail-width) - 0.15rem);
-      }
-    </style>
-    {% end %}
-    <script defer src="/elbysodic-static/elbysodic-shell.js?v=sidebar-rail-toggle-2"></script>
+    <script defer src="/elbysodic-static/elbysodic-shell.js?v=ribbon-3"></script>
     <script defer src="/elbysodic-static/elbysodic-composer.js?v=scene-context-inspector-1"></script>
     <script defer src="/elbysodic-static/elbysodic-passkeys.js?v=1"></script>
     {% if dev_tools_enabled() %}
@@ -128,7 +88,7 @@
 {% block title_oob %}
 {% set title_viewer = viewer | default(none) %}
 {% set title_community = (title_viewer.community if show_community_shell | default(true) and title_viewer else (community | default(none))) %}
-<title id="chirpui-document-title">{{ page_title if page_title is defined else (title_community.name if title_community else "Elbysodic") }}</title>
+<title id="eb-document-title">{{ page_title if page_title is defined else (title_community.name if title_community else "Elbysodic") }}</title>
 {% end %}
 
 {% block program_theme_oob %}
@@ -139,13 +99,28 @@
 {{ product_shell_css(show_community_shell | default(true)) }}
 {% end %}
 
+{% block shell %}
+<a href="#main" class="rb-skip">Skip to content</a>
+<div class="rb-shell">
+<header class="rb-header">
+<a href="/" data-elbysodic-global-link hx-boost="false" class="rb-logo" aria-label="Elbysodic home">
+<img alt="" src="/elbysodic-static/brand/elbysodic-mark-small.svg"><span class="elbysodic-community-brand__name">Elbysodic</span></a>
+{% block topbar_center %}
+{{ ribbon_navigation(active_route_path(current_path or "/"), true if viewer else false, shell_has_community, viewer.unread_notification_count if viewer else 0) }}
+{% set topbar_search_viewer = viewer | default(none) %}
+{% set topbar_search_community = (topbar_search_viewer.community if shell_has_community and topbar_search_viewer else (community | default(none))) %}
+{% set topbar_search_query = search_query | default(network_search_query | default("")) %}
+<div popover id="ribbon-search">{{ topbar_search(topbar_search_community.name if topbar_search_community else "All realms", topbar_search_query, community_initials(topbar_search_community.name) if topbar_search_community else "All") }}
+</div>
+{% end %}
+{% if shell_has_community or community | default(none) %}
 {% block brand_link %}
 {% set brand_has_community_shell = show_community_shell | default(true) %}
 {% set brand_viewer = viewer | default(none) %}
 {% set brand_account = account_visitor | default(none) %}
 {% set brand_community = (brand_viewer.community if brand_has_community_shell and brand_viewer else (community | default(none))) %}
 {% set brand_identity_options = brand_viewer.identity_options if brand_viewer and brand_has_community_shell else (brand_account.identity_options if brand_account else ()) %}
-<details class="chirpui-app-shell__brand elbysodic-realm-switcher"
+<details class="elbysodic-realm-switcher"
          x-data="{ open: false }"
          x-bind:open="open"
          @toggle="open = $el.open"
@@ -230,75 +205,7 @@
   </div>
 </details>
 {% end %}
-
-{% def topnav_link(href, label, is_active=False) %}
-<a class="elbysodic-topnav__link{{ " elbysodic-topnav__link--active" if is_active else "" }}"
-   href="{{ href }}"
-   hx-sync="#main:replace"
-   {% if is_active %}aria-current="page"{% end %}>{{ label }}</a>
 {% end %}
-
-{% def topnav_count_link(href, label, count, is_active=False) %}
-<a class="elbysodic-topnav__link{{ " elbysodic-topnav__link--active" if is_active else "" }}"
-   href="{{ href }}"
-   hx-sync="#main:replace"
-   {% if is_active %}aria-current="page"{% end %}>
-  {{ label }}
-  {% if count %}
-  <span class="elbysodic-topnav__count">{{ count }}</span>
-  {% end %}
-</a>
-{% end %}
-
-{% def topbar_search(scope_label, query="", compact_label="") %}
-<form class="elbysodic-topbar-search" action="/search" method="get" role="search" hx-boost="false">
-  <label class="elbysodic-visually-hidden" for="elbysodic-topbar-search-input">Search {{ scope_label }}</label>
-  <span class="elbysodic-topbar-search__scope">
-    <span class="elbysodic-topbar-search__scope-full">{{ scope_label }}</span>
-    <span class="elbysodic-topbar-search__scope-short">{{ compact_label or scope_label }}</span>
-  </span>
-  <input id="elbysodic-topbar-search-input"
-         name="q"
-         type="search"
-         value="{{ query }}"
-         placeholder="Search">
-  <button type="submit" aria-label="Search {{ scope_label }}">Go</button>
-</form>
-{% end %}
-
-{% block topbar_center %}
-{% set default_section = board_section_for_path(viewer, current_path or "/") if viewer else "" %}
-{% set board_section = (board | default({})) | get("sidebar_section", default_section) %}
-{% set topbar_board_section = current_board_section | default(board_section) %}
-{% set topbar_route = shell_route_state(current_path or "/", topbar_board_section) %}
-{% set topbar_path = topbar_route.path %}
-{% set notifications_active = topbar_route.notifications_active %}
-{% set mobile_nav_label = "Navigation" %}
-{% if shell_has_community %}
-{{ drawer_trigger("elbysodic-mobile-shell", mobile_nav_label, cls="elbysodic-mobile-nav-trigger") }}
-{% end %}
-<nav class="elbysodic-topnav elbysodic-topnav--global" aria-label="Global">
-  {{ topnav_link("/network", "Explore", topbar_route.network_active) }}
-  {% if not shell_has_community and viewer %}
-  <a class="elbysodic-topnav__link" href="/desk" hx-boost="false">Writer Desk</a>
-  {% end %}
-</nav>
-{% set topbar_search_viewer = viewer | default(none) %}
-{% set topbar_search_community = (topbar_search_viewer.community if shell_has_community and topbar_search_viewer else (community | default(none))) %}
-{% set topbar_search_query = search_query | default(network_search_query | default("")) %}
-{{ topbar_search(topbar_search_community.name if topbar_search_community else "All realms", topbar_search_query, community_initials(topbar_search_community.name) if topbar_search_community else "All") }}
-{% if shell_has_community %}
-{% call drawer("elbysodic-mobile-shell", title=mobile_nav_label, side="left", cls="elbysodic-mobile-shell-drawer") %}
-  {% set drawer_board_section = topbar_board_section %}
-  {% set drawer_navigation = shell_navigation(viewer if viewer is defined else none, current_path or "/", drawer_board_section, board=board if board is defined else none, parent_board=parent_board if parent_board is defined else none, guidebook=guidebook if guidebook is defined else none, material=material if material is defined else none, wanted=wanted if wanted is defined else none, studio=studio if studio is defined else none, include_community_map=true) %}
-  {{ inner_sidebar_shell(drawer_navigation) }}
-{% end %}
-{% end %}
-{% end %}
-
-{% block breadcrumbs_oob %}
-{% end %}
-
 {% block topbar_end %}
 {% set default_section = board_section_for_path(viewer, current_path or "/") if viewer else "" %}
 {% set board_section = (board | default({})) | get("sidebar_section", default_section) %}
@@ -368,7 +275,7 @@
         <label class="elbysodic-identity-menu__kicker" for="active-character">Playing as</label>
         <select id="active-character"
                 name="character_id"
-                class="chirpui-field__input"
+                class="eb-field__input"
                 data-elbysodic-submit-on-change>
           {% for character in viewer.roster %}
           <option value="{{ character.id }}" {{ "selected" if character.id == viewer.current_character.id else "" }}>
@@ -462,11 +369,11 @@
 </div>
 {% else %}
 <div class="elbysodic-anonymous-actions">
-  <a class="chirpui-btn chirpui-btn--secondary chirpui-btn--sm"
+  <a class="eb-btn eb-btn--secondary eb-btn--sm"
      href="/request-access"
      hx-boost="false">Request access</a>
   {% if active_route_path(current_path or "/") != "/login" %}
-  <a class="chirpui-btn chirpui-btn--primary chirpui-btn--sm"
+  <a class="eb-btn eb-btn--primary eb-btn--sm"
      href="{{ login_entry_href(current_path or "/") }}"
      hx-boost="false">Log in</a>
   {% end %}
@@ -474,28 +381,44 @@
 </div>
 {% end %}
 {% end %}
-
-{% block shell_actions_oob %}
-{% from "chirpui/shell_actions.html" import shell_actions_bar %}
-{% if shell_actions %}
-{{ shell_actions_bar(shell_actions) }}
+</header>
+{% if shell_has_community %}
+<aside popover id="ribbon-map" class="rb-map">
+<header><strong>Navigation</strong><button type="button" popovertarget="ribbon-map" aria-label="Close navigation">×</button></header>
+{% block sidebar %}{{ sidebar_content() }}{% end %}
+</aside>
+{% endif %}
+<main id="main" tabindex="-1" data-chirp-scroll="auto" hx-boost="false">
+<div id="page-content">
+<div id="chirp-shell-actions">{% block shell_actions_oob %}{% if shell_actions %}{% for item in shell_actions.controls.items %}<a href="{{ item.href }}">{{ item.label }}</a>{% end %}{% end %}{% end %}</div>
+{% block content %}{% end %}
+</div></main>
+</div>
 {% end %}
+
+{% def topbar_search(scope_label, query="", compact_label="") %}
+<form class="elbysodic-topbar-search" action="/search" method="get" role="search" hx-boost="false">
+  <label class="elbysodic-visually-hidden" for="elbysodic-topbar-search-input">Search {{ scope_label }}</label>
+  <span class="elbysodic-topbar-search__scope">
+    <span class="elbysodic-topbar-search__scope-full">{{ scope_label }}</span>
+    <span class="elbysodic-topbar-search__scope-short">{{ compact_label or scope_label }}</span>
+  </span>
+  <input id="elbysodic-topbar-search-input"
+         name="q" autofocus
+         type="search"
+         value="{{ query }}"
+         placeholder="Search">
+  <button type="submit" aria-label="Search {{ scope_label }}">Go</button>
+</form>
 {% end %}
 
-{% def sidebar_resize_handle(is_hidden) %}
-<div class="chirpui-app-shell__sidebar-resize elbysodic-sidebar-resize"
-     data-elbysodic-sidebar-toggle
-     role="button"
-     tabindex="0"
-     title="{{ "Show navigation" if is_hidden else "Hide navigation" }}"
-     aria-label="{{ "Show navigation" if is_hidden else "Hide navigation" }}"
-     aria-expanded="{{ "false" if is_hidden else "true" }}"></div>
+{% block breadcrumbs_oob %}
 {% end %}
 
 {% def sidebar_content(oob=false) %}
 {% set default_section = board_section_for_path(viewer, current_path or "/") if viewer else "" %}
 {% set rail_board_section = current_board_section | default(default_section) %}
-{% set shell_nav = shell_navigation(viewer if viewer is defined else none, current_path or "/", rail_board_section, board=board if board is defined else none, parent_board=parent_board if parent_board is defined else none, guidebook=guidebook if guidebook is defined else none, material=material if material is defined else none, wanted=wanted if wanted is defined else none, studio=studio if studio is defined else none) %}
+{% set shell_nav = shell_navigation(viewer if viewer is defined else none, current_path or "/", rail_board_section, board=board if board is defined else none, parent_board=parent_board if parent_board is defined else none, guidebook=guidebook if guidebook is defined else none, material=material if material is defined else none, wanted=wanted if wanted is defined else none, studio=studio if studio is defined else none, include_community_map=false) %}
 <div id="elbysodic-shell-sidebar-content"
      class="elbysodic-shell-sidebar-content"
      {% if oob %}hx-swap-oob="true"{% end %}>
@@ -505,16 +428,13 @@
   {{ location_scene_lane(scene_context.location_lane) }}
 </aside>
 {% else %}
+<nav class="rb-shortcuts" aria-label="Writing tools">
+<a href="/world">Guidebook</a><a href="/characters">My characters</a>
+<a href="/plotting">Plotting</a><a href="/members">Members</a></nav>
 {{ inner_sidebar_shell(shell_nav) }}
 {% end %}
-{{ sidebar_resize_handle(sidebar_is_hidden()) }}
-</div>
-{% end %}
 
-{% block sidebar %}
-{% if show_community_shell | default(true) %}
-{{ sidebar_content() }}
-{% end %}
+</div>
 {% end %}
 
 {% block sidebar_oob %}

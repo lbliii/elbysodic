@@ -15,7 +15,7 @@
 .elbysodic-realm-hub-card {
     background: transparent;
     border: 0;
-    border-block-start: 1px solid var(--chirpui-border-subtle);
+    border-block-start: 1px solid var(--eb-border-subtle);
     border-radius: 0;
     color: inherit;
     display: grid;
@@ -26,24 +26,24 @@
 
 .elbysodic-realm-hub-card:hover,
 .elbysodic-realm-hub-card:focus-visible {
-    border-block-start-color: color-mix(in srgb, var(--chirpui-accent) 58%, var(--chirpui-border));
+    border-block-start-color: color-mix(in srgb, var(--eb-accent) 58%, var(--eb-border));
 }
 
 .elbysodic-realm-hub-card--hot,
 .elbysodic-realm-hub-card--high_activity {
-    border-block-start-color: color-mix(in srgb, var(--elbysodic-atmosphere-dye) 56%, var(--chirpui-border));
+    border-block-start-color: color-mix(in srgb, var(--elbysodic-atmosphere-dye) 56%, var(--eb-border));
 }
 
 .elbysodic-realm-hub-card--featured {
-    border-block-start-color: color-mix(in srgb, var(--elbysodic-identity-dye) 46%, var(--chirpui-border));
+    border-block-start-color: color-mix(in srgb, var(--elbysodic-identity-dye) 46%, var(--eb-border));
 }
 
 .elbysodic-realm-hub-card__media {
     aspect-ratio: var(--elbysodic-ratio-card);
     background:
         radial-gradient(circle at 20% 18%, color-mix(in srgb, var(--elbysodic-atmosphere-dye) 32%, transparent), transparent 32%),
-        linear-gradient(135deg, var(--chirpui-bg-subtle), var(--chirpui-surface));
-    border-radius: var(--chirpui-radius-md);
+        linear-gradient(135deg, var(--eb-bg-subtle), var(--eb-surface));
+    border-radius: var(--eb-radius-md);
     display: block;
     overflow: hidden;
 }
@@ -56,20 +56,20 @@
 }
 
 .elbysodic-realm-hub-card strong {
-    color: var(--chirpui-text);
-    font-size: var(--chirpui-font-lg);
+    color: var(--eb-text);
+    font-size: var(--eb-font-lg);
     line-height: 1.15;
 }
 
 .elbysodic-realm-hub-card span:not(.elbysodic-material-card__type) {
-    color: var(--chirpui-text-muted);
-    font-size: var(--chirpui-font-sm);
+    color: var(--eb-text-muted);
+    font-size: var(--eb-font-sm);
     line-height: 1.38;
 }
 
 .elbysodic-realm-hub-card em {
-    color: var(--chirpui-text-subtle);
-    font-size: var(--chirpui-font-xs);
+    color: var(--eb-text-subtle);
+    font-size: var(--eb-font-xs);
     font-style: normal;
     text-transform: uppercase;
 }
@@ -83,7 +83,7 @@
 
 .elbysodic-empty-cta {
     align-items: center;
-    border-block-start: 1px solid color-mix(in srgb, var(--chirpui-border) 54%, transparent);
+    border-block-start: 1px solid color-mix(in srgb, var(--eb-border) 54%, transparent);
     display: flex;
     gap: 0.75rem;
     justify-content: space-between;
@@ -92,11 +92,11 @@
 }
 
 .elbysodic-empty-cta p {
-    color: var(--chirpui-text-muted);
+    color: var(--eb-text-muted);
     margin: 0;
 }
 
-.elbysodic-empty-cta .chirpui-btn {
+.elbysodic-empty-cta .eb-btn {
     min-block-size: 2rem;
     padding: 0.35rem 0.65rem;
     white-space: nowrap;
@@ -108,8 +108,8 @@
 }
 
 .elbysodic-board-card__description {
-    color: var(--chirpui-text-muted);
-    font-size: var(--chirpui-font-base);
+    color: var(--eb-text-muted);
+    font-size: var(--eb-font-base);
     line-height: 1.45;
     margin: 0;
 }
@@ -118,15 +118,15 @@
 .elbysodic-board-stage,
 .elbysodic-thread-stage,
 .elbysodic-board-hero__media {
-    --elbysodic-board-hover-accent: var(--chirpui-accent);
+    --elbysodic-board-hover-accent: var(--eb-accent);
     background:
         radial-gradient(circle at 18% 16%, color-mix(in srgb, var(--elbysodic-atmosphere-dye) 30%, transparent), transparent 30%),
         radial-gradient(circle at 82% 12%, color-mix(in srgb, var(--elbysodic-identity-dye) 18%, transparent), transparent 26%),
-        linear-gradient(135deg, var(--chirpui-surface), var(--chirpui-bg-subtle));
+        linear-gradient(135deg, var(--eb-surface), var(--eb-bg-subtle));
     background-position: center;
     background-size: cover;
-    border: 1px solid var(--chirpui-border-subtle);
-    border-radius: var(--chirpui-radius-md);
+    border: 1px solid var(--eb-border-subtle);
+    border-radius: var(--eb-radius-md);
     min-height: 9rem;
     overflow: hidden;
     position: relative;
@@ -167,7 +167,7 @@
 
 .elbysodic-board-poster:hover,
 .elbysodic-board-poster:focus-visible {
-    border-color: color-mix(in srgb, var(--elbysodic-board-hover-accent) 56%, var(--chirpui-border));
+    border-color: color-mix(in srgb, var(--elbysodic-board-hover-accent) 56%, var(--eb-border));
 }
 
 .elbysodic-board-poster:focus-visible {
@@ -196,7 +196,7 @@
 .elbysodic-board-poster h3 {
     color: var(--elbysodic-on-media-text);
     display: block;
-    font-size: var(--chirpui-font-xl);
+    font-size: var(--eb-font-xl);
     letter-spacing: 0;
     line-height: 1.05;
     margin: 0;
@@ -204,13 +204,13 @@
     text-shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
 }
 
-.elbysodic-board-poster__face-signal-hint .chirpui-tooltip__bubble {
+.elbysodic-board-poster__face-signal-hint .eb-tooltip__bubble {
     max-width: min(12rem, calc(100vw - 2rem));
 }
 
 .elbysodic-board-poster:focus-visible
     .elbysodic-board-poster__face-signal-hint
-    .chirpui-tooltip__bubble {
+    .eb-tooltip__bubble {
     opacity: 1;
     transform: translateY(-50%) scale(1);
 }
@@ -230,8 +230,8 @@
 
 .elbysodic-board-poster__face-signal {
     align-items: center;
-    background: color-mix(in srgb, var(--chirpui-success) 22%, var(--elbysodic-on-media-chip-bg));
-    border: 1px solid color-mix(in srgb, var(--chirpui-success) 56%, var(--elbysodic-on-media-chip-border));
+    background: color-mix(in srgb, var(--eb-success) 22%, var(--elbysodic-on-media-chip-bg));
+    border: 1px solid color-mix(in srgb, var(--eb-success) 56%, var(--elbysodic-on-media-chip-border));
     border-radius: 999px;
     color: var(--elbysodic-on-media-text);
     display: inline-flex;
@@ -252,17 +252,17 @@
     border-radius: 999px;
     color: var(--elbysodic-on-media-text);
     display: inline-flex;
-    font-size: var(--chirpui-font-sm);
+    font-size: var(--eb-font-sm);
     font-weight: 800;
     margin-top: 0.45rem;
     padding: 0.3rem 0.7rem;
 }
 
 .elbysodic-board-poster__tagline {
-    border-left: 2px solid color-mix(in srgb, var(--chirpui-accent) 72%, var(--elbysodic-on-media-muted));
+    border-left: 2px solid color-mix(in srgb, var(--eb-accent) 72%, var(--elbysodic-on-media-muted));
     color: var(--elbysodic-on-media-muted);
     display: block;
-    font-size: var(--chirpui-font-sm);
+    font-size: var(--eb-font-sm);
     font-weight: 800;
     line-height: 1.3;
     margin-top: 0.55rem;
@@ -278,23 +278,23 @@
     gap: 0.45rem 0.55rem;
 }
 
-.elbysodic-board-stat-row .chirpui-stat {
+.elbysodic-board-stat-row .eb-stat {
     align-items: flex-start;
     min-width: 4.25rem;
     text-align: start;
 }
 
-.elbysodic-board-stat-row .chirpui-badge {
-    border-radius: var(--chirpui-radius-full);
-    font-size: var(--chirpui-font-xs);
+.elbysodic-board-stat-row .eb-badge {
+    border-radius: var(--eb-radius-full);
+    font-size: var(--eb-font-xs);
     min-height: 1.5rem;
     padding: 0.18rem 0.45rem;
 }
 
-.elbysodic-board-stat-row .chirpui-badge,
-.elbysodic-state-row .chirpui-badge {
-    border-radius: var(--chirpui-radius-full);
-    font-size: var(--chirpui-font-xs);
+.elbysodic-board-stat-row .eb-badge,
+.elbysodic-state-row .eb-badge {
+    border-radius: var(--eb-radius-full);
+    font-size: var(--eb-font-xs);
     min-height: 1.55rem;
     padding: 0.2rem 0.52rem;
     transition:
@@ -401,11 +401,11 @@
 }
 
 .elbysodic-subboard-strip a {
-    background: color-mix(in srgb, var(--chirpui-bg-subtle) 82%, transparent);
-    border: 1px solid var(--chirpui-border-subtle);
+    background: color-mix(in srgb, var(--eb-bg-subtle) 82%, transparent);
+    border: 1px solid var(--eb-border-subtle);
     border-radius: 999px;
-    color: var(--chirpui-text);
-    font-size: var(--chirpui-font-sm);
+    color: var(--eb-text);
+    font-size: var(--eb-font-sm);
     font-weight: 700;
     padding: 0.28rem 0.62rem;
     text-decoration: none;
@@ -418,19 +418,19 @@
 }
 
 .elbysodic-place-link span {
-    color: var(--chirpui-accent);
-    font-size: var(--chirpui-font-xs);
+    color: var(--eb-accent);
+    font-size: var(--eb-font-xs);
     font-weight: 900;
 }
 
 .elbysodic-subboard-strip a:hover {
-    border-color: var(--chirpui-card-hover-border);
-    color: var(--chirpui-accent);
+    border-color: var(--eb-card-hover-border);
+    color: var(--eb-accent);
 }
 
 .elbysodic-subboard-strip--nearby {
     align-items: baseline;
-    border-block-start: 1px solid var(--chirpui-border-subtle);
+    border-block-start: 1px solid var(--eb-border-subtle);
     gap: 0;
     margin-block-start: -0.15rem;
     padding-block-start: 0.35rem;
@@ -440,45 +440,45 @@
     background: transparent;
     border: 0;
     border-radius: 0;
-    color: var(--chirpui-text-muted);
+    color: var(--eb-text-muted);
     font-weight: 500;
     margin-inline-end: var(--elbysodic-space-md);
     padding: 0.4rem 0 0.45rem;
     text-decoration: underline;
-    text-decoration-color: color-mix(in srgb, var(--chirpui-accent) 44%, transparent);
+    text-decoration-color: color-mix(in srgb, var(--eb-accent) 44%, transparent);
     text-underline-offset: 0.24em;
 }
 
 .elbysodic-subboard-strip--nearby a:hover {
     background: transparent;
     border-color: transparent;
-    color: var(--chirpui-accent);
+    color: var(--eb-accent);
     text-decoration-color: currentColor;
 }
 
 .elbysodic-place-path {
     align-items: center;
-    color: var(--chirpui-text-muted);
+    color: var(--eb-text-muted);
     display: flex;
     flex-wrap: wrap;
-    font-size: var(--chirpui-font-sm);
+    font-size: var(--eb-font-sm);
     font-weight: 700;
     gap: 0.4rem;
     min-width: 0;
 }
 
 .elbysodic-place-path a {
-    color: var(--chirpui-text-muted);
+    color: var(--eb-text-muted);
     text-decoration: none;
 }
 
 .elbysodic-place-path a:hover,
 .elbysodic-place-path [aria-current="page"] {
-    color: var(--chirpui-text);
+    color: var(--eb-text);
 }
 
 .elbysodic-place-path__separator {
-    color: color-mix(in srgb, var(--chirpui-text-muted) 56%, transparent);
+    color: color-mix(in srgb, var(--eb-text-muted) 56%, transparent);
 }
 
 .elbysodic-place-toolbar {
@@ -553,9 +553,9 @@
 }
 
 .elbysodic-board-stage__logline {
-    border-inline-start: 1px solid color-mix(in srgb, var(--chirpui-accent) 72%, var(--elbysodic-on-media-muted));
+    border-inline-start: 1px solid color-mix(in srgb, var(--eb-accent) 72%, var(--elbysodic-on-media-muted));
     color: var(--elbysodic-on-media-text);
-    font-size: var(--chirpui-font-lg);
+    font-size: var(--eb-font-lg);
     font-weight: 500;
     line-height: 1.5;
     margin: 0;
@@ -566,7 +566,7 @@
 
 .elbysodic-board-stage__description {
     color: var(--elbysodic-on-media-muted);
-    font-size: var(--chirpui-font-lg);
+    font-size: var(--eb-font-lg);
     line-height: 1.6;
     margin: 0;
     max-width: var(--elbysodic-reading-measure);
@@ -574,12 +574,12 @@
 
 .elbysodic-board-stage__face-line {
     align-items: center;
-    background: color-mix(in srgb, var(--chirpui-success) 20%, rgba(10, 12, 16, 0.68));
-    border: 1px solid color-mix(in srgb, var(--chirpui-success) 52%, rgba(255, 255, 255, 0.2));
+    background: color-mix(in srgb, var(--eb-success) 20%, rgba(10, 12, 16, 0.68));
+    border: 1px solid color-mix(in srgb, var(--eb-success) 52%, rgba(255, 255, 255, 0.2));
     border-radius: 999px;
     color: var(--elbysodic-on-media-text);
     display: inline-flex;
-    font-size: var(--chirpui-font-sm);
+    font-size: var(--eb-font-sm);
     font-weight: 850;
     line-height: 1.2;
     margin: 0;
@@ -615,8 +615,8 @@
 }
 
 .elbysodic-location-compass__description {
-    color: var(--chirpui-text);
-    font-size: var(--chirpui-font-lg);
+    color: var(--eb-text);
+    font-size: var(--eb-font-lg);
     line-height: 1.55;
     max-width: 48rem;
 }
@@ -639,7 +639,7 @@
 .elbysodic-location-compass__quiet {
     background: transparent;
     border: 0;
-    border-block-start: 1px solid var(--chirpui-border-subtle);
+    border-block-start: 1px solid var(--eb-border-subtle);
     border-radius: 0;
     display: grid;
     gap: 0.2rem;
@@ -648,27 +648,27 @@
 
 .elbysodic-location-compass__quiet span,
 .elbysodic-location-compass__activity > span {
-    color: var(--chirpui-accent);
-    font-size: var(--chirpui-font-xs);
+    color: var(--eb-accent);
+    font-size: var(--eb-font-xs);
     font-weight: 850;
     letter-spacing: 0;
     text-transform: uppercase;
 }
 
 .elbysodic-location-compass__quiet strong {
-    font-size: var(--chirpui-font-lg);
+    font-size: var(--eb-font-lg);
     line-height: 1.15;
 }
 
 .elbysodic-location-compass__quiet em {
-    color: var(--chirpui-text-muted);
-    font-size: var(--chirpui-font-sm);
+    color: var(--eb-text-muted);
+    font-size: var(--eb-font-sm);
     font-style: normal;
     line-height: 1.4;
 }
 
 .elbysodic-location-compass__activity {
-    border-block-start: 1px solid var(--chirpui-border-subtle);
+    border-block-start: 1px solid var(--eb-border-subtle);
     border-left: 0;
     display: grid;
     gap: 0.24rem;
@@ -676,13 +676,13 @@
 }
 
 .elbysodic-location-compass__activity strong {
-    font-size: var(--chirpui-font-lg);
+    font-size: var(--eb-font-lg);
     line-height: 1.15;
 }
 
 .elbysodic-location-compass__activity em {
-    color: var(--chirpui-text-muted);
-    font-size: var(--chirpui-font-sm);
+    color: var(--eb-text-muted);
+    font-size: var(--eb-font-sm);
     font-style: normal;
     line-height: 1.35;
 }
@@ -698,7 +698,7 @@
     align-items: baseline;
     background: transparent;
     border: 0;
-    border-inline-start: 1px solid var(--chirpui-border-subtle);
+    border-inline-start: 1px solid var(--eb-border-subtle);
     border-radius: 0;
     display: inline-flex;
     gap: 0.35rem;
@@ -712,24 +712,24 @@
 }
 
 .elbysodic-location-compass__facts dt {
-    color: var(--chirpui-text-muted);
-    font-size: var(--chirpui-font-xs);
+    color: var(--eb-text-muted);
+    font-size: var(--eb-font-xs);
     font-weight: 800;
     text-transform: uppercase;
 }
 
 .elbysodic-location-compass__facts dd {
-    color: var(--chirpui-text);
-    font-size: var(--chirpui-font-sm);
+    color: var(--eb-text);
+    font-size: var(--eb-font-sm);
     font-weight: 900;
     margin: 0;
 }
 
-.elbysodic-board-stage .chirpui-stat__value {
+.elbysodic-board-stage .eb-stat__value {
     color: var(--elbysodic-on-media-text);
 }
 
-.elbysodic-board-stage .chirpui-stat__label {
+.elbysodic-board-stage .eb-stat__label {
     color: var(--elbysodic-on-media-muted);
 }
 
@@ -742,7 +742,7 @@
 }
 
 .elbysodic-board-hero {
-    border-bottom: 1px solid var(--chirpui-border);
+    border-bottom: 1px solid var(--eb-border);
     display: grid;
     gap: 1.5rem;
     grid-template-columns: minmax(16rem, 26rem) minmax(0, 1fr);
@@ -788,24 +788,24 @@
 }
 
 .elbysodic-subboard-card .elbysodic-facet-pill {
-    font-size: var(--chirpui-font-xs);
+    font-size: var(--eb-font-xs);
     min-height: 1.45rem;
     padding: 0.15rem 0.45rem;
 }
 
 .elbysodic-latest {
-    border-top: 1px solid var(--chirpui-border-subtle);
+    border-top: 1px solid var(--eb-border-subtle);
     align-items: baseline;
-    color: var(--chirpui-text-muted);
+    color: var(--eb-text-muted);
     display: flex;
     flex-wrap: wrap;
-    font-size: var(--chirpui-font-sm);
+    font-size: var(--eb-font-sm);
     gap: 0.25rem 0.45rem;
     padding-top: 0.875rem;
 }
 
 .elbysodic-latest__label {
-    color: var(--chirpui-text-muted);
+    color: var(--eb-text-muted);
     font-weight: 800;
 }
 
@@ -815,17 +815,17 @@
 
 .elbysodic-latest__title,
 .elbysodic-latest__byline a {
-    color: var(--chirpui-link);
+    color: var(--eb-link);
     text-decoration: none;
 }
 
 .elbysodic-latest__title:hover,
 .elbysodic-latest__byline a:hover {
-    color: var(--chirpui-link-hover);
+    color: var(--eb-link-hover);
 }
 
 .elbysodic-latest__byline {
-    color: var(--chirpui-text-muted);
+    color: var(--eb-text-muted);
 }
 
 .elbysodic-latest__tooltip {
@@ -833,7 +833,7 @@
 }
 
 .elbysodic-section-jump {
-    border-block: 1px solid var(--chirpui-border-subtle);
+    border-block: 1px solid var(--eb-border-subtle);
     margin-top: 0;
     padding-block: 0.65rem;
 }
@@ -863,13 +863,13 @@
     padding-block: 0 0.1rem;
 }
 
-.elbysodic-scene-filter-bar .chirpui-filter-chip {
+.elbysodic-scene-filter-bar .eb-filter-chip {
     background: transparent;
     border: 0;
     border-block-end: 2px solid transparent;
     border-radius: 0;
     box-shadow: none;
-    color: var(--chirpui-text-muted);
+    color: var(--eb-text-muted);
     min-block-size: 2.65rem;
     padding: 0.55rem 0.4rem;
     text-decoration: none;
@@ -878,16 +878,16 @@
         color var(--elbysodic-motion-feedback);
 }
 
-.elbysodic-scene-filter-bar .chirpui-filter-chip:hover,
-.elbysodic-scene-filter-bar .chirpui-filter-chip:focus-visible {
+.elbysodic-scene-filter-bar .eb-filter-chip:hover,
+.elbysodic-scene-filter-bar .eb-filter-chip:focus-visible {
     background: transparent;
-    color: var(--chirpui-text);
+    color: var(--eb-text);
 }
 
-.elbysodic-scene-filter-bar .chirpui-filter-chip--active {
+.elbysodic-scene-filter-bar .eb-filter-chip--active {
     background: transparent;
-    border-block-end-color: var(--chirpui-accent);
-    color: var(--chirpui-text);
+    border-block-end-color: var(--eb-accent);
+    color: var(--eb-text);
     font-weight: 650;
 }
 
@@ -897,11 +897,11 @@
 }
 
 .elbysodic-board-empty h2 {
-    font-size: var(--chirpui-font-lg);
+    font-size: var(--eb-font-lg);
 }
 
 .elbysodic-staff-panel {
-    background: color-mix(in srgb, var(--chirpui-warning) 7%, var(--chirpui-surface));
+    background: color-mix(in srgb, var(--eb-warning) 7%, var(--eb-surface));
 }
 
 .elbysodic-staff-panel h2,
