@@ -32,6 +32,7 @@ def _layout(
         "navigation",
         "preview",
         "opening",
+        "search",
         "realm",
         "workspace",
         "studio",

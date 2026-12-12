@@ -2,13 +2,13 @@
 
 .elbysodic-character-grid {
     display: grid;
-    gap: 1rem;
+    gap: var(--elbysodic-space);
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 32rem), 1fr));
 }
 
 .elbysodic-member-grid {
     display: grid;
-    gap: 1rem;
+    gap: var(--elbysodic-space);
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
 }
 
@@ -23,7 +23,7 @@
 .elbysodic-member-card__header {
     align-items: flex-start;
     display: flex;
-    gap: 1rem;
+    gap: var(--elbysodic-space);
     justify-content: space-between;
 }
 
@@ -62,14 +62,14 @@
 .elbysodic-member-profile-hero {
     align-items: center;
     display: grid;
-    gap: 1.25rem;
+    gap: var(--elbysodic-space-md);
     grid-template-columns: minmax(0, 1fr) auto;
 }
 
 .elbysodic-member-profile-hero__identity {
     align-items: flex-start;
     display: flex;
-    gap: 1rem;
+    gap: var(--elbysodic-space);
     min-width: 0;
 }
 
@@ -87,13 +87,13 @@
     align-items: center;
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem;
+    gap: var(--elbysodic-space-xs);
     justify-content: flex-end;
 }
 
 .elbysodic-member-face-card {
     display: grid;
-    gap: 0.75rem;
+    gap: var(--elbysodic-space-sm);
     min-height: 8.5rem;
 }
 
@@ -103,13 +103,13 @@
 
 .elbysodic-collaborator-grid {
     display: grid;
-    gap: 1rem;
+    gap: var(--elbysodic-space);
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
 }
 
 .elbysodic-collaborator-card {
     display: grid;
-    gap: 0.75rem;
+    gap: var(--elbysodic-space-sm);
 }
 
 .elbysodic-collaborator-card h3,
@@ -135,7 +135,7 @@
     display: flex;
     isolation: isolate;
     overflow: hidden;
-    padding: 1rem;
+    padding: var(--elbysodic-space);
     position: relative;
     text-decoration: none;
 }
@@ -144,8 +144,8 @@
 .elbysodic-roster-card__poster::before,
 .elbysodic-profile-hero__poster::before {
     background:
-        linear-gradient(180deg, transparent 30%, rgba(0, 0, 0, 0.72)),
-        repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.05) 0 1px, transparent 1px 2.2rem);
+        linear-gradient(180deg, transparent 30%, rgb(var(--media-shadow) / 0.72)),
+        repeating-linear-gradient(90deg, rgb(var(--media-white) / 0.05) 0 1px, transparent 1px 2.2rem);
     content: "";
     inset: 0;
     position: absolute;
@@ -158,7 +158,7 @@
     font-weight: 900;
     line-height: 0.85;
     opacity: 0.92;
-    text-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.35);
+    text-shadow: 0 1rem 3rem rgb(var(--media-shadow) / 0.35);
 }
 
 .elbysodic-character-card__poster em,
@@ -170,7 +170,7 @@
     font-weight: 800;
     line-height: 1.2;
     max-width: 18rem;
-    text-shadow: 0 0.5rem 2rem rgba(0, 0, 0, 0.72);
+    text-shadow: 0 0.5rem 2rem rgb(var(--media-shadow) / 0.72);
 }
 
 .elbysodic-character-card__poster {
@@ -186,7 +186,7 @@
     --elbysodic-character-accent: var(--eb-accent);
     align-items: stretch;
     display: grid;
-    gap: 1rem;
+    gap: var(--elbysodic-space);
     grid-template-columns: minmax(9rem, 12rem) minmax(0, 1fr);
 }
 
@@ -202,14 +202,14 @@
 .elbysodic-roster-card__main {
     align-content: start;
     display: grid;
-    gap: 0.75rem;
+    gap: var(--elbysodic-space-sm);
     min-width: 0;
 }
 
 .elbysodic-roster-card__header {
     align-items: start;
     display: grid;
-    gap: 0.75rem;
+    gap: var(--elbysodic-space-sm);
     grid-template-columns: minmax(0, 1fr) auto;
 }
 
@@ -243,7 +243,7 @@
 
 .elbysodic-roster-card__activity {
     display: grid;
-    gap: 0.5rem;
+    gap: var(--elbysodic-space-xs);
     grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
@@ -262,7 +262,7 @@
 .elbysodic-roster-card__metric:hover,
 .elbysodic-roster-card__metric:focus-visible {
     border-color: color-mix(in srgb, var(--elbysodic-character-accent) 40%, var(--eb-border));
-    color: var(--eb-accent);
+    color: var(--eb-link);
 }
 
 .elbysodic-roster-card__metric strong {
@@ -281,7 +281,7 @@
     border-top: 1px solid var(--eb-border-subtle);
     color: var(--eb-text-muted);
     margin: 0;
-    padding-top: 0.75rem;
+    padding-top: var(--elbysodic-space-sm);
 }
 
 .elbysodic-roster-card__actions {
@@ -291,7 +291,7 @@
 
 .elbysodic-character-activity {
     display: grid;
-    gap: 0.75rem;
+    gap: var(--elbysodic-space-sm);
     grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
@@ -306,7 +306,7 @@
 .elbysodic-character-card__identity {
     align-items: flex-start;
     display: flex;
-    gap: 1rem;
+    gap: var(--elbysodic-space);
 }
 
 .elbysodic-character-card__header {
@@ -321,7 +321,7 @@
     color: color-mix(in srgb, var(--elbysodic-character-accent) 78%, var(--eb-text));
     font-size: var(--eb-font-sm);
     font-weight: 800;
-    margin: 0.1rem 0 0.25rem;
+    margin: 0.1rem 0 var(--elbysodic-space-2xs);
 }
 
 .elbysodic-accent-source {
@@ -331,7 +331,7 @@
     flex-wrap: wrap;
     font-size: var(--eb-font-xs);
     font-weight: 750;
-    gap: 0.35rem 0.5rem;
+    gap: 0.35rem var(--elbysodic-space-xs);
     margin: 0.2rem 0 0.35rem;
 }
 
@@ -393,7 +393,7 @@
     --elbysodic-character-accent: var(--eb-accent);
     align-items: stretch;
     display: grid;
-    gap: 1.5rem;
+    gap: var(--elbysodic-space-lg);
     grid-template-columns: minmax(16rem, 22rem) minmax(0, 1fr);
 }
 
@@ -411,13 +411,13 @@
 .elbysodic-profile-hero__body {
     align-content: space-between;
     display: grid;
-    gap: 1.25rem;
+    gap: var(--elbysodic-space-md);
     min-width: 0;
 }
 
 .elbysodic-face-hub__identity {
     display: grid;
-    gap: 0.75rem;
+    gap: var(--elbysodic-space-sm);
     min-width: 0;
 }
 
@@ -444,7 +444,7 @@
     align-items: center;
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem 0.75rem;
+    gap: var(--elbysodic-space-xs) var(--elbysodic-space-sm);
 }
 
 .elbysodic-face-hub__status {
@@ -457,14 +457,14 @@
 
 .elbysodic-face-hub__actions--primary {
     border-top: 1px solid var(--eb-border-subtle);
-    padding-top: 1rem;
+    padding-top: var(--elbysodic-space);
 }
 
 .elbysodic-face-writing-lane {
     --elbysodic-character-accent: var(--eb-accent);
     align-items: center;
     display: grid;
-    gap: 1rem;
+    gap: var(--elbysodic-space);
     grid-template-columns: minmax(0, 1fr) auto auto;
 }
 
@@ -492,7 +492,7 @@
     align-items: center;
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem;
+    gap: var(--elbysodic-space-xs);
     justify-content: end;
 }
 

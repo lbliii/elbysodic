@@ -358,6 +358,10 @@ def _base_variables(tokens: dict[str, Any]) -> tuple[tuple[str, str], ...]:
         ("--eb-code-font-family", mono_stack),
         ("--eb-mono-font-family", mono_stack),
         ("--elbysodic-display-font-family", display_stack),
+        (
+            "--rb-title",
+            display_stack if display_stack != FONT_STACKS["system"] else "var(--rb-editorial)",
+        ),
         ("--eb-radius", radius),
         ("--eb-radius-sm", radius_sm),
         ("--elbysodic-program-texture", texture),
@@ -382,22 +386,43 @@ def _mode_variables(raw_mode: object) -> tuple[tuple[str, str], ...]:
         variables.append(("--eb-border-subtle", f"color-mix(in srgb, {border} 72%, transparent)"))
     accent = mode.get("accent")
     text = mode.get("text")
-    text_muted = mode.get("text_muted")
-    if (
-        isinstance(accent, str)
-        and isinstance(text, str)
-        and _is_safe_css_value(accent)
-        and _is_safe_css_value(text)
-    ):
-        variables.append(("--eb-link", f"color-mix(in srgb, {accent} 72%, {text})"))
-    if (
-        isinstance(accent, str)
-        and isinstance(text_muted, str)
-        and _is_safe_css_value(accent)
-        and _is_safe_css_value(text_muted)
-    ):
-        variables.append(("--eb-link-visited", f"color-mix(in srgb, {accent} 52%, {text_muted})"))
+    backgrounds = [
+        value
+        for key in ("bg", "bg_subtle", "surface", "surface_elevated")
+        if isinstance(value := mode.get(key), str) and _is_hex_color(value)
+    ]
+    if isinstance(accent, str) and _is_hex_color(accent):
+        variables.append(("--eb-on-accent", _ink(accent)))
+        if backgrounds and isinstance(text, str) and _is_hex_color(text):
+            link = _readable_accent(accent, text, backgrounds)
+            variables.extend(
+                (key, link) for key in ("--eb-link", "--eb-link-hover", "--eb-link-visited")
+            )
     return tuple(variables)
+
+
+def _ink(fill: str) -> str:
+    return max(("#10121c", "#ffffff", "#000000"), key=lambda color: _contrast_ratio(color, fill))
+
+
+def _readable_accent(accent: str, text: str, backgrounds: list[str]) -> str:
+    """Preserve the director's hue, increasing contrast only for text on surfaces."""
+
+    def score(color: str) -> float:
+        return min(_contrast_ratio(color, bg) for bg in backgrounds)
+
+    target = text if score(text) >= 4.5 else max(("#ffffff", "#000000"), key=score)
+    for step in range(21):
+        channels = [
+            round(
+                (int(accent[i : i + 2], 16) * (20 - step) + int(target[i : i + 2], 16) * step) / 20
+            )
+            for i in (1, 3, 5)
+        ]
+        mixed = "#" + "".join(f"{value:02x}" for value in channels)
+        if score(mixed) >= 4.5:
+            return mixed
+    return target
 
 
 def _theme_tokens(theme: CommunityTheme | None) -> dict[str, Any]:

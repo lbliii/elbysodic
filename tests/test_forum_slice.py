@@ -3319,7 +3319,7 @@ def test_forum_pages_render_seeded_boards_and_thread() -> None:
             assert 'href="/c/x-men-apocalypse/desk"' in index.text
             assert 'href="/c/x-men-apocalypse/characters/rogue"' in index.text
             assert "elbysodic-identity-menu" in index.text
-            assert '@click.outside="open = false"' in index.text
+            assert index.text.count('name="ribbon-menu"') == 2
             assert "elbysodic-identity-menu__hero" in index.text
             assert "elbysodic-identity-menu__quick-links" in index.text
             assert "elbysodic-identity-menu__notification-link" in index.text
@@ -3497,7 +3497,10 @@ def test_shell_groups_community_modes_in_topbar_and_context_in_sidebar() -> None
                 'class="elbysodic-topbar-search" action="/c/x-men-apocalypse/search"' in index.text
             )
             assert "Search X-Men Apocalypse" in index.text
-            assert "XMA" in index.text
+            assert (
+                '<label for="elbysodic-topbar-search-input">Search X-Men Apocalypse</label>'
+                in index.text
+            )
             assert "Know the world" in index.text
             assert "Characters and connections wanted" in index.text
             assert "Browse all open calls" in index.text
@@ -7470,7 +7473,7 @@ def test_scene_context_shell_preserves_reader_landmarks_and_controls() -> None:
         assert "grid-template-rows: auto minmax(0, 1fr);" in stylesheet_text
         assert "max-height: none;" in stylesheet_text
         assert ".elbysodic-thread-context-sidebar .elbysodic-scene-lane-row" in stylesheet_text
-        assert "padding: 0.48rem 0.5rem;" in stylesheet_text
+        assert "padding: 0.48rem var(--elbysodic-space-xs);" in stylesheet_text
         assert ".elbysodic-scene-lane__path-chip:hover" in stylesheet_text
         assert "text-decoration: none;" in stylesheet_text
         assert "position: fixed;" in stylesheet_text

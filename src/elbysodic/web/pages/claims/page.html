@@ -45,21 +45,7 @@
     </a>
   </nav>
 
-  <form class="elbysodic-claim-search" method="get" action="/claims">
-    {% if directory.status_filter %}
-    <input type="hidden" name="status" value="{{ directory.status_filter }}">
-    {% end %}
-    <label class="elbysodic-form-field">
-      <span>Search claims</span>
-      <input name="q" value="{{ directory.search_query }}" placeholder="Face, role, family, faction, writer-facing value...">
-    </label>
-    <div class="elbysodic-cluster elbysodic-cluster--end">
-      {% if directory.has_active_filter %}
-      <a href="/claims">Clear</a>
-      {% end %}
-      <button type="submit" class="elbysodic-btn elbysodic-btn--primary">Search</button>
-    </div>
-  </form>
+  {{ search_box("claim", "/claims", "Search claims", directory.search_query, "Face, role, faction", directory.status_filter, directory.has_active_filter) }}
 
   {% if error %}
   <p class="elbysodic-form-error">{{ error }}</p>

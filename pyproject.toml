@@ -162,6 +162,8 @@ dev = [
     "towncrier>=24.8.0",
     "prek>=0.3.2",
     "poethepoet>=0.32.0",
+    "pillow>=11",
+    "cryptography>=44",
     "playwright>=1.59.0",
     "pytest-playwright>=0.7.2",
 ]
@@ -179,6 +181,7 @@ test-parallel = { sequence = ["test-parallel-safe", "test-process"], help = "Run
 test-cov-parallel-safe = { cmd = "pytest -n auto -m 'not process' --cov=elbysodic --cov-report= --cov-fail-under=0 --durations=20", help = "Run parallel-safe tests and collect coverage" }
 test-cov-process = { cmd = "pytest -m process --cov=elbysodic --cov-append --cov-report=term-missing --durations=20", help = "Append serial process-test coverage and enforce the floor" }
 test-cov = { sequence = ["test-cov-parallel-safe", "test-cov-process"], help = "Run split tests with combined coverage" }
+visual-qa = { cmd = "python -X gil=1 scripts/visual_qa.py --interact --compare", help = "Check responsive layouts and reviewed Chromium references" }
 browser-qa = { cmd = "python scripts/browser_qa.py", help = "Run Playwright visual smoke QA against the local app" }
 browser-qa-deep = { cmd = "python scripts/browser_qa.py --profile deep", help = "Run expanded Playwright visual QA against seeded routes" }
 rapid-click-qa = { cmd = "python scripts/rapid_click_qa.py --iterations 1", help = "Run rapid identity/navigation protocol smoke QA" }

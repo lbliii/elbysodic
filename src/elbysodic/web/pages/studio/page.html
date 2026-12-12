@@ -92,19 +92,18 @@
   <legend>{{ "Light palette" if mode_name == "light" else "Dark palette" }}</legend>
   <div class="elbysodic-theme-token-grid">
     {% for key, label in fields %}
-    <label class="eb-field eb-field--outlined eb-field--dense elbysodic-theme-token-field">
+    <div class="eb-field eb-field--outlined eb-field--dense elbysodic-theme-token-field">
       <span class="eb-field__label">{{ label }}</span>
       <span class="elbysodic-theme-token-field__input">
         <input class="eb-field__input elbysodic-theme-token-field__swatch" type="color"
                value="{{ mode.value_for(key) }}"
-               aria-label="{{ label }} {{ mode_name }} color preview"
-               disabled>
+               aria-label="Choose {{ label }} for {{ mode_name }} mode">
         <input class="eb-field__input" name="theme_{{ mode_name }}_{{ key }}"
                value="{{ mode.value_for(key) }}"
                pattern="#[0-9a-fA-F]{6}"
-               aria-label="{{ label }} {{ mode_name }} hex">
+               aria-label="{{ label }} {{ mode_name }} hex" required>
       </span>
-    </label>
+    </div>
     {% end %}
   </div>
 </fieldset>
@@ -342,13 +341,18 @@
       {{ theme_mode_palette("light", studio.theme_editor.light, theme_mode_field_defs) }}
       {{ theme_mode_palette("dark", studio.theme_editor.dark, theme_mode_field_defs) }}
     </div>
+    <label class="rb-preview-choice">Preview palette
+      <select data-preview-mode>
+        <option value="light">Light</option>
+        <option value="dark" selected>Dark</option>
+      </select>
+    </label>
     <div class="elbysodic-theme-preview"
          style="--elbysodic-preview-bg: {{ studio.theme_editor.dark.bg }}; --elbysodic-preview-surface: {{ studio.theme_editor.dark.surface }}; --elbysodic-preview-border: {{ studio.theme_editor.dark.border }}; --elbysodic-preview-text: {{ studio.theme_editor.dark.text }}; --elbysodic-preview-muted: {{ studio.theme_editor.dark.text_muted }}; --elbysodic-preview-accent: {{ studio.theme_editor.dark.accent }};">
       <p class="elbysodic-kicker">Preview</p>
       <h3>{{ studio.theme_editor.name }}</h3>
       <p>
-        A theme should carry the board's mood while keeping prose, actions, and status
-        signals readable for long writing sessions.
+        A letter waited on the windowsill. By morning, every other trace of the visitor had vanished.
       </p>
       <span>Accent</span>
     </div>

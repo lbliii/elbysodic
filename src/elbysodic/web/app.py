@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import os
-import re
 from pathlib import Path
 from typing import Any, cast
 
@@ -22,6 +21,7 @@ from elbysodic.web.compositions import (
     guide_header,
     place_header,
     plume_post,
+    search_box,
     sign_in,
     studio_header,
     studio_tasks,
@@ -133,6 +133,7 @@ def create_app(
     )
     app.template_global()(studio_header)
     app.template_global()(studio_tasks)
+    app.template_global()(search_box)
     app.template_global()(sign_in)
     app.template_global()(composer_controls)
     app.template_global()(plume_post)
@@ -200,7 +201,6 @@ def create_app(
     app.template_global()(primary_nav_items)
     app.template_global()(shell_navigation)
     app.template_global()(shell_route_state)
-    app.template_global()(community_initials)
     # Every environment runs the same middleware chain (dev/prod parity).
     # Explicit priorities pin the resolved order regardless of registration
     # order: lower priority runs outermost.
@@ -275,13 +275,6 @@ def _resolve_dev_tools(*, debug: bool, dev_tools: bool | None, production: bool)
 def _chirp_log_level() -> str:
     configured = (os.environ.get(CHIRP_LOG_LEVEL_ENV) or "").strip().lower()
     return configured if configured in _CHIRP_LOG_LEVELS else "info"
-
-
-def community_initials(name: object) -> str:
-    words = [word for word in re.split(r"[^A-Za-z0-9]+", str(name)) if word]
-    if not words:
-        return ""
-    return "".join(word[0] for word in words[:3]).upper()
 
 
 class RequestServicesCleanupMiddleware:

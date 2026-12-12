@@ -1,0 +1,48 @@
+@plume 1
+title = "Search"
+
+@data
+[kind]
+type = "str"
+input = true
+[action]
+type = "str"
+input = true
+[field_id]
+type = "str"
+input = true
+[label]
+type = "str"
+input = true
+[query]
+type = "str"
+input = true
+[hint]
+type = "str"
+input = true
+[status]
+type = "str"
+input = true
+[clear]
+type = "bool"
+input = true
+
+@layout
+<form class="elbysodic-{{ kind }}-search" action="{{ action }}" method="get"
+      role="search" aria-label="{{ label }}" hx-boost="false" data-search="{{ kind }}">
+  {% if status %}<input type="hidden" name="status" value="{{ status }}">{% end %}
+  <div class="rb-search-label">
+    <label for="{{ field_id }}">{{ label }}</label>
+    {% if clear %}<a class="eb-link" href="{{ action }}">Clear</a>{% end %}
+    {% if kind == "topbar" %}
+    <button type="button" popovertarget="ribbon-search" popovertargetaction="hide" aria-label="Close search" class="rb-icon">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-close"></use></svg>
+    </button>
+    {% end %}
+  </div>
+  <div class="elbysodic-{{ kind }}-search__control">
+    <input id="{{ field_id }}" name="q" type="search" enterkeyhint="search"
+           value="{{ query }}" placeholder="{{ hint }}" {% if kind == "topbar" %}autofocus{% end %}>
+    <button class="rb-primary" type="submit">Search</button>
+  </div>
+</form>

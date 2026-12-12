@@ -648,7 +648,8 @@
     {% yield %}
   </div>
   <aside class="elbysodic-scene-context-layout__grounding elbysodic-scene-context-layout__grounding--docked"
-         aria-label="Scene context panel"
+         aria-label="Scene context panel" id="scene-inspector"
+         @keydown.escape.stop="closeInspector()"
          x-bind:aria-hidden="inspectorOpen ? 'false' : 'true'"
          x-bind:inert="!inspectorOpen">
     {{ scene_grounding_inspector(scene_context.grounding, thread_view, thread_statuses, thread_visibilities, posting_modes, cast_picker_config_id, cast_picker_config, selected_character, inspector_close_btn=true, control_id_prefix="scene-context-docked") }}

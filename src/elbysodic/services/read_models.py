@@ -2469,17 +2469,6 @@ class ScopedSearchView:
     def result_count(self) -> int:
         return sum(len(section.results) for section in self.sections)
 
-    @property
-    def scope_short_label(self) -> str:
-        if self.scope_kind == "global":
-            return "All"
-        initials = "".join(
-            part[0].upper()
-            for part in self.scope_label.replace("&", " ").split()
-            if part and part[0].isalnum()
-        )
-        return initials[:4] if initials else self.scope_label[:3].upper()
-
 
 @dataclass(frozen=True, slots=True)
 class DiscoveryProfileChoice:

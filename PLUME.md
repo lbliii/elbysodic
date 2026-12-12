@@ -69,6 +69,18 @@ roster. If none qualifies, the active face remains selected. A submitted
 choice takes precedence on validation errors. The posting service checks
 authorship and reply permission again when the writer submits.
 
+## Interface checks
+
+The shared search view owns network, realm, top bar and claims searches.
+The role and realm come from the server. Each form keeps its own scope,
+input ID and action. Palette values live in `00-tokens.css` and common
+interaction states in `controls.css`. Director settings supply the realm
+overrides. Kida form slots consume the same CSS as Plume layouts.
+
+Run `uv run poe visual-qa` for the Chromium layout, interaction and
+screenshot checks. See the [review guide](design/qa/plume/README.md)
+for the WebKit run, viewport matrix and reference update procedure.
+
 ## Release
 
 Run `uv run python -m elbysodic.checks` and `uv run pytest`. Build the

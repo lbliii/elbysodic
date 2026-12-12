@@ -47,7 +47,18 @@
     const csrf = document.querySelector('meta[name="csrf-token"]');
     if (csrf) event.detail.headers['X-CSRF-Token'] = csrf.content;
   });
+  // Native details owns the open state, including rapid keyboard toggles.
+  const openMenu = () => document.querySelector('details[name="ribbon-menu"][open]');
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || event.defaultPrevented) return;
+    const menu = openMenu();
+    if (!menu) return;
+    menu.open = false;
+    menu.querySelector('summary').focus();
+  });
   document.addEventListener('click', (event) => {
+    const menu = openMenu();
+    if (menu && !menu.contains(event.target)) menu.open = false;
     const button = event.target.closest('button');
     if (!button) return;
     if (button.matches('[data-slide],[data-step]')) {
@@ -499,8 +510,41 @@
     });
   }
 
+  function setupPalette(form) {
+    if (form.dataset.paletteReady) return;
+    form.dataset.paletteReady = "true";
+    const preview = form.querySelector(".elbysodic-theme-preview");
+    const choice = form.querySelector("[data-preview-mode]");
+    const pairs = {bg:"bg",surface:"surface",text:"text",text_muted:"muted",border:"border",accent:"accent"};
+    const valid = value => /^#[0-9a-f]{6}$/i.test(value);
+    function paint() {
+      const mode = choice.value;
+      for (const [key, property] of Object.entries(pairs)) {
+        const value = fieldValue(form, "theme_" + mode + "_" + key);
+        if (valid(value)) preview.style.setProperty("--elbysodic-preview-" + property, value);
+      }
+      preview.querySelector("h3").textContent = fieldValue(form, "theme_name");
+    }
+    form.addEventListener("input", event => {
+      const field = event.target;
+      const row = field.closest(".elbysodic-theme-token-field__input");
+      if (row) {
+        const picker = row.querySelector("input[type=color]");
+        const text = row.querySelector("input[name]");
+        if (field === picker) text.value = picker.value;
+        text.setAttribute("aria-invalid", String(!valid(text.value)));
+        if (valid(text.value)) picker.value = text.value;
+        choice.value = text.name.startsWith("theme_light_") ? "light" : "dark";
+      }
+      paint();
+    });
+    choice.addEventListener("change", paint);
+    paint();
+  }
+
   function setupEnhancements() {
     initRibbon();
+    document.querySelectorAll("#appearance-theme form:has([data-preview-mode])").forEach(setupPalette);
     setupSubmitGuards(document);
     setupSubmitOnChange(document);
     setupDiscoveryPreview(document);

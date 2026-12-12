@@ -123,6 +123,8 @@
         <button type="button"
                 class="eb-btn eb-btn--secondary elbysodic-scene-context-inspector-toggle elbysodic-scene-actions-menu"
                 aria-label="Open scene actions and context"
+                aria-controls="scene-inspector"
+                x-bind:aria-expanded="inspectorOpen"
                 title="Scene actions"
                 @click.prevent="toggleInspector()">
           {{ icon("more") }}

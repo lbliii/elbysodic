@@ -127,13 +127,13 @@
         gap: 0.55rem;
         min-height: 0;
         overflow-y: auto;
-        padding: 0.75rem 0.55rem 1rem;
+        padding: var(--elbysodic-space-sm) 0.55rem var(--elbysodic-space);
         scrollbar-width: thin;
     }
 
     .eb-app-shell__sidebar .eb-sidebar__footer {
         flex: 0 0 auto;
-        padding: 0 0.75rem 0.75rem;
+        padding: 0 var(--elbysodic-space-sm) var(--elbysodic-space-sm);
     }
 
     .eb-app-shell__sidebar .eb-sidebar__footer:empty {
@@ -175,7 +175,7 @@
     flex-direction: column;
     gap: 0.42rem;
     height: 100%;
-    padding: 0.75rem 0.55rem;
+    padding: var(--elbysodic-space-sm) 0.55rem;
     position: relative;
     width: var(--elbysodic-primary-rail-width);
     z-index: calc(var(--eb-z-sticky) + 1);
@@ -283,7 +283,7 @@
     justify-content: center;
     min-height: 1rem;
     min-width: 1rem;
-    padding: 0 0.25rem;
+    padding: 0 var(--elbysodic-space-2xs);
     position: absolute;
 }
 
@@ -357,7 +357,7 @@
     color: color-mix(in srgb, var(--eb-text-muted) 82%, transparent);
     font-size: 0.68rem;
     letter-spacing: 0.08em;
-    margin: 0 0.45rem 0.25rem;
+    margin: 0 0.45rem var(--elbysodic-space-2xs);
 }
 
 .eb-sidebar__section-links {
@@ -492,7 +492,7 @@
     border-radius: var(--eb-radius-sm);
     color: var(--eb-text);
     display: grid;
-    gap: 0.75rem;
+    gap: var(--elbysodic-space-sm);
     grid-template-columns: minmax(0, 1fr) auto;
     padding: 0.55rem 0.65rem;
     text-decoration: none;
@@ -552,7 +552,7 @@
 .elbysodic-sidebar-link {
     align-items: center;
     display: flex;
-    gap: 0.75rem;
+    gap: var(--elbysodic-space-sm);
     justify-content: space-between;
     min-width: 0;
 }
@@ -630,7 +630,7 @@
 .elbysodic-topnav {
     align-items: center;
     display: flex;
-    gap: 0.25rem;
+    gap: var(--elbysodic-space-2xs);
     min-width: 0;
     white-space: nowrap;
 }
@@ -639,7 +639,7 @@
     align-items: center;
     display: flex;
     flex-wrap: nowrap;
-    gap: 0.5rem;
+    gap: var(--elbysodic-space-xs);
     min-width: 0;
     overflow: hidden;
 }
@@ -654,8 +654,8 @@
 .elbysodic-topnav--global {
     border-left: 1px solid color-mix(in srgb, var(--eb-border) 72%, transparent);
     flex: 0 0 auto;
-    margin-left: 0.25rem;
-    padding-left: 0.5rem;
+    margin-left: var(--elbysodic-space-2xs);
+    padding-left: var(--elbysodic-space-xs);
 }
 
 .elbysodic-topnav--community::-webkit-scrollbar {
@@ -739,78 +739,6 @@
     justify-content: center;
     min-width: 1.35rem;
     padding: 0.02rem 0.35rem;
-}
-
-.elbysodic-topbar-search {
-    align-items: center;
-    background: transparent;
-    border: 0;
-    border-block-end: 1px solid color-mix(in srgb, var(--eb-border) 76%, transparent);
-    display: grid;
-    flex: 0 1 28rem;
-    grid-template-columns: auto minmax(8rem, 1fr) auto;
-    max-inline-size: 30rem;
-    min-inline-size: 14rem;
-    overflow: hidden;
-}
-
-.elbysodic-topbar-search:focus-within {
-    border-block-end-color: var(--eb-accent);
-    box-shadow: 0 1px 0 var(--eb-accent);
-}
-
-.elbysodic-topbar-search__scope {
-    align-items: center;
-    color: var(--eb-text-muted);
-    display: inline-flex;
-    font-size: var(--eb-font-xs);
-    font-weight: 900;
-    max-inline-size: 8.5rem;
-    min-block-size: 2.75rem;
-    overflow: hidden;
-    padding-inline: 0.65rem;
-    text-overflow: ellipsis;
-    text-transform: uppercase;
-    white-space: nowrap;
-}
-
-.elbysodic-topbar-search__scope-full,
-.elbysodic-topbar-search__scope-short {
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-.elbysodic-topbar-search__scope-short {
-    display: none;
-}
-
-.elbysodic-topbar-search input {
-    background: transparent;
-    border: 0;
-    color: var(--eb-text);
-    font: inherit;
-    font-size: var(--eb-font-sm);
-    min-block-size: 2.75rem;
-    min-width: 0;
-    padding: 0.35rem 0.65rem;
-}
-
-.elbysodic-topbar-search button {
-    background: transparent;
-    border: 0;
-    color: var(--eb-accent);
-    cursor: pointer;
-    font: inherit;
-    font-size: var(--eb-font-sm);
-    font-weight: 700;
-    min-block-size: 2.75rem;
-    padding-inline: 0.85rem;
-}
-
-.elbysodic-topbar-search button:hover,
-.elbysodic-topbar-search button:focus-visible {
-    background: color-mix(in srgb, var(--eb-accent) 10%, transparent);
-    color: var(--eb-text);
 }
 
 .elbysodic-shell-identity {
@@ -1045,7 +973,7 @@
     color: var(--eb-text);
     cursor: pointer;
     display: grid;
-    gap: 0.75rem;
+    gap: var(--elbysodic-space-sm);
     grid-template-columns: minmax(0, 1fr) auto;
     padding: 0.55rem 0.65rem;
     text-align: left;
@@ -1129,13 +1057,13 @@
     align-items: center;
     border-top: 1px solid var(--eb-border-subtle);
     display: flex;
-    gap: 0.75rem;
+    gap: var(--elbysodic-space-sm);
     justify-content: space-between;
     padding-top: 0.65rem;
 }
 
 .elbysodic-identity-menu__notification-link--active {
-    color: var(--eb-accent);
+    color: var(--eb-link);
 }
 
 .elbysodic-identity-menu__compact-tools a span,
@@ -1148,7 +1076,7 @@
 
 .elbysodic-identity-menu__links {
     border-top: 1px solid var(--eb-border-subtle);
-    padding-top: 0.75rem;
+    padding-top: var(--elbysodic-space-sm);
 }
 
 .elbysodic-identity-menu__links a {
@@ -1218,28 +1146,6 @@
     width: 0.45rem;
 }
 
-@media (max-width: 68rem) {
-    .elbysodic-topbar-search {
-        flex-basis: 18rem;
-        grid-template-columns: auto minmax(0, 1fr) auto;
-        min-inline-size: 10rem;
-    }
-
-    .elbysodic-topbar-search__scope {
-        max-inline-size: 3.75rem;
-        min-inline-size: 2.75rem;
-        padding-inline: 0.5rem;
-    }
-
-    .elbysodic-topbar-search__scope-full {
-        display: none;
-    }
-
-    .elbysodic-topbar-search__scope-short {
-        display: inline;
-    }
-}
-
 @media (min-width: 48.001rem) and (max-width: 72rem) {
     .elbysodic-app-shell--sidebar-hidden.eb-app-shell,
     .elbysodic-app-shell--sidebar-hidden .eb-app-shell {
@@ -1290,7 +1196,7 @@
     .eb-app-shell__topbar-center {
         align-items: center;
         display: flex;
-        gap: 0.5rem;
+        gap: var(--elbysodic-space-xs);
         min-width: 0;
     }
 
@@ -1315,13 +1221,6 @@
         overflow-y: hidden;
         padding-bottom: 0.1rem;
         scrollbar-width: thin;
-    }
-
-    .elbysodic-topbar-search {
-        flex: 1 1 auto;
-        grid-template-columns: auto minmax(0, 1fr) auto;
-        max-inline-size: none;
-        min-inline-size: 0;
     }
 
     .elbysodic-shell-identity {

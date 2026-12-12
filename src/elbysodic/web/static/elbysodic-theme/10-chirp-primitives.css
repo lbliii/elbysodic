@@ -20,20 +20,6 @@
     color: var(--eb-text);
 }
 
-.eb-app-shell__topbar-end select.eb-field__input {
-    appearance: none;
-    background-image:
-        linear-gradient(45deg, transparent 50%, var(--eb-text-muted) 50%),
-        linear-gradient(135deg, var(--eb-text-muted) 50%, transparent 50%);
-    background-position:
-        calc(100% - 1.15rem) 50%,
-        calc(100% - 0.82rem) 50%;
-    background-repeat: no-repeat;
-    background-size: 0.36rem 0.36rem, 0.36rem 0.36rem;
-    min-width: 7.25rem;
-    padding-inline-end: 2.4rem;
-}
-
 .eb-theme-toggle {
     border-color: var(--eb-border);
 }

@@ -216,3 +216,29 @@ def guide_header(
             }
         )
     )
+
+
+def search_box(
+    kind: str, action: str, label: str, query: str, hint: str, status: str = "", clear: bool = False
+) -> Markup:
+    """Render the same GET control with a stable label and ID in each scope."""
+    fields = {
+        "topbar": "elbysodic-topbar-search-input",
+        "scoped": "scoped-search-input",
+        "network": "network-search",
+        "claim": "claim-search",
+    }
+    return Markup(
+        _layout("search").render(
+            {
+                "kind": kind,
+                "action": action,
+                "field_id": fields[kind],
+                "label": label,
+                "query": query or "",
+                "hint": hint,
+                "status": status or "",
+                "clear": bool(clear),
+            }
+        )
+    )

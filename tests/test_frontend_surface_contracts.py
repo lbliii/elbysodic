@@ -129,15 +129,16 @@ def test_access_and_search_surfaces_keep_labelled_controls() -> None:
             'role="status"',
             'role="alert"',
         ],
-        "network/page.html": [
+        "network/page.html": ['search_box("network", "/network", "Search story fit"'],
+        "_layout.html": ['search_box("topbar", "/search"'],
+        "search/page.html": ['search_box("scoped", search.action_href'],
+        "claims/page.html": ['search_box("claim", "/claims", "Search claims"'],
+        "../views/search.plume": [
             'role="search"',
-            'label for="network-search"',
+            'for="{{ field_id }}"',
+            'id="{{ field_id }}"',
+            'aria-label="{{ label }}"',
             'type="search"',
-        ],
-        "_layout.html": [
-            'role="search"',
-            'for="elbysodic-topbar-search-input"',
-            'aria-label="Search {{ scope_label }}"',
         ],
     }
 

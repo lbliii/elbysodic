@@ -372,7 +372,9 @@ dependencies = [
 
 [package.dev-dependencies]
 dev = [
+    { name = "cryptography" },
     { name = "kida-templates" },
+    { name = "pillow" },
     { name = "playwright" },
     { name = "poethepoet" },
     { name = "prek" },
@@ -401,7 +403,9 @@ requires-dist = [
 
 [package.metadata.requires-dev]
 dev = [
+    { name = "cryptography", specifier = ">=44" },
     { name = "kida-templates", specifier = ">=0.14,<0.15" },
+    { name = "pillow", specifier = ">=11" },
     { name = "playwright", specifier = ">=1.59.0" },
     { name = "poethepoet", specifier = ">=0.32.0" },
     { name = "prek", specifier = ">=0.3.2" },

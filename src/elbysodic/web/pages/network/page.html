@@ -65,18 +65,7 @@
       <h1 id="network-explore-heading">Find your next story.</h1>
       <p>Browse realms by premise, pace, open calls, and scenes in motion.</p>
     </div>
-    <form class="elbysodic-network-search" action="/network" method="get" role="search">
-      <label for="network-search">Search story fit</label>
-      <div class="elbysodic-network-search__control">
-        <span class="elbysodic-network-search__scope">Realms</span>
-        <input id="network-search"
-               name="q"
-               type="search"
-               value="{{ network_search_query }}"
-               placeholder="mystery, relaxed, wanted">
-        <button class="elbysodic-network-search__submit" type="submit">Search</button>
-      </div>
-    </form>
+    {{ search_box("network", "/network", "Search story fit", network_search_query, "mystery, relaxed, wanted") }}
   </section>
 
   {{ network_access_posture(viewer, account_visitor | default(none)) }}

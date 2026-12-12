@@ -1,0 +1,599 @@
+"""Run local, seeded visual checks. No hosted URL or user data is accepted."""
+
+from __future__ import annotations
+
+import argparse
+import asyncio
+import datetime as dt
+import io
+import ipaddress
+import json
+import multiprocessing
+import os
+import secrets
+import socket
+import sys
+import tempfile
+import time
+from collections.abc import Iterator
+from contextlib import contextmanager
+from pathlib import Path
+from typing import Any
+from urllib.parse import urlsplit
+
+from cryptography import x509
+from cryptography.hazmat.primitives import hashes, serialization
+from cryptography.hazmat.primitives.asymmetric import ec
+from PIL import Image, ImageChops
+from playwright.async_api import Page, async_playwright
+
+from elbysodic.db.seed import DemoSeed, resolve_seed_persona
+from elbysodic.services import AppServices, create_services
+
+ROOT = Path(__file__).resolve().parents[1]
+BASE = "https://127.0.0.1:8001"
+REALM = "/c/x-men-apocalypse"
+SCENE = "/boards/danger-room/threads/sentinel-drill"
+MEASURE = Path(__file__).with_name("measure_ui.js").read_text()
+SIZES = {"compact": (320, 700), "phone": (390, 844), "tablet": (820, 1050), "desktop": (1440, 962)}
+WRITER = {
+    "realm": "",
+    "desk": "/desk",
+    "queue": "/my/threads",
+    "filtered": "/my/threads?character=rogue",
+    "inbox": "/notifications",
+    "people": "/members",
+    "member": "/members/starlane",
+    "roster": "/characters",
+    "face": "/characters/rogue",
+    "hook": "/characters/rogue/hooks/old-ghosts-new-lines",
+    "claims": "/claims",
+    "claimed": "/claims?status=claimed&q=Rogue",
+    "empty-claims": "/claims?q=zznonexistent",
+    "plot": "/plotting",
+    "room": "/plotting/2",
+    "discovery": "/discover",
+    "casting": "/casting",
+    "wanted": "/wanted",
+    "ad": "/wanted/brotherhood-rival-for-rogue",
+    "applications": "/applications",
+    "apply": "/applications/new",
+    "application": "/applications/rogue",
+    "world": "/world",
+    "lore": "/world/b-24-winter",
+    "places": "/locations",
+    "community": "/community",
+    "board": "/boards/danger-room",
+    "new": "/boards/danger-room/threads/new",
+    "thread": SCENE,
+    "edit": SCENE + "/posts/1/edit",
+    "history": SCENE + "/posts/1/revisions",
+    "artifacts": "/interactions",
+    "quiz": "/interactions/pressure-lane-finder",
+    "search": "/search?q=Rogue",
+    "empty-search": "/search?q=zznonexistent",
+}
+DIRECTOR = {
+    "studio": "/studio",
+    "boards": "/studio/structure",
+    "appearance": "/studio/appearance",
+    "content": "/studio/content",
+    "launch": "/studio/launch",
+    "intake": "/studio/intake",
+    "manage": "/studio/boards/danger-room",
+    "profile": "/studio/discovery",
+    "review": "/applications",
+    "operations": "/studio/operations",
+}
+PUBLIC = {
+    "home": "/",
+    "catalog": "/network",
+    "results": "/network?q=small+town",
+    "empty-catalog": "/network?q=zznonexistent",
+    "global": "/search?q=small+town",
+    "login": "/login",
+    "access": REALM + "/request-access",
+    "public": REALM,
+    "preview": REALM + SCENE,
+    "guide": REALM + "/world",
+    "recovery": REALM + "/world/no-such-material",
+    "other": "/c/wayfarer-station",
+    "harbor": "/c/harbor-society",
+}
+
+
+def serve(db: Path, env: dict[str, str]) -> None:
+    import pounce
+
+    from elbysodic.web.app import create_app
+
+    os.environ.update(env)
+    with (db.parent / "serve.log").open("w") as stream:
+        os.dup2(stream.fileno(), 1)
+        os.dup2(stream.fileno(), 2)
+        # Disposable loopback TLS keeps the production Secure cookie policy in both browsers.
+        key, cert = db.parent / "key.pem", db.parent / "cert.pem"
+        now = dt.datetime.now(dt.UTC)
+        private = ec.generate_private_key(ec.SECP256R1())
+        name = x509.Name([x509.NameAttribute(x509.NameOID.COMMON_NAME, "localhost")])
+        signed = (
+            x509.CertificateBuilder()
+            .subject_name(name)
+            .issuer_name(name)
+            .public_key(private.public_key())
+            .serial_number(x509.random_serial_number())
+            .not_valid_before(now - dt.timedelta(minutes=1))
+            .not_valid_after(now + dt.timedelta(hours=1))
+            .add_extension(
+                x509.SubjectAlternativeName([x509.IPAddress(ipaddress.ip_address("127.0.0.1"))]),
+                critical=False,
+            )
+            .sign(private, hashes.SHA256())
+        )
+        key.write_bytes(
+            private.private_bytes(
+                serialization.Encoding.PEM,
+                serialization.PrivateFormat.PKCS8,
+                serialization.NoEncryption(),
+            )
+        )
+        cert.write_bytes(signed.public_bytes(serialization.Encoding.PEM))
+        app = create_app(debug=False, db_path=db, seed_demo=True)
+        pounce.run(
+            app,
+            host="127.0.0.1",
+            port=8001,
+            workers=1,
+            ssl_certfile=str(cert),
+            ssl_keyfile=str(key),
+        )
+
+
+@contextmanager
+def demo() -> Iterator[dict[str, dict[str, str]]]:
+    with socket.socket() as sock:
+        sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        sock.bind(("127.0.0.1", 8001))
+    with tempfile.TemporaryDirectory() as work:
+        db = Path(work) / "isolated.sqlite3"
+        services = create_services(db)
+        staff = resolve_seed_persona(services.repo, "xmen_staff")
+        admin = AppServices(
+            services.repo, DemoSeed(staff.community, staff.user, staff.membership, staff.character)
+        )
+        request = admin.create_access_request(
+            "x-men-apocalypse",
+            email="prospect@example.com",
+            display_name="Taylor",
+            face_concept="A new student",
+            wanted_hook="A first scene",
+            notes="Meet at the gates.",
+        )
+        invitation = admin.create_writer_invitation("newcomer@example.com")
+        routes = {
+            "visitor": {**PUBLIC, "invite": invitation.path},
+            "writer": {**{k: REALM + v for k, v in WRITER.items()}, "identity": "/identity"},
+            "director": {
+                **{k: REALM + v for k, v in DIRECTOR.items()},
+                "request": REALM + f"/studio/access-requests/{request.id}",
+            },
+        }
+        services.close()
+        env = {
+            **os.environ,
+            "ELBYSODIC_ENV": "production",
+            "ELBYSODIC_SECRET_KEY": secrets.token_hex(32),
+            "ELBYSODIC_ALLOWED_HOSTS": "127.0.0.1,localhost",
+            "ELBYSODIC_DEMO_MODE": "1",
+        }
+        process = multiprocessing.get_context("spawn").Process(target=serve, args=(db, env))
+        process.start()
+        try:
+            for _ in range(150):
+                if not process.is_alive():
+                    raise RuntimeError((Path(work) / "serve.log").read_text()[-1300:])
+                with socket.socket() as probe:
+                    if probe.connect_ex(("127.0.0.1", 8001)) == 0:
+                        break
+                time.sleep(0.1)
+            else:
+                raise TimeoutError("Demo startup timed out")
+            yield routes
+        finally:
+            process.terminate()
+            process.join(timeout=15)
+            if process.is_alive():
+                process.kill()
+                process.join()
+
+
+async def login(p: Page, role: str) -> None:
+    if role == "visitor":
+        return
+    dest = REALM + ("/studio" if role == "director" else "/desk")
+    await p.goto(BASE + "/login?next=" + dest)
+    await p.locator("input[name=email]").fill(
+        ("moira" if role == "director" else "writer") + "@example.com"
+    )
+    await p.locator("input[name=password]").fill("password")
+    await p.locator("form:has(input[name=email]) button[type=submit]").click()
+    await p.wait_for_url(BASE + dest)
+    if await p.locator(".rb-studio-link").count() != int(role == "director"):
+        raise AssertionError(f"Wrong Studio navigation for {role}")
+
+
+BASELINES = ROOT / "design/qa/plume"
+ANCHORS = {
+    "home",
+    "studio",
+    "desk",
+    "realm",
+    "thread",
+    "catalog",
+    "search",
+    "claims",
+    "apply",
+    "appearance",
+    "boards",
+    "places",
+    "login",
+    "wanted",
+    "face",
+    "new",
+    "public",
+    "guide",
+    "roster",
+}
+
+
+async def snapshot(p: Page, key: str, args: argparse.Namespace, data: dict[str, Any]) -> None:
+    """Compare current pixels to a reviewed, stable viewport. Never refresh on failure."""
+    # A Playwright mask creates a native popover, which activates the app's backdrop.
+    raw = await p.screenshot(
+        animations="disabled",
+        caret="hide",
+        style="""
+      time,.elbysodic-continue__author small,.elbysodic-thread-stage__signals {
+        visibility: hidden !important;
+      }
+    """,
+    )
+    image = Image.open(io.BytesIO(raw)).convert("RGB")
+    image.thumbnail((800, 650))
+    target = BASELINES / (key + ".webp")
+    if args.record:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        image.save(target, lossless=True)
+        return
+    if not target.exists():
+        data["issues"].append("missing reference " + key)
+        return
+    with Image.open(target) as reference:
+        if image.size != reference.size:
+            data["issues"].append("viewport baseline changed")
+            return
+        diff = ImageChops.difference(image, reference.convert("RGB")).convert("L")
+    changed = sum(diff.histogram()[32:]) / (image.width * image.height)
+    data["changed"] = round(changed, 5)
+    if changed > 0.004:
+        image.save(args.out / (key + "-actual.png"))
+        diff.save(args.out / (key + "-diff.png"))
+        data["issues"].append(f"visual change {changed:.2%}")
+
+
+async def set_theme(p: Page, theme: str) -> None:
+    await p.evaluate(
+        """theme=>{
+      const select=document.querySelector('[data-ribbon-theme]');
+      if (select) {
+        select.value=theme;
+        select.dispatchEvent(new Event('change',{bubbles:true}));
+      } else document.documentElement.dataset.theme=theme;
+      if (document.documentElement.dataset.theme!==theme) throw new Error('Theme did not change');
+    }""",
+        theme,
+    )
+
+
+async def interactions(
+    p: Page, role: str, args: argparse.Namespace, report: dict[str, Any]
+) -> None:
+    async def visit(url: str) -> None:
+        await p.goto(BASE + url)
+        await set_theme(p, "light")
+
+    async def state(name: str) -> None:
+        key = "state-" + name
+        await p.evaluate("document.fonts.ready")
+        # Avoid changing the very disclosure the interaction just opened.
+        data = await p.evaluate(MEASURE, False)
+        data["role"] = role
+        report[key] = data
+        if args.capture:
+            await p.screenshot(path=args.out / (key + ".png"), animations="disabled")
+        if (args.record or args.compare) and name in {
+            "finder",
+            "switcher",
+            "menu",
+            "palette",
+            "preview",
+            "error",
+            "opened-cast",
+            "inspector",
+        }:
+            await snapshot(p, key, args, data)
+        if data["issues"]:
+            print(key, data["issues"], flush=True)
+
+    async def submit(selector: str, query: str) -> None:
+        field = p.locator(selector)
+        await field.fill(query)
+        await field.press("Enter")
+        await p.wait_for_load_state()
+        if await p.locator(selector).input_value() != query:
+            raise AssertionError(f"Search lost its query in {selector}")
+
+    await p.set_viewport_size({"width": 390, "height": 844})
+    if role == "visitor":
+        await visit("/login")
+        await p.locator("input[name=email]").fill("absent@example.com")
+        await p.locator("input[name=password]").fill("invalid")
+        await p.locator(".rb-login button[type=submit]").click()
+        await p.locator(".rb-login [role=alert]").wait_for()
+        await state("error")
+        await visit("/network")
+        await submit("#network-search", "small town")
+        if not await p.locator(".elbysodic-network-card").count():
+            raise AssertionError("Expected a matching realm")
+        await submit("#network-search", "zznonexistent")
+        if not await p.locator(".elbysodic-network-empty").count():
+            raise AssertionError("Missing empty search result")
+        await state("no-match")
+        await visit("/")
+        await p.locator("[data-step='1']").click()
+        save = p.locator("[data-save]:visible").first
+        await save.click()
+        await p.reload()
+        await p.locator(".rb-saved a").first.wait_for()
+        await state("saved")
+    if role == "writer":
+        await visit(REALM + "/desk")
+        for name, selector in [
+            ("menu", ".rb-directions"),
+            ("identity", ".elbysodic-identity-menu__summary"),
+            ("switcher", ".elbysodic-realm-switcher__summary"),
+        ]:
+            trigger = p.locator(selector).first
+            await trigger.focus()
+            await trigger.press("Enter")
+            opened = p.locator(
+                "#ribbon-map:popover-open" if name == "menu" else "header details[open]"
+            ).first
+            await opened.wait_for()
+            await state(name)
+            await p.keyboard.press("Escape")
+            await opened.wait_for(state="hidden")
+            if not await trigger.evaluate("el=>el===document.activeElement"):
+                raise AssertionError(f"Escape did not restore focus to {name}")
+            if name != "menu":
+                await trigger.click()
+                await opened.wait_for()
+                await p.locator("h1").first.click()
+                await opened.wait_for(state="hidden")
+        for filter_name in ["reply", "waiting", "unread", "all"]:
+            button = p.locator(f"[data-filter={filter_name}]").first
+            await button.click()
+            if await button.get_attribute("aria-pressed") != "true":
+                raise AssertionError(f"Desk filter {filter_name} did not activate")
+        opener = p.locator("button[popovertarget=ribbon-search]:not([popovertargetaction])")
+        await opener.focus()
+        await opener.press("Enter")
+        field = p.locator("#elbysodic-topbar-search-input")
+        await field.wait_for()
+        if not await field.evaluate("el=>el===document.activeElement"):
+            raise AssertionError("Search did not get focus")
+        await state("finder")
+        await p.keyboard.press("Escape")
+        await field.wait_for(state="hidden")
+        if not await opener.evaluate("el=>el===document.activeElement"):
+            raise AssertionError("Escape did not restore focus")
+        await opener.click()
+        await field.fill("Rogue")
+        await field.press("Enter")
+        await p.wait_for_url(BASE + REALM + "/search?q=Rogue")
+        await submit("#scoped-search-input", "zznonexistent")
+        await state("empty")
+        await visit(REALM + "/claims?status=claimed")
+        await submit("#claim-search", "Rogue")
+        if "status=claimed" not in p.url:
+            raise AssertionError('"status=claimed" in p.url')
+        await p.locator("[data-search=claim] a").click()
+        await p.wait_for_url(BASE + REALM + "/claims")
+        await visit(REALM)
+        await p.locator(".rb-role").first.click()
+        await p.locator(".rb-dialog:popover-open").wait_for()
+        await state("opened-cast")
+        await p.keyboard.press("Escape")
+        await visit(REALM + SCENE)
+        context = p.locator(".elbysodic-scene-context-trigger:visible").first
+        await context.click()
+        await p.locator("#elbysodic-scene-context-drawer:popover-open").wait_for()
+        await state("drawer")
+        await p.keyboard.press("Escape")
+        reply = p.locator("#reply-body")
+        await reply.fill("A quiet moment by the lake.")
+        await p.locator("#reply-composer .elbysodic-composer-toggle label").last.click()
+        await p.wait_for_function(
+            "document.querySelector('#reply-composer').innerText.includes('A quiet moment')"
+        )
+        await state("preview")
+        await p.locator("#reply-composer .elbysodic-composer-toggle label").first.click()
+        if await reply.input_value() != "A quiet moment by the lake.":
+            raise AssertionError("Preview discarded the draft")
+        await p.set_viewport_size({"width": 1440, "height": 962})
+        await p.evaluate("window.scrollTo(0,0)")
+        more = p.locator(".elbysodic-scene-context-inspector-toggle")
+        await more.click()
+        await p.wait_for_function(
+            "document.activeElement.classList.contains('elbysodic-scene-grounding__close-panel')"
+        )
+        await p.locator("#scene-inspector details summary").first.click()
+        await state("inspector")
+        await p.keyboard.press("Escape")
+        await p.wait_for_function(
+            "document.activeElement.classList.contains('elbysodic-scene-context-inspector-toggle')"
+        )
+        await visit(REALM + "/boards/danger-room/threads/new")
+        picker = p.locator("#thread-cast-search")
+        if not await picker.is_visible():
+            await picker.evaluate("el=>el.closest('details').open=true")
+        await picker.fill("Charles")
+        await p.locator(".elbysodic-mention-picker__result:visible").first.wait_for()
+        await state("suggestions")
+        await picker.press("ArrowDown")
+        await picker.press("Enter")
+        await p.locator(".elbysodic-mention-token:visible").first.wait_for()
+    if role == "director":
+        await visit(REALM + "/studio/appearance")
+        await p.locator("[name=theme_light_accent]").fill("#eeccff")
+        if await p.locator("[data-preview-mode]").input_value() != "light":
+            raise AssertionError("Editing the light palette did not select its preview")
+        preview = p.locator(".elbysodic-theme-preview")
+        accent = await preview.evaluate(
+            "el=>el.style.getPropertyValue('--elbysodic-preview-accent')"
+        )
+        if accent != "#eeccff":
+            raise AssertionError("Light preview did not reflect the edited accent")
+        await p.locator("[data-preview-mode]").scroll_into_view_if_needed()
+        await state("palette")
+        await p.locator("[name=theme_dark_accent]").fill("#e0fdfa")
+        await p.locator("#appearance-theme button[type=submit]").first.click()
+        await p.wait_for_load_state()
+        await visit(REALM + "/claims")
+        accent_css = (
+            "getComputedStyle(document.documentElement).getPropertyValue('--eb-accent').trim()"
+        )
+        if await p.evaluate(accent_css) != "#eeccff":
+            raise AssertionError("The light accent was not saved")
+        await state("custom")
+        await set_theme(p, "dark")
+        if await p.evaluate(accent_css) != "#e0fdfa":
+            raise AssertionError("The dark accent was not saved")
+        await visit("/network")
+        if await p.evaluate(accent_css) == "#eeccff":
+            raise AssertionError("Realm accent leaked into network search")
+
+
+async def run(args: argparse.Namespace) -> int:
+    out = args.out
+    out.mkdir(parents=True, exist_ok=True)
+    report: dict[str, Any] = {}
+    with demo() as routes:
+        if args.only and (unknown := set(args.only).difference(*routes.values())):
+            raise ValueError(f"Unknown snapshots: {sorted(unknown)}")
+        async with async_playwright() as pw:
+            browser = await getattr(pw, args.engine).launch()
+            for role, paths in routes.items():
+                p = await browser.new_page(
+                    ignore_https_errors=True,
+                    reduced_motion="reduce",
+                    viewport={"width": 390, "height": 844},
+                )
+                p.set_default_timeout(6000)
+                errors: list[str] = []
+                p.on(
+                    "pageerror", lambda error, collected=errors: collected.append(str(error)[:120])
+                )
+                print("Checking", role, flush=True)
+                await login(p, role)
+                print("Session ready", role, flush=True)
+                for name, path in paths.items():
+                    if args.only and name not in args.only:
+                        continue
+                    response = await p.goto(BASE + path)
+                    status = response.status if response else 0
+                    expected_status = 404 if name == "recovery" else 200
+                    redirect = urlsplit(p.url).path != (
+                        REALM + "/studio" if name == "operations" else urlsplit(path).path
+                    )
+                    if status != expected_status or redirect:
+                        print(
+                            "route",
+                            name,
+                            status,
+                            urlsplit(p.url).path if name != "invite" else "invite",
+                            flush=True,
+                        )
+                    for size in args.sizes:
+                        width, height = SIZES[size]
+                        await p.set_viewport_size({"width": width, "height": height})
+                        for mode in args.themes:
+                            await p.evaluate("window.scrollTo(0,0)")
+                            await p.emulate_media(
+                                color_scheme="light"
+                                if mode in ("light", "system-light")
+                                else "dark"
+                            )
+                            await set_theme(p, mode.split("-")[0])
+                            await p.evaluate(
+                                "async()=>{await document.fonts.ready; await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))}"
+                            )
+                            key = f"{name}-{size}-{mode}"
+                            data = await p.evaluate(MEASURE, True)
+                            data["role"] = role
+                            if status != expected_status or redirect:
+                                data["issues"].append(f"unexpected route or HTTP {status}")
+                            if errors:
+                                data["issues"].extend(errors)
+                                errors.clear()
+                            if (
+                                (args.record or args.compare)
+                                and name in ANCHORS
+                                and (size, mode) in {("phone", "light"), ("desktop", "dark")}
+                            ):
+                                await snapshot(p, key, args, data)
+                            report[key] = data
+                            if data["issues"]:
+                                print(key, data["issues"], flush=True)
+                            if args.capture:
+                                await p.screenshot(
+                                    path=out / (key + ".png"), animations="disabled", full_page=True
+                                )
+                    (out / "report.json").write_text(json.dumps(report, indent=2))
+                if args.interact:
+                    print("Interactions", role, flush=True)
+                    await interactions(p, role, args, report)
+                    if errors:
+                        raise RuntimeError(errors)
+                    (out / "report.json").write_text(json.dumps(report, indent=2))
+                await p.close()
+            await browser.close()
+    if args.compare and not any("changed" in data for data in report.values()):
+        raise ValueError("No reference images compared. Include desktop dark or phone light.")
+    for key, data in report.items():
+        if data["warnings"]:
+            print(key, data["warnings"])
+    return int(any(item["issues"] or item["warnings"] for item in report.values()))
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--out", type=Path, default=Path("var/visual-qa"))
+    parser.add_argument("--only", nargs="+")
+    parser.add_argument("--sizes", nargs="+", choices=tuple(SIZES), default=list(SIZES))
+    parser.add_argument(
+        "--themes",
+        nargs="+",
+        choices=("light", "dark", "system-light", "system-dark"),
+        default=["dark", "light"],
+    )
+    parser.add_argument("--engine", choices=("chromium", "webkit"), default="chromium")
+    parser.add_argument("--capture", action="store_true")
+    parser.add_argument("--interact", action="store_true")
+    saved = parser.add_mutually_exclusive_group()
+    saved.add_argument("--compare", action="store_true")
+    saved.add_argument("--record", action="store_true")
+    options = parser.parse_args()
+    if (options.record or options.compare) and options.engine != "chromium":
+        parser.error("Pixel references use Chromium. Use --capture for WebKit.")
+    sys.exit(asyncio.run(run(options)))

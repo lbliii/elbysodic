@@ -937,6 +937,9 @@
       inspectorOpen: readStoredOpen(),
       toggleInspector() {
         this.inspectorOpen = !this.inspectorOpen;
+        if (this.inspectorOpen) {
+          this.$nextTick(() => this.$root.querySelector(".elbysodic-scene-grounding__close-panel")?.focus());
+        }
         if (typeof localStorage !== "undefined") {
           localStorage.setItem(key, this.inspectorOpen ? "open" : "closed");
         }
@@ -946,6 +949,7 @@
           return;
         }
         this.inspectorOpen = false;
+        this.$root.querySelector(".elbysodic-scene-context-inspector-toggle")?.focus();
         if (typeof localStorage !== "undefined") {
           localStorage.setItem(key, "closed");
         }

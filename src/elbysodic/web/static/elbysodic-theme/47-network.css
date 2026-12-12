@@ -35,7 +35,7 @@
 
 .elbysodic-network-billboard__media--fallback::after,
 .elbysodic-network-home-showcase__media--fallback::after {
-    background: repeating-linear-gradient(120deg, transparent 0 4rem, rgba(255, 255, 255, 0.035) 4rem 4.06rem);
+    background: repeating-linear-gradient(120deg, transparent 0 4rem, rgb(var(--media-white) / 0.035) 4rem 4.06rem);
     content: "";
     inset: 0;
     pointer-events: none;
@@ -44,8 +44,8 @@
 
 .elbysodic-network-billboard__shade {
     background:
-        linear-gradient(90deg, rgba(5, 7, 9, 0.88), rgba(5, 7, 9, 0.52) 48%, rgba(5, 7, 9, 0.18)),
-        linear-gradient(0deg, rgba(5, 7, 9, 0.5), rgba(5, 7, 9, 0.04) 52%);
+        linear-gradient(90deg, rgb(var(--media-shadow) / 0.88), rgb(var(--media-shadow) / 0.52) 48%, rgb(var(--media-shadow) / 0.18)),
+        linear-gradient(0deg, rgb(var(--media-shadow) / 0.5), rgb(var(--media-shadow) / 0.04) 52%);
     z-index: 1;
 }
 
@@ -73,7 +73,7 @@
 
 .elbysodic-network-billboard__identity img {
     block-size: 2.6rem;
-    border: 1px solid rgba(255, 255, 255, 0.3);
+    border: 1px solid rgb(var(--media-white) / 0.3);
     border-radius: var(--eb-radius-sm);
     inline-size: 2.6rem;
     object-fit: cover;
@@ -112,8 +112,8 @@
 }
 
 .elbysodic-network-billboard__signals .elbysodic-metric {
-    background: rgba(255, 255, 255, 0.12);
-    border-color: rgba(255, 255, 255, 0.22);
+    background: rgb(var(--media-white) / 0.12);
+    border-color: rgb(var(--media-white) / 0.22);
     color: var(--elbysodic-on-media-text);
 }
 
@@ -121,7 +121,7 @@
 .elbysodic-network-continue-card__actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem;
+    gap: var(--elbysodic-space-xs);
 }
 
 .elbysodic-network-billboard__actions form,
@@ -178,8 +178,8 @@
 
 .elbysodic-network-home-showcase__shade {
     background:
-        linear-gradient(90deg, rgba(4, 6, 8, 0.92), rgba(4, 6, 8, 0.48) 52%, rgba(4, 6, 8, 0.1)),
-        linear-gradient(0deg, rgba(4, 6, 8, 0.58), rgba(4, 6, 8, 0.06) 58%);
+        linear-gradient(90deg, rgb(var(--media-shadow) / 0.92), rgb(var(--media-shadow) / 0.48) 52%, rgb(var(--media-shadow) / 0.1)),
+        linear-gradient(0deg, rgb(var(--media-shadow) / 0.58), rgb(var(--media-shadow) / 0.06) 58%);
     z-index: 1;
 }
 
@@ -245,7 +245,7 @@
 .elbysodic-network-home-showcase__actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem;
+    gap: var(--elbysodic-space-xs);
 }
 
 .elbysodic-network-home-stack {
@@ -255,13 +255,13 @@
 
 .elbysodic-network-home-slice {
     display: grid;
-    gap: 1rem;
+    gap: var(--elbysodic-space);
 }
 
 .elbysodic-network-home-slice__header {
     align-items: center;
     display: flex;
-    gap: 1rem;
+    gap: var(--elbysodic-space);
     justify-content: space-between;
 }
 
@@ -283,7 +283,7 @@
 
 .elbysodic-network-home-rail {
     display: grid;
-    gap: 1rem;
+    gap: var(--elbysodic-space);
     grid-auto-columns: clamp(16.5rem, 24vw, 22rem);
     grid-auto-flow: column;
     overflow-x: auto;
@@ -297,7 +297,7 @@
 }
 
 .elbysodic-network-home-rail--portrait {
-    gap: 1rem;
+    gap: var(--elbysodic-space);
     grid-auto-columns: clamp(12.25rem, 16vw, 14.75rem);
 }
 
@@ -363,7 +363,7 @@
     overflow: hidden;
     justify-content: flex-end;
     line-height: 0.9;
-    padding: 3.2rem 1rem 0 0;
+    padding: 3.2rem var(--elbysodic-space) 0 0;
     position: relative;
 }
 
@@ -380,7 +380,7 @@
 }
 
 .elbysodic-network-home-tile__shade {
-    background: linear-gradient(0deg, rgba(4, 6, 8, 0.84), rgba(4, 6, 8, 0.04) 68%);
+    background: linear-gradient(0deg, rgb(var(--media-shadow) / 0.84), rgb(var(--media-shadow) / 0.04) 68%);
 }
 
 .elbysodic-network-home-tile__rank {
@@ -395,8 +395,8 @@
     font-weight: 700;
     justify-self: start;
     line-height: 1;
-    margin: 0.85rem 0 0 1rem;
-    text-shadow: 0 1px 12px rgba(0, 0, 0, 0.4);
+    margin: 0.85rem 0 0 var(--elbysodic-space);
+    text-shadow: 0 1px 12px rgb(var(--media-shadow) / 0.4);
     z-index: 1;
 }
 
@@ -404,7 +404,7 @@
     align-self: end;
     display: grid;
     gap: 0.2rem;
-    padding: 1rem;
+    padding: var(--elbysodic-space);
     position: relative;
     z-index: 2;
 }
@@ -439,7 +439,7 @@
 .elbysodic-network-rail__header {
     align-items: end;
     display: flex;
-    gap: 1rem;
+    gap: var(--elbysodic-space);
     justify-content: space-between;
 }
 
@@ -466,7 +466,7 @@
     display: grid;
     gap: 0.7rem;
     min-block-size: 12rem;
-    padding: 1.25rem 0 0;
+    padding: var(--elbysodic-space-md) 0 0;
 }
 
 .elbysodic-network-continue-card h2 {
@@ -494,7 +494,7 @@
     }
 
     .elbysodic-network-billboard__copy {
-        padding: 1.25rem;
+        padding: var(--elbysodic-space-md);
     }
 
     .elbysodic-network-billboard h1 {
@@ -503,8 +503,8 @@
 
     .elbysodic-network-billboard__shade {
         background:
-            linear-gradient(0deg, rgba(5, 7, 9, 0.88), rgba(5, 7, 9, 0.35)),
-            linear-gradient(90deg, rgba(5, 7, 9, 0.7), rgba(5, 7, 9, 0.16));
+            linear-gradient(0deg, rgb(var(--media-shadow) / 0.88), rgb(var(--media-shadow) / 0.35)),
+            linear-gradient(90deg, rgb(var(--media-shadow) / 0.7), rgb(var(--media-shadow) / 0.16));
     }
 
     .elbysodic-network-home-showcase {
@@ -512,7 +512,7 @@
     }
 
     .elbysodic-network-home-showcase__copy {
-        padding: 1.25rem;
+        padding: var(--elbysodic-space-md);
     }
 
     .elbysodic-network-home-showcase h1 {

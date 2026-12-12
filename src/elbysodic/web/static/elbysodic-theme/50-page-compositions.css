@@ -60,7 +60,7 @@
 
 .elbysodic-realm-stage {
     align-items: start;
-    gap: 1.5rem;
+    gap: var(--elbysodic-space-lg);
     grid-template-columns: 1fr;
     position: sticky;
     top: 6rem;
@@ -74,7 +74,7 @@
 }
 
 .elbysodic-realm-stage__beats {
-    gap: 1.25rem;
+    gap: var(--elbysodic-space-md);
 }
 
 .elbysodic-realm-stage__beat {
@@ -91,7 +91,7 @@
 }
 
 .elbysodic-realm-gateway-section {
-    gap: 1.25rem;
+    gap: var(--elbysodic-space-md);
 }
 
 .elbysodic-realm-gateway-section .elbysodic-home-section-header {
@@ -120,7 +120,7 @@
     border-block-start: 1px solid var(--eb-border-subtle);
     border-radius: 0;
     box-shadow: none;
-    padding: 1rem 0 0;
+    padding: var(--elbysodic-space) 0 0;
 }
 
 .elbysodic-realm-hub-card:hover,
@@ -147,7 +147,7 @@
 
 .elbysodic-realm-scene-row {
     border-block-start: 1px solid var(--eb-border-subtle);
-    padding: 1rem 0;
+    padding: var(--elbysodic-space) 0;
 }
 
 .elbysodic-realm-scene-row + .elbysodic-realm-scene-row {
@@ -217,7 +217,7 @@
     border-block-start: 1px solid color-mix(in srgb, var(--eb-accent) 26%, var(--eb-border));
     border-radius: 0;
     min-height: 0;
-    padding: 0.75rem 0;
+    padding: var(--elbysodic-space-sm) 0;
 }
 
 .elbysodic-desk-page .elbysodic-command-action--next {
@@ -281,7 +281,7 @@
 @media (max-width: 48rem) {
     .elbysodic-editorial-page,
     .elbysodic-realm-gateway {
-        gap: 2.75rem;
+        gap: var(--elbysodic-space-2xl);
     }
 
     .elbysodic-realm-gateway__story-shelves,

@@ -28,12 +28,12 @@
 
 .elbysodic-discovery-filters {
     display: grid;
-    gap: 1rem;
+    gap: var(--elbysodic-space);
 }
 
 .elbysodic-discovery-filter-group {
     display: grid;
-    gap: 0.5rem;
+    gap: var(--elbysodic-space-xs);
 }
 
 .elbysodic-discovery-filter-group h2 {
@@ -80,7 +80,7 @@
 
 .elbysodic-discovery-grid {
     display: grid;
-    gap: 1rem;
+    gap: var(--elbysodic-space);
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
 }
 
@@ -99,7 +99,7 @@
     box-sizing: border-box;
     margin-inline: auto;
     max-width: 72rem;
-    padding-inline: 1rem;
+    padding-inline: var(--elbysodic-space);
     width: 100%;
 }
 
@@ -110,12 +110,12 @@
 }
 
 .elbysodic-world-guide-card-shell {
-    padding: 1rem;
+    padding: var(--elbysodic-space);
 }
 
 .elbysodic-world-guide-empty {
     background: var(--eb-surface-elevated);
-    padding: 1rem;
+    padding: var(--elbysodic-space);
 }
 
 .elbysodic-world-guide-empty p {
@@ -197,7 +197,7 @@
 
 .elbysodic-material-card[class*="elbysodic-material-card--"] {
     border-block-start: 0;
-    padding-block-start: 1rem;
+    padding-block-start: var(--elbysodic-space);
     position: relative;
 }
 
@@ -302,13 +302,13 @@
     border-radius: var(--eb-radius-sm);
     display: grid;
     margin: 0;
-    padding: 0.6rem 0.75rem;
+    padding: 0.6rem var(--elbysodic-space-sm);
 }
 
 .elbysodic-studio-facts__row {
     align-items: baseline;
     display: grid;
-    gap: 1rem;
+    gap: var(--elbysodic-space);
     grid-template-columns: minmax(6.25rem, 1fr) auto;
     padding: 0.48rem 0;
 }
@@ -401,7 +401,7 @@
     border: 1px solid var(--eb-border-subtle);
     border-radius: var(--eb-radius);
     display: grid;
-    gap: 1rem;
+    gap: var(--elbysodic-space);
     padding: clamp(1rem, 3vw, 1.5rem);
 }
 
@@ -453,13 +453,13 @@
     color: var(--eb-text);
     font-style: normal;
     font-weight: 800;
-    margin-top: 0.25rem;
+    margin-top: var(--elbysodic-space-2xs);
 }
 
 .elbysodic-current-event-card {
     color: var(--eb-text);
     display: grid;
-    gap: 0.5rem;
+    gap: var(--elbysodic-space-xs);
     padding: clamp(1rem, 2vw, 1.35rem);
     text-decoration: none;
 }
@@ -493,7 +493,7 @@
 
 .elbysodic-material-card .elbysodic-cluster--between {
     align-items: flex-start;
-    gap: 0.75rem;
+    gap: var(--elbysodic-space-sm);
 }
 
 .elbysodic-material-card h2,
@@ -512,7 +512,7 @@
 
 .elbysodic-material-detail {
     display: grid;
-    gap: 1rem;
+    gap: var(--elbysodic-space);
 }
 
 .elbysodic-material-scene-card {
@@ -536,9 +536,9 @@
     border-top: 1px solid var(--eb-border-subtle);
     display: flex;
     flex-wrap: wrap;
-    gap: 0.75rem;
+    gap: var(--elbysodic-space-sm);
     justify-content: space-between;
-    padding-top: 0.75rem;
+    padding-top: var(--elbysodic-space-sm);
 }
 
 .elbysodic-material-editor textarea[name="body"] {

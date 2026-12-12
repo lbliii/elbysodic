@@ -4,6 +4,49 @@
  */
 
 :root {
+  --rb-pad: max(5.1vw, (100vw - 1580px)/2);
+  --rb-top: clamp(4.6rem,5.75vw,6.3rem);
+  --rb-tint: #b9c2ff;
+  --rb-bg: #0a0c11;
+  --rb-glass: #171b27ee;
+  --rb-edge: #ffffff22;
+  --rb-title: var(--rb-editorial);
+  --rb-editorial: Baskerville, "Iowan Old Style", Georgia, serif;
+  --eb-shell-topbar-height: var(--rb-top);
+  --rb-action: #f9f7f3;
+  --rb-action-text: #14151c;
+  --rb-hover: #d8ddff;
+  --rb-hover-text: #10121c;
+  --rb-focus: var(--eb-link);
+  --rb-control: 2.75rem;
+  --rb-compact: 2.25rem;
+  --rb-control-radius: var(--eb-radius-sm);
+  --rb-control-type: 600 var(--eb-font-sm)/1.35 var(--eb-ui-font-family);
+  --rb-control-border: color-mix(in srgb, var(--eb-text) 26%, var(--eb-border));
+  --rb-on-image: #fafaff;
+  --rb-on-image-muted: #e1e4f1;
+  --rb-on-image-kicker: #d7c1ff;
+  --rb-night: #070912;
+  --rb-on-glass: #252635e8;
+  --rb-notice: #88e2ff;
+  --rb-backdrop: #03050a99;
+  --rb-shadow: #02040b66;
+  --rb-image-edge: #ffffff40;
+  --rb-image-soft: #ffffff20;
+  --rb-accent-glow: #7c80bd1a;
+  --rb-poster: linear-gradient(135deg,#3b4458,#171926);
+  --rb-symbol: radial-gradient(ellipse at top,#3d4157,transparent),#161c2e;
+  --rb-symbol-plot: radial-gradient(ellipse at top,#27566a,transparent),#0e141f;
+  --rb-symbol-members: radial-gradient(ellipse at top,#674458,transparent),#21161d;
+  --rb-symbol-tie: radial-gradient(ellipse at top,#4f695f,transparent),#0f1718;
+  --rb-scene-shade: linear-gradient(0deg,#060813ee,#07091592 52%,#07081522 90%);
+  --rb-feature-shade: linear-gradient(0deg, var(--eb-bg),transparent 17%),linear-gradient(90deg,#050711ee,#06081185 40%,transparent 74%);
+  --rb-feature-mobile: linear-gradient(0deg,var(--eb-bg),#070a12ed 18%,#070a12ac 47%,transparent 78%);
+  --rb-desk-shade: linear-gradient(0deg,#070912,#070913bd 46%,transparent);
+  --rb-mast-shade: linear-gradient(95deg,#080b13ee,#0d12249e 54%,#07091730),linear-gradient(transparent,#0a0f1b7a);
+}
+
+:root {
     color-scheme: dark;
 
     --elbysodic-key-dark: #0b0d11;
@@ -14,14 +57,14 @@
     --elbysodic-key-light-1: #efeee9;
     --elbysodic-key-light-2: #fcfbf8;
     --elbysodic-key-light-3: #e2e1da;
-    --elbysodic-identity-dye: #ff4fc8;
-    --elbysodic-identity-dye-hover: #ff79d5;
-    --elbysodic-identity-dye-dim: #8e2e73;
-    --elbysodic-atmosphere-dye: #20d7ff;
+    --elbysodic-identity-dye: #b6bef7;
+    --elbysodic-identity-dye-hover: #d6dbff;
+    --elbysodic-identity-dye-dim: #535da0;
+    --elbysodic-atmosphere-dye: #a4d6e4;
     --elbysodic-state-needs-reply: #ffd35a;
     --elbysodic-state-waiting: #7d86ff;
     --elbysodic-state-caught-up: #35d392;
-    --elbysodic-state-watching: #20d7ff;
+    --elbysodic-state-watching: #a4d6e4;
     --elbysodic-state-private: #6f8396;
     --elbysodic-state-staff: #aab8c5;
     --elbysodic-state-locked: #b5c2ce;
@@ -113,7 +156,7 @@
     --eb-accent-dim: var(--elbysodic-identity-dye-dim);
     --eb-accent-secondary: var(--elbysodic-atmosphere-dye);
     --eb-link: color-mix(in srgb, var(--eb-accent) 58%, var(--eb-text));
-    --eb-link-hover: var(--eb-accent-hover);
+    --eb-link-hover: var(--eb-link);
     --eb-link-visited: color-mix(in srgb, var(--eb-accent) 46%, var(--eb-text-muted));
     --eb-primary: var(--eb-accent);
     --eb-success: var(--elbysodic-state-caught-up);
@@ -178,10 +221,14 @@
 
 [data-theme="light"] {
     color-scheme: light;
+    --rb-action: #232736;
+    --rb-action-text: #ffffff;
+    --rb-hover: #353e75;
+    --rb-hover-text: #ffffff;
 
-    --elbysodic-identity-dye: #b91b82;
-    --elbysodic-identity-dye-hover: #8c1264;
-    --elbysodic-identity-dye-dim: #d760ad;
+    --elbysodic-identity-dye: #454d90;
+    --elbysodic-identity-dye-hover: #343b76;
+    --elbysodic-identity-dye-dim: #7278aa;
     --elbysodic-atmosphere-dye: #007f9f;
     --elbysodic-state-needs-reply: #9b6400;
     --elbysodic-state-waiting: #5f67cc;
@@ -216,8 +263,8 @@
     --eb-accent-hover: var(--elbysodic-identity-dye-hover);
     --eb-accent-dim: var(--elbysodic-identity-dye-dim);
     --eb-accent-secondary: var(--elbysodic-atmosphere-dye);
-    --eb-link: color-mix(in srgb, var(--eb-accent) 72%, var(--eb-text));
-    --eb-link-hover: var(--eb-accent-hover);
+    --eb-link: color-mix(in srgb, var(--eb-accent) 65%, var(--eb-text));
+    --eb-link-hover: var(--eb-link);
     --eb-link-visited: color-mix(in srgb, var(--eb-accent) 52%, var(--eb-text-muted));
     --eb-primary: var(--eb-accent);
     --eb-success: var(--elbysodic-state-caught-up);
@@ -246,9 +293,13 @@
 
 @media (prefers-color-scheme: light) {
     [data-theme="system"] {
-        --elbysodic-identity-dye: #b91b82;
-        --elbysodic-identity-dye-hover: #8c1264;
-        --elbysodic-identity-dye-dim: #d760ad;
+        --rb-action: #232736;
+        --rb-action-text: #ffffff;
+        --rb-hover: #353e75;
+        --rb-hover-text: #ffffff;
+        --elbysodic-identity-dye: #454d90;
+        --elbysodic-identity-dye-hover: #343b76;
+        --elbysodic-identity-dye-dim: #7278aa;
         --elbysodic-atmosphere-dye: #007f9f;
         --elbysodic-state-needs-reply: #9b6400;
         --elbysodic-state-waiting: #5f67cc;
@@ -283,8 +334,8 @@
         --eb-accent-hover: var(--elbysodic-identity-dye-hover);
         --eb-accent-dim: var(--elbysodic-identity-dye-dim);
         --eb-accent-secondary: var(--elbysodic-atmosphere-dye);
-        --eb-link: color-mix(in srgb, var(--eb-accent) 72%, var(--eb-text));
-        --eb-link-hover: var(--eb-accent-hover);
+        --eb-link: color-mix(in srgb, var(--eb-accent) 65%, var(--eb-text));
+        --eb-link-hover: var(--eb-link);
         --eb-link-visited: color-mix(in srgb, var(--eb-accent) 52%, var(--eb-text-muted));
         --eb-primary: var(--eb-accent);
         --eb-success: var(--elbysodic-state-caught-up);
@@ -337,4 +388,74 @@ body {
 
 ::selection {
     background: color-mix(in srgb, var(--eb-accent) 30%, transparent);
+}
+
+/* Artwork, categorical lane colors and media veils. */
+:root {
+    --art-board-media-cerebro: linear-gradient(180deg, rgba(10, 9, 16, 0.04), rgba(10, 9, 16, 0.9)),
+        radial-gradient(circle at 50% 18%, rgba(199, 164, 227, 0.64), transparent 24%),
+        radial-gradient(circle at 20% 70%, rgba(123, 200, 238, 0.42), transparent 28%),
+        linear-gradient(135deg, #1e1832, #11131b 58%, #20313a);
+    --art-board-media-crisis-chamber: linear-gradient(180deg, rgba(8, 10, 12, 0.04), rgba(8, 10, 12, 0.88)),
+        radial-gradient(circle at 20% 18%, rgba(201, 154, 70, 0.48), transparent 26%),
+        radial-gradient(circle at 78% 24%, rgba(123, 200, 238, 0.42), transparent 22%),
+        linear-gradient(135deg, #252825, #12171d 56%, #302a20);
+    --art-board-media-danger-room: linear-gradient(180deg, rgba(12, 12, 14, 0.04), rgba(12, 12, 14, 0.9)),
+        repeating-linear-gradient(90deg, rgba(240, 154, 161, 0.16) 0 2px, transparent 2px 22px),
+        radial-gradient(circle at 68% 26%, rgba(240, 154, 161, 0.58), transparent 28%),
+        linear-gradient(135deg, #302023, #151719 54%, #263238);
+    --art-board-media-dormitories: linear-gradient(180deg, rgba(12, 9, 10, 0.08), rgba(12, 9, 10, 0.86)),
+        radial-gradient(circle at 18% 22%, rgba(229, 121, 132, 0.44), transparent 26%),
+        radial-gradient(circle at 78% 24%, rgba(201, 154, 70, 0.46), transparent 24%),
+        linear-gradient(135deg, #332527, #171916 58%, #2f3328);
+    --art-board-media-frozen-midtown: linear-gradient(180deg, rgba(7, 10, 13, 0.02), rgba(7, 10, 13, 0.88)),
+        radial-gradient(circle at 76% 18%, rgba(167, 219, 244, 0.72), transparent 26%),
+        linear-gradient(135deg, #203540, #15191b 48%, #3a332a);
+    --art-board-media-med-bay: linear-gradient(180deg, rgba(8, 12, 14, 0.04), rgba(8, 12, 14, 0.88)),
+        radial-gradient(circle at 78% 18%, rgba(167, 219, 244, 0.58), transparent 26%),
+        linear-gradient(135deg, #1f3437, #162023 52%, #343330);
+    --art-board-media-relay-tower: linear-gradient(180deg, rgba(10, 8, 9, 0.04), rgba(10, 8, 9, 0.88)),
+        radial-gradient(circle at 22% 18%, rgba(229, 121, 132, 0.54), transparent 24%),
+        radial-gradient(circle at 80% 18%, rgba(201, 154, 70, 0.5), transparent 24%),
+        linear-gradient(135deg, #33202a, #171916 54%, #333224);
+    --art-board-media-server-core: linear-gradient(180deg, rgba(8, 9, 11, 0.02), rgba(8, 9, 11, 0.9)),
+        repeating-linear-gradient(0deg, rgba(123, 200, 238, 0.11) 0 1px, transparent 1px 18px),
+        radial-gradient(circle at 76% 24%, rgba(123, 200, 238, 0.56), transparent 24%),
+        linear-gradient(135deg, #1c2730, #111519 56%, #302626);
+    --art-board-media-station-nine: linear-gradient(180deg, rgba(7, 9, 8, 0.04), rgba(7, 9, 8, 0.88)),
+        radial-gradient(circle at 18% 20%, rgba(121, 168, 137, 0.58), transparent 24%),
+        radial-gradient(circle at 84% 72%, rgba(199, 164, 227, 0.36), transparent 24%),
+        linear-gradient(135deg, #18231c, #101511 54%, #2a2232);
+    --art-board-media-transit-tunnels: linear-gradient(180deg, rgba(8, 8, 6, 0.04), rgba(8, 8, 6, 0.9)),
+        radial-gradient(circle at 22% 76%, rgba(201, 154, 70, 0.5), transparent 20%),
+        linear-gradient(135deg, #161614, #28302a 54%, #3a2c21);
+    --art-board-media-xavier-institute: linear-gradient(180deg, rgba(8, 11, 13, 0.08), rgba(8, 11, 13, 0.86)),
+        radial-gradient(circle at 18% 20%, rgba(121, 168, 137, 0.74), transparent 28%),
+        radial-gradient(circle at 72% 22%, rgba(123, 200, 238, 0.38), transparent 24%),
+        linear-gradient(135deg, #243028, #151914 54%, #2c2630);
+    --art-character-poster-bolivar-trask: radial-gradient(circle at 70% 19%, rgba(201, 154, 70, 0.42), transparent 32%),
+        linear-gradient(145deg, #463525, #211916 56%, #101110);
+    --art-character-poster-charles-xavier: radial-gradient(circle at 68% 18%, rgba(123, 200, 238, 0.5), transparent 32%),
+        linear-gradient(145deg, #20364a, #161d25 58%, #101110);
+    --art-character-poster-cyclops: radial-gradient(circle at 70% 19%, rgba(229, 121, 132, 0.5), transparent 32%),
+        linear-gradient(145deg, #28304c, #181922 56%, #101110);
+    --art-character-poster-kitty-pryde: radial-gradient(circle at 72% 20%, rgba(201, 154, 70, 0.5), transparent 32%),
+        linear-gradient(145deg, #3c334b, #161b29 56%, #101110);
+    --art-character-poster-magneto: radial-gradient(circle at 72% 16%, rgba(209, 87, 111, 0.48), transparent 33%),
+        linear-gradient(145deg, #3f2535, #1b1824 58%, #111);
+    --art-character-poster-moira-mactaggert: radial-gradient(circle at 72% 18%, rgba(121, 168, 137, 0.5), transparent 32%),
+        linear-gradient(145deg, #273a34, #151c19 56%, #101110);
+    --art-character-poster-rogue: radial-gradient(circle at 72% 20%, rgba(122, 168, 137, 0.45), transparent 34%),
+        linear-gradient(145deg, #42262d, #1e2b21 54%, #141414);
+    --art-character-poster-storm: radial-gradient(circle at 68% 18%, rgba(198, 220, 255, 0.58), transparent 34%),
+        linear-gradient(145deg, #2c3142, #151923 58%, #0f1110);
+    --lane-access: #cf8b3f;
+    --lane-faction: #8d6fd1;
+    --lane-kinship: #d05b82;
+    --lane-lineage: #57a08b;
+    --lane-place: #4f8cc9;
+    --lane-power: #b15bd0;
+    --lane-work: #6d9561;
+    --media-shadow: 5 8 14;
+    --media-white: 255 255 255;
 }

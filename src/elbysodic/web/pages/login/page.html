@@ -17,7 +17,7 @@
     {{ csrf_field() }}
     <input type="hidden" name="next" value="{{ next_url }}">
     {% if error %}
-    <p class="elbysodic-form-error">{{ error }}</p>
+    <p class="elbysodic-form-error" role="alert">{{ error }}</p>
     {% end %}
     <label class="elbysodic-form-field">
       <span>Email</span>

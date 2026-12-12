@@ -21,7 +21,7 @@
     <div>
       <p class="elbysodic-wanted-card__type">{{ hook.hook_type_label }}</p>
       <div class="eb-cluster elbysodic-cluster--between">
-        <h2>{{ hook.plot_hook.title }}</h2>
+        <h1>{{ hook.plot_hook.title }}</h1>
         {{ badge(hook.plot_hook.status, variant="success" if hook.plot_hook.status == "open" else "muted") }}
       </div>
       {% if hook.plot_hook.summary %}
@@ -82,7 +82,7 @@
     Writers and plotting handoffs for this character hook.
     {% end %}
     <div class="elbysodic-lifecycle-lane">
-      <h3 class="elbysodic-lifecycle-lane__heading">Interest</h3>
+      <h2 class="elbysodic-lifecycle-lane__heading">Interest</h2>
       <div class="elbysodic-lifecycle-list">
         {% for item in hook.interests %}
         <article class="elbysodic-interest-card elbysodic-interest-card--{{ item.interest.status }}">
