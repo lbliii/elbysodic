@@ -78,3 +78,7 @@
 <div class="eb-thread-reader-layout__composer">{% yield composer %}</div>
 </section>
 {% end %}
+
+{% def route_layout(section, room, title, account) %}
+{{ workspace(section, room, title, account, caller()) }}
+{% end %}

@@ -1,0 +1,35 @@
+@plume 1
+title = "Tasks"
+
+@data
+[types.Task]
+title = "str"
+kicker = "str"
+summary = "str"
+count = "int"
+href = "str"
+cta = "str"
+variant = "str"
+items = "list[str]"
+[tasks]
+type = "list[Task]"
+input = true
+
+@layout
+{% if tasks %}
+<section id="director-operation-signals" class="rb-tasks" aria-label="Director operation signals">
+  {% for task in tasks %}
+  <article class="rb-task rb-task--{{ task.variant }}">
+    <strong>{{ task.count }}</strong>
+    <div><span>{{ task.kicker }}</span>
+      <h2><a href="{{ task.href }}">{{ task.title }}</a></h2>
+      <p>{{ task.summary }}</p>
+      {% if task.items %}<ul>{% for item in task.items %}<li>{{ item }}</li>{% end %}</ul>{% end %}
+    </div>
+    <a class="rb-secondary" href="{{ task.href }}">{{ task.cta }}</a>
+  </article>
+  {% end %}
+</section>
+{% else %}
+<p class="rb-clear">No daily staff queues need attention right now. The realm is calm. Launch readiness stays separate in Open.</p>
+{% end %}

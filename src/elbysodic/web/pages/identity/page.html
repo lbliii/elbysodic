@@ -1,4 +1,5 @@
 {% imports %}
+  {% from "_components/ribbon.html" import route_layout %}
   {% from "_components/ribbon.html" import container, stack, section_header %}
   {% from "_components/ribbon.html" import surface %}
 {% end %}
@@ -7,11 +8,10 @@
 <div id="page-root">
 {% block page_root_inner %}
 {% block page_content %}
+{% call route_layout("account", "identity", "Identity & Security", viewer | default(none)) %}
 {% call container(max_width="42rem") %}
 {% call stack(gap="lg") %}
-  {% call section_header("Identity & Security") %}
-  Manage how this account signs in. Realm memberships, roles, and faces stay with each community.
-  {% end %}
+
 
   {% call surface(variant="elevated") %}
   <div class="eb-stack eb-stack--md">
@@ -86,6 +86,7 @@
     </div>
   </div>
   {% end %}
+{% end %}
 {% end %}
 {% end %}
 {% end %}

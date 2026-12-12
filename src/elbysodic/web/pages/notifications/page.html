@@ -1,4 +1,5 @@
 {% imports %}
+  {% from "_components/ribbon.html" import route_layout %}
   {% from "_components/ui.html" import empty_policy_block %}
   {% from "_components/vocabulary.html" import metric_item, page_pulse %}
 {% end %}
@@ -7,13 +8,9 @@
 <div id="page-root">
 {% block page_root_inner %}
 {% block page_content %}
+{% call route_layout("writing", "notifications", "Notifications", viewer | default(none)) %}
 <div class="elbysodic-stack elbysodic-stack--lg">
-  <section class="elbysodic-stack elbysodic-stack--sm">
-    <h1>Notifications</h1>
-    <p class="elbysodic-copy-lead">
-      Watched threads and direct mentions for {{ viewer.community.name }}.
-    </p>
-  </section>
+
 
   {% call page_pulse("Signals", "What changed while you were writing", "Mentions, watched thread replies, applications, and plotting movement land here.", "notification-signals-heading", "elbysodic-notification-command") %}
     <div class="elbysodic-command-panel__metrics" aria-label="Notification totals">
@@ -60,6 +57,7 @@
     {% end %}
   </div>
 </div>
+{% end %}
 {% endblock %}
 </div>
 {% endblock %}

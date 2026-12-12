@@ -1,12 +1,13 @@
+{% imports %}
+  {% from "_components/ribbon.html" import route_layout %}
+{% end %}
 {% block page_root %}
 <div id="page-root">
 {% block page_root_inner %}
 {% block page_content %}
+{% call route_layout("detail", "interactions", "Realm Artifacts", viewer | default(none)) %}
 <div class="elbysodic-interaction-index elbysodic-stack elbysodic-stack--lg">
-  <header class="elbysodic-page-section__header">
-    <h2>Realm Artifacts</h2>
-    <p>Quizzes, polls, and surveys directors can use to shape applications and events.</p>
-  </header>
+  <p>Quizzes, polls, and surveys directors can use to shape applications and events.</p>
 
   {% if hub.interactions %}
   <div class="elbysodic-interaction-grid">
@@ -33,6 +34,7 @@
   </div>
   {% end %}
 </div>
+{% end %}
 {% end %}
 {% endblock %}
 </div>

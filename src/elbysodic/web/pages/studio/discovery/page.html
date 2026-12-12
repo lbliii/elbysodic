@@ -1,4 +1,5 @@
 {% imports %}
+  {% from "_components/ribbon.html" import route_layout %}
   {% from "_components/ribbon.html" import container, stack %}
   {% from "_components/ribbon.html" import surface %}
   {% from "_components/network_catalog.html" import program_card %}
@@ -26,6 +27,7 @@
 <div id="page-root">
 {% block page_root_inner %}
 {% block page_content %}
+{% call route_layout("studio", "studio/discovery", "", viewer | default(none)) %}
 {% call container(max_width="76rem") %}
 {% call stack(gap="lg") %}
   <div class="elbysodic-place-toolbar">
@@ -123,6 +125,7 @@
       </div>
     </section>
   </section>
+{% end %}
 {% end %}
 {% end %}
 {% end %}

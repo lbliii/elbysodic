@@ -1,4 +1,5 @@
 {% imports %}
+  {% from "_components/ribbon.html" import route_layout %}
   {% from "_components/ribbon.html" import container, stack, section_header %}
   {% from "_components/ribbon.html" import surface %}
   {% from "_components/access.html" import product_identity %}
@@ -8,6 +9,7 @@
 <div id="page-root">
 {% block page_root_inner %}
 {% block page_content %}
+{% call route_layout("account", "invite/invite_token", "", viewer | default(none)) %}
 {% call container(max_width="42rem") %}
 {% call stack(gap="lg") %}
   {{ product_identity() }}
@@ -49,6 +51,7 @@
     </div>
   </form>
   {% end %}
+{% end %}
 {% end %}
 {% end %}
 {% end %}

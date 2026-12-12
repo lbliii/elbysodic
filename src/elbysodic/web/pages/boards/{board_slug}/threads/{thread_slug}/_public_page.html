@@ -1,4 +1,5 @@
 {% imports %}
+  {% from "_components/ribbon.html" import route_layout %}
   {% from "_components/icons.html" import icon %}
   {% from "_components/ribbon.html" import badge %}
   {% from "_components/ribbon.html" import container, stack, cluster %}
@@ -9,6 +10,7 @@
 <div id="page-root" class="elbysodic-scene-reader-root elbysodic-public-scene-preview">
 {% block page_root_inner %}
 {% block page_content %}
+{% call route_layout("reader", "boards/board_slug/threads/thread_slug", "", viewer | default(none)) %}
 {% call container(max_width="72rem") %}
 {% call stack(gap="lg") %}
   <a class="eb-link" href="/">{{ icon("arrow-left") }} {{ preview.community.name }}</a>
@@ -96,6 +98,7 @@
     {% end %}
   </section>
   {% end %}
+{% end %}
 {% end %}
 {% end %}
 {% end %}

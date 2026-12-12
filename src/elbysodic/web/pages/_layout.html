@@ -71,14 +71,14 @@ try {document.documentElement.dataset.theme=localStorage.getItem("elbysodic-them
     <meta name="robots" content="noindex, nofollow">
 {% end %}
     <link rel="icon" href="/elbysodic-static/brand/elbysodic-favicon.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="/elbysodic-static/elbysodic-theme.css?v=ribbon-4">
+    <link rel="stylesheet" href="/elbysodic-static/elbysodic-theme.css?v=ribbon-5">
     <style id="elbysodic-program-theme">
 {{ program_theme_css(shell_has_community, viewer) }}
     </style>
     <style id="elbysodic-product-shell">
 {{ product_shell_css(shell_has_community) }}
     </style>
-    <script defer src="/elbysodic-static/elbysodic-shell.js?v=ribbon-4"></script>
+    <script defer src="/elbysodic-static/elbysodic-shell.js?v=ribbon-6"></script>
     <script defer src="/elbysodic-static/elbysodic-composer.js?v=scene-context-inspector-1"></script>
     <script defer src="/elbysodic-static/elbysodic-passkeys.js?v=1"></script>
     {% if dev_tools_enabled() %}
@@ -107,7 +107,7 @@ try {document.documentElement.dataset.theme=localStorage.getItem("elbysodic-them
 <a href="/" data-elbysodic-global-link hx-boost="false" class="rb-logo" aria-label="Elbysodic home">
 <img alt="" src="/elbysodic-static/brand/elbysodic-mark-small.svg"><span class="elbysodic-community-brand__name">Elbysodic</span></a>
 {% block topbar_center %}
-{{ ribbon_navigation(active_route_path(current_path or "/"), true if viewer else false, shell_has_community, viewer.unread_notification_count if viewer else 0) }}
+{{ ribbon_navigation(active_route_path(current_path or "/"), viewer | default(none), shell_has_community, viewer.unread_notification_count if viewer else 0) }}
 {% set topbar_search_viewer = viewer | default(none) %}
 {% set topbar_search_community = (topbar_search_viewer.community if shell_has_community and topbar_search_viewer else (community | default(none))) %}
 {% set topbar_search_query = search_query | default(network_search_query | default("")) %}

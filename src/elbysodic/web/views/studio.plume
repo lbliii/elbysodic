@@ -1,0 +1,59 @@
+@plume 1
+title = "Studio"
+
+@data
+[name]
+type = "str"
+input = true
+[slug]
+type = "str"
+input = true
+[image]
+type = "str"
+input = true
+[room]
+type = "str"
+input = true
+[manage]
+type = "bool"
+input = true
+[heading]
+type = "str"
+input = true
+[materials]
+type = "int"
+input = true
+[locations]
+type = "int"
+input = true
+[hooks]
+type = "int"
+input = true
+
+@layout
+<header class="rb-mast rb-director">
+  {% if image %}<img src="{{ image }}" alt="">{% end %}
+  <div>
+    <span class="rb-kicker">Director Studio · {{ name }}</span>
+    <h1>{{ heading }}</h1>
+    <div class="rb-pulse" aria-label="Studio pulse">
+      <a href="/studio/content"><b>{{ materials }}</b> Materials</a>
+      <a href="/studio/structure#world-structure"><b>{{ locations }}</b> Locations</a>
+      <a href="/wanted"><b>{{ hooks }}</b> Open hooks</a>
+    </div>
+  </div>
+  <a class="rb-secondary" href="/c/{{ slug }}">Preview realm <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-arrow-right"></use></svg></a>
+</header>
+{% if room == "structure" %}
+<nav class="rb-jump" aria-label="Board settings">
+  <a href="#world-structure">Board map</a>
+  <a href="#navigation">Navigation</a>
+  {% if manage %}<a href="#gateway-curation">Home spotlight</a>{% end %}
+</nav>
+{% elif room == "appearance" and manage %}
+<nav class="rb-jump" aria-label="Appearance settings">
+  <a href="#appearance-theme">Theme</a>
+  <a href="#appearance-media">Images</a>
+  <a href="#identity-appearance-style">Post styles</a>
+</nav>
+{% end %}

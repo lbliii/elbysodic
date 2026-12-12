@@ -2,11 +2,19 @@
 
 ## Ribbon
 
-Plume renders global navigation, the featured catalog, the sample realm,
-the realm opening, cast, writing queue and scene entry. Chirp supplies routing, sessions, scoped
-fragments and form handling. Kida composes the shell, shared components,
-reader, Studio and forms from app templates. Chirp-UI is no longer installed.
-The standalone design study remains independent.
+Every page body, including its fragment response, uses a typed Plume
+workspace. The workspace supplies section navigation and page titles or
+lets a dedicated view own its heading. Plume renders the global navigation,
+sign-in panel, catalog, sample, realm opening, cast, desk, scene entry,
+post profiles and prose, composer controls, board and guidebook headers,
+Studio overview and director queues.
+
+Chirp owns routes, sessions, scoped URLs, form handling and permissions.
+Kida supplies the document shell, form fields, lists and detail sections
+as rendered slots. Keep inputs in the route templates so Chirp can check
+them against the form models. Pass plain text through Plume's autoescaping
+and keep sanitized rich prose as markup. Only compiled layouts are shared
+between requests. The standalone design study remains independent.
 
 ## Product behavior
 

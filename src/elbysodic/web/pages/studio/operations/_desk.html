@@ -1,39 +1,5 @@
-{% imports %}
-  {% from "_components/ui.html" import empty_policy_block %}
-{% end %}
-
-{% def operations_card(card) %}
-<article class="elbysodic-operations-card elbysodic-operations-card--{{ card.variant }}">
-  <header class="elbysodic-operations-card__header">
-    <div>
-      <p class="elbysodic-section-kicker">{{ card.kicker }}</p>
-      <h2><a class="eb-link" href="{{ card.href }}">{{ card.title }}</a></h2>
-    </div>
-    <strong>{{ card.count }}</strong>
-  </header>
-  <p class="elbysodic-copy-summary">{{ card.summary }}</p>
-  {% if card.items %}
-  <ul class="elbysodic-operations-list">
-    {% for item in card.items %}
-    <li>{{ item }}</li>
-    {% end %}
-  </ul>
-  {% end %}
-  <a class="eb-btn eb-btn--secondary" href="{{ card.href }}">{{ card.cta }}</a>
-</article>
-{% end %}
-
 {% def operations_desk(operations, queue_cards=none) %}
-  {% set visible_queue_cards = operations.cards if queue_cards is none else queue_cards %}
-  {% if visible_queue_cards %}
-  <section id="director-operation-signals" class="elbysodic-operations-grid" aria-label="Director operation signals">
-    {% for card in visible_queue_cards %}
-    {{ operations_card(card) }}
-    {% end %}
-  </section>
-  {% else %}
-  {{ empty_policy_block("No daily staff queues need attention right now.", "The realm is calm. Launch readiness stays separate in Open.", "Production calm") }}
-  {% end %}
+  {{ studio_tasks(operations.cards if queue_cards is none else queue_cards) }}
 
   <details class="elbysodic-operations-diagnostics">
     <summary>

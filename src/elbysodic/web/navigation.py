@@ -1,4 +1,4 @@
-"""Template navigation helpers for route-aware Chirp-UI components."""
+"""Template navigation helpers for route-aware Plume layouts."""
 
 from __future__ import annotations
 
@@ -161,7 +161,7 @@ def _primary_nav_items_for_viewer(
                 icon_id="desk",
             )
         )
-    if _can_view_studio(viewer):
+    if can_view_studio(viewer):
         items.append(
             ShellNavItem(
                 key="studio",
@@ -483,7 +483,7 @@ def _studio_sections(
     studio: Any,
     board: Any,
 ) -> tuple[ShellNavSection, ...]:
-    if not _can_view_studio(viewer):
+    if not can_view_studio(viewer):
         return ()
     studio_items: list[ShellNavItem] = [
         ShellNavItem(
@@ -923,7 +923,7 @@ def _can_view_desk(viewer: ForumView | None) -> bool:
     return viewer is not None and viewer.membership.is_active
 
 
-def _can_view_studio(viewer: ForumView | None) -> bool:
+def can_view_studio(viewer: ForumView | None) -> bool:
     if viewer is None:
         return False
     return (

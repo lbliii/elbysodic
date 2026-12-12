@@ -108,7 +108,7 @@ def test_studio_today_presents_writer_activation_as_one_queue() -> None:
         assert primary is not None
         primary_html = primary.group(0)
         queue_cards = re.findall(
-            r'<article class="elbysodic-operations-card(?:\s[^\"]*)?".*?</article>',
+            r'<article class="rb-task(?:\s[^\"]*)?".*?</article>',
             primary_html,
             re.DOTALL,
         )

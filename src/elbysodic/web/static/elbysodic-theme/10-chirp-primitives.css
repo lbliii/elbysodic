@@ -1,12 +1,11 @@
 /* Elbysodic primitive CSS (ADR 0002).
  *
  * Public API: elbysodic-btn, elbysodic-field, elbysodic-cluster, elbysodic-stack.
- * Leftover eb-* selectors are a drain bridge until page markup moves.
- * Do not add new Chirp-UI class names here.
+ * The eb-* primitives are shared by Plume views and Kida slots.
  */
 
 /* -------------------------------------------------------------------------- */
-/* Drain bridge — existing eb-* markup                                   */
+/* Shared eb-* markup                                   */
 /* -------------------------------------------------------------------------- */
 
 .eb-surface {

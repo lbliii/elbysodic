@@ -210,9 +210,6 @@ def render_studio_room(
         return Redirect("/studio/launch")
     cockpit_lanes = _studio_cockpit_lanes(studio)
     studio_rooms = _studio_room_cards(studio, cockpit_lanes)
-    shape_hub_rooms = tuple(
-        item for item in studio_rooms if item.key in {"intake", "appearance", "content"}
-    )
     operations = None
     today_queue_cards: list[OperationsCard] = []
     if room == "overview":
@@ -246,7 +243,6 @@ def render_studio_room(
         studio=studio,
         studio_room=room,
         studio_rooms=studio_rooms,
-        shape_hub_rooms=shape_hub_rooms,
         operations=operations,
         today_queue_cards=today_queue_cards,
         current_studio_room=next(

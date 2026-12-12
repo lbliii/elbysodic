@@ -1,4 +1,5 @@
 {% imports %}
+  {% from "_components/ribbon.html" import route_layout %}
   {% from "_components/ui.html" import empty_policy_block, page_section %}
   {% from "_components/vocabulary.html" import metric_item %}
   {% from "_components/wanted.html" import thread_signal %}
@@ -43,12 +44,10 @@
 <div id="page-root">
 {% block page_root_inner %}
 {% block page_content %}
+{% call route_layout("cast", "casting", "Casting desk", viewer | default(none)) %}
 <div class="eb-container" style="--eb-container-max: 72rem">
 <div class="elbysodic-stack elbysodic-stack--lg">
-  <header class="elbysodic-page-section__header">
-    <h2>Casting desk</h2>
-    <p>Interest, active reserves, and wanted handoffs across {{ viewer.community.name }}.</p>
-  </header>
+
 
   <div class="eb-surface eb-surface--elevated">
   <article class="elbysodic-stack elbysodic-stack--md elbysodic-casting-desk-hero">
@@ -193,6 +192,7 @@
   {% end %}
   </div>
   </div>
+{% end %}
 {% end %}
 {% endblock %}
 </div>

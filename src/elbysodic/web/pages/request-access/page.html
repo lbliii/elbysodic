@@ -1,4 +1,5 @@
 {% imports %}
+  {% from "_components/ribbon.html" import route_layout %}
   {% from "_components/ribbon.html" import container, stack, section_header %}
   {% from "_components/ribbon.html" import surface %}
   {% from "_components/access.html" import access_account_notice, product_identity %}
@@ -8,6 +9,7 @@
 <div id="page-root">
 {% block page_root_inner %}
 {% block page_content %}
+{% call route_layout("account", "request-access", "", viewer | default(none)) %}
 {% call container(max_width="56rem") %}
 {% call stack(gap="lg") %}
   <header class="elbysodic-access-heading">
@@ -145,6 +147,7 @@
     </footer>
   </div>
   {% end %}
+{% end %}
 {% end %}
 {% end %}
 {% end %}

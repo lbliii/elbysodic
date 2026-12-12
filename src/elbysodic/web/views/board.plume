@@ -1,0 +1,61 @@
+@plume 1
+title = "Board"
+
+@data
+[image]
+type = "str"
+input = true
+[alt]
+type = "str"
+input = true
+[classes]
+type = "str"
+input = true
+[eyebrow]
+type = "str"
+input = true
+[name]
+type = "str"
+input = true
+[tagline]
+type = "str"
+input = true
+[description]
+type = "str"
+input = true
+[relevant]
+type = "bool"
+input = true
+[is_location_board]
+type = "bool"
+input = true
+[stats]
+type = "str"
+input = true
+[facets]
+type = "str"
+input = true
+
+@layout
+<section class="elbysodic-board-stage {{ classes }}">
+    {% if image %}<span class="elbysodic-board-stage__media"><img src="{{ image }}" alt="{{ alt }}"></span>{% end %}
+    <div class="eb-stack eb-stack--md elbysodic-board-stage__copy">
+      <p class="elbysodic-kicker">{{ eyebrow }}</p>
+      <h1>{{ name }}</h1>
+      {% if tagline %}
+      <p class="elbysodic-board-stage__logline">{{ tagline }}</p>
+      {% end %}
+      {% if relevant %}
+      <p class="elbysodic-board-stage__face-line">
+        Relevant to the active face
+      </p>
+      {% end %}
+      {% if not is_location_board %}
+      <p class="elbysodic-board-stage__description elbysodic-copy-lead">{{ description }}</p>
+      {% end %}
+      <div class="elbysodic-board-stage__signals">
+        {{ stats }}
+        {{ facets }}
+      </div>
+    </div>
+  </section>

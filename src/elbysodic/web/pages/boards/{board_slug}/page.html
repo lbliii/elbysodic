@@ -1,4 +1,5 @@
 {% imports %}
+  {% from "_components/ribbon.html" import route_layout %}
   {% from "_components/ribbon.html" import breadcrumbs %}
   {% from "_components/ribbon.html" import filter_group %}
   {% from "_components/ribbon.html" import container, stack, cluster, section_header %}
@@ -9,8 +10,7 @@
   {% from "_components/ui.html" import empty_policy_block, event_bridge %}
 {% end %}
 
-{# Chirp-UI's filter_chip does not yet expose hx-disinherit or hx-sync. Keep
-   this board-region request local so shell selection cannot leak into it. #}
+{# Keep the thread request local to its region. #}
 {% def thread_filter_chip(option) %}
 <a class="eb-badge {{ "eb-badge--primary" if option.is_active else "eb-badge--muted" }} eb-filter-chip{{ " eb-filter-chip--active" if option.is_active else "" }}"
    href="{{ option.href }}"
@@ -36,6 +36,7 @@
 <div id="page-root">
 {% block page_root_inner %}
 {% block page_content %}
+{% call route_layout("places", "boards/board_slug", "", viewer | default(none)) %}
 {% call container(max_width="76rem") %}
 {% call stack(gap="lg") %}
   <div class="elbysodic-place-toolbar">
@@ -70,36 +71,9 @@
     </div>
   </div>
 
-  <section class="elbysodic-board-stage {{ board_media_classes(board) }}">
-    {{ board_media_image(board, "elbysodic-board-stage__media") }}
-    <div class="eb-stack eb-stack--md elbysodic-board-stage__copy">
-      {% if parent_board %}
-      <p class="elbysodic-kicker">{{ parent_board.name }}</p>
-      {% elif is_location_board %}
-      <p class="elbysodic-kicker">Location hub</p>
-      {% elif is_community_board %}
-      <p class="elbysodic-kicker">Community board</p>
-      {% else %}
-      <p class="elbysodic-kicker">Board</p>
-      {% end %}
-      <h1>{{ board.name }}</h1>
-      {% if board.tagline %}
-      <p class="elbysodic-board-stage__logline">{{ board.tagline }}</p>
-      {% end %}
-      {% if board_summary.is_relevant_to_current_face and viewer.current_character %}
-      <p class="elbysodic-board-stage__face-line">
-        Relevant to the active face
-      </p>
-      {% end %}
-      {% if not is_location_board %}
-      <p class="elbysodic-board-stage__description elbysodic-copy-lead">{{ board.description }}</p>
-      {% end %}
-      <div class="elbysodic-board-stage__signals">
-        {{ board_stat_row(board_summary, viewer) }}
-        {{ facet_pills(board_facets) }}
-      </div>
-    </div>
-  </section>
+  {{ place_header(viewer, board, parent_board, is_location_board, is_community_board,
+      board_summary.is_relevant_to_current_face, board_media_classes(board),
+      board_stat_row(board_summary, viewer), facet_pills(board_facets)) }}
 
   {% if is_location_board %}
   <section class="elbysodic-location-compass" aria-label="{{ board.name }} throughline">
@@ -250,6 +224,7 @@
       {% end %}
     </div>
   </section>
+{% end %}
 {% end %}
 {% end %}
 {% end %}

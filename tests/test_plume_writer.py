@@ -147,3 +147,38 @@ def test_desk_resume_uses_last_owned_face_and_preserves_manual_choice() -> None:
             assert f'<option value="{active.id}" selected>' in retry.text
 
     asyncio.run(run())
+
+
+def test_all_route_bodies_mount_plume_for_documents_and_fragments() -> None:
+    web = Path(__file__).parents[1] / "src/elbysodic/web"
+    templates = list((web / "pages").rglob("*page.html"))
+    assert templates
+    for path in templates:
+        template = path.read_text()
+        if "{% block page_content %}" in template:
+            assert "{% call route_layout(" in template, path
+
+
+def test_plume_slots_and_character_markup_keep_escape_boundaries() -> None:
+    import pytest
+    from kida import Markup
+
+    from elbysodic.web.compositions import plume_post, workspace
+
+    services = create_services(path=":memory:")
+    viewer = services.viewer()
+    slot = Markup("<p>Trusted template</p>")
+    rendered = workspace("writing", "desk", "<b>Desk</b>", viewer, slot)
+    assert str(slot) in rendered
+    assert "&lt;b&gt;Desk&lt;/b&gt;" in rendered
+    assert 'href="/studio"' not in rendered
+    with pytest.raises(TypeError, match="rendered template slot"):
+        workspace("writing", "desk", "Desk", viewer, str(slot))
+
+    view = services.read_thread("danger-room", "sentinel-drill")
+    post = view.posts[0]
+    author = replace(post.author, name="<i>Rogue</i>")
+    result = plume_post(replace(post, author=author), view.board.slug, view.thread.slug)
+    assert "&lt;i&gt;Rogue&lt;/i&gt;" in result
+    assert "<i>Rogue</i>" not in result
+    assert str(post.rendered_body) in result

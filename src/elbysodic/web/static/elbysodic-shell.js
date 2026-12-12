@@ -27,6 +27,11 @@
     });
   }
   function initRibbon() {
+    const selected = document.querySelector('.rb-room-tabs [aria-current]');
+    if (selected) {
+      const tabs = selected.parentElement;
+      tabs.scrollLeft = selected.offsetLeft - (tabs.clientWidth - selected.offsetWidth) / 2;
+    }
     document.querySelectorAll('[data-ribbon-theme]').forEach((field) => {
       field.value = document.documentElement.dataset.theme || 'dark';
     });
@@ -108,6 +113,10 @@
         const submitter = event.submitter || form.querySelector('button[type="submit"]');
         setButtonLabel(submitter, form.dataset.elbysodicSubmitLabel);
         submitControls(group).forEach((control) => {
+          // Named submit buttons carry the selected Chirp action. The browser
+          // skips disabled controls when it builds the form after this event.
+          if (control.disabled || control === event.submitter && control.name) return;
+          control.dataset.elbysodicGuardDisabled = "true";
           control.disabled = true;
           control.setAttribute("aria-disabled", "true");
         });
@@ -477,6 +486,8 @@
     form.removeAttribute("aria-busy");
     const group = form.closest("[data-elbysodic-submit-group]") || form;
     submitControls(group).forEach((control) => {
+      if (control.dataset.elbysodicGuardDisabled !== "true") return;
+      delete control.dataset.elbysodicGuardDisabled;
       control.disabled = false;
       control.removeAttribute("aria-disabled");
     });

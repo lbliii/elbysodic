@@ -3217,7 +3217,7 @@ def test_studio_gateway_curation_updates_public_home_slots() -> None:
         assert "Spotlight library" in studio.text
         assert "Realm home preview" in studio.text
         assert "Add to spotlight" in studio.text
-        assert "This is the cross-realm audit view." in studio.text
+        assert "Choose what visitors see first on your realm home." in studio.text
         assert "data-elbysodic-spotlight-composer" in studio.text
         assert "data-elbysodic-spotlight-selected-list" in studio.text
         assert "data-elbysodic-spotlight-library-list" in studio.text
@@ -3226,7 +3226,7 @@ def test_studio_gateway_curation_updates_public_home_slots() -> None:
         assert "data-elbysodic-gateway-curation-item" in studio.text
         assert "data-elbysodic-gateway-curation-position" in studio.text
         assert "Board map audit and bulk repair" in studio.text
-        assert "Single-board edits belong on the board" in studio.text
+        assert "Select a board to edit its description and art." in studio.text
         assert save.status == 302
         assert _response_header(save, "location") == "/studio/structure#gateway-curation"
 
@@ -4024,7 +4024,7 @@ def test_director_studio_surfaces_community_production_work() -> None:
             assert studio.status == 200
             assert "Director Studio" in studio.text
             assert "<h1>Studio</h1>" in studio.text
-            assert "Run X-Men Apocalypse without carrying every control at once." in studio.text
+            assert "Director Studio · X-Men Apocalypse" in studio.text
             assert "Needs attention" in studio.text
             assert "Review queue" in studio.text
             assert "Active reserves" in studio.text
@@ -6689,7 +6689,7 @@ def test_sidebar_modes_follow_major_product_paths() -> None:
             locations = await client.get("/locations")
             assert locations.status == 200
             assert "Playable world map" in locations.text
-            assert "A place-first scan of the realm" in locations.text
+            assert "Choose a location to explore its rooms" in locations.text
             assert "Major locations" in locations.text
             assert "/boards/xavier-institute" in locations.text
             assert "Location signals are tuned to the active face." not in locations.text
@@ -6698,7 +6698,7 @@ def test_sidebar_modes_follow_major_product_paths() -> None:
 
             community = await client.get("/community")
             assert community.status == 200
-            assert "elbysodic-world-hero--poster" in community.text
+            assert 'class="rb-mast"' in community.text
             assert "/elbysodic-static/seed-media/realms/xmen-hero.jpg" in community.text
             assert 'alt="Snow-lit academy and B-24 signal lines"' in community.text
             assert "Writer room and record" in community.text
@@ -8201,7 +8201,9 @@ def test_applications_desk_tracks_character_statuses() -> None:
             assert roster.status == 200
             assert "Accepted" in roster.text
             assert "Start a draft application" in roster.text
-            assert 'href="/applications"' not in _page_content(roster.text)
+            tabs, body = _page_content(roster.text).split('<div class="rb-content">', 1)
+            assert 'href="/applications"' in tabs
+            assert 'href="/applications"' not in body
 
             response = await client.post(
                 "/characters",
@@ -8462,7 +8464,9 @@ def test_wanted_ads_render_board_detail_and_character_hub() -> None:
             assert "Human UN liaison for B-24 talks" in wanted.text
             assert 'href="/wanted/brotherhood-rival-for-rogue"' in wanted.text
             assert "Open casting desk" not in _page_content(wanted.text)
-            assert 'href="/casting"' not in _page_content(wanted.text)
+            tabs, body = _page_content(wanted.text).split('<div class="rb-content">', 1)
+            assert 'href="/casting"' in tabs
+            assert 'href="/casting"' not in body
             assert "elbysodic-thread-signal" not in wanted.text
             assert "United Nations" in wanted.text
 

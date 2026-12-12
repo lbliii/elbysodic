@@ -1,4 +1,5 @@
 {% imports %}
+  {% from "_components/ribbon.html" import route_layout %}
   {% from "_components/ribbon.html" import cluster, container, stack %}
   {% from "_components/ribbon.html" import surface %}
 {% end %}
@@ -7,6 +8,7 @@
 <div id="page-root">
 {% block page_root_inner %}
 {% block page_content %}
+{% call route_layout("account", "recovery", "", viewer | default(none)) %}
 {% call container(max_width="54rem") %}
 {% call stack(gap="lg") %}
   {% call surface(variant="elevated") %}
@@ -36,6 +38,7 @@
       {% end %}
     {% end %}
   </article>
+{% end %}
 {% end %}
 {% end %}
 {% end %}

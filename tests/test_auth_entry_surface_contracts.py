@@ -78,7 +78,8 @@ async def _production_login(
 
 
 def test_auth_entry_templates_preserve_account_membership_face_language() -> None:
-    login = (_PAGES / "login/page.html").read_text(encoding="utf-8")
+    login = (_PAGES.parent / "views/login.plume").read_text(encoding="utf-8")
+    login += (_PAGES / "login/page.html").read_text(encoding="utf-8")
     access = (_PAGES / "_components/access.html").read_text(encoding="utf-8")
     layout = (_PAGES / "_layout.html").read_text(encoding="utf-8")
     recovery = (_PAGES / "recovery/_page.html").read_text(encoding="utf-8")

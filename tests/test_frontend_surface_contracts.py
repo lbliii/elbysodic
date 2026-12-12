@@ -13,7 +13,8 @@ SURFACE_COMPONENT_EXPECTATIONS = {
     "login/page.html": [
         'from "_components/access.html" import product_identity',
         "product_identity()",
-        "Choose the account first",
+        "login_panel(product_identity())",
+        "sign_in(brand, caller())",
     ],
     "request-access/page.html": [
         'from "_components/access.html" import access_account_notice, product_identity',

@@ -1,4 +1,5 @@
 {% imports %}
+  {% from "_components/ribbon.html" import route_layout %}
   {% from "_components/ribbon.html" import container, stack, cluster, section_header %}
   {% from "_components/ribbon.html" import surface %}
 {% end %}
@@ -7,6 +8,7 @@
 <div id="page-root">
 {% block page_root_inner %}
 {% block page_content %}
+{% call route_layout("detail", "interactions/interaction_slug", "", viewer | default(none)) %}
 {% call container(max_width="68rem") %}
 {% call stack(gap="lg") %}
   {% call section_header(detail.summary.interaction.title) %}
@@ -80,6 +82,7 @@
     {% end %}
   </form>
   {% end %}
+{% end %}
 {% end %}
 {% end %}
 {% end %}

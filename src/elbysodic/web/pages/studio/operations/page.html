@@ -1,4 +1,5 @@
 {% imports %}
+  {% from "_components/ribbon.html" import route_layout %}
   {% from "studio/operations/_desk.html" import operations_desk %}
 {% end %}
 
@@ -6,7 +7,9 @@
 <div id="page-root">
 {% block page_root_inner %}
 {% block page_content %}
+{% call route_layout("studio", "studio/operations", "Operations", viewer | default(none)) %}
 {{ operations_desk(operations) }}
+{% end %}
 {% endblock %}
 {% endblock %}
 </div>

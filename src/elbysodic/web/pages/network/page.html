@@ -1,4 +1,5 @@
 {% imports %}
+  {% from "_components/ribbon.html" import route_layout %}
   {% from "_components/ribbon.html" import container, stack, section_header %}
   {% from "_components/ribbon.html" import surface %}
   {% from "_components/network_catalog.html" import program_card, program_summary %}
@@ -53,6 +54,7 @@
 <div id="page-root" hx-boost="false">
 {% block page_root_inner %}
 {% block page_content %}
+{% call route_layout("catalog", "network", "", viewer | default(none)) %}
 {% call container(max_width="84rem") %}
 {% call stack(gap="lg") %}
 {% if network_has_programs %}
@@ -166,6 +168,7 @@
   </div>
   {% end %}
   {% end %}
+{% end %}
 {% end %}
 {% end %}
 {% end %}

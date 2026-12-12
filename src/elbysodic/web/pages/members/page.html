@@ -1,4 +1,5 @@
 {% imports %}
+  {% from "_components/ribbon.html" import route_layout %}
   {% from "_components/vocabulary.html" import command_panel, metric_item %}
 {% end %}
 
@@ -6,13 +7,9 @@
 <div id="page-root">
 {% block page_root_inner %}
 {% block page_content %}
+{% call route_layout("realm", "members", "Members", viewer | default(none)) %}
 <div class="elbysodic-stack elbysodic-stack--lg">
-  <section class="elbysodic-stack elbysodic-stack--sm">
-    <h1>Members</h1>
-    <p class="elbysodic-copy-lead">
-      Writer studio profiles and active rosters in {{ viewer.community.name }}.
-    </p>
-  </section>
+
 
   {% call command_panel("Directory", "Writers in " ~ viewer.community.name, "Community memberships, public faces, recent writing, and collaboration context.", "members-directory-heading", "elbysodic-member-directory-command") %}
     <div class="elbysodic-command-panel__metrics" aria-label="Member directory totals">
@@ -77,6 +74,7 @@
     {% end %}
   </div>
 </div>
+{% end %}
 {% endblock %}
 </div>
 {% endblock %}

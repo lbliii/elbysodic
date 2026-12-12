@@ -44,7 +44,12 @@ def test_required_checks_are_present_in_every_developer_gate() -> None:
             "scripts/bengal_docs.py",
             "check",
         ] in commands
-        assert ["node", "--test", "tests/client/composer.test.cjs"] in commands
+        assert [
+            "node",
+            "--test",
+            "tests/client/composer.test.cjs",
+            "tests/client/shell.test.cjs",
+        ] in commands
         assert any("--baseline" in command for command in commands)
         assert any("warnings_as_errors=True" in arg for command in commands for arg in command)
     full_gate = checks.check_commands(full=True, base="test/base")

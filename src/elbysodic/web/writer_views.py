@@ -17,12 +17,30 @@ from elbysodic.services.read_models import (
     ThreadObligationItem,
     ThreadView,
 )
+from elbysodic.web.navigation import can_view_studio
 
 _VIEWS = Path(__file__).parent / "views"
 
 
 @cache
-def _layout(name: Literal["home", "desk", "scene", "navigation", "preview", "realm"]) -> Page:
+def _layout(
+    name: Literal[
+        "home",
+        "desk",
+        "scene",
+        "navigation",
+        "preview",
+        "realm",
+        "workspace",
+        "studio",
+        "tasks",
+        "post",
+        "login",
+        "composer",
+        "board",
+        "guide",
+    ],
+) -> Page:
     return Page.load(_VIEWS / f"{name}.plume")
 
 
@@ -189,9 +207,15 @@ def scene_heading(view: ThreadView, *, has_face: bool) -> Markup:
     )
 
 
-def ribbon_navigation(path: str, member: bool, realm: bool, unread: int) -> Markup:
+def ribbon_navigation(path: str, viewer: ForumView | None, realm: bool, unread: int) -> Markup:
     return Markup(
         _layout("navigation").render(
-            {"path": path, "member": member, "realm": realm, "unread": unread}
+            {
+                "path": path,
+                "member": bool(viewer),
+                "staff": realm and can_view_studio(viewer),
+                "realm": realm,
+                "unread": unread,
+            }
         )
     )

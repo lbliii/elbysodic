@@ -1,4 +1,5 @@
 {% imports %}
+  {% from "_components/ribbon.html" import route_layout %}
   {% from "_components/ui.html" import empty_policy_block %}
   {% from "_components/wanted.html" import wanted_card %}
 {% end %}
@@ -7,13 +8,9 @@
 <div id="page-root">
 {% block page_root_inner %}
 {% block page_content %}
+{% call route_layout("cast", "wanted", "Wanted", viewer | default(none)) %}
 <div class="elbysodic-stack elbysodic-stack--lg">
-  <section class="elbysodic-stack elbysodic-stack--sm">
-    <h1>Wanted</h1>
-    <p class="elbysodic-copy-lead">
-      Character connections, event roles, faction needs, and plot hooks.
-    </p>
-  </section>
+
 
   {% if board.open_ads %}
   <div class="elbysodic-wanted-grid">
@@ -25,6 +22,7 @@
   {{ empty_policy_block("No open wanted hooks yet.", "When directors or writers publish wanted hooks, they will appear here for browsing.", "Quiet board") }}
   {% end %}
 </div>
+{% end %}
 {% endblock %}
 </div>
 {% endblock %}

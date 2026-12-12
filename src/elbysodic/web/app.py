@@ -17,6 +17,16 @@ from chirp.middleware.static import StaticFiles
 from chirp.templating.fragment_target_registry import PageShellContract, PageShellTarget
 
 from elbysodic.services import AppServices, create_services
+from elbysodic.web.compositions import (
+    composer_controls,
+    guide_header,
+    place_header,
+    plume_post,
+    sign_in,
+    studio_header,
+    studio_tasks,
+    workspace,
+)
 from elbysodic.web.errors import register_error_handlers
 from elbysodic.web.navigation import location_nav_tree_items, login_entry_href
 from elbysodic.web.routes import (
@@ -121,6 +131,14 @@ def create_app(
         ),
         web_security_config=security,
     )
+    app.template_global()(studio_header)
+    app.template_global()(studio_tasks)
+    app.template_global()(sign_in)
+    app.template_global()(composer_controls)
+    app.template_global()(plume_post)
+    app.template_global()(place_header)
+    app.template_global()(guide_header)
+    app.template_global()(workspace)
     app.template_global()(realm_opening)
     app.template_global()(ribbon_navigation)
     app.register_oob_region(

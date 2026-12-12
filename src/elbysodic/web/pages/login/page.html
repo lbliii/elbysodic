@@ -1,20 +1,18 @@
 {% imports %}
+  {% from "_components/ribbon.html" import route_layout %}
   {% from "_components/access.html" import product_identity %}
+{% end %}
+
+{% def login_panel(brand) %}
+{{ sign_in(brand, caller()) }}
 {% end %}
 
 {% block page_root %}
 <div id="page-root">
 {% block page_root_inner %}
 {% block page_content %}
-<div class="elbysodic-stack elbysodic-stack--lg rb-login">
-  {{ product_identity() }}
-  <div class="elbysodic-stack elbysodic-stack--sm">
-    <h1>Log In</h1>
-    <p class="elbysodic-copy-lead">
-      Choose the account first. You can switch your community membership and active face after signing in.
-    </p>
-  </div>
-
+{% call route_layout("account", "login", "", viewer | default(none)) %}
+{% call login_panel(product_identity()) %}
   <form method="post" class="elbysodic-stack elbysodic-stack--md" hx-boost="false">
     {{ csrf_field() }}
     <input type="hidden" name="next" value="{{ next_url }}">
@@ -45,7 +43,8 @@
       Sign in with a passkey
     </button>
   </form>
-</div>
+{% end %}
+{% end %}
 {% endblock %}
 </div>
 {% endblock %}

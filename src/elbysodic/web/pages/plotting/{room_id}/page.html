@@ -1,4 +1,5 @@
 {% imports %}
+  {% from "_components/ribbon.html" import route_layout %}
   {% from "_components/icons.html" import icon %}
   {% from "_components/ribbon.html" import badge %}
   {% from "_components/ribbon.html" import container, stack %}
@@ -56,6 +57,7 @@
 <div id="page-root">
 {% block page_root_inner %}
 {% block page_content %}
+{% call route_layout("detail", "plotting/room_id", "", viewer | default(none)) %}
 {% call container(max_width="72rem") %}
 {% call stack(gap="lg") %}
   <a class="eb-link" href="/plotting">{{ icon("arrow-left") }} Plotting rooms</a>
@@ -64,7 +66,7 @@
   <article class="elbysodic-plotting-stage">
     <div class="elbysodic-plotting-stage__copy">
       <p class="elbysodic-kicker">Plotting room</p>
-      <h2>{{ room.room.title }}</h2>
+      <h1>{{ room.room.title }}</h1>
       {% if room.room.summary %}
       <p class="elbysodic-copy-lead">{{ room.room.summary }}</p>
       {% end %}
@@ -374,6 +376,7 @@
   </section>
   {% end %}
   {% end %}
+{% end %}
 {% end %}
 {% end %}
 {% end %}

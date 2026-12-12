@@ -1,4 +1,5 @@
 {% imports %}
+  {% from "_components/ribbon.html" import route_layout %}
   {% from "_components/icons.html" import icon %}
   {% from "_components/ribbon.html" import chip, chip_group %}
   {% from "_components/ribbon.html" import detail_header %}
@@ -48,6 +49,7 @@
 <div id="page-root">
 {% block page_root_inner %}
 {% block page_content %}
+{% call route_layout("detail", "world/material_slug", "", viewer | default(none)) %}
 {% call container(max_width="72rem") %}
 {% call stack(gap="lg") %}
   <a class="eb-link" href="/world">{{ icon("arrow-left") }} Guidebook</a>
@@ -250,6 +252,7 @@
   </div>
   </section>
   {% end %}
+{% end %}
 {% end %}
 {% end %}
 {% end %}

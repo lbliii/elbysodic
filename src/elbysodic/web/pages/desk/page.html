@@ -1,4 +1,5 @@
 {% imports %}
+  {% from "_components/ribbon.html" import route_layout %}
   {% from "_components/ui.html" import empty_policy_block, page_section %}
   {% from "_components/vocabulary.html" import command_action, lane_preview, metric_item, page_pulse %}
 {% end %}
@@ -7,6 +8,7 @@
 <div id="page-root">
 {% block page_root_inner %}
 {% block page_content %}
+{% call route_layout("writing", "desk", "", viewer | default(none)) %}
 <div class="elbysodic-stack elbysodic-stack--lg">
 <div class="elbysodic-editorial-page elbysodic-desk-page">
   <section class="elbysodic-desk-hero elbysodic-desk-hero--v2">
@@ -77,6 +79,7 @@
   {% end %}
 </div>
 </div>
+{% end %}
 {% endblock %}
 </div>
 {% endblock %}

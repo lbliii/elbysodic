@@ -29,6 +29,7 @@ def _set_production_env(monkeypatch) -> None:
 def test_director_opening_templates_and_docs_use_realm_studio_language() -> None:
     launch = (_PAGES / "studio/launch/page.html").read_text(encoding="utf-8")
     studio = (_PAGES / "studio/page.html").read_text(encoding="utf-8")
+    studio += (_PAGES.parent / "views/studio.plume").read_text(encoding="utf-8")
     doc = _DOC.read_text(encoding="utf-8")
 
     for snippet in [

@@ -1,4 +1,5 @@
 {% imports %}
+  {% from "_components/ribbon.html" import route_layout %}
   {% from "_components/ribbon.html" import badge %}
   {% from "_components/ribbon.html" import container, stack, cluster, section_header %}
   {% from "_components/ribbon.html" import surface %}
@@ -10,10 +11,10 @@
 <div id="page-root">
 {% block page_root_inner %}
 {% block page_content %}
+{% call route_layout("realm", "discover", "Plot discovery", viewer | default(none)) %}
 {% call container(max_width="72rem") %}
 {% call stack(gap="lg") %}
-  {% call section_header("Plot discovery") %}
-  {% end %}
+
   {% if viewer.current_character and discovery.used_active_face_lens %}
   <p class="elbysodic-copy-meta">Prioritizing active-face matches</p>
   {% end %}
@@ -173,6 +174,7 @@
     {% end %}
     {% end %}
   </div>
+{% end %}
 {% end %}
 {% end %}
 {% end %}

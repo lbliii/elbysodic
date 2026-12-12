@@ -1,4 +1,5 @@
 {% imports %}
+  {% from "_components/ribbon.html" import route_layout %}
   {% from "_components/ribbon.html" import badge %}
   {% from "_components/ribbon.html" import container, stack, cluster, section_header %}
   {% from "_components/ribbon.html" import surface %}
@@ -38,29 +39,6 @@
   {% end %}
   <a class="elbysodic-director-action" href="{{ href }}">{{ cta }}</a>
 </article>
-{% end %}
-
-{% def studio_room_card(room) %}
-<a class="elbysodic-studio-room-link elbysodic-director-lane--{{ room.variant }}" href="{{ room.href }}">
-<article class="elbysodic-director-lane">
-  <div class="elbysodic-director-lane__header">
-    <div>
-      <p class="elbysodic-kicker">{{ room.kicker }}</p>
-      <h2>{{ room.title }}</h2>
-    </div>
-    <span class="elbysodic-director-lane__count" aria-label="{{ room.count }} current items">{{ room.count }}</span>
-  </div>
-  <p class="elbysodic-copy-summary">{{ room.summary }}</p>
-  {% if room.items %}
-  <ul class="elbysodic-director-list">
-    {% for item in room.items[:3] %}
-    <li>{{ item }}</li>
-    {% end %}
-  </ul>
-  {% end %}
-  <span class="elbysodic-director-action">{{ room.cta }}</span>
-</article>
-</a>
 {% end %}
 
 {% def navigation_health(studio) %}
@@ -265,6 +243,7 @@
 <div id="page-root">
 {% block page_root_inner %}
 {% block page_content %}
+{% call route_layout("studio", "studio" if studio_room == "overview" else "studio/" ~ studio_room, "", viewer | default(none)) %}
 {% call container(max_width="76rem") %}
 {% call stack(gap="lg") %}
   {# Shared section ids: the manage and read-only branches are mutually exclusive,
@@ -276,39 +255,7 @@
   {% set navigation_id = "navigation" %}
   {% set navigation_composer_id = "navigation-composer" %}
   {% set navigation_composer_heading_id = "navigation-composer-heading" %}
-  {% if studio_room != "overview" and current_studio_room %}
-  <div class="elbysodic-place-toolbar">
-    <nav class="elbysodic-place-path" aria-label="Studio path">
-      <a href="/studio">Studio</a>
-      <span class="elbysodic-place-path__separator" aria-hidden="true">/</span>
-      <span aria-current="page">{{ current_studio_room.title }}</span>
-    </nav>
-    <div class="eb-cluster eb-cluster--sm">
-      <a class="eb-btn eb-btn--secondary" href="/studio">Today</a>
-      <a class="eb-btn eb-btn--secondary" href="/c/{{ viewer.community.slug }}">Preview realm</a>
-    </div>
-  </div>
-  {% end %}
-
-  <section class="elbysodic-director-hero elbysodic-editorial-hero">
-    <div>
-      <p class="elbysodic-kicker">Director Studio</p>
-      <h1>{% if current_studio_room %}{{ current_studio_room.title }}{% else %}Studio{% end %}</h1>
-      <p class="elbysodic-copy-lead">
-        {% if current_studio_room %}
-        {{ current_studio_room.summary }}
-        {% else %}
-        Run {{ viewer.community.name }} without carrying every control at once.
-        {% end %}
-      </p>
-    </div>
-    <aside class="elbysodic-director-hero__signals" aria-label="Studio pulse">
-      <h2 class="elbysodic-visually-hidden">Studio pulse</h2>
-      {{ studio_signal("Materials", studio.material_count) }}
-      {{ studio_signal("Locations", studio.location_count) }}
-      {{ studio_signal("Open hooks", studio.open_wanted_count) }}
-    </aside>
-  </section>
+  {{ studio_header(viewer, studio, current_studio_room.title if current_studio_room else "Studio", studio_room) }}
 
   {% if not studio.can_manage %}
   <aside class="elbysodic-notice elbysodic-notice--staff" aria-label="Staff preview">
@@ -341,74 +288,6 @@
       and <a class="eb-link" href="/studio/launch">Open</a>.
     </p>
   </section>
-  {% end %}
-
-  {% if studio_room == "structure" %}
-  <section class="eb-stack eb-stack--md" aria-label="Shape">
-    {% call section_header("Shape") %}
-    Appearance, guidebook, and intake stay here as deep links, not inner-shell rooms.
-    {% end %}
-    <div class="elbysodic-director-grid elbysodic-director-grid--rooms" aria-label="Shape production rooms">
-      {% for room in shape_hub_rooms %}
-      {{ studio_room_card(room) }}
-      {% end %}
-    </div>
-  </section>
-  {% if studio.can_manage %}
-  <section id="gateway-curation" class="elbysodic-studio-room eb-stack eb-stack--md" aria-labelledby="gateway-curation-heading">
-  {{ room_header("Public home", "Home spotlight audit", "Review the first scene hubs, wanted hooks, and guidebook materials visitors see before they request access or make a first face.", "gateway-curation-heading") }}
-  {% call surface(variant="elevated") %}
-  <form class="elbysodic-spotlight-composer eb-stack eb-stack--md"
-        method="post"
-        data-elbysodic-spotlight-composer>
-    {{ csrf_field() }}
-    <input type="hidden" name="intent" value="gateway_curation">
-    {% if error %}
-    <p class="elbysodic-form-error">{{ error }}</p>
-    {% end %}
-    <div class="elbysodic-spotlight-composer__brief">
-      <p class="elbysodic-kicker">Visitor-facing curation</p>
-      <p>
-        This is the cross-realm audit view. Directors can also open these controls from the realm home.
-      </p>
-    </div>
-    <div class="elbysodic-spotlight-composer__layout">
-      <section class="elbysodic-spotlight-sequence" aria-label="Selected public home spotlight">
-        <div class="elbysodic-spotlight-section-heading">
-          <div>
-            <p class="elbysodic-kicker">Shown on home</p>
-            <h3>Selected spotlight</h3>
-          </div>
-          <p>Move selected items into the order visitors should scan them.</p>
-        </div>
-        {{ spotlight_selected_lane(studio.gateway_curation.scene_hubs, "scene_hub_target_id", "scene_hub_position_", "Scene hub") }}
-        {{ spotlight_selected_lane(studio.gateway_curation.wanted_hooks, "wanted_hook_target_id", "wanted_hook_position_", "Wanted hook") }}
-        {{ spotlight_selected_lane(studio.gateway_curation.guidebook_materials, "guidebook_material_target_id", "guidebook_material_position_", "Guidebook") }}
-      </section>
-      <aside class="elbysodic-spotlight-library" aria-label="Available public home spotlight items">
-        <div class="elbysodic-spotlight-section-heading">
-          <div>
-            <p class="elbysodic-kicker">Available</p>
-            <h3>Spotlight library</h3>
-          </div>
-          <p>Add published material without changing board placement.</p>
-        </div>
-        {{ spotlight_library_section(studio.gateway_curation.scene_hubs, "scene_hub_target_id", "scene_hub_position_", "Scene hub") }}
-        {{ spotlight_library_section(studio.gateway_curation.wanted_hooks, "wanted_hook_target_id", "wanted_hook_position_", "Wanted hook") }}
-        {{ spotlight_library_section(studio.gateway_curation.guidebook_materials, "guidebook_material_target_id", "guidebook_material_position_", "Guidebook") }}
-      </aside>
-    </div>
-    {{ spotlight_preview(studio) }}
-    <div class="elbysodic-spotlight-savebar">
-      <span data-elbysodic-spotlight-dirty>Saved spotlight order</span>
-      <button class="eb-btn eb-btn--primary" type="submit">Save home spotlight</button>
-      <a class="eb-btn eb-btn--secondary" href="/c/{{ viewer.community.slug }}">Preview realm</a>
-    </div>
-  </form>
-  {% end %}
-  </section>
-  {% end %}
-
   {% end %}
 
   {% if studio_room == "appearance" %}
@@ -615,7 +494,7 @@
 
   {% if studio_room == "structure" and studio.can_manage %}
   <section id="{{ world_structure_id }}" class="elbysodic-studio-room eb-stack eb-stack--md" aria-labelledby="world-structure-heading">
-  {{ room_header("Board map", "Boards, places, and community rooms", "Audit the board map after directors edit individual boards from their own pages.", "world-structure-heading") }}
+  {{ room_header("Board map", "Boards, places, and community rooms", "Select a board to edit its description and art. Expand a row to change where it appears.", "world-structure-heading") }}
   {% call surface(variant="elevated") %}
   <section id="{{ board_taxonomy_id }}" class="eb-stack eb-stack--md" aria-labelledby="board-taxonomy-heading">
     <div class="eb-cluster elbysodic-cluster--between">
@@ -623,7 +502,7 @@
         <p class="elbysodic-kicker">Board placement</p>
         <h2 id="{{ board_taxonomy_heading_id }}">Board map audit and bulk repair</h2>
         <p class="elbysodic-copy-section">
-          Single-board edits belong on the board's page. Use this room when you need to scan every board at once, repair parent/sub-forum placement, or fix sidebar order in a batch.
+          Adjust the parent, sidebar and order for each board.
         </p>
       </div>
       <div class="elbysodic-board-taxonomy__pulse" aria-label="Board map totals">
@@ -990,6 +869,64 @@
   </section>
   {% end %}
 
+  {% if studio_room == "structure" %}
+  {% if studio.can_manage %}
+  <section id="gateway-curation" class="elbysodic-studio-room eb-stack eb-stack--md" aria-labelledby="gateway-curation-heading">
+  {{ room_header("Public home", "Home spotlight audit", "Review the first scene hubs, wanted hooks, and guidebook materials visitors see before they request access or make a first face.", "gateway-curation-heading") }}
+  {% call surface(variant="elevated") %}
+  <form class="elbysodic-spotlight-composer eb-stack eb-stack--md"
+        method="post"
+        data-elbysodic-spotlight-composer>
+    {{ csrf_field() }}
+    <input type="hidden" name="intent" value="gateway_curation">
+    {% if error %}
+    <p class="elbysodic-form-error">{{ error }}</p>
+    {% end %}
+    <div class="elbysodic-spotlight-composer__brief">
+      <p class="elbysodic-kicker">Visitor-facing curation</p>
+      <p>
+        Choose what visitors see first on your realm home.
+      </p>
+    </div>
+    <div class="elbysodic-spotlight-composer__layout">
+      <section class="elbysodic-spotlight-sequence" aria-label="Selected public home spotlight">
+        <div class="elbysodic-spotlight-section-heading">
+          <div>
+            <p class="elbysodic-kicker">Shown on home</p>
+            <h3>Selected spotlight</h3>
+          </div>
+          <p>Move selected items into the order visitors should scan them.</p>
+        </div>
+        {{ spotlight_selected_lane(studio.gateway_curation.scene_hubs, "scene_hub_target_id", "scene_hub_position_", "Scene hub") }}
+        {{ spotlight_selected_lane(studio.gateway_curation.wanted_hooks, "wanted_hook_target_id", "wanted_hook_position_", "Wanted hook") }}
+        {{ spotlight_selected_lane(studio.gateway_curation.guidebook_materials, "guidebook_material_target_id", "guidebook_material_position_", "Guidebook") }}
+      </section>
+      <aside class="elbysodic-spotlight-library" aria-label="Available public home spotlight items">
+        <div class="elbysodic-spotlight-section-heading">
+          <div>
+            <p class="elbysodic-kicker">Available</p>
+            <h3>Spotlight library</h3>
+          </div>
+          <p>Add published material without changing board placement.</p>
+        </div>
+        {{ spotlight_library_section(studio.gateway_curation.scene_hubs, "scene_hub_target_id", "scene_hub_position_", "Scene hub") }}
+        {{ spotlight_library_section(studio.gateway_curation.wanted_hooks, "wanted_hook_target_id", "wanted_hook_position_", "Wanted hook") }}
+        {{ spotlight_library_section(studio.gateway_curation.guidebook_materials, "guidebook_material_target_id", "guidebook_material_position_", "Guidebook") }}
+      </aside>
+    </div>
+    {{ spotlight_preview(studio) }}
+    <div class="elbysodic-spotlight-savebar">
+      <span data-elbysodic-spotlight-dirty>Saved spotlight order</span>
+      <button class="eb-btn eb-btn--primary" type="submit">Save home spotlight</button>
+      <a class="eb-btn eb-btn--secondary" href="/c/{{ viewer.community.slug }}">Preview realm</a>
+    </div>
+  </form>
+  {% end %}
+  </section>
+  {% end %}
+
+  {% end %}
+
   {% if studio_room == "content" %}
   <section id="casting-applications" class="elbysodic-studio-room eb-stack eb-stack--md" aria-labelledby="casting-applications-heading">
   {{ room_header("Realm materials", "Content at a glance", "Guidebook, places, events, applications, and claims—each in its own working room.", "casting-applications-heading") }}
@@ -1162,6 +1099,7 @@
   {% end %}
   </section>
   {% end %}
+{% end %}
 {% end %}
 {% end %}
 {% end %}

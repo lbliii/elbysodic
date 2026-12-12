@@ -394,7 +394,12 @@ def test_dev_check_runs_standard_gate(monkeypatch) -> None:
     cli.main(["dev", "check"])
 
     assert ["uv", "run", "python", "scripts/kida_check.py"] in calls
-    assert ["node", "--test", "tests/client/composer.test.cjs"] in calls
+    assert [
+        "node",
+        "--test",
+        "tests/client/composer.test.cjs",
+        "tests/client/shell.test.cjs",
+    ] in calls
     assert any("--baseline" in command for command in calls)
     assert any("warnings_as_errors=True" in argument for command in calls for argument in command)
     assert ["uv", "run", "pytest", "-q", "--tb=short"] in calls

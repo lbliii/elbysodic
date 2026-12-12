@@ -1,4 +1,5 @@
 {% imports %}
+  {% from "_components/ribbon.html" import route_layout %}
   {% from "_components/ribbon.html" import container, stack %}
   {% from "_components/ribbon.html" import stat %}
   {% from "_components/boards.html" import board_signal, community_board_row %}
@@ -20,6 +21,7 @@
 <div id="page-root">
 {% block page_root_inner %}
 {% block page_content %}
+{% call route_layout("catalog", ".", "", viewer | default(none)) %}
 {% call container(max_width="76rem") %}
 {% call stack(gap="lg") %}
   {% set home_community = viewer.community if viewer else public_program.community %}
@@ -125,6 +127,7 @@
   </div>
   {% end %}
   {% end %}
+{% end %}
 {% end %}
 {% end %}
 {% end %}

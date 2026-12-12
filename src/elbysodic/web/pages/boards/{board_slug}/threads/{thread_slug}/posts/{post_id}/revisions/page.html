@@ -1,4 +1,5 @@
 {% imports %}
+  {% from "_components/ribbon.html" import route_layout %}
   {% from "_components/icons.html" import icon %}
   {% from "_components/ribbon.html" import badge %}
   {% from "_components/ribbon.html" import container, stack, cluster, section_header %}
@@ -9,6 +10,8 @@
 <div id="page-root">
 {% block page_root_inner %}
 {% block page_content %}
+{% call route_layout("reader", "boards/board_slug/threads/thread_slug/posts/post_id/revisions", "Post history", viewer | default(none)) %}
+<p class="elbysodic-copy-meta">{{ history.board.name }} · {{ history.thread.title }} · Post #{{ history.post.post.post_number }}</p>
 {% call container(max_width="72rem") %}
 {% call stack(gap="lg") %}
   <a class="eb-link"
@@ -16,10 +19,7 @@
     {{ icon("arrow-left") }} {{ history.thread.title }}
   </a>
 
-  {% call section_header("Post history") %}
-  {{ badge(history.board.name, variant="muted") }}
-  {{ badge("post #" ~ history.post.post.post_number) }}
-  {% end %}
+
 
   {% call surface(variant="elevated") %}
   <article class="eb-stack eb-stack--sm">
@@ -73,6 +73,7 @@
     {% end %}
     {% end %}
   </div>
+{% end %}
 {% end %}
 {% end %}
 {% end %}

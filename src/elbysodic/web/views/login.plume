@@ -1,0 +1,23 @@
+@plume 1
+title = "Login"
+
+@data
+[brand]
+type = "str"
+input = true
+[form]
+type = "str"
+input = true
+
+@layout
+<div class="elbysodic-stack elbysodic-stack--lg rb-login">
+  {{ brand }}
+  <div class="elbysodic-stack elbysodic-stack--sm">
+    <h1>Log In</h1>
+    <p class="elbysodic-copy-lead">
+      Choose the account first. You can switch your community membership and active face after signing in.
+    </p>
+  </div>
+
+  {{ form }}
+</div>

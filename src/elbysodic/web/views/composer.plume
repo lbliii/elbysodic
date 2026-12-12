@@ -1,0 +1,37 @@
+@plume 1
+title = "Composer"
+
+@data
+[toggle]
+type = "bool"
+input = true
+[field_id]
+type = "str"
+input = true
+
+@layout
+{% if toggle %}
+<div class="elbysodic-composer-toggle" role="radiogroup" aria-label="Composer view">
+  <label>
+    <input type="radio"
+           name="{{ field_id }}"
+           value="write"
+           x-model="viewMode">
+    <span>Write</span>
+  </label>
+  <label>
+    <input type="radio"
+           name="{{ field_id }}"
+           value="preview"
+           x-model="viewMode">
+    <span>Preview</span>
+  </label>
+</div>
+{% else %}
+<div class="elbysodic-composer-toolbar" role="toolbar" aria-label="Formatting">
+  <button type="button" class="elbysodic-composer-tool" title="Bold" aria-label="Bold" @click="applyFormat('bold', '{{ field_id }}')">B</button>
+  <button type="button" class="elbysodic-composer-tool" title="Italic" aria-label="Italic" @click="applyFormat('italic', '{{ field_id }}')">I</button>
+  <button type="button" class="elbysodic-composer-tool" title="Quote" aria-label="Quote" @click="applyFormat('quote', '{{ field_id }}')"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M4 6h7v7l-4 6H4l3-6H4zm10 0h7v7l-4 6h-3l3-6h-3z"/></svg></button>
+  <button type="button" class="elbysodic-composer-tool" title="Link" aria-label="Link" @click="applyFormat('link', '{{ field_id }}')"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-link"></use></svg></button>
+</div>
+{% end %}
