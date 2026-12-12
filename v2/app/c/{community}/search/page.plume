@@ -1,0 +1,28 @@
+@plume 1
+title = "Search"
+
+@data
+[community]
+type = "str"
+input = true
+
+[q]
+type = "str"
+input = true
+query = true
+default = ""
+
+[c]
+type = "any"
+shared = "forum"
+pick = "community"
+
+@layout
+<div class="wrap">
+<form class="glass opal sect" method="get" action="/c/{{ community }}/search"><div class="tools"><input type="search" name="q" value="{{ q }}" placeholder="Search posts, threads and characters" aria-label="Search"><button type="submit" class="go" title="Search" aria-label="Search">{{ icon('search') }}</button></div></form>
+{% if q %}{% let ql = q|lower %}
+<section class="glass list">{% for t in c.threads %}{% if ql in t.title|lower %}<a class="row" href="/c/{{ community }}/t/{{ t.slug }}"><div class="grow"><strong>{{ t.title }}</strong><div class="xs muted">thread · {{ t.board_name }}</div></div></a>{% end %}{% end %}
+{% for s in c.characters|sort %}{% set ch = c.characters[s] %}{% if ql in ch.name|lower %}<a class="row" href="/c/{{ community }}/characters/{{ s }}"><div class="grow"><strong>{{ ch.name }}</strong><div class="xs muted">character · {{ ch.role }}</div></div></a>{% end %}{% end %}
+{% for p in c.posts %}{% if ql in p.text|lower %}<a class="row" href="/c/{{ community }}/t/{{ p.thread }}#{{ p.id }}"><div class="grow"><strong>{{ c.characters[p.character].name }}</strong><div class="xs muted">{{ p.text[:160] }}…</div></div></a>{% end %}{% end %}</section>
+{% end %}
+</div>

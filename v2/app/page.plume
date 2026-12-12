@@ -1,0 +1,15 @@
+@plume 1
+title = "Elbysodic · Realms"
+
+@data
+[realms]
+type = "any"
+shared = "forum"
+
+@layout
+<div class="wrap" style="padding:20px">
+<section class="hero"><div class="orb"></div><h1>Choose a realm</h1><p class="muted">Every community keeps its own boards, roster, dice and canon.</p></section>
+<div class="grid">{% for slug in realms|sort %}{% set r = realms[slug] %}
+<a class="glass opal card realm" href="/c/{{ slug }}" style="--h:{{ r.hue }}" aria-label="{{ r.name }}"><div class="band"></div><h2>{{ r.name }}</h2><p class="muted">{{ r.tagline }}</p><div class="tools"><span class="pill">{{ r.genre }}</span><span class="pill">{{ r.threads|length }} threads</span><span class="pill">{{ r.characters|length }} characters</span></div></a>
+{% end %}</div>
+</div>

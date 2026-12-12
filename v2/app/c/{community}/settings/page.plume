@@ -1,0 +1,53 @@
+@plume 1
+title = "Settings"
+
+@data
+[community]
+type = "str"
+input = true
+
+[c]
+type = "any"
+shared = "forum"
+pick = "community"
+
+[saved]
+type = "bool"
+input = true
+default = false
+
+@layout
+<div class="wrap" id="settings">{% block settings_panel %}
+<form class="glass opal sect" id="realm-form" method="post" action="/c/{{ community }}/settings">
+<div class="cap">Realm</div>
+<label class="f">Name<input type="text" name="name" value="{{ c.name }}"></label>
+<label class="f">Tagline<input type="text" name="tagline" value="{{ c.tagline }}"></label>
+<div class="tools"><label class="f grow">Visibility<select name="visibility">{% for v in ['public', 'members', 'invite'] %}<option {{ 'selected' if v == c.visibility else '' }}>{{ v }}</option>{% end %}</select></label>
+<label class="f grow">Default dice<select name="dice">{% for d in c.dice_options %}<option {{ 'selected' if d == c.dice else '' }}>{{ d }}</option>{% end %}</select></label>
+<label class="f grow">Accent hue<input type="text" name="hue" value="{{ c.hue }}"></label></div>
+<div class="cap">You</div>
+<label class="f">Display name<input type="text" name="me" value="{{ c.me }}"></label>
+<div class="tools"><span class="grow xs muted">{{ 'Saved.' if saved else '' }}</span><button type="submit" class="go" title="Save settings" aria-label="Save settings">{{ icon('check') }}</button></div>
+<p class="err" data-plume-error role="status"></p>
+</form>
+<form class="glass sect" id="members-form" method="post" action="/c/{{ community }}/members">
+<div class="cap">Members and roles</div>
+<table><thead><tr><th>Writer</th><th>Characters</th><th>Joined</th><th>Role</th></tr></thead><tbody>{% for m in c.members %}<tr><td>{{ m.user }}</td><td class="xs muted">{{ m.characters|join(', ') }}</td><td class="xs muted">{{ m.joined }}</td><td><select name="role-{{ m.user }}" aria-label="Role for {{ m.user }}">{% for r in ['director', 'staff', 'writer', 'guest'] %}<option {{ 'selected' if r == m.role else '' }}>{{ r }}</option>{% end %}</select></td></tr>{% end %}</tbody></table>
+<div class="tools"><span class="grow"></span><button type="submit" class="go" title="Save roles" aria-label="Save roles">{{ icon('check') }}</button></div>
+</form>
+{% end %}</div>
+
+@interactions
+[realm]
+on = "submit"
+element = "realm-form"
+do = "post"
+path = "/c/{community}/settings"
+replace = "settings_panel"
+
+[members]
+on = "submit"
+element = "members-form"
+do = "post"
+path = "/c/{community}/members"
+replace = "settings_panel"

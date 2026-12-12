@@ -1,0 +1,5 @@
+@plume 1
+title = "Roll chip"
+
+@layout
+{% def roll(r) %}{% if r and r.expr %}<span class="roll" title="{{ r.move or 'roll' }} · {{ r.expr }}">{% if r.move %}<span>{{ r.move }}</span>{% end %}{% for d in r.dice %}<span class="die">{{ d }}</span>{% end %}{% if r.mod %}<span class="muted mono">{{ '%+d' % r.mod }}</span>{% end %}<b class="{{ r.outcome }}">{{ r.total }}</b></span>{% end %}{% end %}

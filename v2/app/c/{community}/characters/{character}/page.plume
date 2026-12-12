@@ -1,0 +1,25 @@
+@plume 1
+title = "Character sheet"
+
+@data
+[community]
+type = "str"
+input = true
+
+[character]
+type = "str"
+input = true
+
+[c]
+type = "any"
+shared = "forum"
+pick = "community"
+
+@layout
+{% set ch = c.characters[character] %}
+<div class="wrap">
+<section class="glass opal sect tilt"><div class="tools"><span class="face" style="--h:{{ ch.hue }};width:64px;height:64px;font-size:26px">{{ ch.name[:1] }}</span><div class="grow"><h1 style="font:500 26px Georgia,serif">{{ ch.name }}</h1><div class="muted">{{ ch.role }} · {{ ch.pronouns }} · played by {{ ch.player }}</div></div></div><p class="txt" style="font:15px/1.6 Georgia,serif">{{ ch.blurb }}</p></section>
+<section class="glass sect"><div class="cap">Stats</div><div class="stats">{% for k in ch.stats|sort %}<div class="stat"><b>{{ '%+d' % ch.stats[k] }}</b><span class="xs muted">{{ k }}</span></div>{% end %}</div></section>
+<section class="glass sect"><div class="cap">Moves</div>{% for m in c.moves %}<div class="row" style="padding:6px 4px"><div class="grow"><strong>{{ m.name }}</strong><div class="xs muted">{{ m.text }}</div></div><span class="pill">{{ m.stat }} {{ '%+d' % ch.stats.get(m.stat, 0) }}</span></div>{% end %}</section>
+<section class="glass sect"><div class="tools"><span class="cap grow">Recent rolls</span><a class="ib" href="/c/{{ community }}/log" title="Full log" aria-label="Full log">{{ icon('dice') }}</a></div>{% for e in c.log|reverse %}{% if e.character == character %}<div class="tools">{{ roll(e) }}<span class="xs muted">{{ e.at }}</span></div>{% end %}{% end %}</section>
+</div>

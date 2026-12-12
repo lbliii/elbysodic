@@ -1,0 +1,32 @@
+@plume 1
+title = "Realm"
+
+@data
+[community]
+type = "str"
+input = true
+
+[c]
+type = "any"
+shared = "forum"
+pick = "community"
+
+@layout
+<div class="shell" style="--hue:{{ c.hue }}">
+<nav class="rail glass" aria-label="Realm">
+<a class="sigil" href="/" title="All realms" aria-label="All realms">{{ c.name[:1] }}</a>
+{% block nav %}{% set here = page.path %}
+<a class="ib {{ 'on' if here == '/c/' ~ community else '' }}" href="/c/{{ community }}" title="Threads" aria-label="Threads">{{ icon('threads') }}</a>
+<a class="ib {{ 'on' if '/characters' in here else '' }}" href="/c/{{ community }}/characters" title="Roster" aria-label="Roster">{{ icon('people') }}</a>
+<a class="ib {{ 'on' if '/log' in here else '' }}" href="/c/{{ community }}/log" title="Dice and moves" aria-label="Dice and moves">{{ icon('dice') }}</a>
+<a class="ib {{ 'on' if '/search' in here else '' }}" href="/c/{{ community }}/search" title="Search" aria-label="Search">{{ icon('search') }}</a>
+<span class="sp"></span>
+<a class="ib {{ 'on' if '/settings' in here else '' }}" href="/c/{{ community }}/settings" title="Settings" aria-label="Settings">{{ icon('gear') }}</a>
+<a class="ib" href="/" title="Switch realm" aria-label="Switch realm">{{ icon('realms') }}</a>
+{% end %}
+</nav>
+<div class="main">
+<header class="glass opal top"><div class="grow"><h1>{{ c.name }}</h1><p class="muted xs">{{ c.tagline }}</p></div><span class="pill">{{ c.genre }}</span><span class="pill">{{ c.dice }}</span></header>
+{% block content %}{% end %}
+</div>
+</div>

@@ -1,0 +1,66 @@
+@plume 1
+title = "Thread"
+
+@data
+[community]
+type = "str"
+input = true
+
+[thread]
+type = "str"
+input = true
+
+[c]
+type = "any"
+shared = "forum"
+pick = "community"
+
+[fresh]
+type = "any"
+value = []
+
+@layout
+{% set t = c.threads | selectattr('slug', 'equalto', thread) | first %}
+<div class="wrap">
+<div class="glass top" style="padding:10px 14px"><a class="ib" href="/c/{{ community }}" title="Threads" aria-label="Back to threads">{{ icon('back') }}</a><div class="grow"><strong>{{ t.title }}</strong><div class="xs muted">{{ t.board_name }} · {{ t.status }}</div></div>{% for s in t.cast %}{% set ch = c.characters[s] %}<span class="face" style="--h:{{ ch.hue }};width:26px;height:26px;font-size:11px" title="{{ ch.name }}">{{ ch.name[:1] }}</span>{% end %}</div>
+<div id="thread-posts" style="display:flex;flex-direction:column;gap:10px">{% block thread_posts %}
+{% for p in (fresh or c.posts) %}{% if p.thread == thread %}{% set ch = c.characters[p.character] %}
+<article class="glass opal post" id="{{ p.id }}">
+<div class="tools">{{ persona(ch, community) }}<span class="grow"></span>{% if p.versions|length > 1 %}<span class="pill" title="Edited">v{{ p.versions|length }}</span>{% end %}<span class="xs muted">{{ p.at }}</span><a class="ib" href="/c/{{ community }}/t/{{ thread }}/p/{{ p.id }}" title="History, edit, comments" aria-label="History, edit and comments">{{ icon('history') }}</a></div>
+<div class="txt">{{ p.text }}</div>
+{{ roll(p.roll) }}
+{% for o in p.ooc %}<div class="ooc"><strong>{{ o.who }}</strong> {{ o.text }}</div>{% end %}
+</article>
+{% end %}{% end %}
+{% end %}</div>
+<form class="glass opal composer" id="composer-form" method="post" action="/c/{{ community }}/t/{{ thread }}/post">
+<textarea id="composer-text" name="text" aria-label="Write in character" placeholder="Write in character…"></textarea>
+<div class="tools"><select name="character" aria-label="Post as">{% for s in c.mine %}<option value="{{ s }}">{{ c.characters[s].name }}</option>{% end %}</select>
+<label class="trayctl ib" id="tray-btn" title="Dice and moves" aria-label="Dice and moves"><input type="checkbox" class="sr" id="tray-open" aria-label="Show dice and moves">{{ icon('dice') }}</label>
+<span class="grow"></span><button type="submit" class="go" title="Post" aria-label="Post">{{ icon('send') }}</button></div>
+<div class="tray"><select name="move" aria-label="Move"><option value="">no move</option>{% for m in c.moves %}<option value="{{ m.name }}">{{ m.name }} ({{ m.stat }})</option>{% end %}</select><select name="dice" aria-label="Dice"><option value="">no roll</option>{% for d in c.dice_options %}<option value="{{ d }}">{{ d }}</option>{% end %}</select></div>
+<p class="err" data-plume-error role="status"></p>
+</form>
+</div>
+
+@interactions
+[post]
+on = "submit"
+element = "composer-form"
+do = "post"
+path = "/c/{community}/t/{thread}/post"
+replace = "thread_posts"
+reset = true
+
+@live
+[posts_live]
+topic = "c/{community}/t/{thread}"
+block = "thread_posts"
+element = "thread-posts"
+data = "fresh"
+
+@keep
+[draft]
+field = "composer-text"
+by = ["community", "thread"]
+clear = "submit"

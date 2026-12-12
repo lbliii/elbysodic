@@ -1,0 +1,17 @@
+@plume 1
+title = "Roster"
+
+@data
+[community]
+type = "str"
+input = true
+
+[c]
+type = "any"
+shared = "forum"
+pick = "community"
+
+@layout
+<div class="wrap"><div class="grid">{% for s in c.characters|sort %}{% set ch = c.characters[s] %}
+<a class="glass opal card" href="/c/{{ community }}/characters/{{ s }}" aria-label="{{ ch.name }}"><div class="tools"><span class="face" style="--h:{{ ch.hue }};width:46px;height:46px;font-size:18px">{{ ch.name[:1] }}</span><div class="grow"><strong>{{ ch.name }}</strong><div class="xs muted">{{ ch.role }} · played by {{ ch.player }}</div></div></div><p class="muted">{{ ch.blurb }}</p></a>
+{% end %}</div></div>

@@ -1,0 +1,5 @@
+@plume 1
+title = "Persona badge"
+
+@layout
+{% def persona(ch, community: str) %}<a class="persona" href="/c/{{ community }}/characters/{{ ch.slug }}" title="{{ ch.name }} · {{ ch.player }}" aria-label="{{ ch.name }}"><span class="face" style="--h:{{ ch.hue }}">{{ ch.name[:1] }}</span><span><strong>{{ ch.name }}</strong><br><span class="xs muted">{{ ch.role }}</span></span></a>{% end %}

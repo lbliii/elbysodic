@@ -1,0 +1,60 @@
+@plume 1
+title = "Post history"
+
+@data
+[community]
+type = "str"
+input = true
+
+[thread]
+type = "str"
+input = true
+
+[post]
+type = "str"
+input = true
+
+[c]
+type = "any"
+shared = "forum"
+pick = "community"
+
+@layout
+{% set p = c.posts | selectattr('id', 'equalto', post) | first %}
+{% set ch = c.characters[p.character] %}
+<div class="wrap">
+<div class="glass top" style="padding:10px 14px"><a class="ib" href="/c/{{ community }}/t/{{ thread }}" title="Back to thread" aria-label="Back to thread">{{ icon('back') }}</a><div class="grow">{{ persona(ch, community) }}</div></div>
+<div id="post-body">{% block post_body %}{% set p = c.posts | selectattr('id', 'equalto', post) | first %}
+<form class="glass opal post" id="edit-form" method="post" action="/c/{{ community }}/t/{{ thread }}/p/{{ post }}/edit">
+<textarea name="text" aria-label="Edit post" style="min-height:140px">{{ p.text }}</textarea>
+<div class="tools"><input type="text" name="note" placeholder="What changed (optional)" aria-label="Edit note"><button type="submit" class="go" title="Save new version" aria-label="Save new version">{{ icon('check') }}</button></div>
+<p class="err" data-plume-error role="status"></p>
+</form>
+<section class="glass sect"><div class="cap">History</div>
+{% for v in p.versions|reverse %}<details {{ 'open' if loop.first else '' }}><summary><strong>v{{ v.v }}</strong> <span class="xs muted">{{ v.at }}{% if v.note %} · {{ v.note }}{% end %}</span></summary>
+{% if v.diff %}<div class="diff" style="margin-top:8px">{% for l in v.diff %}<div class="{{ l.kind }}">{{ l.text }}</div>{% end %}</div>{% else %}<div class="xs muted" style="margin-top:6px">first version</div>{% end %}
+</details>{% end %}
+</section>
+{% end %}</div>
+<section class="glass sect" id="ooc">{% block ooc %}{% set p = c.posts | selectattr('id', 'equalto', post) | first %}<div class="cap">Out of character</div>
+{% for o in p.ooc %}<div class="ooc" style="margin-left:0"><strong>{{ o.who }}</strong> {{ o.text }}</div>{% end %}
+{% end %}
+<form class="tools" id="ooc-form" method="post" action="/c/{{ community }}/t/{{ thread }}/p/{{ post }}/comment"><input type="text" name="text" placeholder="Side comment, out of character" aria-label="Side comment"><button type="submit" class="ib" title="Comment" aria-label="Comment">{{ icon('chat') }}</button></form>
+</section>
+</div>
+
+@interactions
+[edit]
+on = "submit"
+element = "edit-form"
+do = "post"
+path = "/c/{community}/t/{thread}/p/{post}/edit"
+replace = "post_body"
+
+[comment]
+on = "submit"
+element = "ooc-form"
+do = "post"
+path = "/c/{community}/t/{thread}/p/{post}/comment"
+replace = "ooc"
+reset = true

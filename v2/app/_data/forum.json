@@ -1,0 +1,920 @@
+{
+ "ashfall": {
+  "name": "Ashfall",
+  "tagline": "Rain never stops in Ashfall, and neither do the lies.",
+  "genre": "noir mystery",
+  "hue": 32,
+  "dice": "2d6",
+  "dice_options": [
+   "2d6",
+   "2d6+1",
+   "2d6-1",
+   "1d6"
+  ],
+  "visibility": "public",
+  "boards": [
+   {
+    "slug": "cases",
+    "name": "Open cases"
+   },
+   {
+    "slug": "streets",
+    "name": "The streets"
+   },
+   {
+    "slug": "ooc",
+    "name": "Back office"
+   }
+  ],
+  "moves": [
+   {
+    "name": "Investigate a Scene",
+    "stat": "sharp",
+    "text": "On a hit ask questions; on 10+ ask three."
+   },
+   {
+    "name": "Lean on Someone",
+    "stat": "hard",
+    "text": "Press for the truth; on a miss they press back."
+   },
+   {
+    "name": "Keep Your Cool",
+    "stat": "cool",
+    "text": "Act under fire without flinching."
+   }
+  ],
+  "characters": {
+   "vera": {
+    "slug": "vera",
+    "name": "Vera Lusk",
+    "player": "lawrence",
+    "role": "private eye",
+    "pronouns": "she/her",
+    "hue": 32,
+    "blurb": "Ex-cop with a cheap office above a pawn shop and an expensive conscience.",
+    "stats": {
+     "sharp": 2,
+     "hard": 0,
+     "cool": 1
+    }
+   },
+   "sal": {
+    "slug": "sal",
+    "name": "Sal Moretti",
+    "player": "frederick",
+    "role": "fixer",
+    "pronouns": "he/him",
+    "hue": 350,
+    "blurb": "Knows every bartender between the docks and the river, owes most of them.",
+    "stats": {
+     "sharp": 0,
+     "hard": 1,
+     "cool": 2
+    }
+   },
+   "iris": {
+    "slug": "iris",
+    "name": "Iris Kade",
+    "player": "june",
+    "role": "torch singer",
+    "pronouns": "she/her",
+    "hue": 280,
+    "blurb": "Sings at the Blue Lantern; hears more than she lets on.",
+    "stats": {
+     "sharp": 1,
+     "hard": -1,
+     "cool": 2
+    }
+   }
+  },
+  "threads": [
+   {
+    "slug": "the-blue-lantern",
+    "title": "Murder at the Blue Lantern",
+    "board": "cases",
+    "status": "active",
+    "cast": [
+     "vera",
+     "iris",
+     "sal"
+    ],
+    "unread": 2,
+    "mine": true,
+    "last": "12 min ago",
+    "board_name": "Open cases"
+   },
+   {
+    "slug": "dockside-ledger",
+    "title": "The Dockside Ledger",
+    "board": "cases",
+    "status": "active",
+    "cast": [
+     "sal",
+     "vera"
+    ],
+    "unread": 0,
+    "mine": true,
+    "last": "2 h ago",
+    "board_name": "Open cases"
+   },
+   {
+    "slug": "neon-and-gin",
+    "title": "Neon and Gin",
+    "board": "streets",
+    "status": "open to join",
+    "cast": [
+     "iris"
+    ],
+    "unread": 1,
+    "mine": false,
+    "last": "yesterday",
+    "board_name": "The streets"
+   },
+   {
+    "slug": "casting-call",
+    "title": "Casting call: the Commissioner",
+    "board": "ooc",
+    "status": "wanted",
+    "cast": [],
+    "unread": 0,
+    "mine": false,
+    "last": "3 days ago",
+    "board_name": "Back office"
+   }
+  ],
+  "posts": [
+   {
+    "id": "a1",
+    "thread": "the-blue-lantern",
+    "character": "vera",
+    "text": "The body was still warm when I got there, which told me two things: somebody was in a hurry, and somebody wanted me to see it.\n\nI crouched by the piano and looked for what didn't belong.",
+    "at": "Dec 11, 9:02 PM",
+    "roll": {
+     "expr": "2d6+2",
+     "dice": [
+      5,
+      4
+     ],
+     "mod": 2,
+     "total": 11,
+     "outcome": "strong",
+     "move": "Investigate a Scene"
+    },
+    "ooc": [
+     {
+      "who": "frederick",
+      "text": "love this opener"
+     },
+     {
+      "who": "june",
+      "text": "Iris is behind the curtain, fyi"
+     }
+    ],
+    "versions": [
+     {
+      "v": 1,
+      "at": "Dec 11, 9:02 PM",
+      "note": "",
+      "text": "The body was still warm when I got there, which told me two things: somebody was in a hurry, and somebody wanted me to see it.\n\nI crouched by the piano and looked for what didn't belong.",
+      "diff": []
+     }
+    ]
+   },
+   {
+    "id": "a2",
+    "thread": "the-blue-lantern",
+    "character": "iris",
+    "text": "\"You won't find it there, detective.\" I stepped out from behind the velvet curtain, cigarette unlit. \"He wasn't killed at the piano. He was moved.\"",
+    "at": "Dec 11, 9:40 PM",
+    "roll": {
+     "expr": "",
+     "dice": [],
+     "mod": 0,
+     "total": 0,
+     "outcome": "",
+     "move": ""
+    },
+    "ooc": [],
+    "versions": [
+     {
+      "v": 1,
+      "at": "Dec 11, 9:40 PM",
+      "note": "",
+      "text": "\"You won't find it there, detective.\" I stepped out from behind the velvet curtain, cigarette unlit. \"He wasn't killed at the piano. He was moved.\"",
+      "diff": []
+     }
+    ]
+   },
+   {
+    "id": "a3",
+    "thread": "the-blue-lantern",
+    "character": "sal",
+    "text": "I leaned in the doorway and let the rain drip off my hat. \"Funny how the Lantern's back door was unlocked tonight. Real funny.\"",
+    "at": "Dec 12, 8:15 AM",
+    "roll": {
+     "expr": "2d6+2",
+     "dice": [
+      2,
+      3
+     ],
+     "mod": 2,
+     "total": 7,
+     "outcome": "weak",
+     "move": "Keep Your Cool"
+    },
+    "ooc": [],
+    "versions": [
+     {
+      "v": 1,
+      "at": "Dec 12, 8:15 AM",
+      "note": "",
+      "text": "I leaned in the doorway and let the rain drip off my hat. \"Funny how the Lantern's back door was unlocked tonight. Real funny.\"",
+      "diff": []
+     }
+    ]
+   },
+   {
+    "id": "a4",
+    "thread": "dockside-ledger",
+    "character": "sal",
+    "text": "The ledger was soaked through, but the numbers still added up to trouble. Somebody's been skimming off the Kessler shipments.",
+    "at": "Dec 10, 6:30 PM",
+    "roll": {
+     "expr": "",
+     "dice": [],
+     "mod": 0,
+     "total": 0,
+     "outcome": "",
+     "move": ""
+    },
+    "ooc": [],
+    "versions": [
+     {
+      "v": 1,
+      "at": "Dec 10, 6:30 PM",
+      "note": "",
+      "text": "The ledger was soaked through, but the numbers still added up to trouble. Somebody's been skimming off the Kessler shipments.",
+      "diff": []
+     }
+    ]
+   },
+   {
+    "id": "a5",
+    "thread": "dockside-ledger",
+    "character": "vera",
+    "text": "I slid it across the table. \"Who keeps books like this, Sal? Who's dumb enough to write it down?\"",
+    "at": "Dec 12, 11:02 AM",
+    "roll": {
+     "expr": "2d6+0",
+     "dice": [
+      4,
+      4
+     ],
+     "mod": 0,
+     "total": 8,
+     "outcome": "weak",
+     "move": "Lean on Someone"
+    },
+    "ooc": [],
+    "versions": [
+     {
+      "v": 1,
+      "at": "Dec 12, 11:02 AM",
+      "note": "",
+      "text": "I slid it across the table. \"Who keeps books like this, Sal? Who's dumb enough to write it down?\"",
+      "diff": []
+     }
+    ]
+   },
+   {
+    "id": "a6",
+    "thread": "neon-and-gin",
+    "character": "iris",
+    "text": "Last set of the night. The neon outside buzzed like it knew something.",
+    "at": "Dec 11, 1:12 AM",
+    "roll": {
+     "expr": "",
+     "dice": [],
+     "mod": 0,
+     "total": 0,
+     "outcome": "",
+     "move": ""
+    },
+    "ooc": [],
+    "versions": [
+     {
+      "v": 1,
+      "at": "Dec 11, 1:12 AM",
+      "note": "",
+      "text": "Last set of the night. The neon outside buzzed like it knew something.",
+      "diff": []
+     }
+    ]
+   }
+  ],
+  "members": [
+   {
+    "user": "lawrence",
+    "role": "director",
+    "joined": "Sep 2026",
+    "characters": [
+     "Vera Lusk"
+    ]
+   },
+   {
+    "user": "frederick",
+    "role": "staff",
+    "joined": "Sep 2026",
+    "characters": [
+     "Sal Moretti"
+    ]
+   },
+   {
+    "user": "june",
+    "role": "writer",
+    "joined": "Oct 2026",
+    "characters": [
+     "Iris Kade"
+    ]
+   },
+   {
+    "user": "pike",
+    "role": "guest",
+    "joined": "Dec 2026",
+    "characters": []
+   }
+  ],
+  "log": [
+   {
+    "expr": "2d6+2",
+    "dice": [
+     5,
+     4
+    ],
+    "mod": 2,
+    "total": 11,
+    "outcome": "strong",
+    "move": "Investigate a Scene",
+    "character": "vera",
+    "thread": "the-blue-lantern",
+    "thread_title": "Murder at the Blue Lantern",
+    "at": "Dec 11, 9:02 PM"
+   },
+   {
+    "expr": "2d6+2",
+    "dice": [
+     2,
+     3
+    ],
+    "mod": 2,
+    "total": 7,
+    "outcome": "weak",
+    "move": "Keep Your Cool",
+    "character": "sal",
+    "thread": "the-blue-lantern",
+    "thread_title": "Murder at the Blue Lantern",
+    "at": "Dec 12, 8:15 AM"
+   },
+   {
+    "expr": "2d6+0",
+    "dice": [
+     4,
+     4
+    ],
+    "mod": 0,
+    "total": 8,
+    "outcome": "weak",
+    "move": "Lean on Someone",
+    "character": "vera",
+    "thread": "dockside-ledger",
+    "thread_title": "The Dockside Ledger",
+    "at": "Dec 12, 11:02 AM"
+   }
+  ],
+  "me": "lawrence",
+  "mine": [
+   "vera",
+   "sal",
+   "iris"
+  ]
+ },
+ "kepler-drift": {
+  "name": "Kepler Drift",
+  "tagline": "A battered freighter, a dying empire, and a crew with nothing to lose.",
+  "genre": "space opera",
+  "hue": 200,
+  "dice": "2d6",
+  "dice_options": [
+   "2d6",
+   "2d6+1",
+   "2d6+2",
+   "1d6"
+  ],
+  "visibility": "public",
+  "boards": [
+   {
+    "slug": "bridge",
+    "name": "Bridge"
+   },
+   {
+    "slug": "ports",
+    "name": "Ports of call"
+   },
+   {
+    "slug": "holo",
+    "name": "Holo lounge"
+   }
+  ],
+  "moves": [
+   {
+    "name": "Fly Casual",
+    "stat": "pilot",
+    "text": "Slip past danger in a ship that should not still fly."
+   },
+   {
+    "name": "Patch the Hull",
+    "stat": "tech",
+    "text": "Fix what is broken; on 7-9 it breaks again soon."
+   },
+   {
+    "name": "Make an Appeal",
+    "stat": "heart",
+    "text": "Sway a crowd, a captain or a council."
+   }
+  ],
+  "characters": {
+   "rho": {
+    "slug": "rho",
+    "name": "Captain Rho Adeyemi",
+    "player": "lawrence",
+    "role": "captain",
+    "pronouns": "they/them",
+    "hue": 200,
+    "blurb": "Inherited the Kepler and its debts from a mentor nobody talks about.",
+    "stats": {
+     "pilot": 2,
+     "tech": 0,
+     "heart": 1
+    }
+   },
+   "bolt": {
+    "slug": "bolt",
+    "name": "BOLT-9",
+    "player": "frederick",
+    "role": "engineer droid",
+    "pronouns": "it/its",
+    "hue": 160,
+    "blurb": "A maintenance unit with opinions about everyone's wiring.",
+    "stats": {
+     "pilot": -1,
+     "tech": 3,
+     "heart": 0
+    }
+   },
+   "mira": {
+    "slug": "mira",
+    "name": "Mira Solenne",
+    "player": "june",
+    "role": "exiled envoy",
+    "pronouns": "she/her",
+    "hue": 300,
+    "blurb": "Once spoke for the Imperial Senate; now speaks for whoever pays.",
+    "stats": {
+     "pilot": 0,
+     "tech": 0,
+     "heart": 2
+    }
+   }
+  },
+  "threads": [
+   {
+    "slug": "ion-storm",
+    "title": "Through the ion storm",
+    "board": "bridge",
+    "status": "active",
+    "cast": [
+     "rho",
+     "bolt"
+    ],
+    "unread": 3,
+    "mine": true,
+    "last": "5 min ago",
+    "board_name": "Bridge"
+   },
+   {
+    "slug": "port-veil",
+    "title": "Port Veil customs",
+    "board": "ports",
+    "status": "active",
+    "cast": [
+     "mira",
+     "rho"
+    ],
+    "unread": 0,
+    "mine": true,
+    "last": "1 h ago",
+    "board_name": "Ports of call"
+   },
+   {
+    "slug": "shore-leave",
+    "title": "Shore leave stories",
+    "board": "holo",
+    "status": "open to join",
+    "cast": [
+     "bolt",
+     "mira"
+    ],
+    "unread": 0,
+    "mine": false,
+    "last": "4 days ago",
+    "board_name": "Holo lounge"
+   }
+  ],
+  "posts": [
+   {
+    "id": "k1",
+    "thread": "ion-storm",
+    "character": "rho",
+    "text": "Hold on to something. Shields at forty percent and dropping. I'm taking us through the eye of it.",
+    "at": "Dec 12, 10:01 AM",
+    "roll": {
+     "expr": "2d6+2",
+     "dice": [
+      6,
+      3
+     ],
+     "mod": 2,
+     "total": 11,
+     "outcome": "strong",
+     "move": "Fly Casual"
+    },
+    "ooc": [],
+    "versions": [
+     {
+      "v": 1,
+      "at": "Dec 12, 10:01 AM",
+      "note": "",
+      "text": "Hold on to something. Shields at forty percent and dropping. I'm taking us through the eye of it.",
+      "diff": []
+     }
+    ]
+   },
+   {
+    "id": "k2",
+    "thread": "ion-storm",
+    "character": "bolt",
+    "text": "STATEMENT: The port coupling is screaming. QUERY: Does anyone else hear it, or only me, the one who has to fix it?",
+    "at": "Dec 12, 10:20 AM",
+    "roll": {
+     "expr": "2d6+3",
+     "dice": [
+      2,
+      4
+     ],
+     "mod": 3,
+     "total": 9,
+     "outcome": "weak",
+     "move": "Patch the Hull"
+    },
+    "ooc": [
+     {
+      "who": "lawrence",
+      "text": "BOLT is the best"
+     }
+    ],
+    "versions": [
+     {
+      "v": 1,
+      "at": "Dec 12, 10:20 AM",
+      "note": "",
+      "text": "STATEMENT: The port coupling is screaming. QUERY: Does anyone else hear it, or only me, the one who has to fix it?",
+      "diff": []
+     }
+    ]
+   },
+   {
+    "id": "k3",
+    "thread": "port-veil",
+    "character": "mira",
+    "text": "\"Officer, I assure you these crates contain only diplomatic correspondence.\" I smiled the smile that once ended a war.",
+    "at": "Dec 12, 9:00 AM",
+    "roll": {
+     "expr": "2d6+2",
+     "dice": [
+      1,
+      3
+     ],
+     "mod": 2,
+     "total": 6,
+     "outcome": "miss",
+     "move": "Make an Appeal"
+    },
+    "ooc": [],
+    "versions": [
+     {
+      "v": 1,
+      "at": "Dec 12, 9:00 AM",
+      "note": "",
+      "text": "\"Officer, I assure you these crates contain only diplomatic correspondence.\" I smiled the smile that once ended a war.",
+      "diff": []
+     }
+    ]
+   },
+   {
+    "id": "k4",
+    "thread": "shore-leave",
+    "character": "bolt",
+    "text": "Holo lounge log: the captain lost at sabacc again. I have the recording.",
+    "at": "Dec 8, 7:44 PM",
+    "roll": {
+     "expr": "",
+     "dice": [],
+     "mod": 0,
+     "total": 0,
+     "outcome": "",
+     "move": ""
+    },
+    "ooc": [],
+    "versions": [
+     {
+      "v": 1,
+      "at": "Dec 8, 7:44 PM",
+      "note": "",
+      "text": "Holo lounge log: the captain lost at sabacc again. I have the recording.",
+      "diff": []
+     }
+    ]
+   }
+  ],
+  "members": [
+   {
+    "user": "lawrence",
+    "role": "director",
+    "joined": "Aug 2026",
+    "characters": [
+     "Rho Adeyemi"
+    ]
+   },
+   {
+    "user": "frederick",
+    "role": "writer",
+    "joined": "Aug 2026",
+    "characters": [
+     "BOLT-9"
+    ]
+   },
+   {
+    "user": "june",
+    "role": "writer",
+    "joined": "Nov 2026",
+    "characters": [
+     "Mira Solenne"
+    ]
+   }
+  ],
+  "log": [
+   {
+    "expr": "2d6+2",
+    "dice": [
+     6,
+     3
+    ],
+    "mod": 2,
+    "total": 11,
+    "outcome": "strong",
+    "move": "Fly Casual",
+    "character": "rho",
+    "thread": "ion-storm",
+    "thread_title": "Through the ion storm",
+    "at": "Dec 12, 10:01 AM"
+   },
+   {
+    "expr": "2d6+3",
+    "dice": [
+     2,
+     4
+    ],
+    "mod": 3,
+    "total": 9,
+    "outcome": "weak",
+    "move": "Patch the Hull",
+    "character": "bolt",
+    "thread": "ion-storm",
+    "thread_title": "Through the ion storm",
+    "at": "Dec 12, 10:20 AM"
+   },
+   {
+    "expr": "2d6+2",
+    "dice": [
+     1,
+     3
+    ],
+    "mod": 2,
+    "total": 6,
+    "outcome": "miss",
+    "move": "Make an Appeal",
+    "character": "mira",
+    "thread": "port-veil",
+    "thread_title": "Port Veil customs",
+    "at": "Dec 12, 9:00 AM"
+   }
+  ],
+  "me": "lawrence",
+  "mine": [
+   "rho",
+   "bolt",
+   "mira"
+  ]
+ },
+ "briarwood": {
+  "name": "Briarwood Hollow",
+  "tagline": "Stay on the path. Say thank you. Never give your true name.",
+  "genre": "fae folk horror",
+  "hue": 120,
+  "dice": "1d20",
+  "dice_options": [
+   "1d20",
+   "1d20+2",
+   "2d20"
+  ],
+  "visibility": "public",
+  "boards": [
+   {
+    "slug": "village",
+    "name": "The village"
+   },
+   {
+    "slug": "woods",
+    "name": "The woods"
+   }
+  ],
+  "moves": [
+   {
+    "name": "Speak a True Name",
+    "stat": "wit",
+    "text": "Bind a fae by name; on a miss it learns yours."
+   },
+   {
+    "name": "Wander Off-Path",
+    "stat": "nerve",
+    "text": "Find what the path hides."
+   }
+  ],
+  "characters": {
+   "wren": {
+    "slug": "wren",
+    "name": "Wren Hollis",
+    "player": "june",
+    "role": "herbalist",
+    "pronouns": "she/her",
+    "hue": 120,
+    "blurb": "Leaves milk on the doorstep every night, just in case.",
+    "stats": {
+     "wit": 2,
+     "nerve": 1
+    }
+   },
+   "thorn": {
+    "slug": "thorn",
+    "name": "The Thorn King",
+    "player": "frederick",
+    "role": "fae lord",
+    "pronouns": "he/him",
+    "hue": 90,
+    "blurb": "Charming, patient and absolutely not to be trusted.",
+    "stats": {
+     "wit": 3,
+     "nerve": 2
+    }
+   }
+  },
+  "threads": [
+   {
+    "slug": "milk-on-the-step",
+    "title": "Milk on the step",
+    "board": "village",
+    "status": "active",
+    "cast": [
+     "wren",
+     "thorn"
+    ],
+    "unread": 1,
+    "mine": true,
+    "last": "30 min ago",
+    "board_name": "The village"
+   },
+   {
+    "slug": "the-ring-of-stones",
+    "title": "The ring of stones",
+    "board": "woods",
+    "status": "quiet",
+    "cast": [
+     "thorn"
+    ],
+    "unread": 0,
+    "mine": false,
+    "last": "a week ago",
+    "board_name": "The woods"
+   }
+  ],
+  "posts": [
+   {
+    "id": "b1",
+    "thread": "milk-on-the-step",
+    "character": "wren",
+    "text": "The bowl was empty again this morning, licked clean. But the footprints leading away were not a cat's.",
+    "at": "Dec 12, 7:10 AM",
+    "roll": {
+     "expr": "1d20+1",
+     "dice": [
+      14
+     ],
+     "mod": 1,
+     "total": 15,
+     "outcome": "strong",
+     "move": "Wander Off-Path"
+    },
+    "ooc": [],
+    "versions": [
+     {
+      "v": 1,
+      "at": "Dec 12, 7:10 AM",
+      "note": "",
+      "text": "The bowl was empty again this morning, licked clean. But the footprints leading away were not a cat's.",
+      "diff": []
+     }
+    ]
+   },
+   {
+    "id": "b2",
+    "thread": "milk-on-the-step",
+    "character": "thorn",
+    "text": "\"Such generosity, little herbalist. And what would you like in return?\"",
+    "at": "Dec 12, 12:30 PM",
+    "roll": {
+     "expr": "",
+     "dice": [],
+     "mod": 0,
+     "total": 0,
+     "outcome": "",
+     "move": ""
+    },
+    "ooc": [],
+    "versions": [
+     {
+      "v": 1,
+      "at": "Dec 12, 12:30 PM",
+      "note": "",
+      "text": "\"Such generosity, little herbalist. And what would you like in return?\"",
+      "diff": []
+     }
+    ]
+   }
+  ],
+  "members": [
+   {
+    "user": "june",
+    "role": "director",
+    "joined": "Oct 2026",
+    "characters": [
+     "Wren Hollis"
+    ]
+   },
+   {
+    "user": "frederick",
+    "role": "staff",
+    "joined": "Oct 2026",
+    "characters": [
+     "The Thorn King"
+    ]
+   },
+   {
+    "user": "lawrence",
+    "role": "writer",
+    "joined": "Dec 2026",
+    "characters": []
+   }
+  ],
+  "log": [
+   {
+    "expr": "1d20+1",
+    "dice": [
+     14
+    ],
+    "mod": 1,
+    "total": 15,
+    "outcome": "strong",
+    "move": "Wander Off-Path",
+    "character": "wren",
+    "thread": "milk-on-the-step",
+    "thread_title": "Milk on the step",
+    "at": "Dec 12, 7:10 AM"
+   }
+  ],
+  "me": "lawrence",
+  "mine": [
+   "wren",
+   "thorn"
+  ]
+ }
+}

@@ -1,0 +1,42 @@
+@plume 1
+title = "Threads"
+
+@data
+[community]
+type = "str"
+input = true
+
+[f]
+type = "str"
+input = true
+query = true
+default = "all"
+
+[board]
+type = "str"
+input = true
+query = true
+default = ""
+
+[c]
+type = "any"
+shared = "forum"
+pick = "community"
+
+@layout
+<div class="wrap">
+<div class="tools"><nav class="seg" aria-label="Show">{% for k in ['all', 'unread', 'mine'] %}<a class="{{ 'on' if f == k else '' }}" href="/c/{{ community }}?f={{ k }}{{ '&board=' ~ board if board else '' }}">{{ k }}</a>{% end %}</nav>
+<nav class="seg" aria-label="Board"><a class="{{ 'on' if not board else '' }}" href="/c/{{ community }}?f={{ f }}">every board</a>{% for b in c.boards %}<a class="{{ 'on' if board == b.slug else '' }}" href="/c/{{ community }}?f={{ f }}&board={{ b.slug }}">{{ b.name }}</a>{% end %}</nav></div>
+<section class="glass opal list tilt" id="thread-list">{% block threads %}
+{% for t in c.threads %}{% if (not board or t.board == board) and (f == 'all' or (f == 'unread' and t.unread > 0) or (f == 'mine' and t.mine)) %}
+<a class="row" href="/c/{{ community }}/t/{{ t.slug }}"><span class="dot {{ 'hot' if t.unread else '' }}"></span><div class="grow"><strong>{{ t.title }}</strong><div class="xs muted">{{ t.board_name }} · {{ t.cast|join(', ') }} · {{ t.last }}</div></div><span class="pill">{{ t.status }}</span>{% if t.unread %}<span class="unread">{{ t.unread }}</span>{% end %}</a>
+{% end %}{% end %}
+{% end %}</section>
+</div>
+
+@live
+[threads_live]
+topic = "c/{community}/threads"
+block = "threads"
+element = "thread-list"
+data = "c"

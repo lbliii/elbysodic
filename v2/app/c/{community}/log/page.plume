@@ -1,0 +1,26 @@
+@plume 1
+title = "Dice and moves"
+
+@data
+[community]
+type = "str"
+input = true
+
+[c]
+type = "any"
+shared = "forum"
+pick = "community"
+
+[fresh]
+type = "any"
+value = []
+
+@layout
+<div class="wrap"><section class="glass opal sect tilt"><table><thead><tr><th>When</th><th>Character</th><th>Thread</th><th>Roll</th></tr></thead><tbody id="log-rows">{% block log_rows %}{% for e in (fresh or c.log)|reverse %}<tr><td class="xs muted">{{ e.at }}</td><td>{{ c.characters[e.character].name }}</td><td><a href="/c/{{ community }}/t/{{ e.thread }}">{{ e.thread_title }}</a></td><td>{{ roll(e) }}</td></tr>{% end %}{% end %}</tbody></table></section></div>
+
+@live
+[log_live]
+topic = "c/{community}/log"
+block = "log_rows"
+element = "log-rows"
+data = "fresh"
