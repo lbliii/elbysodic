@@ -11,6 +11,7 @@ from plume import Page
 
 from elbysodic.services.read_models import (
     ForumView,
+    NetworkEmptyState,
     NetworkHomeView,
     PublicCatalogCard,
     RealmGatewayView,
@@ -30,6 +31,7 @@ def _layout(
         "scene",
         "navigation",
         "preview",
+        "opening",
         "realm",
         "workspace",
         "studio",
@@ -188,6 +190,19 @@ def writing_queue(
         )
     return Markup(
         _layout("desk").render({"scenes": scenes, "home": home, "realm": viewer.community.name})
+    )
+
+
+def catalog_opening(state: NetworkEmptyState, *, anonymous: bool) -> Markup:
+    return Markup(
+        _layout("opening").render(
+            {
+                "kicker": state.kicker,
+                "heading": state.title,
+                "summary": state.summary,
+                "anonymous": anonymous,
+            }
+        )
     )
 
 

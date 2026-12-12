@@ -1124,7 +1124,9 @@ def test_production_empty_network_renders_launch_state(monkeypatch) -> None:
         assert 'data-plume="preview"' in root.text
         assert "Sample realm" in root.text
         assert "Nocturne Row" in root.text
-        assert "The first realms are opening soon." in network.text
+        assert "<h1>The first realms are opening soon.</h1>" in network.text
+        assert 'data-plume="opening"' in network.text
+        assert "Preview Nocturne Row" in network.text
         for response in (root, network):
             assert "this database" not in response.text
             assert 'href="/request-access"' in response.text

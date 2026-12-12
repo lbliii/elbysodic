@@ -157,16 +157,7 @@
   {% elif network_mode == "home" %}
   {{ preview }}
   {% else %}
-  {% call surface(variant="elevated") %}
-  <div class="elbysodic-network-empty">
-    <p class="elbysodic-section-kicker">{{ network_empty_state.kicker }}</p>
-    <h2>{{ network_empty_state.title }}</h2>
-    <p class="elbysodic-empty-state">{{ network_empty_state.summary }}</p>
-    <div class="elbysodic-network-empty__actions">
-      <a class="eb-btn eb-btn--primary" href="/login?next=/">Log in</a>
-    </div>
-  </div>
-  {% end %}
+  {{ opening }}
   {% end %}
 {% end %}
 {% end %}
