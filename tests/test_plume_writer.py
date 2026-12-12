@@ -1,0 +1,105 @@
+"""Plume renders only the audience's own read model inside existing Chirp routes."""
+
+from __future__ import annotations
+
+import asyncio
+import importlib.util
+import re
+from dataclasses import replace
+from pathlib import Path
+from urllib.parse import urlencode
+
+from chirp.testing import TestClient
+
+from elbysodic.services import AppServices, create_services
+from elbysodic.web import create_app
+from elbysodic.web.writer_views import catalog_home, scene_heading
+
+
+def test_plume_home_and_scene_escape_text_and_keep_rendering_private() -> None:
+    services = create_services(path=":memory:")
+    home = services.network_home()
+    card = home.featured
+    assert card
+    name = "<em>What & when</em>"
+    featured = replace(card, community=replace(card.community, name=name))
+    rendered = catalog_home(replace(home, featured=featured, slices=[]))
+    assert "&lt;em&gt;What &amp; when&lt;/em&gt;" in rendered
+    assert name not in rendered
+    assert "What &amp; when" not in catalog_home(home)
+    assert catalog_home(replace(home, featured=None)) == ""
+    view = services.read_thread("danger-room", "sentinel-drill")
+    assert 'href="#reply-body"' in scene_heading(view, has_face=True)
+    assert 'href="#reply-body"' not in scene_heading(view, has_face=False)
+    assert 'href="#reply-body"' not in scene_heading(replace(view, can_reply=False), has_face=True)
+
+
+def test_scoped_writer_replies_once_and_returns_to_waiting() -> None:
+    async def run() -> None:
+        services = create_services(path=":memory:")
+        viewer = services.viewer()
+        prefix = f"/c/{viewer.community.slug}"
+        desk_path = f"{prefix}/desk"
+        face = viewer.current_character
+        assert face
+        async with TestClient(create_app(debug=False, services=services)) as client:
+            root = await client.get("/")
+            assert 'data-plume="home"' in root.text
+            assert 'data-plume="desk"' not in root.text
+            desk = await client.get(desk_path)
+            assert 'data-plume="desk"' in desk.text
+            link = re.search(r'class="elbysodic-continue__card" href="([^"]+)"', desk.text)
+            assert link
+            path, anchor = link.group(1).split("#")
+            assert path == f"{prefix}/boards/danger-room/threads/sentinel-drill"
+            assert anchor.startswith("post-")
+            reader = await client.get(path)
+            assert 'data-plume="scene"' in reader.text
+            assert f'id="{anchor}"' in reader.text
+            token = re.search(r'name="idempotency_key" value="([^"]+)"', reader.text)
+            assert token
+            words = "She caught the last train out of town."
+            form = urlencode(
+                {"idempotency_key": token.group(1), "character_id": face.id, "body": words}
+            )
+            for _ in range(2):
+                response = await client.post(
+                    path,
+                    body=form.encode(),
+                    headers={"Content-Type": "application/x-www-form-urlencoded"},
+                )
+                assert response.status == 302
+                assert dict(response.headers)["location"].startswith(path)
+            scene = services.read_thread("danger-room", "sentinel-drill")
+            assert [p.author.id for p in scene.posts if p.post.body == words] == [face.id]
+            updated = await client.get(desk_path)
+            assert f'href="{path}"' in updated.text
+            assert "Waiting on others" in updated.text
+            assert "Sentinel drill after midnight needs a reply" not in updated.text
+        public = AppServices(services.repo, None)
+        async with TestClient(create_app(debug=False, services=public)) as visitor:
+            public_home = await visitor.get("/")
+            assert 'data-plume="home"' in public_home.text
+            assert 'data-plume="desk"' not in public_home.text
+            assert words not in public_home.text
+            assert 'href="/desk"' not in public_home.text
+            assert 'data-plume="desk"' not in (await visitor.get(desk_path)).text
+
+    asyncio.run(run())
+
+
+def test_kida_gate_checks_calls_into_installed_components(tmp_path: Path) -> None:
+    spec = importlib.util.spec_from_file_location(
+        "check_views", Path(__file__).resolve().parents[1] / "scripts/kida_check.py"
+    )
+    assert spec is not None
+    assert spec.loader is not None
+    checks = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(checks)
+    page = tmp_path / "page.html"
+    app = create_app(debug=False, db_path=":memory:")
+    imported = '{% from "chirpui/badge.html" import badge %}'
+    page.write_text(imported + '{{ badge("Waiting") }}')
+    assert checks.check_pages(tmp_path, app._template_filters) == 0
+    page.write_text(imported + '{{ badge("Waiting", misspelled_option=true) }}')
+    assert checks.check_pages(tmp_path, app._template_filters) == 1

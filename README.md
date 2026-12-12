@@ -159,7 +159,10 @@ Important invariants:
 
 ## Local Dependency Layout
 
-The package declares normal published dependencies:
+This branch uses the published Chirp stack and a revision of Plume pinned
+in both the project and lockfile. Use `uv sync --locked --group dev` with
+Git access to the Plume repository. The verified renderer uses Kida 0.14.
+See [the Plume rollout](PLUME.md) for the local preview and release checks.
 
 ```toml
 bengal-chirp[auth,config,forms,passkeys,sessions,ui]>=0.10.0

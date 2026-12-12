@@ -84,7 +84,7 @@
     })();
     </script>
     <link rel="icon" href="/elbysodic-static/brand/elbysodic-favicon.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="/elbysodic-static/elbysodic-theme.css?v=faces-threads-2">
+    <link rel="stylesheet" href="/elbysodic-static/elbysodic-theme.css?v=ribbon-1">
     <style id="elbysodic-program-theme">
 {{ program_theme_css(shell_has_community, viewer) }}
     </style>
@@ -267,13 +267,9 @@
 {% end %}
 
 {% block topbar_center %}
-{% set topbar_board_section = board_section_for_path(viewer, current_path or "/") if viewer else "" %}
-{% if board is defined %}
-{% set topbar_board_section = board | get("sidebar_section", "") %}
-{% end %}
-{% if current_board_section is defined %}
-{% set topbar_board_section = current_board_section %}
-{% end %}
+{% set default_section = board_section_for_path(viewer, current_path or "/") if viewer else "" %}
+{% set board_section = (board | default({})) | get("sidebar_section", default_section) %}
+{% set topbar_board_section = current_board_section | default(board_section) %}
 {% set topbar_route = shell_route_state(current_path or "/", topbar_board_section) %}
 {% set topbar_path = topbar_route.path %}
 {% set notifications_active = topbar_route.notifications_active %}
@@ -283,6 +279,9 @@
 {% end %}
 <nav class="elbysodic-topnav elbysodic-topnav--global" aria-label="Global">
   {{ topnav_link("/network", "Explore", topbar_route.network_active) }}
+  {% if not shell_has_community and viewer %}
+  <a class="elbysodic-topnav__link" href="/desk" hx-boost="false">Writer Desk</a>
+  {% end %}
 </nav>
 {% set topbar_search_viewer = viewer | default(none) %}
 {% set topbar_search_community = (topbar_search_viewer.community if shell_has_community and topbar_search_viewer else (community | default(none))) %}
@@ -301,13 +300,9 @@
 {% end %}
 
 {% block topbar_end %}
-{% set topbar_board_section = board_section_for_path(viewer, current_path or "/") if viewer else "" %}
-{% if board is defined %}
-{% set topbar_board_section = board | get("sidebar_section", "") %}
-{% end %}
-{% if current_board_section is defined %}
-{% set topbar_board_section = current_board_section %}
-{% end %}
+{% set default_section = board_section_for_path(viewer, current_path or "/") if viewer else "" %}
+{% set board_section = (board | default({})) | get("sidebar_section", default_section) %}
+{% set topbar_board_section = current_board_section | default(board_section) %}
 {% set topbar_route = shell_route_state(current_path or "/", topbar_board_section) %}
 {% set notifications_active = topbar_route.notifications_active %}
 {% set signed_in_account = account_visitor | default(none) %}
@@ -498,10 +493,8 @@
 {% end %}
 
 {% def sidebar_content(oob=false) %}
-{% set rail_board_section = board_section_for_path(viewer, current_path or "/") if viewer else "" %}
-{% if current_board_section is defined %}
-{% set rail_board_section = current_board_section %}
-{% end %}
+{% set default_section = board_section_for_path(viewer, current_path or "/") if viewer else "" %}
+{% set rail_board_section = current_board_section | default(default_section) %}
 {% set shell_nav = shell_navigation(viewer if viewer is defined else none, current_path or "/", rail_board_section, board=board if board is defined else none, parent_board=parent_board if parent_board is defined else none, guidebook=guidebook if guidebook is defined else none, material=material if material is defined else none, wanted=wanted if wanted is defined else none, studio=studio if studio is defined else none) %}
 <div id="elbysodic-shell-sidebar-content"
      class="elbysodic-shell-sidebar-content"

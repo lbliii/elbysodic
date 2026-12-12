@@ -5,200 +5,6 @@
   {% from "_components/vocabulary.html" import metric_item %}
 {% end %}
 
-{% def switch_form(program, next_href, label, variant="primary") %}
-<form action="/identity" method="post" hx-boost="false">
-        {{ csrf_field() }}
-  <input type="hidden" name="intent" value="switch_membership">
-  <input type="hidden" name="membership_id" value="{{ program.membership.id }}">
-  <input type="hidden" name="character_id" value="{{ program.current_character.id if program.current_character else 0 }}">
-  <input type="hidden" name="next" value="{{ next_href }}">
-  <button class="chirpui-btn {{ "chirpui-btn--primary" if variant == "primary" else "chirpui-btn--secondary" }}" type="submit">{{ label }}</button>
-</form>
-{% end %}
-
-{% def program_action(program, href, label, variant="primary") %}
-{% if not program.is_authenticated %}
-<a class="chirpui-btn {{ "chirpui-btn--primary" if variant == "primary" else "chirpui-btn--secondary" }}" href="{{ href }}">{{ label }}</a>
-{% elif program.is_current %}
-<a class="chirpui-btn {{ "chirpui-btn--primary" if variant == "primary" else "chirpui-btn--secondary" }}" href="{{ href }}">{{ label }}</a>
-{% else %}
-{{ switch_form(program, href, label, variant) }}
-{% end %}
-{% end %}
-
-{% def network_billboard(program) %}
-<section class="elbysodic-network-billboard"
-         aria-labelledby="network-billboard-heading"
-         style="--elbysodic-network-accent: {{ program.theme_preview.accent }}; --elbysodic-network-surface: {{ program.theme_preview.surface }}; --elbysodic-network-text: {{ program.theme_preview.text }}; --elbysodic-network-display-font: {{ program.theme_preview.display_font }};">
-  {% if program.community.world_hero_image_url %}
-  <figure class="elbysodic-network-billboard__media">
-    <img src="{{ program.community.world_hero_image_url }}" alt="{{ program.community.world_hero_image_alt }}">
-  </figure>
-  {% else %}
-  <div class="elbysodic-network-billboard__media elbysodic-network-billboard__media--fallback" aria-hidden="true"></div>
-  {% end %}
-  <div class="elbysodic-network-billboard__shade" aria-hidden="true"></div>
-  <div class="elbysodic-network-billboard__copy">
-    <p class="elbysodic-section-kicker">Elbysodic originals</p>
-    <div class="elbysodic-network-billboard__identity">
-      {% if program.community.community_mark_url %}
-      <img src="{{ program.community.community_mark_url }}" alt="{{ program.community.community_mark_alt }}">
-      {% end %}
-      <span>{{ program.role.name if program.role else "Open realm" }}</span>
-    </div>
-    <h1 id="network-billboard-heading">{{ program.community.name }}</h1>
-    <p class="elbysodic-network-billboard__summary">{{ program_summary(program) }}</p>
-    <div class="elbysodic-network-billboard__signals" aria-label="{{ program.community.name }} network signals">
-      {{ metric_item(program.roster_count, "faces") }}
-      {{ metric_item(program.open_wanted_count, "wanted") }}
-      {{ metric_item(program.application_material_count, "app guides") }}
-      {{ metric_item(program.claim_type_count, "claim groups") }}
-      {% if program.is_authenticated %}
-      {{ metric_item(program.plotting_room_count, "rooms") }}
-      {% if program.unread_notification_count %}
-      {{ metric_item(program.unread_notification_count, "unread") }}
-      {% end %}
-      {% end %}
-    </div>
-    <div class="elbysodic-network-billboard__actions">
-      {{ program_action(program, program.entry_href, "Enter realm") }}
-      {% if program.current_event %}
-      <a class="chirpui-btn chirpui-btn--secondary" href="{{ program.current_event_href }}">Read chapter</a>
-      {% elif program.premise %}
-      <a class="chirpui-btn chirpui-btn--secondary" href="{{ program.premise_href }}">Premise</a>
-      {% end %}
-      {% if program.open_wanted_count %}
-      <a class="chirpui-btn chirpui-btn--secondary" href="{{ program.entry_href }}/wanted">Open calls</a>
-      {% end %}
-    </div>
-  </div>
-</section>
-{% end %}
-
-{% def continue_card(program) %}
-<article class="elbysodic-network-continue-card"
-         style="--elbysodic-network-accent: {{ program.theme_preview.accent }};">
-  <p class="elbysodic-section-kicker">
-    {% if program.unread_notification_count %}
-    {{ program.unread_notification_count }} unread
-    {% elif program.plotting_room_count %}
-    {{ program.plotting_room_count }} plotting
-    {% else %}
-    {{ program.open_wanted_count }} wanted
-    {% end %}
-  </p>
-  <h2>{{ program.community.name }}</h2>
-  <p>
-    {% if program.current_character %}
-    Active face selected.
-    {% else %}
-    No active face selected.
-    {% end %}
-    {% if program.unread_notification_count %}
-    Check what needs you.
-    {% elif program.plotting_room_count %}
-    Return to rooms forming scenes.
-    {% else %}
-    Browse open casting hooks.
-    {% end %}
-  </p>
-  <div class="elbysodic-network-continue-card__actions">
-    {{ program_action(program, program.entry_href, "Enter realm", "secondary") }}
-    {% if program.open_wanted_count %}
-    <a class="chirpui-btn chirpui-btn--secondary" href="{{ program.entry_href }}/wanted">Wanted</a>
-    {% end %}
-  </div>
-</article>
-{% end %}
-
-{% def home_showcase(program) %}
-<section class="elbysodic-network-home-showcase"
-         aria-labelledby="network-home-heading"
-         style="--elbysodic-network-accent: {{ program.theme_preview.accent }}; --elbysodic-network-surface: {{ program.theme_preview.surface }}; --elbysodic-network-text: {{ program.theme_preview.text }}; --elbysodic-network-display-font: {{ program.theme_preview.display_font }};">
-  {% if program.community.world_hero_image_url %}
-  <figure class="elbysodic-network-home-showcase__media">
-    <img src="{{ program.community.world_hero_image_url }}" alt="{{ program.community.world_hero_image_alt }}">
-  </figure>
-  {% else %}
-  <div class="elbysodic-network-home-showcase__media elbysodic-network-home-showcase__media--fallback" aria-hidden="true"></div>
-  {% end %}
-  <div class="elbysodic-network-home-showcase__shade" aria-hidden="true"></div>
-  <div class="elbysodic-network-home-showcase__copy">
-    <div class="elbysodic-network-home-showcase__mark">
-      {% if program.community.community_mark_url %}
-      <img src="{{ program.community.community_mark_url }}" alt="{{ program.community.community_mark_alt }}">
-      {% else %}
-      <span aria-hidden="true">{{ program.monogram }}</span>
-      {% end %}
-    </div>
-    <p class="elbysodic-section-kicker">Featured realm</p>
-    <h1 id="network-home-heading">{{ program.community.name }}</h1>
-    <p>{{ program_summary(program) }}</p>
-    <div class="elbysodic-network-home-showcase__actions">
-      <a class="chirpui-btn chirpui-btn--primary" href="{{ program.entry_href }}">Open realm</a>
-      {% if program.open_wanted_count %}
-      <a class="chirpui-btn chirpui-btn--secondary" href="{{ program.entry_href }}/wanted">Open calls</a>
-      {% elif program.current_event %}
-      <a class="chirpui-btn chirpui-btn--secondary" href="{{ program.current_event_href }}">Read chapter</a>
-      {% elif program.premise %}
-      <a class="chirpui-btn chirpui-btn--secondary" href="{{ program.premise_href }}">Premise</a>
-      {% end %}
-    </div>
-  </div>
-</section>
-{% end %}
-
-{% def home_realm_tile(program, variant="landscape", rank=none) %}
-<article class="elbysodic-network-home-tile elbysodic-network-home-tile--{{ variant }}"
-         style="--elbysodic-network-accent: {{ program.theme_preview.accent }};">
-  <a href="{{ program.entry_href }}" aria-label="Preview {{ program.community.name }}">
-    {% if program.community.world_hero_image_url %}
-    <img src="{{ program.community.world_hero_image_url }}" alt="{{ program.community.world_hero_image_alt }}">
-    {% else %}
-    <span class="elbysodic-network-home-tile__fallback" aria-hidden="true">{{ program.monogram }}</span>
-    {% end %}
-    {% if rank %}
-    <span class="elbysodic-network-home-tile__rank" aria-label="Rank {{ rank }}">{{ "%02d" % rank }}</span>
-    {% end %}
-    <span class="elbysodic-network-home-tile__shade" aria-hidden="true"></span>
-    <span class="elbysodic-network-home-tile__copy">
-      <strong>{{ program.community.name }}</strong>
-      {% if variant == "portrait" %}
-      <span>{{ program.open_wanted_count }} wanted · {{ program.roster_count }} faces</span>
-      {% endif %}
-    </span>
-  </a>
-</article>
-{% end %}
-
-{% def home_slice(title, href, programs) %}
-<section class="elbysodic-network-home-slice" aria-label="{{ title }}">
-  <div class="elbysodic-network-home-slice__header">
-    <h2>{{ title }}</h2>
-    <a href="{{ href }}">View all</a>
-  </div>
-  <div class="elbysodic-network-home-rail">
-    {% for program in programs %}
-    {{ home_realm_tile(program) }}
-    {% end %}
-  </div>
-</section>
-{% end %}
-
-{% def home_portrait_slice(title, href, programs) %}
-<section class="elbysodic-network-home-slice" aria-label="{{ title }}">
-  <div class="elbysodic-network-home-slice__header">
-    <h2>{{ title }}</h2>
-    <a href="{{ href }}">View all</a>
-  </div>
-  <div class="elbysodic-network-home-rail elbysodic-network-home-rail--portrait">
-    {% for program in programs %}
-    {{ home_realm_tile(program, "portrait", loop.index) }}
-    {% end %}
-  </div>
-</section>
-{% end %}
-
 {% def explore_tag(label, href, tone="neutral", count=none) %}
 <a class="elbysodic-network-explore-tag elbysodic-network-explore-tag--{{ tone }}" href="{{ href }}">
   <span>{{ label }}</span>
@@ -301,7 +107,7 @@
     {% if explore_programs %}
     <div class="elbysodic-network-grid" aria-label="Matching public realms">
       {% for program in explore_programs %}
-      {{ program_card(program, viewer) }}
+      {{ program_card(program, viewer, summary=program_summary(program)) }}
       {% end %}
     </div>
     {% else %}
@@ -340,16 +146,8 @@
     {% end %}
   </section>
   {% else %}
-  {{ home_showcase(featured) }}
+  {{ catalog }}
   {{ network_access_posture(viewer, account_visitor | default(none)) }}
-
-  <div class="elbysodic-network-home-stack">
-    {{ home_portrait_slice(home_slices[0].title, home_slices[0].href, home_slices[0].programs) }}
-    {% for slice in home_slices[1:] %}
-    {{ home_slice(slice.title, slice.href, slice.programs) }}
-    {% end %}
-  </div>
-
   {% end %}
   {% else %}
   {% call section_header("Studio Network") %}

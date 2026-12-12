@@ -7,21 +7,23 @@
 {% end %}
 
 {% def scene_management_controls(thread_view, thread_statuses, thread_visibilities, posting_modes, cast_picker_config_id, cast_picker_config, control_id_prefix="scene-context") %}
+{% set scene_management_id = control_id_prefix ~ "-scene-management" %}
+{% set scene_status_id = control_id_prefix ~ "-scene-status" %}
+{% set scene_visibility_id = control_id_prefix ~ "-scene-visibility" %}
+{% set scene_posting_mode_id = control_id_prefix ~ "-scene-posting-mode" %}
+{% set scene_location_id = control_id_prefix ~ "-scene-location" %}
+{% set scene_timeline_id = control_id_prefix ~ "-scene-timeline" %}
+{% set scene_summary_id = control_id_prefix ~ "-scene-summary" %}
+{% set scene_cast_search_id = control_id_prefix ~ "-scene-cast-search" %}
+{% set scoped_cast_picker_config_id = control_id_prefix ~ "-" ~ cast_picker_config_id %}
+{% set staff_controls_id = control_id_prefix ~ "-thread-staff-controls" %}
+{% set target_board_id = control_id_prefix ~ "-target-board" %}
 {% if thread_view and (thread_view.can_manage_scene or thread_view.can_moderate) %}
 <section class="elbysodic-scene-grounding__section elbysodic-scene-grounding__section--operations"
          aria-label="Scene operations">
   <h3>Operations</h3>
   <div class="elbysodic-scene-grounding__operations">
     {% if thread_view.can_manage_scene %}
-    {% set scene_management_id = control_id_prefix ~ "-scene-management" %}
-    {% set scene_status_id = control_id_prefix ~ "-scene-status" %}
-    {% set scene_visibility_id = control_id_prefix ~ "-scene-visibility" %}
-    {% set scene_posting_mode_id = control_id_prefix ~ "-scene-posting-mode" %}
-    {% set scene_location_id = control_id_prefix ~ "-scene-location" %}
-    {% set scene_timeline_id = control_id_prefix ~ "-scene-timeline" %}
-    {% set scene_summary_id = control_id_prefix ~ "-scene-summary" %}
-    {% set scene_cast_search_id = control_id_prefix ~ "-scene-cast-search" %}
-    {% set scoped_cast_picker_config_id = control_id_prefix ~ "-" ~ cast_picker_config_id %}
     <details class="elbysodic-management-disclosure">
       <summary>
         <span id="{{ scene_management_id }}">Scene management</span>
@@ -163,8 +165,6 @@
     {% end %}
 
     {% if thread_view.can_moderate %}
-    {% set staff_controls_id = control_id_prefix ~ "-thread-staff-controls" %}
-    {% set target_board_id = control_id_prefix ~ "-target-board" %}
     <details class="elbysodic-management-disclosure">
       <summary>
         <span id="{{ staff_controls_id }}">Thread moderation</span>
@@ -554,21 +554,9 @@
 
 {% def location_scene_lane(lane) %}
 {% set lane_placement_eyebrow = lane | get('placement_sidebar_eyebrow', '') %}
-{% set lane_place_headline = lane | get('place_headline_board') %}
-{% if not lane_place_headline %}
-{% if lane.placement_path %}
-{% set lane_place_headline = lane.placement_path[0] %}
-{% else %}
-{% set lane_place_headline = lane.board %}
-{% end %}
-{% end %}
-{% set lane_place_trail_boards = lane | get('placement_trail_boards') %}
-{% if not lane_place_trail_boards %}
-{% set path_len = lane.placement_path | length %}
-{% if path_len > 1 %}
-{% set lane_place_trail_boards = lane.placement_path[1:] %}
-{% end %}
-{% end %}
+{% set first_board = lane.placement_path[0] if lane.placement_path else lane.board %}
+{% set lane_place_headline = (lane | get('place_headline_board')) or first_board %}
+{% set lane_place_trail_boards = (lane | get('placement_trail_boards')) or lane.placement_path[1:] %}
 {% set lane_attention_items = lane | get('attention_items') %}
 {% set lane_active_items = lane | get('active_items') %}
 <div class="elbysodic-scene-lane">

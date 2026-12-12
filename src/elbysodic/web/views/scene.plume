@@ -1,0 +1,20 @@
+@plume 1
+title = "Scene"
+
+@data
+[name]
+type = "str"
+input = true
+[summary]
+type = "str"
+input = true
+[can_reply]
+type = "bool"
+input = true
+
+@layout
+<h1 id="scene-title" data-plume="scene">{{ name }}</h1>
+{% if summary %}<p class="elbysodic-thread-stage__logline">{{ summary }}</p>{% end %}
+{% if can_reply %}
+<a class="elbysodic-jump-reply" href="#reply-body" hx-boost="false">Write a reply <span aria-hidden="true">↓</span></a>
+{% end %}

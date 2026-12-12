@@ -19,6 +19,7 @@ from elbysodic.services.read_models import (
     WriterActivationOpening,
 )
 from elbysodic.web.state import get_services
+from elbysodic.web.writer_views import writing_queue
 
 
 @dataclass(frozen=True, slots=True)
@@ -208,8 +209,37 @@ def get(request: Request) -> Page:
             )
         ),
     )
+    continuation = None
+    if activation.stage == "active_scene" and (queue.needs_reply or queue.waiting_on_others):
+        # Use only this membership's authorized queue. The composer keeps the active
+        # face selected, even when a different character wrote the previous post.
+        scenes = []
+        for item in (queue.needs_reply + queue.waiting_on_others)[:4]:
+            author = item.last_own_post.author if item.last_own_post else None
+            scenes.append(
+                {
+                    "name": item.thread.title,
+                    "board": item.board.name,
+                    "href": _thread_href(item, include_jump=item.needs_reply),
+                    "face": author.name if author else "",
+                    "portrait": author.avatar_url if author else None,
+                    "art": item.board.image_url
+                    or ((author.poster_url or author.avatar_url) if author else None)
+                    or viewer.community.world_hero_image_url,
+                    "state": "Needs reply" if item.needs_reply else "Waiting on others",
+                    "time": item.latest_post.created_at_relative_label if item.latest_post else "",
+                }
+            )
+        action = overview.next_action
+        continuation = writing_queue(
+            scenes,
+            overview.current_focus_label,
+            action.label if action else "",
+            action.href if action else "",
+        )
     return Page.mounted(
         "desk/page.html",
+        continuation=continuation,
         current_path=request.url,
         viewer=viewer,
         desk=overview,

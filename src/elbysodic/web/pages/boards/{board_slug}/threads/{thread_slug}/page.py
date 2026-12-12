@@ -14,6 +14,7 @@ from elbysodic.web.commands import draft_ack_path, idempotency_key
 from elbysodic.web.composer import composer_config, mention_picker_config
 from elbysodic.web.state import get_services
 from elbysodic.web.tenant import request_scoped_path, request_tenant_slug
+from elbysodic.web.writer_views import scene_heading
 
 
 def get(request: Request, board_slug: str, thread_slug: str) -> Page:
@@ -177,6 +178,7 @@ def _render_thread(
             "boards/{board_slug}/threads/{thread_slug}/page.html",
             current_path=request.url,
             viewer=viewer,
+            heading=scene_heading(thread_view, has_face=False),
             selected_character=None,
             scene_context=scene_context,
             thread_view=thread_view,
@@ -204,6 +206,7 @@ def _render_thread(
         "boards/{board_slug}/threads/{thread_slug}/page.html",
         current_path=request.url,
         viewer=viewer,
+        heading=scene_heading(thread_view, has_face=True),
         selected_character=selected_character,
         scene_context=scene_context,
         thread_view=thread_view,

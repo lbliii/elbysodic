@@ -1,0 +1,49 @@
+@plume 1
+title = "Continue writing"
+
+@data
+[types.Scene]
+name = "str"
+board = "str"
+face = "str"
+portrait = "str?"
+art = "str?"
+href = "str"
+state = "str"
+time = "str"
+
+[scenes]
+type = "list[Scene]"
+input = true
+[focus]
+type = "str"
+input = true
+[action]
+type = "str"
+input = true
+[url]
+type = "str"
+input = true
+
+@layout
+<section class="elbysodic-page-pulse--desk elbysodic-continue" aria-labelledby="desk-queue-heading" data-plume="desk">
+  <div class="elbysodic-network-home-slice__header">
+    <h2 id="desk-queue-heading">Pick up where you left off</h2>
+    <a href="/my/threads">Full queue <span aria-hidden="true">→</span></a>
+  </div>
+  <div class="elbysodic-continue__cards">
+  {% for scene in scenes %}
+    <a class="elbysodic-continue__card" href="{{ scene.href }}">
+      {% if scene.art %}<img class="elbysodic-continue__art" src="{{ scene.art }}" alt="">{% end %}
+      <span class="elbysodic-continue__status">{{ scene.state }}</span>
+      <span class="elbysodic-continue__board">{{ scene.board }}</span>
+      <strong>{{ scene.name }}</strong>
+      <span class="elbysodic-continue__author">
+        {% if scene.portrait %}<img src="{{ scene.portrait }}" alt="">{% end %}
+        {{ scene.face }} <small>{{ scene.time }}</small>
+      </span>
+    </a>
+  {% end %}
+  </div>
+  {% if url %}<div class="elbysodic-continue__next"><span>{{ focus }}</span><a href="{{ url }}">{{ action }} →</a></div>{% end %}
+</section>

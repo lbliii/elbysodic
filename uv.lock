@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = ">=3.14"
 
 [[package]]
@@ -86,7 +86,7 @@ wheels = [
 
 [[package]]
 name = "bengal-chirp"
-version = "0.10.0"
+version = "0.13.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "anyio" },
@@ -94,9 +94,9 @@ dependencies = [
     { name = "kida-templates" },
     { name = "milo-cli" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/59/45/f64288ce15ce7f80af7c9e57542d27cd1a9658c86982d6be18545f1342f2/bengal_chirp-0.10.0.tar.gz", hash = "sha256:d4b75efdc6a082551c0c73cb1694fc1cf6b257939a2c9fd62a2c36a0a3e7fd5e", size = 1143926, upload-time = "2026-07-09T02:13:26.959Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/ec/90/bc7de6e1c0a77595574c7aa79a1733e4bb9035226b291f999ce9393b2854/bengal_chirp-0.13.1.tar.gz", hash = "sha256:5bf390fe5755c7f23935584b0cf2270fabe989e4cc406fcc91bb440026a399f4", size = 1517247, upload-time = "2026-12-12T15:18:55.552Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/dc/42/8b794aedd43fb95ea577ec2945bd962e68a157c6eb773dfb511150b0ae4d/bengal_chirp-0.10.0-py3-none-any.whl", hash = "sha256:3c2d100b4e7d110fc309e3b822cab21bd3b5e80703d4ee300910e2aa47e3b8f9", size = 932902, upload-time = "2026-07-09T02:13:24.979Z" },
+    { url = "https://files.pythonhosted.org/packages/cd/9b/90902448eb9378f378bcd24013d4ddc09d8e8883eb478021a01485731ea1/bengal_chirp-0.13.1-py3-none-any.whl", hash = "sha256:189b8d5c9b5f2aba81a407abb1596578e8c51afb29f7c6ca7032e5dbaf227b08", size = 1235793, upload-time = "2026-12-12T15:18:53.6Z" },
 ]
 
 [package.optional-dependencies]
@@ -121,15 +121,15 @@ ui = [
 
 [[package]]
 name = "bengal-pounce"
-version = "0.9.1"
+version = "0.9.3"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "h11" },
     { name = "milo-cli" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/31/ce/d1c25e53ce0778e9a690fbe09929ff1d8be3196ea94e8e1a0a547bd53700/bengal_pounce-0.9.1.tar.gz", hash = "sha256:5d88cf7d1703530ef47ffe880ba38130132f2e2ef40fe8d32be9a16452dcf7f9", size = 254007, upload-time = "2026-07-13T14:49:19.327Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/20/d3/4ef68f17ed012e167afbb1210671a14b1cf23aa124a6ff0f99ef5aec3b16/bengal_pounce-0.9.3.tar.gz", hash = "sha256:c4a42cec4336bfc57af6ab83fd7ac6c6a73544c0c8eba77b43b4c87627ab9e3e", size = 254923, upload-time = "2026-12-05T21:28:06.867Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/30/5f/8bf85a75171804bc6818af2b3029c31e384a6b78299cfbf94f433e92b72a/bengal_pounce-0.9.1-py3-none-any.whl", hash = "sha256:c0d60906d8a63eddc823ce739fca6d57def7768fefab9d1479949cdc1b995aaa", size = 288704, upload-time = "2026-07-13T14:49:17.857Z" },
+    { url = "https://files.pythonhosted.org/packages/17/c7/8bc1b8bb48e846d4db0165c26da5b4c5076657c76c43c127d2080d1a73de/bengal_pounce-0.9.3-py3-none-any.whl", hash = "sha256:369114bbf4ce982b8a2dccd2d489b3874370d3b74abc482c14bb148aa328de62", size = 289400, upload-time = "2026-12-05T21:28:05.621Z" },
 ]
 
 [[package]]
@@ -253,14 +253,14 @@ wheels = [
 
 [[package]]
 name = "chirp-ui"
-version = "0.11.0"
+version = "0.11.4"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "kida-templates" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/47/7e/23cfb2421b1e64532571057073d002af3278428cf83aeb9236556f975ead/chirp_ui-0.11.0.tar.gz", hash = "sha256:f5147f469489c1702af453a99d8f8e9b381043872db5c40564dcb6494e9db15b", size = 2075247, upload-time = "2026-06-23T14:41:48.389Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/4f/26/738b495ac85f997e43490dada84b8d719122981e8d973d908957971655d1/chirp_ui-0.11.4.tar.gz", hash = "sha256:3ae9a8864503fd02771579aa658d61c3f7251778fa624aa0efcff9772f91342c", size = 2081118, upload-time = "2026-07-13T18:41:29.33Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/5c/ac/a43b38b64c5412dbddbe544085e64a42384f7fd5c292aa490579a3c921d3/chirp_ui-0.11.0-py3-none-any.whl", hash = "sha256:8b6db7e0a0809d5d8d7117881a2226f1d6abcd1bba5d72a90cb8d62364f43bf7", size = 2201070, upload-time = "2026-06-23T14:41:46.503Z" },
+    { url = "https://files.pythonhosted.org/packages/13/44/88c60a3e8efe26d5c733f4a68caff4c00cbe343eae2518d84f3c5c3ec1fa/chirp_ui-0.11.4-py3-none-any.whl", hash = "sha256:7d3fc7006a8683834e53df675e72457194c49341a730e2027bb5a56c03b6a48d", size = 2206812, upload-time = "2026-07-13T18:41:27.47Z" },
 ]
 
 [[package]]
@@ -382,6 +382,7 @@ dependencies = [
     { name = "bengal-pounce" },
     { name = "chirp-ui" },
     { name = "milo-cli" },
+    { name = "plume-pages" },
     { name = "pyyaml" },
 ]
 
@@ -411,12 +412,13 @@ requires-dist = [
     { name = "bengal-pounce", specifier = ">=0.9.1,<0.10.0" },
     { name = "chirp-ui", specifier = ">=0.11.0" },
     { name = "milo-cli", specifier = ">=0.4.2" },
+    { name = "plume-pages", git = "https://github.com/lbliii/plume.git?rev=eb842103b4c5d52cbb0304242f35d701736cdfb0" },
     { name = "pyyaml", specifier = ">=6.0" },
 ]
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "kida-templates", specifier = ">=0.11,<0.12" },
+    { name = "kida-templates", specifier = ">=0.14,<0.15" },
     { name = "playwright", specifier = ">=1.59.0" },
     { name = "poethepoet", specifier = ">=0.32.0" },
     { name = "prek", specifier = ">=0.3.2" },
@@ -574,11 +576,11 @@ sdist = { url = "https://files.pythonhosted.org/packages/5e/73/e01e4c5e11ad0494f
 
 [[package]]
 name = "kida-templates"
-version = "0.11.0"
+version = "0.14.0"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/b9/23/b1db649aa88a1a2a8e3e2fd8f0aa6f1975799311754a56b8202b24c467b8/kida_templates-0.11.0.tar.gz", hash = "sha256:106dace9de272ee7af6577d6b4c439dd8be143acf8721c937366f84991d7f1a7", size = 612139, upload-time = "2026-07-07T18:10:19.095Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/a5/ca/f10ceff16dadc696680627ecc58afb4a517a7930a5f79ebabc4547fa23c4/kida_templates-0.14.0.tar.gz", hash = "sha256:321cfd1304d444234635db8abe8ce5ba40a29dcbe9976adce7c3650163893cb5", size = 774542, upload-time = "2026-12-11T21:51:39.242Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/82/a0/cd7571802488cb837f98600f17baca0c72d56c70cd1dea7becb77dccd43c/kida_templates-0.11.0-py3-none-any.whl", hash = "sha256:e8a874eebd5bc42669343b077bb14b7c38e8b24fba83ac4800c4261520eb3e9e", size = 426603, upload-time = "2026-07-07T18:10:17.38Z" },
+    { url = "https://files.pythonhosted.org/packages/9a/01/cc0d774a0b012bcf8752324fb8a46e5cc4f1c3b4eac312e5213ef087eb22/kida_templates-0.14.0-py3-none-any.whl", hash = "sha256:f9bbd14382d9b41ea6163db3d639bd826efba5f5589f1d3c1bfbf26259372312", size = 511472, upload-time = "2026-12-11T21:51:37.815Z" },
 ]
 
 [[package]]
@@ -622,14 +624,14 @@ wheels = [
 
 [[package]]
 name = "milo-cli"
-version = "0.4.2"
+version = "0.5.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "kida-templates" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/9d/71/a4ec57b28f8e04cce7c75485b02a31cf4b4dee3bbb4bb5d47f6a2fae78c8/milo_cli-0.4.2.tar.gz", hash = "sha256:982b5e5e4b42cbbc2211edda6b6e9d37543beb4e31a34b64415e1bc0c3887b93", size = 302763, upload-time = "2026-07-09T02:35:32.597Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/3f/a6/1348b5faf7eef71684076c8560b24fac3e33349cb411bab5a387b5fd4e7f/milo_cli-0.5.1.tar.gz", hash = "sha256:b64fdff1f8fee20bc28d3782d99e9b9e41dbf27f457757a145d6ce1fd209fa21", size = 318445, upload-time = "2026-12-12T15:08:03.395Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/0a/c8/7b926bad943283d88a5613b1cdc2d100701b9988f6465a367a8b8982b97d/milo_cli-0.4.2-py3-none-any.whl", hash = "sha256:1b07bd9385fd72fb25a8f53b6896dc456b5b93b3f61a25d69ea6a41f0b633b90", size = 173558, upload-time = "2026-07-09T02:35:31.449Z" },
+    { url = "https://files.pythonhosted.org/packages/62/23/e8a1c158d4213cc816f8f8f49437eeb6765b29c45b215b751b4e5475b78c/milo_cli-0.5.1-py3-none-any.whl", hash = "sha256:cc4f878f4789020ba4beed7fcbf30c93c2481345125159257754bcc91b62f949", size = 193491, upload-time = "2026-12-12T15:08:01.874Z" },
 ]
 
 [[package]]
@@ -738,6 +740,14 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/f9/e2/3e91f31a7d2b083fe6ef3fa267035b518369d9511ffab804f839851d2779/pluggy-1.6.0.tar.gz", hash = "sha256:7dcc130b76258d33b90f61b658791dede3486c3e6bfb003ee5c9bfb396dd22f3", size = 69412, upload-time = "2025-05-15T12:30:07.975Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/54/20/4d324d65cc6d9205fabedc306948156824eb9f0ee1633355a8f7ec5c66bf/pluggy-1.6.0-py3-none-any.whl", hash = "sha256:e920276dd6813095e9377c0bc5566d94c932c33b27a3e3945d8389c374dd4746", size = 20538, upload-time = "2025-05-15T12:30:06.134Z" },
+]
+
+[[package]]
+name = "plume-pages"
+version = "0.0.1"
+source = { git = "https://github.com/lbliii/plume.git?rev=eb842103b4c5d52cbb0304242f35d701736cdfb0#eb842103b4c5d52cbb0304242f35d701736cdfb0" }
+dependencies = [
+    { name = "kida-templates" },
 ]
 
 [[package]]

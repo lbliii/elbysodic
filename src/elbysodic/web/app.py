@@ -73,6 +73,8 @@ def create_app(
         allowed_hosts=security.allowed_hosts,
         strict_transport_security=security.strict_transport_security,
         htmx=True,
+        # Keep the existing SSE attributes and event contract during the Plume migration.
+        htmx_version="2.0.10",
         # Injects the nonced window.chirp.passkeys JS bridge (CSP-safe, no CDN)
         # used by the login and identity-settings passkey ceremonies.
         passkeys=True,

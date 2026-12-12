@@ -71,10 +71,9 @@
   </section>
 
   {% if hub.events %}
-  {% set current_event = hub.events[0] %}
-  <a class="elbysodic-current-event-card elbysodic-current-event-card--{{ current_event.material.material_type }}" href="/world/{{ current_event.material.slug }}">
-    <strong>{{ current_event.display_title }}</strong>
-    <span>{{ current_event.rendered_summary }}</span>
+  <a class="elbysodic-current-event-card elbysodic-current-event-card--{{ hub.events[0].material.material_type }}" href="/world/{{ hub.events[0].material.slug }}">
+    <strong>{{ hub.events[0].display_title }}</strong>
+    <span>{{ hub.events[0].rendered_summary }}</span>
   </a>
   {% end %}
 

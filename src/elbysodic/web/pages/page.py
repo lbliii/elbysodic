@@ -11,6 +11,7 @@ from elbysodic.services.network import network_empty_state
 from elbysodic.services.read_models import ForumView
 from elbysodic.web.state import get_services
 from elbysodic.web.tenant import request_tenant_slug
+from elbysodic.web.writer_views import catalog_home
 
 
 def get(request: Request) -> Page:
@@ -26,8 +27,7 @@ def get(request: Request) -> Page:
             network_search_query="",
             browse_facets=network_home.browse_facets,
             filter_groups=network_home.filter_groups,
-            featured=network_home.featured,
-            home_slices=network_home.slices,
+            catalog=catalog_home(network_home),
             network_has_programs=network_home.featured is not None,
             relationship_lanes=[],
             return_path=network_home.return_path,

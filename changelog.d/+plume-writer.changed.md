@@ -1,0 +1,1 @@
+Elbysodic now uses the Ribbon mark, a cinematic realm catalog, and a Writer Desk that opens scenes at the first unread post. Writers with permission to reply can jump from the scene heading to the composer.

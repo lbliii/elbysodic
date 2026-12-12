@@ -16,6 +16,9 @@
     </div>
   </section>
 
+  {% if continuation %}
+  {{ continuation }}
+  {% else %}
   {% call page_pulse(desk.focus_kicker, desk.focus_title, desk.current_focus_label, "desk-queue-heading", "elbysodic-page-pulse--desk") %}
     {% if desk.has_attention_counts %}
     <div class="elbysodic-desk-queue__metrics" aria-label="Desk queue totals">
@@ -38,6 +41,8 @@
       {{ command_action(desk.next_action, cls="elbysodic-command-action--next") }}
     </div>
     {% end %}
+  {% end %}
+
   {% end %}
 
   {% if not desk.needs_first_face and not desk.lanes %}

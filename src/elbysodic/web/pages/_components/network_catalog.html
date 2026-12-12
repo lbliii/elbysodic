@@ -27,7 +27,7 @@ A realm ready for scenes, casting, and writer movement.
 {% end %}
 {% end %}
 
-{% def program_card(program, viewer=none, preview=false) %}
+{% def program_card(program, viewer=none, preview=false, summary=none) %}
 <article class="elbysodic-network-card{{ " elbysodic-network-card--no-hero" if not program.community.world_hero_image_url else "" }}"
          style="--elbysodic-network-accent: {{ program.theme_preview.accent }}; --elbysodic-network-surface: {{ program.theme_preview.surface }}; --elbysodic-network-text: {{ program.theme_preview.text }}; --elbysodic-network-display-font: {{ program.theme_preview.display_font }};"
          {% if preview %}data-elbysodic-discovery-preview-card{% end %}>
@@ -64,7 +64,7 @@ A realm ready for scenes, casting, and writer movement.
       </div>
       {% end %}
     </header>
-    <p class="elbysodic-copy-summary" {% if preview %}data-elbysodic-preview-summary{% end %}>{{ program_summary(program) }}</p>
+    <p class="elbysodic-copy-summary" {% if preview %}data-elbysodic-preview-summary{% end %}>{{ summary if summary is not none else program_summary(program) }}</p>
     {% if program.current_event %}
     <a class="elbysodic-network-card__lead-action" href="{{ program.current_event_href }}">Read chapter <span aria-hidden="true">{{ icon("arrow-right", size="sm") }}</span></a>
     {% elif program.premise %}

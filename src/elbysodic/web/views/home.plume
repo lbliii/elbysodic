@@ -1,0 +1,87 @@
+@plume 1
+title = "Explore realms"
+
+@data
+[types.Realm]
+name = "str"
+url = "str"
+image = "str?"
+alt = "str"
+monogram = "str"
+wanted = "int"
+faces = "int"
+accent = "str"
+
+[types.Shelf]
+title = "str"
+url = "str"
+realms = "list[Realm]"
+
+[featured]
+type = "Realm"
+input = true
+[pitch]
+type = "str"
+input = true
+[secondary]
+type = "str"
+input = true
+[destination]
+type = "str"
+input = true
+[shelves]
+type = "list[Shelf]"
+input = true
+
+@layout
+<div class="elbysodic-network-home-stack" data-plume="home">
+  <section class="elbysodic-network-home-showcase" aria-labelledby="network-home-heading"
+           style="--elbysodic-network-accent: {{ featured.accent }}">
+    {% if featured.image %}
+    <figure class="elbysodic-network-home-showcase__media">
+      <img src="{{ featured.image }}" alt="{{ featured.alt }}" fetchpriority="high">
+    </figure>
+    {% else %}
+    <div class="elbysodic-network-home-showcase__media elbysodic-network-home-showcase__media--fallback" aria-hidden="true"></div>
+    {% end %}
+    <div class="elbysodic-network-home-showcase__shade" aria-hidden="true"></div>
+    <div class="elbysodic-network-home-showcase__copy">
+      <p class="elbysodic-section-kicker">Featured realm</p>
+      <h1 id="network-home-heading">{{ featured.name }}</h1>
+      {% if pitch %}<p>{{ pitch }}</p>{% end %}
+      <div class="elbysodic-network-home-showcase__actions">
+        <a class="elbysodic-enter" href="{{ featured.url }}">Enter realm <span aria-hidden="true">→</span></a>
+        {% if destination %}<a class="elbysodic-more" href="{{ destination }}">{{ secondary }}</a>{% end %}
+      </div>
+    </div>
+  </section>
+  {% for shelf in shelves %}
+  {% set ranked = loop.first %}
+  <section class="elbysodic-network-home-slice" aria-label="{{ shelf.title }}">
+    <div class="elbysodic-network-home-slice__header">
+      <h2>{{ shelf.title }}</h2>
+      <a href="{{ shelf.url }}">View all</a>
+    </div>
+    <div class="elbysodic-network-home-rail{% if ranked %} elbysodic-network-home-rail--portrait{% end %}">
+      {% for realm in shelf.realms %}
+      <article class="elbysodic-network-home-tile elbysodic-network-home-tile--{{ 'portrait' if ranked else 'landscape' }}"
+               style="--elbysodic-network-accent: {{ realm.accent }}">
+        <a href="{{ realm.url }}" aria-label="Preview {{ realm.name }}">
+          {% if realm.image %}
+          <img src="{{ realm.image }}" alt="{{ realm.alt }}" loading="lazy">
+          {% else %}
+          <span class="elbysodic-network-home-tile__fallback" aria-hidden="true">{{ realm.monogram }}</span>
+          {% end %}
+          {% if ranked %}<span class="elbysodic-network-home-tile__rank" aria-label="Rank {{ loop.index }}">{{ "%02d" % loop.index }}</span>{% end %}
+          <span class="elbysodic-network-home-tile__shade" aria-hidden="true"></span>
+          <span class="elbysodic-network-home-tile__copy">
+            <strong>{{ realm.name }}</strong>
+            {% if ranked %}<span>{{ realm.wanted }} wanted · {{ realm.faces }} faces</span>{% end %}
+          </span>
+        </a>
+      </article>
+      {% end %}
+    </div>
+  </section>
+  {% end %}
+</div>
