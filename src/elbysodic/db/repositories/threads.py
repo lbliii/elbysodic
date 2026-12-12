@@ -431,6 +431,35 @@ class ThreadRepositoryMixin(ReserveRepositoryMixin):
         ).fetchall()
         return {int(row["board_id"]): int(row["unread_count"]) for row in rows}
 
+    def list_threads_involving_characters(
+        self, community_id: int, character_ids: list[int]
+    ) -> list[Thread]:
+        """Find scenes started, joined or written in before loading transcripts."""
+        if not character_ids:
+            return []
+        rows = self.connection.execute(
+            """
+            WITH faces AS (
+                SELECT id FROM characters
+                WHERE community_id = :realm AND id IN (SELECT value FROM json_each(:ids))
+            ), involved AS (
+                SELECT id FROM threads
+                WHERE community_id = :realm AND author_character_id IN (SELECT id FROM faces)
+                UNION
+                SELECT thread_id FROM thread_participants
+                WHERE community_id = :realm AND character_id IN (SELECT id FROM faces)
+                UNION
+                SELECT thread_id FROM posts
+                WHERE community_id = :realm AND author_character_id IN (SELECT id FROM faces)
+            )
+            SELECT threads.* FROM threads
+            JOIN involved ON involved.id = threads.id
+            WHERE threads.community_id = :realm
+            """,
+            {"realm": community_id, "ids": json.dumps(character_ids)},
+        ).fetchall()
+        return [_thread_from_row(row) for row in rows]
+
     def list_threads_by_character(self, community_id: int, character_id: int) -> list[Thread]:
         self.get_character(community_id, character_id)
         rows = self.connection.execute(

@@ -1750,6 +1750,24 @@ class MyThreadsDashboard:
 
 
 @dataclass(frozen=True, slots=True)
+class WriterDesk:
+    viewer: ForumView
+    queue: MyThreadsDashboard
+    plotting: PlottingDesk
+    notifications: NotificationInbox
+    activation: WriterActivation
+    first_playable_openings: list[WriterActivationOpening]
+    open_applications: list[ApplicationCharacterView]
+    unread_scenes: list[ThreadObligationItem]
+
+    @property
+    def continuation(self) -> list[ThreadObligationItem]:
+        if self.activation.stage != "active_scene":
+            return []
+        return (self.queue.needs_reply[:4] + self.queue.waiting_on_others[:4])[:4]
+
+
+@dataclass(frozen=True, slots=True)
 class CharacterAppearance:
     post: PostView
     thread: Thread

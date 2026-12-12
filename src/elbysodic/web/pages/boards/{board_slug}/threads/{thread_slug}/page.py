@@ -10,6 +10,7 @@ from chirp.templating.returns import Page
 from elbysodic.domain import Character
 from elbysodic.services import Mentionable
 from elbysodic.services.forum import POSTING_MODES, THREAD_STATUSES, THREAD_VISIBILITIES
+from elbysodic.services.identity import reply_character
 from elbysodic.web.commands import draft_ack_path, idempotency_key
 from elbysodic.web.composer import composer_config, mention_picker_config
 from elbysodic.web.state import get_services
@@ -158,6 +159,7 @@ def _render_thread(
         return _render_public_thread(request, tenant_slug, board_slug, thread_slug)
     scene_context = services.read_scene_context(board_slug, thread_slug)
     thread_view = scene_context.thread_view
+    # Marking the scene read invalidates sidebar counts.
     viewer = services.viewer()
     selected_cast = _character_mentionables(
         [
@@ -173,7 +175,13 @@ def _render_thread(
         scope="cast",
         selected=selected_cast,
     )
-    if viewer.current_character is None:
+    selected_character = reply_character(
+        viewer,
+        thread_view,
+        resume=request.method == "GET" and request.query.get("resume") == "1",
+        submitted_id=selected_character_id,
+    )
+    if selected_character is None:
         return Page.mounted(
             "boards/{board_slug}/threads/{thread_slug}/page.html",
             current_path=request.url,
@@ -197,10 +205,6 @@ def _render_thread(
             cast_picker_config_id="scene-cast-picker-config",
             cast_picker_config=cast_picker_config,
         )
-    selected_character = _select_character(
-        viewer.roster,
-        selected_character_id or viewer.current_character.id,
-    )
     config_id = "reply-composer-config"
     return Page.mounted(
         "boards/{board_slug}/threads/{thread_slug}/page.html",
@@ -315,15 +319,6 @@ def _pinned_state(intent: str) -> bool | None:
             return False
         case _:
             return None
-
-
-def _select_character(roster: list[Character], character_id: int) -> Character:
-    for character in roster:
-        if character.id == character_id:
-            return character
-    for character in roster:
-        return character
-    raise LookupError("membership does not have a character roster")
 
 
 def _character_mentionables(characters: list[Character]) -> list[Mentionable]:

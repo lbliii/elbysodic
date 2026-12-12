@@ -3739,7 +3739,7 @@ def test_writer_desk_hub_keeps_meta_tools_reachable() -> None:
             assert "Everything else" in desk.text
             assert "elbysodic-page-pulse--desk" in desk.text
             assert "Reply where owed" in desk.text
-            assert "Unread watched" in desk.text
+            assert "Unread scenes" in desk.text
             assert "Waiting on others" in desk.text
             assert "Desk shortcuts" not in desk.text
             assert "Check applications" not in desk.text

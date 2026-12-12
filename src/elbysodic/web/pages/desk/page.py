@@ -9,7 +9,6 @@ from chirp.templating.returns import Page
 
 from elbysodic.services.read_models import (
     ApplicationCharacterView,
-    ApplicationsDesk,
     CharacterThreadActivity,
     MyThreadsDashboard,
     NotificationInbox,
@@ -57,7 +56,7 @@ class DeskOverview:
     queue: MyThreadsDashboard
     roster_count: int
     unread_notifications: int
-    unread_watched_count: int
+    unread_scenes_count: int
     plotting_room_count: int
     application_count: int
     lanes: list[DeskLane]
@@ -116,14 +115,7 @@ class DeskOverview:
 
     @property
     def next_queue_href(self) -> str:
-        if self.queue.needs_reply:
-            item = self.queue.needs_reply[0]
-            anchor = f"#{item.jump_post.anchor}" if item.jump_post else ""
-            return f"/boards/{item.board.slug}/threads/{item.thread.slug}{anchor}"
-        if self.queue.waiting_on_others:
-            item = self.queue.waiting_on_others[0]
-            return f"/boards/{item.board.slug}/threads/{item.thread.slug}"
-        return "/my/threads"
+        return _next_queue_href(self.queue)
 
     @property
     def next_queue_label(self) -> str:
@@ -153,28 +145,19 @@ class DeskOverview:
 
 
 def get(request: Request) -> Page:
-    services = get_services(request)
-    viewer = services.viewer()
-    queue = services.my_threads()
-    plotting = services.plotting_desk()
-    applications = services.applications_desk()
-    notifications = services.notifications(limit=5)
-    unread_watched = _unread_watched_threads(queue)
-    open_applications = _open_application_items(applications)
-    activation = services.writer_activation(
-        queue=queue,
-        applications=applications,
-        plotting=plotting,
-    )
-    first_playable_openings = services.first_playable_openings(
-        applications=applications,
-        plotting=plotting,
-        limit=4,
-    )
+    desk = get_services(request).writer_desk()
+    viewer = desk.viewer
+    queue = desk.queue
+    plotting = desk.plotting
+    notifications = desk.notifications
+    unread_scenes = desk.unread_scenes
+    open_applications = desk.open_applications
+    activation = desk.activation
+    first_playable_openings = desk.first_playable_openings
     actions = _build_actions(
         activation=activation,
         queue=queue,
-        unread_watched=unread_watched,
+        unread_scenes=unread_scenes,
         plotting=plotting,
         open_applications=open_applications,
         unread_notifications=viewer.unread_notification_count,
@@ -182,7 +165,7 @@ def get(request: Request) -> Page:
     lanes = _build_lanes(
         activation=activation,
         queue=queue,
-        unread_watched=unread_watched,
+        unread_scenes=unread_scenes,
         plotting=plotting,
         open_applications=open_applications,
         first_playable_openings=first_playable_openings,
@@ -193,7 +176,7 @@ def get(request: Request) -> Page:
         queue=queue,
         roster_count=len(viewer.roster),
         unread_notifications=viewer.unread_notification_count,
-        unread_watched_count=len(unread_watched),
+        unread_scenes_count=len(unread_scenes),
         plotting_room_count=len(plotting.rooms),
         application_count=len(open_applications),
         lanes=lanes,
@@ -203,18 +186,16 @@ def get(request: Request) -> Page:
         has_attention_counts=any(
             (
                 len(queue.needs_reply),
-                len(unread_watched),
+                len(unread_scenes),
                 len(queue.waiting_on_others),
                 viewer.unread_notification_count,
             )
         ),
     )
     continuation = None
-    if activation.stage == "active_scene" and (queue.needs_reply or queue.waiting_on_others):
-        # Use only this membership's authorized queue. The composer keeps the active
-        # face selected, even when a different character wrote the previous post.
+    if items := desk.continuation:
         scenes = []
-        for item in (queue.needs_reply + queue.waiting_on_others)[:4]:
+        for item in items:
             author = item.last_own_post.author if item.last_own_post else None
             scenes.append(
                 {
@@ -250,7 +231,7 @@ def _build_actions(
     *,
     activation: WriterActivation,
     queue: MyThreadsDashboard,
-    unread_watched: list[ThreadObligationItem],
+    unread_scenes: list[ThreadObligationItem],
     plotting: PlottingDesk,
     open_applications: list[ApplicationCharacterView],
     unread_notifications: int,
@@ -274,13 +255,13 @@ def _build_actions(
                 len(queue.needs_reply),
             )
         )
-    if unread_watched:
+    if unread_scenes:
         actions.append(
             DeskAction(
-                _thread_href(unread_watched[0]),
+                _thread_href(unread_scenes[0]),
                 "Read latest",
-                "Catch up on watched scenes with fresh posts.",
-                len(unread_watched),
+                "Read new posts from your scenes.",
+                len(unread_scenes),
             )
         )
     if plotting.rooms:
@@ -327,7 +308,7 @@ def _build_lanes(
     *,
     activation: WriterActivation,
     queue: MyThreadsDashboard,
-    unread_watched: list[ThreadObligationItem],
+    unread_scenes: list[ThreadObligationItem],
     plotting: PlottingDesk,
     open_applications: list[ApplicationCharacterView],
     first_playable_openings: list[WriterActivationOpening],
@@ -369,16 +350,16 @@ def _build_lanes(
                 "",
             )
         )
-    if unread_watched:
+    if unread_scenes:
         lanes.append(
             DeskLane(
                 "scenes",
-                "Unread watched",
-                "Threads you are watching with fresh posts to read.",
+                "Unread scenes",
+                "Catch up on scenes where someone else has the next turn.",
                 "/my/threads",
                 "Read scenes",
-                len(unread_watched),
-                _thread_preview_items(unread_watched[:3], "Unread"),
+                len(unread_scenes),
+                _thread_preview_items(unread_scenes[:3], "Unread"),
                 "",
             )
         )
@@ -487,14 +468,6 @@ def _build_lanes(
     return lanes
 
 
-def _open_application_items(applications: ApplicationsDesk) -> list[ApplicationCharacterView]:
-    return [
-        item
-        for item in applications.my_applications
-        if item.character.application_status in {"draft", "submitted", "revision_requested"}
-    ]
-
-
 def _actionable_roster_activity(queue: MyThreadsDashboard) -> list[CharacterThreadActivity]:
     activity = [
         activity
@@ -528,10 +501,6 @@ def _thread_preview_items(
     return previews
 
 
-def _unread_watched_threads(queue: MyThreadsDashboard) -> list[ThreadObligationItem]:
-    return [item for item in queue.participated if item.is_unread and not item.needs_reply]
-
-
 def _next_queue_href(queue: MyThreadsDashboard) -> str:
     if queue.needs_reply:
         return _thread_href(queue.needs_reply[0])
@@ -542,4 +511,5 @@ def _next_queue_href(queue: MyThreadsDashboard) -> str:
 
 def _thread_href(item: ThreadObligationItem, *, include_jump: bool = True) -> str:
     anchor = f"#{item.jump_post.anchor}" if include_jump and item.jump_post else ""
-    return f"/boards/{item.board.slug}/threads/{item.thread.slug}{anchor}"
+    resume = "?resume=1" if item.last_own_post else ""
+    return f"/boards/{item.board.slug}/threads/{item.thread.slug}{resume}{anchor}"

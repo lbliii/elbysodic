@@ -83,6 +83,7 @@ from elbysodic.domain.models import (
 from elbysodic.services import policies
 from elbysodic.services.access import DefaultRequestIdentity, RequestIdentityResolver
 from elbysodic.services.activation import first_playable_openings as _first_playable_openings
+from elbysodic.services.activation import open_applications_by_priority
 from elbysodic.services.activation import tenant_activation_path as _tenant_activation_path
 from elbysodic.services.activation import writer_activation as _writer_activation
 from elbysodic.services.applications import (
@@ -192,8 +193,7 @@ from elbysodic.services.identity import (
 )
 from elbysodic.services.identity import member_directory as _member_directory
 from elbysodic.services.identity import member_profile as _member_profile
-from elbysodic.services.identity import roster_activity as _roster_activity
-from elbysodic.services.identity import selected_character as _selected_character
+from elbysodic.services.identity import my_threads_dashboard as _my_threads_dashboard
 from elbysodic.services.interactions import read_realm_interaction as _read_realm_interaction
 from elbysodic.services.interactions import realm_interaction_hub as _realm_interaction_hub
 from elbysodic.services.interactions import (
@@ -371,6 +371,7 @@ from elbysodic.services.read_models import (
     WorldHub,
     WriterActivation,
     WriterActivationOpening,
+    WriterDesk,
 )
 from elbysodic.services.read_models import (
     POSTING_MODES as POSTING_MODES,
@@ -402,7 +403,6 @@ from elbysodic.services.threads import public_scene_preview as _public_scene_pre
 from elbysodic.services.threads import read_scene_context as _read_scene_context
 from elbysodic.services.threads import read_thread_view as _read_thread_view
 from elbysodic.services.threads import thread_needs_attention as _thread_needs_attention
-from elbysodic.services.threads import thread_obligations as _thread_obligations
 from elbysodic.services.timestamps import timestamp_key as _timestamp_key
 
 DEFAULT_DATABASE_PATH = Path("var/elbysodic.sqlite3")
@@ -2161,20 +2161,37 @@ class AppServices:
 
     def my_threads(self, *, character_slug: str | None = None) -> MyThreadsDashboard:
         viewer = self.viewer()
-        selected_character = _selected_character(self.repo, viewer, character_slug)
-        target_ids = (
-            {selected_character.id}
-            if selected_character is not None
-            else {character.id for character in viewer.roster}
-        )
-        sorted_items = _thread_obligations(self.repo, viewer, target_ids)
-        return MyThreadsDashboard(
-            needs_reply=[item for item in sorted_items if item.needs_reply],
-            waiting_on_others=[item for item in sorted_items if item.waiting_on_others],
-            started_by_me=[item for item in sorted_items if item.is_started_by_roster],
-            participated=sorted_items,
-            selected_character=selected_character,
-            roster_activity=_roster_activity(self.repo, viewer),
+        return _my_threads_dashboard(self.repo, viewer, character_slug)
+
+    def writer_desk(self) -> WriterDesk:
+        """Assemble all lanes for one resolved membership and one roster."""
+        viewer = self.viewer()
+        queue = _my_threads_dashboard(self.repo, viewer)
+        plotting = _plotting_desk(self.repo, viewer)
+        applications = _applications_desk(self.repo, viewer)
+        return WriterDesk(
+            viewer=viewer,
+            queue=queue,
+            plotting=plotting,
+            notifications=_notification_inbox(self.repo, viewer, limit=5),
+            activation=_writer_activation(
+                self.repo,
+                viewer,
+                queue=queue,
+                applications=applications,
+                plotting=plotting,
+            ),
+            first_playable_openings=_first_playable_openings(
+                self.repo,
+                viewer,
+                applications=applications,
+                plotting=plotting,
+                limit=4,
+            ),
+            open_applications=open_applications_by_priority(applications),
+            unread_scenes=[
+                item for item in queue.participated if item.is_unread and not item.needs_reply
+            ],
         )
 
     def character_roster(self) -> CharacterRosterDashboard:

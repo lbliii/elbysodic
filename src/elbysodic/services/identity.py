@@ -46,9 +46,12 @@ from elbysodic.services.read_models import (
     MemberDirectory,
     MemberDirectoryCard,
     MemberProfile,
+    MyThreadsDashboard,
+    ThreadObligationItem,
+    ThreadView,
     WriterCollaborator,
 )
-from elbysodic.services.threads import ThreadReadRepository, thread_obligations
+from elbysodic.services.threads import ThreadReadRepository, thread_obligations, thread_queue
 from elbysodic.services.timestamps import timestamp_key
 
 
@@ -133,16 +136,21 @@ def character_roster_dashboard(
     repo: IdentityRepository,
     viewer: ForumView,
 ) -> CharacterRosterDashboard:
+    queue = thread_queue(repo, viewer, {c.id for c in viewer.roster})
     return CharacterRosterDashboard(
-        cards=[_character_roster_card(repo, viewer, character) for character in viewer.roster]
+        cards=[
+            _character_roster_card(repo, viewer, _activity(c, queue.by_character[c.id]))
+            for c in viewer.roster
+        ]
     )
 
 
 def _character_roster_card(
     repo: IdentityRepository,
     viewer: ForumView,
-    character: Character,
+    activity: CharacterThreadActivity,
 ) -> CharacterRosterCard:
+    character = activity.character
     accent = character_accent_source(repo, viewer.community, character)
     return CharacterRosterCard(
         character=character,
@@ -150,7 +158,7 @@ def _character_roster_card(
         accent_source_label=accent.label,
         accent_source_detail=accent.detail,
         is_default=viewer.membership.default_character_id == character.id,
-        activity=character_activity(repo, viewer, character),
+        activity=activity,
         application_status_label=application_status_label(character.application_status),
         application_status_variant=application_status_variant(character.application_status),
     )
@@ -268,7 +276,10 @@ def character_activity(
     viewer: ForumView,
     character: Character,
 ) -> CharacterThreadActivity:
-    items = thread_obligations(repo, viewer, {character.id})
+    return _activity(character, thread_obligations(repo, viewer, {character.id}))
+
+
+def _activity(character: Character, items: list[ThreadObligationItem]) -> CharacterThreadActivity:
     return CharacterThreadActivity(
         character=character,
         needs_reply=[item for item in items if item.needs_reply],
@@ -278,11 +289,52 @@ def character_activity(
     )
 
 
-def roster_activity(
+def my_threads_dashboard(
     repo: IdentityRepository,
     viewer: ForumView,
-) -> list[CharacterThreadActivity]:
-    return [character_activity(repo, viewer, character) for character in viewer.roster]
+    character_slug: str | None = None,
+) -> MyThreadsDashboard:
+    selected = selected_character(repo, viewer, character_slug)
+    queue = thread_queue(repo, viewer, {c.id for c in viewer.roster})
+    items = queue.by_character[selected.id] if selected else queue.together
+    return MyThreadsDashboard(
+        needs_reply=[item for item in items if item.needs_reply],
+        waiting_on_others=[item for item in items if item.waiting_on_others],
+        started_by_me=[item for item in items if item.is_started_by_roster],
+        participated=items,
+        selected_character=selected,
+        roster_activity=[_activity(c, queue.by_character[c.id]) for c in viewer.roster],
+    )
+
+
+def reply_character(
+    viewer: ForumView,
+    scene: ThreadView,
+    *,
+    resume: bool,
+    submitted_id: int | None = None,
+) -> Character | None:
+    """Resolve a composer choice without changing the writer's active character."""
+    current = viewer.current_character
+    if current is None:
+        return None
+    owned = {
+        c.id: c
+        for c in viewer.roster
+        if c.community_id == viewer.community.id and c.membership_id == viewer.membership.id
+    }
+    if submitted_id is not None:
+        return owned.get(submitted_id, current)
+    if resume and scene.can_reply:
+        for entry in reversed(scene.posts):
+            post = entry.post
+            if (
+                post.community_id == viewer.community.id
+                and post.author_membership_id == viewer.membership.id
+                and post.author_character_id in owned
+            ):
+                return owned[post.author_character_id]
+    return current
 
 
 def member_directory_card(

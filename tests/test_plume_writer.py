@@ -51,7 +51,8 @@ def test_scoped_writer_replies_once_and_returns_to_waiting() -> None:
             link = re.search(r'class="elbysodic-continue__card" href="([^"]+)"', desk.text)
             assert link
             path, anchor = link.group(1).split("#")
-            assert path == f"{prefix}/boards/danger-room/threads/sentinel-drill"
+            canonical = f"{prefix}/boards/danger-room/threads/sentinel-drill"
+            assert path == f"{canonical}?resume=1"
             assert anchor.startswith("post-")
             reader = await client.get(path)
             assert 'data-plume="scene"' in reader.text
@@ -69,7 +70,9 @@ def test_scoped_writer_replies_once_and_returns_to_waiting() -> None:
                     headers={"Content-Type": "application/x-www-form-urlencoded"},
                 )
                 assert response.status == 302
-                assert dict(response.headers)["location"].startswith(path)
+                assert dict(response.headers)["location"].startswith(
+                    f"{canonical}?draft_ack={token.group(1)}#post-"
+                )
             scene = services.read_thread("danger-room", "sentinel-drill")
             assert [p.author.id for p in scene.posts if p.post.body == words] == [face.id]
             updated = await client.get(desk_path)
@@ -103,3 +106,36 @@ def test_kida_gate_checks_calls_into_installed_components(tmp_path: Path) -> Non
     assert checks.check_pages(tmp_path, app._template_filters) == 0
     page.write_text(imported + '{{ badge("Waiting", misspelled_option=true) }}')
     assert checks.check_pages(tmp_path, app._template_filters) == 1
+
+
+def test_desk_resume_uses_last_owned_face_and_preserves_manual_choice() -> None:
+    async def run() -> None:
+        services = create_services(path=":memory:")
+        viewer = services.viewer()
+        active = viewer.current_character
+        assert active
+        assert active.name == "Rogue"
+        other = next(c for c in viewer.roster if c.name == "Magneto")
+        prefix = f"/c/{viewer.community.slug}"
+        scene = f"{prefix}/boards/plotting/threads/cerebro-after-hours"
+        async with TestClient(create_app(debug=False, services=services)) as client:
+            desk = await client.get(f"{prefix}/desk")
+            resume = scene + "?resume=1"
+            assert f'class="elbysodic-continue__card" href="{resume}"' in desk.text
+            reader = await client.get(resume)
+            assert f'<option value="{other.id}" selected>' in reader.text
+            assert services.viewer().current_character == active
+            direct = await client.get(scene)
+            assert f'<option value="{active.id}" selected>' in direct.text
+            token = re.search(r'name="idempotency_key" value="([^"]+)"', reader.text)
+            assert token
+            retry = await client.post(
+                resume,
+                body=urlencode(
+                    {"character_id": active.id, "body": "", "idempotency_key": token.group(1)}
+                ).encode(),
+                headers={"Content-Type": "application/x-www-form-urlencoded"},
+            )
+            assert f'<option value="{active.id}" selected>' in retry.text
+
+    asyncio.run(run())

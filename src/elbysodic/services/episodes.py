@@ -21,6 +21,8 @@ def episode_credits(
     repo: EpisodeCreditsRepository,
     community_id: int,
     posts: list[Post],
+    *,
+    memberships: dict[int, CommunityMembership] | None = None,
 ) -> EpisodeCredits:
     word_count = sum(body_word_count(post.body) for post in posts)
     read_minutes = max(1, (word_count + 224) // 225)
@@ -30,7 +32,11 @@ def episode_credits(
         if post.author_membership_id in seen_membership_ids:
             continue
         seen_membership_ids.add(post.author_membership_id)
-        writer_memberships.append(repo.get_membership(community_id, post.author_membership_id))
+        writer_memberships.append(
+            memberships[post.author_membership_id]
+            if memberships is not None
+            else repo.get_membership(community_id, post.author_membership_id)
+        )
     return EpisodeCredits(
         word_count=word_count,
         read_minutes=read_minutes,

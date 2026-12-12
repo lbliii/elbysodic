@@ -1,11 +1,22 @@
 # Elbysodic on Plume
 
+## Direction
+
+Elbysodic is prelaunch. Build the Ribbon design in Plume with Kida, Chirp
+and Pounce on the rewrite branch and switch over once. Consolidate duplicate
+routes and replace the shell, forms and Studio components. Retire Chirp-UI
+and its build checks with the last legacy template. The local preview still
+mounts Plume views inside that shell. No Chirp-UI release or compatibility
+layer is required for the rewrite.
+
 ## What works locally
 
 Home renders the featured realm and catalog shelves from the public catalog.
 Writer Desk draws up to four scenes from the current membership, with replies
 first. Each card shows the last character this writer used in that scene.
-The reply composer still lets the writer confirm or change the active face.
+Resuming from the desk preselects that face in the reply composer. A direct
+visit uses the active face. Changing the composer does not switch the writer's
+default. Each face has its own local draft for the scene.
 Members with a face and permission to reply can jump to the composer directly
 from the new scene heading. Public previews keep their own rendering path.
 
@@ -31,52 +42,35 @@ Open [Home](http://127.0.0.1:8787/) and choose **Writer Desk**. Follow the
 first scene that needs a reply. Write a sentence, reload to check draft
 recovery, then post and return to the desk. The scene moves to Waiting.
 
-## Compatibility
+## Writer Desk contract
 
-The lockfile selects Plume from a fixed Git revision, Kida 0.14.0, Chirp
-0.13.1, Pounce 0.9.3, Milo 0.5.1 and Chirp-UI 0.11.4. The old Milo range
-could not resolve Kida 0.14. Chirp now explicitly loads HTMX 2.0.10 to keep
-the existing SSE vocabulary. Upgrade those two together in a separate change.
-The prototype uses a newer Pounce. This app keeps the existing Pounce minor
-line and worker lifecycle. The writer flow requires no subprocess support.
+Use `AppServices.writer_desk()` for the resolved membership. The service
+combines the queue, onboarding, applications, plotting, notifications and
+openings for that viewer. The view chooses how to display them.
 
-Run the application checks and the component audit separately.
+The queue selects scenes the roster started, joined or posted in. Board
+visibility and live status are checked before transcripts load. The same
+transcript supplies the whole roster and individual turns. If two of your
+characters share a scene and you just posted as one, the desk is waiting.
+The other character can still need a reply in their own queue.
 
-```sh
-uv run python -m elbysodic.checks
-uv run pytest -n 3 -m 'not process'
-uv run pytest -m process
-uv run python scripts/kida_check.py --include-dependencies
-```
+Scene links from the desk use `?resume=1` before any unread anchor. The
+server looks up the last post by this membership using a face still on its
+roster. If none qualifies, the active face remains selected. A submitted
+choice takes precedence on validation errors. The posting service checks
+authorship and reply permission again when the writer submits.
 
-The app gate checks all app-owned Kida files against installed component
-signatures, plus every Plume layout. The dependency audit additionally checks
-all templates shipped with Chirp-UI, including those this app never imports.
-The published 0.11.4 package has Kida scope diagnostics. A companion local
-Chirp-UI branch fixes them. With both checkouts side by side, verify with
-`PYTHONPATH=../chirp-ui/src .venv/bin/python scripts/kida_check.py --include-dependencies`.
-The local checkout is never required by the lockfile.
+## Remaining work before launch
 
-## Release sequence
-
-1. Review the branch and upstream template corrections. Test the published
-   Chirp-UI fix after it is pinned. Give the build environment read access
-   to the pinned Plume source or switch to a verified release wheel.
-2. Stage the same locked build, using a disposable database first. Check
-   sign-in, invitation-only access, session expiry, unread anchors, retry,
-   draft recovery, editing and live notifications on phone and desktop.
-   Test a nonmember and a member of two realms using identical local slugs.
-   Confirm private content stays out of public pages and caches.
-3. Pilot one invited community after a backup and a restore rehearsal.
-   Compare the old and new routes against the same fixture. This change
-   has no migration. Roll back the application and lockfile together,
-   preserving posts written since deployment.
-4. Expand the visual treatment one flow at a time. Connect each realm's
-   existing facets to permitted cast, wanted and scene records. Only show
-   a subplot connection backed by a real link. Finish the character style
-   editor using the director's existing policy. Decide how historical post
-   styles are stored before promising permanent snapshots.
-5. Replace the remaining Chirp-UI shell, form and Studio components as
-   their replacements reach parity. Treat cross-realm private queues,
-   public registration and multi-tenant hosting as separate product and
-   privacy decisions. The preview does not enable them.
+1. Complete the Plume shell, navigation, reader and composer. Keep the
+   standalone study available as a visual reference. Use the application
+   services for every interaction that reads or writes membership data.
+2. Connect realm-defined facets to cast, wanted ads, plots and scenes.
+   Keep character styling within the director's policy. Defer custom
+   template execution until its isolation and permissions are defined.
+3. Verify sign-in, invitations, expiry, retries, draft recovery, editing and
+   live notifications on phone and desktop. Exercise a writer who belongs
+   to two realms with identical slugs and an outsider visiting public previews.
+4. Verify a clean locked build with access to the pinned Plume dependency.
+   Run `uv run python -m elbysodic.checks` and the Python suite. Rehearse
+   backup and restore on staging before inviting the first community.

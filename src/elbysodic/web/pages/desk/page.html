@@ -25,8 +25,8 @@
       {% if desk.needs_reply_count %}
       {{ metric_item(desk.needs_reply_count, "Needs reply") }}
       {% end %}
-      {% if desk.unread_watched_count %}
-      {{ metric_item(desk.unread_watched_count, "Unread") }}
+      {% if desk.unread_scenes_count %}
+      {{ metric_item(desk.unread_scenes_count, "Unread") }}
       {% end %}
       {% if desk.waiting_count %}
       {{ metric_item(desk.waiting_count, "Waiting") }}
@@ -46,7 +46,7 @@
   {% end %}
 
   {% if not desk.needs_first_face and not desk.lanes %}
-  {{ empty_policy_block("No desk lanes need you right now.", "When replies, watched scenes, plotting movement, applications, or notifications need attention, they will appear here.", "Caught up") }}
+  {{ empty_policy_block("No desk lanes need you right now.", "When replies, unread scenes, plotting movement, applications, or notifications need attention, they will appear here.", "Caught up") }}
   {% end %}
 
   {% if desk.actionable_roster_activity %}

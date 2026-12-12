@@ -75,7 +75,7 @@ def writer_activation(
     applications: ApplicationsDesk,
     plotting: PlottingDesk,
 ) -> WriterActivation:
-    open_applications = _activation_open_applications(applications)
+    open_applications = open_applications_by_priority(applications)
     accepted_faces = [
         character for character in viewer.roster if character.application_status == "accepted"
     ]
@@ -215,7 +215,7 @@ def tenant_activation_path(identity: RequestIdentityContext, href: str) -> str:
     return f"/c/{identity.community_slug}{path}"
 
 
-def _activation_open_applications(
+def open_applications_by_priority(
     applications: ApplicationsDesk,
 ) -> list[ApplicationCharacterView]:
     priority = {"revision_requested": 0, "draft": 1, "submitted": 2}
@@ -397,7 +397,7 @@ def _activation_application_openings(
             summary="Continue the face application already in progress.",
             detail=application.status_label,
         )
-        for application in _activation_open_applications(applications)
+        for application in open_applications_by_priority(applications)
     ]
     openings.extend(
         WriterActivationOpening(
