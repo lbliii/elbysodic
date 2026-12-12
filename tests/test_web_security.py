@@ -792,6 +792,10 @@ def test_production_signed_out_public_realm_keeps_anonymous_posture(monkeypatch)
 
         assert response.status == 200
         assert "Afterlight Accord" in response.text
+        assert 'data-plume="realm"' in response.text
+        assert 'popovertarget="cast-1"' in response.text
+        assert 'href="/c/afterlight-accord/characters/' not in response.text
+        assert "View profile" not in response.text
         assert "elbysodic-anonymous-actions" in response.text
         assert "Log in" in response.text
         assert "Not a member of Afterlight Accord yet" not in response.text

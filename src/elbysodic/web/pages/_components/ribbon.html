@@ -1,3 +1,6 @@
+{% imports %}
+  {% from "_components/icons.html" import icon %}
+{% end %}
 {# Shared Kida primitives for Plume surfaces and server forms. #}
 {% def container(max_width="78rem") %}
 <div class="eb-container" style="--eb-container-max: {{ max_width }}">{% slot %}</div>
@@ -60,7 +63,7 @@
 {% end %}
 {% def drawer(id, title, side="right", cls="") %}
 <aside popover id="{{ id }}" class="eb-drawer eb-drawer--{{ side }} {{ cls }}" aria-label="{{ title }}">
-<header class="eb-drawer__header"><strong>{{ title }}</strong><button type="button" aria-label="Close" popovertarget="{{ id }}" popovertargetaction="hide">×</button></header>
+<header class="eb-drawer__header"><strong>{{ title }}</strong><button type="button" aria-label="Close" popovertarget="{{ id }}" popovertargetaction="hide">{{ icon("close") }}</button></header>
 <div class="eb-drawer__body">{% slot %}</div></aside>
 {% end %}
 {% def theme_toggle() %}

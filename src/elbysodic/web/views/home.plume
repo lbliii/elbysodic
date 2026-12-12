@@ -37,18 +37,18 @@ input = true
     <div class="rb-traits">{% for trait in featured.traits %}<span>{{ trait }}</span>{% end %}</div>
     {% if featured.pitch %}<p>{{ featured.pitch }}</p>{% end %}
     <div class="rb-actions">
-      <a href="{{ featured.url }}" class="rb-primary">Enter realm <span aria-hidden="true">→</span></a>
+      <a href="{{ featured.url }}" class="rb-primary">Enter realm <svg class="elbysodic-icon" width="20" height="20" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-arrow-right"></use></svg></a>
       {% if featured.wanted %}<a class="rb-secondary" href="{{ featured.url }}/wanted">Open calls <small>{{ featured.wanted }}</small></a>{% end %}
-      <button type="button" class="rb-secondary" data-save="{{ featured.url }}" aria-label="Save {{ featured.name }} on this device" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18l-7-5-7 5Z"/></svg></button>
+      <button type="button" class="rb-secondary" data-save="{{ featured.url }}" aria-label="Save {{ featured.name }} on this device" aria-pressed="false"><svg class="elbysodic-icon" width="20" height="20" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-bookmark"></use></svg></button>
     </div>
   </div>
 </section>
 {% end %}
 {% if showcases | length > 1 %}
 <nav class="rb-pager" aria-label="Choose featured realm">
-  <button aria-label="Previous realm" data-step="-1">‹</button>
+  <button aria-label="Previous realm" data-step="-1"><svg class="elbysodic-icon" width="20" height="20" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-chevron-left"></use></svg></button>
   {% for item in showcases %}<button aria-label="Show {{ item.name }}" data-slide="{{ loop.index0 }}" aria-pressed="{{ 'true' if loop.first else 'false' }}"></button>{% end %}
-  <button aria-label="Next realm" data-step="1">›</button>
+  <button aria-label="Next realm" data-step="1"><svg class="elbysodic-icon" width="20" height="20" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-chevron-right"></use></svg></button>
 </nav>
 {% end %}
 </div>

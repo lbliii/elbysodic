@@ -11,7 +11,7 @@ title = "Nocturne Row"
       <h1>Nocturne Row</h1>
       <div class="rb-traits"><span>Urban fantasy</span><span>Present day</span><span>Long-form</span></div>
       <p>Every wolf in the city lost the same hour last night. At Saint Orra Clinic, Ren found a tape of what happened.</p>
-      <div class="rb-actions"><button class="rb-primary" popovertarget="first-scene">Read the scene <span aria-hidden="true">→</span></button><a class="rb-secondary" href="#sample-cast">Meet the cast</a></div>
+      <div class="rb-actions"><button class="rb-primary" popovertarget="first-scene">Read the scene <svg class="elbysodic-icon" width="20" height="20" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-arrow-right"></use></svg></button><a class="rb-secondary" href="#sample-cast">Meet the cast</a></div>
     </div>
   </section>
   <section id="sample-cast">
@@ -23,10 +23,10 @@ title = "Nocturne Row"
         <small>{{ ["Night nurse","Archivist","Detective","Radio host"][loop.index0] }}</small><strong>{{ name }}</strong>
       </button>
       <article class="rb-dialog" popover id="role-{{ loop.index }}">
-        <button popovertarget="role-{{ loop.index }}" aria-label="Close">×</button>
+        <button popovertarget="role-{{ loop.index }}" aria-label="Close"><svg class="elbysodic-icon" width="20" height="20" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-close"></use></svg></button>
         <span class="rb-kicker">Nocturne Row</span><h2>{{ name }}</h2>
         <p>{{ ["Mara was the only one on shift. She remembers every room going dark in sequence, starting at the locked door at the end of the ward.", "Ren catalogs the city’s lost recordings by hand. The label on this one is in his own writing, dated tomorrow.", "Mae has a list of forty witnesses. Every one of them drew the same windowless room, down to the moth on the wall.", "Ira opens the phone lines at midnight. Last night the calls came in from a city that sank beneath the river in 1912."][loop.index0] }}</p>
-        <button class="rb-secondary" popovertarget="first-scene">Read the scene →</button>
+        <button class="rb-secondary" popovertarget="first-scene">Read the scene <svg class="elbysodic-icon" width="20" height="20" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-arrow-right"></use></svg></button>
       </article>
     {% end %}
     </div>
@@ -37,7 +37,7 @@ title = "Nocturne Row"
     <a href="/login?next=/" class="rb-secondary">Member login</a>
   </section>
   <article popover id="first-scene" class="rb-dialog">
-    <button popovertarget="first-scene" aria-label="Close">×</button>
+    <button popovertarget="first-scene" aria-label="Close"><svg class="elbysodic-icon" width="20" height="20" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-close"></use></svg></button>
     <span class="rb-kicker">Sample scene · Saint Orra Clinic</span>
     <h2>The missing hour</h2>
     <strong>Jace Ren</strong>

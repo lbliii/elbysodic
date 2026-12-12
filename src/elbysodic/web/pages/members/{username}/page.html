@@ -1,4 +1,5 @@
 {% imports %}
+  {% from "_components/icons.html" import icon %}
   {% from "_components/thread_summary.html" import thread_card %}
   {% from "_components/vocabulary.html" import metric_item %}
 {% end %}
@@ -12,7 +13,7 @@
 {% block page_root_inner %}
 {% block page_content %}
 <div class="elbysodic-stack elbysodic-stack--lg">
-  <a href="/members">← Members</a>
+  <a href="/members">{{ icon("arrow-left") }} Members</a>
 
   <article class="elbysodic-member-profile-hero">
     <div class="elbysodic-member-profile-hero__identity">

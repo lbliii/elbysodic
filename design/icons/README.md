@@ -1,11 +1,20 @@
-# Faces & Threads
+# Ribbon icons
+
+The [specimen](index.html) displays the [live sprite](../../src/elbysodic/web/static/icons/sidebar.svg).
+Each symbol uses a 24-unit grid, rounded joins and a 1.65-unit stroke.
+The owning control supplies its accessible name. Use the shared Kida icon
+helper or a decorative SVG use element in Plume. Keep both cache keys in sync.
+The artwork below documents the previous design.
+
+## Archived Faces & Threads design
+
 
 Elbysodic's app-owned icon family connects the Circle Terminals identity to
 roleplay work: circular faces, lines of writing, open story frames, and paths
 between collaborators. The set contains **52 original symbols**: the existing
 33 product concepts, redrawn under their stable IDs, plus 19 utilities.
 
-- [Interactive specimen](index.html): search, light/dark surfaces, actual-size
+- [Updated specimen](index.html): search, light/dark surfaces, actual-size
   controls, interface example, and a previous/new comparison for the 33 core
   symbols. Serve the repository over HTTP so external SVG references load.
 - [Production sprite](../../src/elbysodic/web/static/icons/sidebar.svg).

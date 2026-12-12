@@ -2250,7 +2250,7 @@ def test_network_directory_lists_programs_and_realm_entry_actions() -> None:
         assert "fame" in response.text
         assert "face you want to wear next" not in response.text
         assert "elbysodic-network-card__mark" in response.text
-        assert "XMA" in response.text
+        assert 'src="/elbysodic-static/seed-media/xmen-mark.svg"' in response.text
         assert 'href="/c/jurassic-park-universe/world/paddock-twelve-incident"' not in response.text
 
     asyncio.run(run())

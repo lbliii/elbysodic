@@ -32,52 +32,6 @@
 </section>
 {% end %}
 
-{% def gateway_hero(gateway) %}
-<section class="elbysodic-realm-gateway-hero" aria-labelledby="realm-gateway-title">
-  <div class="elbysodic-realm-gateway-hero__copy">
-    <h1 id="realm-gateway-title">{{ gateway.hero.title }}</h1>
-    <p class="elbysodic-copy-lead">{{ gateway.hero.lead }}</p>
-    <div class="elbysodic-realm-gateway-hero__context">
-      <p>{{ gateway.story_frame.fit_summary }}</p>
-      <p>{{ gateway.story_frame.writing_expectation }}</p>
-      <p class="elbysodic-realm-gateway-first-face">{{ gateway.hero.first_face_path }}</p>
-    </div>
-    <div class="eb-cluster elbysodic-realm-gateway-hero__actions">
-      {{ gateway_action(gateway.hero.primary_action) }}
-      {{ gateway_action(gateway.hero.secondary_action, "secondary") }}
-    </div>
-  </div>
-  <figure class="elbysodic-realm-gateway-hero__media">
-    {% if gateway.program.community.world_hero_image_url %}
-    <img src="{{ gateway.program.community.world_hero_image_url }}"
-         alt="{{ gateway.program.community.world_hero_image_alt }}">
-    {% else %}
-    <span class="elbysodic-realm-gateway-hero__fallback" aria-hidden="true">
-      {{ gateway.program.monogram }}
-    </span>
-    {% end %}
-    <figcaption>
-      <strong>{{ gateway.atmosphere.title }}</strong>
-      <span>{{ gateway.atmosphere.copy }}</span>
-    </figcaption>
-  </figure>
-</section>
-<dl class="elbysodic-realm-gateway-story-frame" aria-label="Realm at a glance">
-  <div>
-    <dt class="elbysodic-visually-hidden">Places</dt>
-    <dd>{{ gateway.story_frame.places_signal }}</dd>
-  </div>
-  <div>
-    <dt class="elbysodic-visually-hidden">Cast</dt>
-    <dd>{{ gateway.story_frame.cast_signal }}</dd>
-  </div>
-  <div>
-    <dt class="elbysodic-visually-hidden">Wanted</dt>
-    <dd>{{ gateway.story_frame.wanted_pressure }}</dd>
-  </div>
-</dl>
-{% end %}
-
 {% def gateway_premise_stage(gateway) %}
 {% set premise_evolution = gateway | get("premise_evolution", none) %}
 <section class="elbysodic-realm-stage" aria-labelledby="realm-stage-title">
@@ -272,7 +226,7 @@
 
 {% def realm_gateway_home(gateway, viewer=None, account_visitor=None, can_manage_home=false) %}
 <div class="elbysodic-realm-gateway">
-  {{ gateway_hero(gateway) }}
+  {{ realm_opening(gateway, true if viewer else false) }}
   {% if can_manage_home %}
   <div class="elbysodic-realm-gateway__director-tools">
   {% call director_action_menu("Edit realm home", "Directors only") %}

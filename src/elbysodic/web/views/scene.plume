@@ -16,5 +16,5 @@ input = true
 <h1 id="scene-title" data-plume="scene">{{ name }}</h1>
 {% if summary %}<p class="elbysodic-thread-stage__logline">{{ summary }}</p>{% end %}
 {% if can_reply %}
-<a class="elbysodic-jump-reply" href="#reply-body" hx-boost="false">Write a reply <span aria-hidden="true">↓</span></a>
+<a class="elbysodic-jump-reply" href="#reply-body" hx-boost="false">Write a reply <svg class="elbysodic-icon" width="20" height="20" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-arrow-down"></use></svg></a>
 {% end %}

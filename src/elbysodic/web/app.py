@@ -47,7 +47,7 @@ from elbysodic.web.worker_draining import (
     reset_worker_draining,
     wrap_worker_draining,
 )
-from elbysodic.web.writer_views import ribbon_navigation
+from elbysodic.web.writer_views import realm_opening, ribbon_navigation
 
 PAGES_DIR = Path(__file__).parent / "pages"
 STATIC_DIR = Path(__file__).parent / "static"
@@ -121,6 +121,7 @@ def create_app(
         ),
         web_security_config=security,
     )
+    app.template_global()(realm_opening)
     app.template_global()(ribbon_navigation)
     app.register_oob_region(
         "title_oob", target_id="eb-document-title", swap="true", wrap=False, optional=True

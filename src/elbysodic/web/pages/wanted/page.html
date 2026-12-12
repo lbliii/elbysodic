@@ -18,7 +18,7 @@
   {% if board.open_ads %}
   <div class="elbysodic-wanted-grid">
     {% for item in board.open_ads %}
-    {{ wanted_card(item, viewer is not none) }}
+    {{ wanted_card(item, viewer is not none, portraits[loop.index0]) }}
     {% end %}
   </div>
   {% else %}

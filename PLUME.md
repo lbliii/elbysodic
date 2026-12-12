@@ -3,7 +3,7 @@
 ## Ribbon
 
 Plume renders global navigation, the featured catalog, the sample realm,
-the writing queue and scene entry. Chirp supplies routing, sessions, scoped
+the realm opening, cast, writing queue and scene entry. Chirp supplies routing, sessions, scoped
 fragments and form handling. Kida composes the shell, shared components,
 reader, Studio and forms from app templates. Chirp-UI is no longer installed.
 The standalone design study remains independent.

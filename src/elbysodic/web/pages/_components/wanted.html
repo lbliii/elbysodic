@@ -1,4 +1,5 @@
 {% imports %}
+  {% from "_components/icons.html" import icon %}
   {% from "_components/ribbon.html" import badge %}
   {% from "_components/ribbon.html" import surface %}
   {% from "./facets.html" import facet_pills %}
@@ -13,16 +14,16 @@
 </span>
 {% end %}
 
-{% def wanted_card(item, link_context=true) %}
+{% def wanted_card(item, link_context=true, portrait=none) %}
 {% call surface(variant="elevated", cls="elbysodic-wanted-card-shell elbysodic-wanted-card-shell--" ~ item.wanted_ad.status) %}
 <article class="eb-stack eb-stack--sm elbysodic-wanted-card elbysodic-wanted-card--{{ item.wanted_ad.status }}">
-  {% set face = item.creator_character or (item.related_characters[0] if item.related_characters else none) %}
-  {% if face and face.avatar_url %}
-  <a class="rb-wanted-portrait" href="/wanted/{{ item.wanted_ad.slug }}" aria-label="{{ item.wanted_ad.title }}">
-    <img src="{{ face.avatar_url }}" alt="" loading="lazy">
-    <span>{{ item.type_label }}</span>
+  {% set face = item.related_characters[0] if item.related_characters else item.creator_character %}
+  {% set image = portrait if portrait is not none else ((face.poster_url or face.avatar_url) if face else "") %}
+  {% set glyph = {"event_role":"events","faction_need":"casting","plot_role":"plotting","connection":"link","relationship":"members","rival":"face"} | get(item.wanted_ad.wanted_type, "wanted") %}
+  <a data-role-icon="{{ glyph }}" class="rb-wanted-portrait{{ "" if image else " rb-call-symbol" }}" href="/wanted/{{ item.wanted_ad.slug }}" aria-label="{{ item.wanted_ad.title }}">
+    {% if image %}<img src="{{ image }}" alt="" loading="lazy">{% else %}{{ icon(glyph) }}{% end %}
+    <span>{% if image %}{{ icon(glyph, size="sm") }}{% end %}{{ item.type_label }}</span>
   </a>
-  {% end %}
   <div class="eb-cluster elbysodic-cluster--between elbysodic-wanted-card__header">
     <div class="elbysodic-wanted-card__heading">
       <h2>

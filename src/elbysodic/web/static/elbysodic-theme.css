@@ -8,8 +8,8 @@
 @import url("./elbysodic-theme/10-chirp-primitives.css?v=editorial-surface-19");
 @import url("./elbysodic-theme/15-app-utilities.css?v=faces-threads-1");
 @import url("./elbysodic-theme/20-shell.css?v=editorial-surface-19");
-@import url("./elbysodic-theme/30-page-patterns.css?v=editorial-surface-19");
-@import url("./elbysodic-theme/35-media-patterns.css?v=editorial-surface-19");
+@import url("./elbysodic-theme/30-page-patterns.css?v=ribbon-4");
+@import url("./elbysodic-theme/35-media-patterns.css?v=ribbon-4");
 @import url("./elbysodic-theme/40-pbp-components.css?v=editorial-surface-19");
 @import url("./elbysodic-theme/41-boards-places.css?v=faces-threads-1");
 @import url("./elbysodic-theme/42-threads-queues.css?v=editorial-surface-19");
@@ -21,9 +21,9 @@
 @import url("./elbysodic-theme/47-network-catalog.css?v=editorial-surface-20");
 @import url("./elbysodic-theme/48-wanted-plotting.css?v=editorial-surface-19");
 @import url("./elbysodic-theme/49-composer.css?v=editorial-surface-19");
-@import url("./elbysodic-theme/50-page-compositions.css?v=editorial-surface-21");
+@import url("./elbysodic-theme/50-page-compositions.css?v=ribbon-4");
 @import url("./elbysodic-theme/51-writer.css?v=ribbon-1");
 @import url("./elbysodic-theme/60-studio.css?v=editorial-surface-19");
 @import url("./elbysodic-theme/90-legacy.css?v=editorial-surface-19");
 
-@import url("./elbysodic-theme/99-ribbon.css?v=ribbon-3");
+@import url("./elbysodic-theme/99-ribbon.css?v=ribbon-4");

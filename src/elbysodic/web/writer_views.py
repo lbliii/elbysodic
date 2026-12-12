@@ -13,6 +13,7 @@ from elbysodic.services.read_models import (
     ForumView,
     NetworkHomeView,
     PublicCatalogCard,
+    RealmGatewayView,
     ThreadObligationItem,
     ThreadView,
 )
@@ -21,7 +22,7 @@ _VIEWS = Path(__file__).parent / "views"
 
 
 @cache
-def _layout(name: Literal["home", "desk", "scene", "navigation", "preview"]) -> Page:
+def _layout(name: Literal["home", "desk", "scene", "navigation", "preview", "realm"]) -> Page:
     return Page.load(_VIEWS / f"{name}.plume")
 
 
@@ -65,6 +66,56 @@ def catalog_home(home: NetworkHomeView) -> Markup:
                     }
                     for shelf in home.slices
                     if shelf.programs
+                ],
+            }
+        )
+    )
+
+
+def realm_opening(gateway: RealmGatewayView, member: bool) -> Markup:
+    """Keep profile routes inside the membership boundary."""
+    community = gateway.program.community
+    frame = gateway.story_frame
+    hero = gateway.hero
+    return Markup(
+        _layout("realm").render(
+            {
+                "realm": {
+                    "title": hero.title,
+                    "lead": hero.lead,
+                    "fit": " · ".join(
+                        filter(
+                            None, (frame.audience_label, frame.rating_label, frame.cadence_label)
+                        )
+                    )
+                    if member
+                    else frame.fit_summary,
+                    "chapter": gateway.atmosphere.title,
+                    "intro": gateway.atmosphere.copy,
+                    "expectation": frame.writing_expectation,
+                    "opening": hero.first_face_path,
+                    "image": community.world_hero_image_url,
+                    "alt": community.world_hero_image_alt or "",
+                    "initials": gateway.program.monogram,
+                    "focus": community.world_hero_focal_point or "center",
+                    "mark": community.community_mark_url,
+                    "places": frame.places_signal,
+                    "cast": frame.cast_signal,
+                    "wanted": frame.wanted_pressure,
+                },
+                "actions": [
+                    {"label": a.label, "href": a.href}
+                    for a in (hero.primary_action, hero.secondary_action)
+                    if a
+                ],
+                "roles": [
+                    {
+                        "name": role.character.name,
+                        "href": role.href if member else "",
+                        "image": role.character.poster_url or role.character.avatar_url,
+                        "summary": role.summary,
+                    }
+                    for role in gateway.cast_members
                 ],
             }
         )

@@ -42,7 +42,7 @@ A realm ready for scenes, casting, and writer movement.
     {% else %}
     <span class="elbysodic-network-card__poster-fallback" aria-hidden="true">{{ program.monogram }}</span>
     {% end %}
-    <em class="elbysodic-network-card__mark" aria-hidden="true">{{ program.monogram }}</em>
+    <em class="elbysodic-network-card__mark" aria-hidden="true">{% if program.community.community_mark_url %}<img src="{{ program.community.community_mark_url }}" alt="">{% else %}{{ program.monogram }}{% end %}</em>
   </a>
   <div class="elbysodic-network-card__main">
     <header class="elbysodic-network-card__header">

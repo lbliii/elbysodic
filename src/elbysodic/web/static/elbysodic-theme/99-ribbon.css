@@ -325,3 +325,53 @@ small,.eb-section-header>div,.eb-detail-header>p {color:var(--eb-text-muted)}
 }
 
 :root { --eb-container-max: 78rem; --facet-color: var(--eb-accent); }
+
+/* Realm opening */
+.rb-shell:has(.rb-realm) .rb-header {position:absolute;inset:0 0 auto;color:white;background:linear-gradient(#05070bd6,transparent)}
+#main:has(.rb-realm) {padding-top:0}
+#main .eb-container:has(.rb-realm) {max-width:none;width:100%}
+#main .elbysodic-realm-gateway:has(.rb-realm) {display:flex;flex-direction:column;gap:clamp(1.8rem,3vw,3.6rem);max-width:none;min-width:0}
+.rb-realm {margin-inline:calc(-1 * var(--rb-pad));padding-bottom:clamp(2.4rem,4vw,4.4rem)}
+.rb-realm .rb-art[data-focus="left"] {object-position:20% center}
+.rb-realm .rb-art[data-focus="right"] {object-position:85% center}
+.rb-realm .rb-art[data-focus="top"] {object-position:center top}
+.rb-realm .rb-kicker:has(img):before {display:none}
+.rb-seal {height:2rem;width:2rem}
+.rb-realm .rb-intro {min-width:0;max-width:min(65rem,80%)}
+.rb-realm .rb-intro h1 {max-inline-size:100%;overflow-wrap:anywhere}
+.rb-realm .elbysodic-realm-gateway-hero__fallback {position:absolute;right:8%;top:20%;opacity:.18;font:italic 18vw/1 var(--rb-title);pointer-events:none;z-index:-1}
+.rb-ensemble .rb-role {background:linear-gradient(135deg,#3b4458,#171926)}
+.rb-ensemble .rb-role img {object-position:50% 30%}
+.rb-ensemble .rb-role strong {font-size:clamp(1.3rem,2vw,2rem);overflow-wrap:anywhere}
+.rb-headshot {width:6rem;aspect-ratio:1;border-radius:50%;object-fit:cover;display:block;margin-bottom:1.5rem}
+.rb-dialog {max-height:85dvh;overflow:auto;overscroll-behavior:contain}
+.rb-dialog dt {margin-top:.8rem;font-weight:600}
+.rb-dialog dd {color:var(--eb-text-muted)}
+.rb-header .elbysodic-community-brand__mark {background:#121621;border-radius:.42rem;border:1px solid #ffffff2b}
+.elbysodic-network-card__poster .elbysodic-network-card__mark img {position:static;display:block;width:100%;height:100%;padding:.32rem;object-fit:contain}
+.elbysodic-network-card__poster .elbysodic-network-card__mark {overflow:hidden;background:#0b101ae8}
+.rb-shelfhead a {display:inline-flex;align-items:center}
+.rb-shelfhead svg {width:.95rem;height:.95rem}
+.rb-pager button svg {width:1.18rem}
+.rb-dialog>button:first-child,.rb-map>header button,.eb-drawer__header button {display:grid;place-items:center;width:2.5rem;height:2.5rem;border-radius:50%;background:#8882}
+.rb-wanted-portrait .elbysodic-icon {margin-right:.55rem}
+.rb-wanted-portrait.rb-call-symbol {justify-content:center;align-items:center;background:radial-gradient(ellipse at top,#3d4157,transparent),#161c2e}
+.rb-wanted-portrait.rb-call-symbol span {position:absolute;bottom:1.25rem;left:1.25rem}
+@media (max-width:48rem){
+  .rb-realm {padding-bottom:1.5rem}
+  .rb-realm .rb-intro {max-width:100%}
+  .rb-realm .rb-actions {gap:.4rem;flex-wrap:wrap}
+  .rb-realm .rb-actions a,.rb-realm .rb-actions button {padding-inline:.72rem;font-size:.81rem}
+  .rb-realm .rb-kicker {font-size:.62rem;letter-spacing:.1em}
+  .rb-realm .rb-intro h1 {font-size:clamp(2.5rem,11vw,4rem)}
+}
+
+.rb-call-symbol[data-role-icon="plotting"] {background:radial-gradient(ellipse at top,#27566a,transparent),#0e141f}
+.rb-call-symbol[data-role-icon="members"] {background:radial-gradient(ellipse at top,#674458,transparent),#21161d}
+.rb-call-symbol[data-role-icon="link"] {background:radial-gradient(ellipse at top,#4f695f,transparent),#0f1718}
+.rb-call-symbol>.elbysodic-icon {color:#fdf8ef;width:3.2rem;height:3.2rem}
+.elbysodic-realm-gateway :is(.elbysodic-realm-continuation,.elbysodic-realm-account-status) {background:transparent;box-shadow:none;padding:1.6rem 0;border-block:1px solid var(--eb-border)}
+.elbysodic-realm-gateway :is(.elbysodic-realm-continuation,.elbysodic-realm-account-status) h2 {font:400 clamp(1.8rem,3vw,3rem)/1.13 var(--rb-title)}
+.elbysodic-realm-gateway .elbysodic-realm-stage__story h2 {font:400 clamp(2rem,3vw,3.1rem)/1.12 var(--rb-title)}
+.elbysodic-realm-gateway .elbysodic-realm-hub-card__media {border-radius:.7rem;overflow:hidden}
+.elbysodic-network-card .elbysodic-network-card__header h2 a {color:var(--eb-text);font:400 clamp(1.65rem,2.1vw,2.2rem)/1.12 var(--rb-title);letter-spacing:-.025em}
