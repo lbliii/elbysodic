@@ -1823,12 +1823,12 @@ class AppServices:
         community = self._public_preview_community(community_slug)
         return _public_scene_preview(self.repo, community, board_slug, thread_slug)
 
-    def realm_gateway(self, *, listed_only: bool = False) -> RealmGatewayView:
+    def realm_gateway(self) -> RealmGatewayView:
         viewer = self.viewer()
-        # Membership has already been resolved. A member's realm can be unlisted.
-        if listed_only:
+        if viewer.community.launch_status == "public-preview":
             gateway = _public_realm_gateway(self.repo, viewer.community)
         else:
+            # Membership has already been resolved. A member's realm can be unlisted.
             gateway = _build_realm_gateway(
                 self.repo, _discovery_preview_program(self.repo, viewer.community)
             )
@@ -1849,9 +1849,10 @@ class AppServices:
         hub = self.world_hub()
         world_status_label, world_status_copy = _home_world_status(hub)
         realm_gateway = None
-        with suppress(LookupError):
-            # Unlisted realms keep their own poster, status and board layout.
-            realm_gateway = self.realm_gateway(listed_only=True)
+        # Unlisted realms keep their own poster, status and board layout.
+        if self.viewer().community.launch_status == "public-preview":
+            with suppress(LookupError):
+                realm_gateway = self.realm_gateway()
         return RealmHome(
             realm_gateway=realm_gateway,
             can_manage_home=self.can_manage_realm_home(),
