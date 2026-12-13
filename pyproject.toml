@@ -30,9 +30,9 @@ classifiers = [
     "Typing :: Typed",
 ]
 dependencies = [
-    "bengal-chirp[auth,config,forms,passkeys,sessions]>=0.10.0",
-    "bengal-pounce>=0.9.1,<0.10.0",
-    "plume-pages @ git+https://github.com/lbliii/plume.git@eb842103b4c5d52cbb0304242f35d701736cdfb0",
+    "bengal-chirp[auth,config,forms,passkeys,sessions]>=0.14.1,<0.15",
+    "bengal-pounce>=0.11.0,<0.12",
+    "plume-pages>=0.1.0,<0.2",
     "milo-cli>=0.4.2",
     "pyyaml>=6.0",
 ]
@@ -152,7 +152,7 @@ docs = [
     "lunr>=0.7.0",
 ]
 dev = [
-    "kida-templates>=0.14,<0.15",
+    "kida-templates>=0.15.0,<0.16",
     "pytest>=9.0.2",
     "pytest-cov>=6.0.0",
     "pytest-timeout>=2.3.0",
