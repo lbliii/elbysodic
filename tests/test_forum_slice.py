@@ -12272,10 +12272,10 @@ def test_thread_reader_uses_editorial_poster_wrap_without_losing_post_contracts(
         assert "min-height: 8.5rem;" in stylesheet_text
         assert ".elbysodic-post__author-name" in stylesheet_text
         assert ":where(time, .eb-link)" not in stylesheet_text
-        assert "data-post-profile" in content
+        assert "data-view-switch" in content
         assert "rb-cast-note" in content
-        assert 'aria-expanded="false"' in content
-        assert "Back to post 1" in content
+        assert 'data-view-tab="0">Post' in content
+        assert 'data-view-tab="1">Snapshot' in content
         assert "Profile note" not in content
         assert ".rb-shell .elbysodic-post__meta-actions" in stylesheet_text
         assert "float: inline-start;" in stylesheet_text

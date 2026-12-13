@@ -47,7 +47,7 @@
   function initRibbon() {
     centerCurrentTab();
     reflectTheme();
-    document.querySelectorAll('[data-post-profile]').forEach(link => link.setAttribute('role','button'));
+    document.querySelectorAll('[data-view-group]').forEach(setupViewGroup);
     displaySaved();
   }
   function chooseTheme(button) {
@@ -87,31 +87,66 @@
     section.open = true;
     section.querySelector('summary').focus();
   });
-  function flipProfile(trigger, expanded) {
-    const card = trigger.closest('.elbysodic-post__body').querySelector('.rb-cast-note');
-    const prose = card.parentElement.querySelector('.elbysodic-post-content');
-    card.hidden = !expanded;
-    prose.hidden = expanded;
-    trigger.setAttribute('aria-expanded', String(expanded));
-    trigger.focus({preventScroll:true});
-    trigger.scrollIntoView({block:'nearest'});
-  }
-  document.addEventListener('click', (event) => {
-    const link = event.target.closest('[data-post-profile],[data-preview-profile]');
-    if (!link || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || event.defaultPrevented) return;
-    event.preventDefault();
-    flipProfile(link, link.getAttribute('aria-expanded') !== 'true');
-  });
-  document.addEventListener('keydown', (event) => {
-    const link = event.target.closest('.elbysodic-post__body')?.querySelector('[data-post-profile],[data-preview-profile]');
-    if (!link || event.defaultPrevented) return;
-    if (event.key === ' ' && event.target === link) {
+  // The controls and their two panels belong to this instance, including after an HTMX swap.
+  let nextGroup = 0;
+  const viewGroups = new WeakMap();
+  function setupViewGroup(group) {
+    const list = group.querySelector('[data-view-switch]');
+    if (!list || viewGroups.has(list)) return;
+    const tabs = Array.from(list.querySelectorAll('[data-view-tab]'));
+    const panels = Array.from(group.querySelectorAll(':scope > [data-view-panel]'));
+    if (tabs.length !== 2 || panels.length !== tabs.length || tabs[0].disabled) return;
+    const id = 'rb-view-' + (++nextGroup);
+    list.setAttribute('role', 'tablist');
+    tabs.forEach((tab, i) => {
+      tab.id = id + '-tab-' + i;
+      panels[i].id = id + '-panel-' + i;
+      tab.setAttribute('role', 'tab');
+      tab.setAttribute('aria-controls', panels[i].id);
+      panels[i].setAttribute('role', 'tabpanel');
+      panels[i].setAttribute('aria-labelledby', tab.id);
+      panels[i].tabIndex = 0;
+    });
+    function select(index, focus = true) {
+      if (!tabs[index] || tabs[index].disabled) return;
+      tabs.forEach((tab, i) => {
+        tab.setAttribute('aria-selected', String(i === index));
+        tab.tabIndex = i === index ? 0 : -1;
+        panels[i].hidden = i !== index;
+      });
+      if (focus) {
+        tabs[index].focus({preventScroll:true});
+        tabs[index].scrollIntoView({block:'nearest'});
+      }
+    }
+    viewGroups.set(list, select);
+    select(0, false);
+    list.hidden = false;
+    list.addEventListener('click', event => select(tabs.indexOf(event.target.closest('button'))));
+    list.addEventListener('keydown', event => {
+      const i = tabs.indexOf(event.target);
+      if (i < 0 || event.altKey || event.ctrlKey || event.metaKey) return;
+      const next = {Home:0, End:1, ArrowLeft:1-i, ArrowRight:1-i}[event.key];
+      if (next === undefined) return;
       event.preventDefault();
-      link.click();
+      select(next);
+    });
+  }
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || event.defaultPrevented) return;
+    const list = event.target.closest('[data-view-group]')?.querySelector('[data-view-switch]');
+    if (list?.querySelector('[data-view-tab="1"][aria-selected=true]')) {
+      event.preventDefault();
+      viewGroups.get(list)?.(0);
     }
-    if (event.key === 'Escape' && link.getAttribute('aria-expanded') === 'true') {
-      flipProfile(link, false);
-    }
+  });
+  document.addEventListener('click', event => {
+    if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+    const jump = event.target.closest('[data-view-panel] a[href^="#post-"]');
+    if (!jump) return;
+    const target = document.getElementById(jump.hash.slice(1));
+    const list = target?.querySelector('[data-view-switch]');
+    viewGroups.get(list)?.(0, false);
   });
   // Native details owns the open state, including rapid keyboard toggles.
   const openMenu = () => document.querySelector('details[name="ribbon-menu"][open]');

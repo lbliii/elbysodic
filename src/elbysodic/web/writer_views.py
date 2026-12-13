@@ -9,7 +9,7 @@ from typing import Literal
 from kida import Markup
 from plume import Page
 
-from elbysodic.services.markup import post_snippet
+from elbysodic.services.markup import rendered_excerpt
 from elbysodic.services.read_models import (
     ForumView,
     NetworkEmptyState,
@@ -42,6 +42,7 @@ def _layout(
         "studio",
         "tasks",
         "post",
+        "panel_switch",
         "login",
         "composer",
         "board",
@@ -227,7 +228,7 @@ def public_character(preview: PublicScenePreview, face: PublicSceneFace, scene_p
                     {
                         "number": item.post_number,
                         "href": f"{scene_path}#{item.anchor}",
-                        "excerpt": post_snippet(Markup(str(item.rendered_body)).striptags()),
+                        "excerpt": rendered_excerpt(item.rendered_body),
                     }
                     for item in preview.posts
                     if item.author.slug == face.slug

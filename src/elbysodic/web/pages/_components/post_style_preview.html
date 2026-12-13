@@ -48,23 +48,21 @@
 
       </div>
     </div>
-    <div class="elbysodic-post__body">
+    <div class="elbysodic-post__body" data-view-group>
       <header class="elbysodic-post__meta">
         <div class="elbysodic-post__meta-line">
           <strong {% if live %}x-text="displayName()"{% end %}>{{ name or "New face" }}</strong>
-          <button type="button" class="rb-profile-trigger" data-preview-profile aria-expanded="false">
-            <span>View profile</span><span>Back to preview</span>
-          </button>
+          {{ panel_switch("Post style preview") }}
         </div>
       </header>
-      <div class="rb-cast-note" hidden>
-        <p class="rb-kicker">Character profile</p>
-        <h3 {% if live %}x-text="displayName()"{% end %}>{{ name or "New face" }}</h3>
-        <p {% if live %}x-text="displaySummary()"{% end %}>{{ summary or "Add a character summary to see it here." }}</p>
-      </div>
-      <div class="elbysodic-prose-body elbysodic-post-content">
+      <div class="elbysodic-prose-body elbysodic-post-content" data-view-panel>
         <p {% if live %}x-text="previewBodyLead()"{% end %}>{{ name or "Your character" }} paused at the doorway. On the other side, someone was humming a tune that had been lost for years.</p>
         <p>The last note lingered in the silence. Then came a knock.</p>
+      </div>
+      <div class="rb-cast-note" data-view-panel hidden>
+        <p class="rb-kicker">Character snapshot</p>
+        <h3 {% if live %}x-text="displayName()"{% end %}>{{ name or "New face" }}</h3>
+        <p {% if live %}x-text="displaySummary()"{% end %}>{{ summary or "Add a character summary to see it here." }}</p>
       </div>
     </div>
   </article>

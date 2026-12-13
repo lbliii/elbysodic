@@ -76,8 +76,10 @@ def test_public_thread_preview_keeps_its_boundary_and_reading_order() -> None:
 
         assert page.status == 200
         assert "Public scene preview" in page.text
-        assert "data-post-profile" in page.text
-        assert 'aria-controls="preview-cast-1"' in page.text
+        assert "data-view-switch" in page.text
+        assert "Scene timeline" in page.text
+        assert "Moonlight skirmish" not in page.text
+        assert "Elsewhere in the realm" not in page.text
         assert 'href="?profile=rogue&amp;from=post-1"' in page.text
         assert f'href="/c/{community.slug}/characters/rogue"' not in page.text
         assert 'href="/characters/rogue"' not in page.text
@@ -129,3 +131,32 @@ def test_member_profile_notes_only_include_open_hooks_in_this_realm() -> None:
         == previews[author.id]
     )
     assert services.repo.scene_hook_previews(community.id, []) == {}
+
+
+def test_snapshot_tracks_the_character_not_the_last_writer_or_a_private_room() -> None:
+    services = create_services(path=":memory:")
+    realm = services.seed.community.id
+    scene = services.read_thread("danger-room", "sentinel-drill")
+    rogue, charles = scene.posts[0].author, scene.posts[1].author
+    repo = services.repo
+    board = scene.board
+    recent = repo.create_thread(realm, board.id, rogue.id, "rain", "Rain")
+    repo.create_post(realm, recent.id, rogue.id, "A drop of rain.")
+    repo.create_post(realm, recent.id, rogue.id, "Rogue **steps** outside.\n\nIt rains.")
+    repo.create_post(realm, recent.id, charles.id, "Charles stays in.")
+    private = repo.create_thread(
+        realm, board.id, rogue.id, "hidden", "Private encounter", visibility="private"
+    )
+    repo.create_post(realm, private.id, rogue.id, "Only the cast can see this.")
+    repo.create_post(realm, scene.thread.id, rogue.id, "Rogue returns.")
+    updated = services.read_thread("danger-room", "sentinel-drill")
+    first, second, last = updated.posts
+    assert first.scene_posts == last.scene_posts == (1, 3)
+    assert first.recent_scenes == last.recent_scenes
+    assert len(first.recent_scenes) == 2
+    beat = first.recent_scenes[0]
+    assert beat.thread_slug == "rain"
+    assert beat.post_number == 2
+    assert beat.excerpt == "Rogue steps outside. It rains."
+    assert second.recent_scenes[0].excerpt == "Charles stays in."
+    assert all(b.thread_slug not in {"hidden", "sentinel-drill"} for b in first.recent_scenes)

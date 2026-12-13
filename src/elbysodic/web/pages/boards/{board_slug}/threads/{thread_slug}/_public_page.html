@@ -73,33 +73,42 @@
             {% if item.author.tagline %}<p class="elbysodic-post__poster-tagline">{{ item.author.tagline }}</p>{% end %}
           </div>
         </div>
-        <div class="elbysodic-post__body">
+        <div class="elbysodic-post__body" data-view-group>
           <header class="elbysodic-post__meta">
             <div class="elbysodic-post__meta-line">
               <a class="eb-link elbysodic-post__author-name" href="{{ profile_href }}" hx-boost="false">{{ item.author.name }}</a>
-              <a class="rb-profile-trigger" data-post-profile href="{{ profile_href }}" hx-boost="false"
-                 aria-controls="preview-cast-{{ item.post_number }}" aria-expanded="false">
-                <span>View profile<span class="elbysodic-visually-hidden"> for {{ item.author.name }}</span></span>
-                <span>Back to post {{ item.post_number }}</span>
-              </a>
+              {{ panel_switch(item.author.name ~ ", post " ~ item.post_number) }}
               <time datetime="{{ item.created_at }}" title="{{ item.created_at_label }}">{{ item.created_at_relative_label }}</time>
               <a class="eb-link" href="#{{ item.anchor }}" aria-label="Permalink to preview post {{ item.post_number }}">#{{ item.post_number }}</a>
               {% if item.is_edited %}<span>edited</span>{% end %}
             </div>
           </header>
-          <section class="rb-cast-note" id="preview-cast-{{ item.post_number }}" aria-label="{{ item.author.name }} character profile" hidden>
-            <p class="rb-kicker">{{ item.author.name }} · In this scene</p>
-            <h3>{{ preview.thread_title }}</h3>
-            {% if preview.location or preview.timeline %}
+          <div class="elbysodic-prose-body elbysodic-post-content" data-view-panel>{{ item.rendered_body }}</div>
+          <section class="rb-cast-note" data-view-panel hidden>
+            <div class="rb-snapshot-heading">
+              <h3>{{ item.author.name }}</h3>
+              <span>In this preview</span>
+            </div>
             <ul class="rb-trait-list" aria-label="Scene setting">
-              {% if preview.location %}<li>{{ preview.location }}</li>{% end %}
+              <li>{{ preview.location or preview.board_name }}</li>
               {% if preview.timeline %}<li>{{ preview.timeline }}</li>{% end %}
             </ul>
-            {% end %}
             {% if preview.thread_summary %}<p>{{ preview.thread_summary }}</p>{% end %}
-            <a class="eb-link" href="{{ profile_href }}" hx-boost="false">{{ item.author.name }}’s profile and posts</a>
+            <h4 class="elbysodic-kicker">Scene timeline</h4>
+            <ol class="rb-beats">
+              {% for beat in preview.posts %}
+              <li>
+                <a href="#{{ beat.anchor }}" hx-boost="false"{% if beat.anchor == item.anchor %} aria-current="location"{% end %}>
+                  <strong>{{ beat.author.name }}</strong>
+                  <span>{% if beat.anchor == item.anchor %}This post · {% end %}#{{ beat.post_number }}</span>
+                </a>
+              </li>
+              {% end %}
+            </ol>
+            <div class="rb-snapshot-actions">
+              <a class="eb-link" href="{{ profile_href }}" hx-boost="false">{{ item.author.name }}’s profile and posts</a>
+            </div>
           </section>
-          <div class="elbysodic-prose-body elbysodic-post-content">{{ item.rendered_body }}</div>
         </div>
       </article>
       {% end %}

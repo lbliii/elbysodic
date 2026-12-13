@@ -119,6 +119,13 @@ def composer_controls(toggle: bool, field_id: str) -> Markup:
     return Markup(_layout("composer").render({"toggle": toggle, "field_id": field_id}))
 
 
+def panel_switch(label: str, first: str = "Post", second: str = "Snapshot") -> Markup:
+    """Two local views. The enclosing group supplies the matching panels."""
+    return Markup(
+        _layout("panel_switch").render({"label": label, "first": first, "second": second})
+    )
+
+
 def plume_post(item: PostView, board: str, thread: str) -> Markup:
     """Pass through sanitized body markup while escaping each plain text field."""
     return Markup(
@@ -126,6 +133,20 @@ def plume_post(item: PostView, board: str, thread: str) -> Markup:
             {
                 "board": board,
                 "thread": thread,
+                "switch": panel_switch(f"{item.author.name}, post {item.post.post_number}"),
+                "recent": [
+                    {
+                        "href": f"/boards/{beat.board_slug}/threads/{beat.thread_slug}#post-{beat.post_number}",
+                        "title": beat.title,
+                        "excerpt": beat.excerpt,
+                        "location": beat.location,
+                        "posted": beat.posted_at,
+                        "when": beat.when,
+                    }
+                    for beat in item.recent_scenes
+                ],
+                "here": len(item.scene_posts) or 1,
+                "last_here": item.scene_posts[-1] if item.scene_posts else item.post.post_number,
                 "slug": item.author.slug or "",
                 "name": item.author.name or "",
                 "poster_url": item.author.poster_url or "",

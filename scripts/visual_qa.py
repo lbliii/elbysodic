@@ -405,24 +405,24 @@ async def interactions(
             ".rb-public-cast",
             ".elbysodic-post__poster-media",
             ".elbysodic-post__poster-name a",
-            "[data-post-profile]",
+            "[data-view-tab='1']",
         ):
             trigger = p.locator(selector).first
             if args.touch:
                 await trigger.tap()
             else:
                 await trigger.press("Enter")
-            if selector == "[data-post-profile]":
+            if selector == "[data-view-tab='1']":
                 note = p.locator(".rb-cast-note:visible").first
                 await note.wait_for()
                 await state("guest-note")
                 await p.keyboard.press("Escape")
-                await p.locator("#post-1 [data-post-profile][aria-expanded=false]:focus").wait_for()
+                await p.locator("#post-1 [data-view-tab='0'][aria-selected=true]:focus").wait_for()
                 await trigger.click()
-                await note.locator("a").click()
+                await note.locator(".rb-snapshot-actions a").click()
             await p.locator("[data-plume=public-character]").wait_for()
             if await p.locator(
-                "a[href*='/members/'], #reply-composer, [data-post-profile]"
+                "a[href*='/members/'], #reply-composer, [data-view-tab='1']"
             ).count():
                 raise AssertionError("Member controls appeared on a public character")
             back = p.locator("[data-back-to-scene]")
@@ -483,10 +483,20 @@ async def interactions(
         edits = await p.locator(".elbysodic-post__meta a[href$='/edit']").count()
         if bool(moderation) != (role == "director") or bool(edits) != (role != "observer"):
             raise AssertionError(f"Wrong moderation or edit access for {role}")
-        toggle = p.locator("[data-post-profile]").first
+        toggle = p.locator("[data-view-tab='1']").first
         await toggle.click()
         await p.locator(".rb-cast-note:visible").first.wait_for()
         await state(role + "-profile")
+        if role == "observer":
+            beat = p.locator(".rb-cast-note:visible .rb-beats a").first
+            destination = await beat.get_attribute("href")
+            if not destination or "#post-" not in destination:
+                raise AssertionError("Snapshot lost the character's post anchor")
+            await beat.click()
+            await p.wait_for_url(BASE + destination)
+            await p.locator("#" + destination.split("#")[1]).wait_for()
+            await visit(REALM + SCENE)
+            await toggle.click()
         await p.locator(".rb-cast-note:visible a[href$='/characters/rogue']").first.click()
         await p.locator(".elbysodic-profile-hero").wait_for()
         if role == "observer" and await p.locator("#character-studio").count():
@@ -586,7 +596,7 @@ async def interactions(
         await visit(REALM + SCENE)
         if args.record or args.compare:
             await stabilize_scene_clock(p)
-        trigger = p.locator("[data-post-profile]").first
+        trigger = p.locator("[data-view-tab='1']").first
         await trigger.scroll_into_view_if_needed()
         if args.touch:
             await trigger.tap()
@@ -595,12 +605,24 @@ async def interactions(
         await p.locator(".rb-cast-note:visible").first.wait_for()
         await trigger.evaluate("el=>el.scrollIntoView({block:'center'})")
         await state("character-note")
+        if await p.locator(".rb-cast-note:visible .rb-beats li").count() != 2:
+            raise AssertionError("Missing recent scenes")
+        if await p.locator("#post-2 [data-view-tab='0'][aria-selected=true]").count() != 1:
+            raise AssertionError("Changing one post changed its neighbor")
+        await trigger.press("Home")
+        post_tab = p.locator("#post-1 [data-view-tab='0']")
+        await post_tab.press("ArrowRight")
+        await trigger.press("ArrowLeft")
+        await post_tab.press("End")
+        await trigger.evaluate(
+            "el => {if (el !== document.activeElement) throw Error('Tab lost focus')}"
+        )
         hook = p.locator(".rb-cast-note:visible .rb-hook summary").first
         await hook.click()
         await hook.focus()
         await state("open-hook")
         await p.keyboard.press("Escape")
-        await p.locator("[data-post-profile][aria-expanded=false]:focus").wait_for()
+        await p.locator("[data-view-tab='0'][aria-selected=true]:focus").wait_for()
         await p.locator(".elbysodic-post-content").first.wait_for()
         await p.evaluate("window.scrollTo(0,0)")
         context = p.locator(".elbysodic-scene-context-trigger:visible").first
@@ -619,6 +641,10 @@ async def interactions(
         if await reply.input_value() != "**Quiet**":
             raise AssertionError("Formatting did not apply to the selected text")
         await reply.fill("A quiet moment by the lake.")
+        await trigger.click()
+        await post_tab.click()
+        if await reply.input_value() != "A quiet moment by the lake.":
+            raise AssertionError("Changing post panels altered the draft")
         await p.locator("#reply-composer .elbysodic-composer-toggle label").last.click()
         await p.wait_for_function(
             "document.querySelector('#reply-composer').innerText.includes('A quiet moment')"

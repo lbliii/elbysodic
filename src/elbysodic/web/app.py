@@ -19,6 +19,7 @@ from elbysodic.services import AppServices, create_services
 from elbysodic.web.compositions import (
     composer_controls,
     guide_header,
+    panel_switch,
     place_header,
     plume_post,
     search_box,
@@ -136,6 +137,7 @@ def create_app(
     app.template_global()(search_box)
     app.template_global()(sign_in)
     app.template_global()(composer_controls)
+    app.template_global()(panel_switch)
     app.template_global()(plume_post)
     app.template_global()(place_header)
     app.template_global()(guide_header)

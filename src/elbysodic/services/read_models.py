@@ -430,6 +430,18 @@ class SceneLocationLane:
 
 
 @dataclass(frozen=True, slots=True)
+class CharacterBeat:
+    excerpt: str
+    board_slug: str
+    thread_slug: str
+    title: str
+    location: str
+    post_number: int
+    posted_at: str
+    when: str
+
+
+@dataclass(frozen=True, slots=True)
 class PostView:
     post: Post
     author: Character
@@ -446,6 +458,8 @@ class PostView:
     anchor: str
     profile_traits: tuple[str, ...] = ()
     profile_hook: tuple[str, str, str] | None = None
+    recent_scenes: tuple[CharacterBeat, ...] = ()
+    scene_posts: tuple[int, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)

@@ -66,3 +66,11 @@ def test_post_markup_renders_known_mentions_as_links() -> None:
 def test_post_snippet_collapses_whitespace_and_truncates() -> None:
     assert post_snippet("Rogue\n\nanswers   late.") == "Rogue answers late."
     assert post_snippet("x" * 132, limit=10) == "xxxxxxxxx..."
+
+
+def test_rendered_excerpt_keeps_visible_words_and_drops_link_destinations() -> None:
+    from elbysodic.services.markup import rendered_excerpt
+
+    body = render_post_body("Under **rain**.\n\n[She turns](https://example.org).\nWe wait.")
+    assert rendered_excerpt(body) == "Under rain. She turns. We wait."
+    assert rendered_excerpt(body, limit=14) == "Under rain.…"

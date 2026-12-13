@@ -33,7 +33,7 @@ The reference images cover selected desktop dark and phone light views and opene
 | Level | Signal | Structure | Experience |
 | --- | --- | --- | --- |
 | Primitive | Which mode is active? | One [appearance selector](state-appearance-choice.webp) with a named option for each mode | A symbol and check mark show selection. Escape dismisses one menu at a time. |
-| Component | Who wrote this, and what can I do here? | Keep portrait, author, time, permalink and permitted edits together. Reveal [traits and one open invitation](state-character-note.webp) from the post. | Focus returns to the same control. The two labels share a grid cell so the time stays put. No hover is required. |
+| Component | Who wrote this, and what can I do here? | Keep portrait, author, time, permalink and permitted edits together. [Snapshot](state-character-note.webp) shows an invitation and recent contributions. | Post and Snapshot stay visible. Escape returns focus to Post. Arrow keys change only the current post. Portrait and name always open the profile. |
 | Layout | Can I still read comfortably on a narrow screen? | The portrait rail becomes a compact byline. Brackets sit outside the text. The context drawer replaces the desktop inspector. | Check [phone](thread-phone-light.webp) and [desktop](thread-desktop-dark.webp) for wrapping, focus rings, motion preferences and usable targets. |
 | View | Whose reply am I writing? | A [profile](face-phone-light.webp) leads to filtered plots or a character-specific reply. The heading and [composer](state-preview.webp) name the same character. | Formatting applies in Write. Preview preserves text. Change character and return to recover the original draft without changing the account default. |
 
@@ -41,7 +41,7 @@ The isolated fixture adds an open plot invitation. A hook already being plotted 
 
 ## Same scene, four readers
 
-Use the Danger Room scene in each role. Visitors can switch from a post to a [public character](public-character-phone-light.webp), read the character’s excerpts and get back to the same post. The profile is scoped to public cast and authors. Changing the query cannot reveal another character, a fifth post, writer ownership or a private hook.
+Use the Danger Room scene in each role. Guests can switch to a timeline of the preview, open a [public character](public-character-phone-light.webp) from a portrait or name, read the character’s excerpts and get back to the same post. The profile is scoped to public cast and authors. Changing the query cannot reveal another character, a fifth post, writer ownership or a private hook.
 
 The participating writer can edit their own post and open the full profile. The other writer (Simon) can read the same scene, visit its profiles and reply, with no edit or moderation controls. The director has moderation. The interactive walkthrough exercises all four sessions separately.
 

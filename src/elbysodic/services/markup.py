@@ -40,6 +40,16 @@ def render_post_body(value: str, *, mentions: list[MentionLink] | None = None) -
     return render_prose_body(value, mentions=mentions)
 
 
+def rendered_excerpt(value: object, *, limit: int = 130) -> str:
+    """Preserve paragraph and line boundaries when flattening sanitized forum prose."""
+    spaced = str(value).replace("</p>", "</p> ").replace("<br>", "<br> ")
+    plain = " ".join(Markup(spaced).striptags().split())
+    if len(plain) <= limit:
+        return plain
+    prefix = plain[: limit - 1]
+    return (prefix.rpartition(" ")[0] or prefix) + "…"
+
+
 def post_snippet(value: str, *, limit: int = 130) -> str:
     cleaned = " ".join(value.split())
     if len(cleaned) <= limit:

@@ -66,7 +66,6 @@
 .rb-shell .rb-room-tabs a:focus-visible {outline-offset:-3px;box-shadow:none}
 .rb-shell :is(.rb-feature,.rb-mast,.rb-realm,.rb-scene,.rb-role) .rb-kicker {color:var(--rb-on-image-kicker)}
 .rb-shell :is(.eb-link,.elbysodic-section-kicker,.elbysodic-kicker) {overflow-wrap:anywhere}
-.rb-shell .elbysodic-composer-toggle label:has(input:checked) {color:var(--rb-action-text);background:var(--rb-action)}
 .rb-shell .elbysodic-composer-toggle label:has(input:focus-visible) {outline:2px solid var(--rb-focus);outline-offset:2px}
 @media (pointer:coarse) {
   .rb-shell :is(.eb-btn--sm,.elbysodic-btn--sm,.rb-icon,.elbysodic-composer-tool,.rb-filters button,.eb-filter-chip) {min-block-size:var(--rb-control)}
@@ -311,4 +310,59 @@
   .rb-shell .elbysodic-studio-facts__row {grid-template-columns:minmax(0,1fr);flex-wrap:wrap}
   .rb-shell .elbysodic-facet-choice {flex-wrap:wrap;max-inline-size:100%}
   .rb-shell :is(.elbysodic-reader-chip,.elbysodic-studio-facts__pill,.elbysodic-facet-choice small,summary) {white-space:normal;overflow-wrap:anywhere;max-inline-size:100%}
+}
+
+/* A single segmented surface for local tabs and composer radio choices. */
+.rb-shell :is(.rb-switch:not([hidden]),.elbysodic-composer-toggle) {
+  display:inline-flex;
+  align-items:stretch;
+  gap:var(--elbysodic-space-2xs);
+  padding:var(--elbysodic-space-2xs);
+  max-inline-size:100%;
+  border:1px solid var(--rb-control-border);
+  border-radius:var(--rb-control-radius);
+  background:var(--eb-bg-subtle);
+  color:var(--eb-text-muted);
+}
+.rb-shell :is(.rb-switch button,.elbysodic-composer-toggle span) {
+  display:grid;
+  place-items:center;
+  margin:0;
+  border:0;
+  border-radius:var(--rb-control-radius);
+  padding-inline:var(--elbysodic-space-sm);
+  min-inline-size:0;
+  min-block-size:var(--rb-compact);
+  font:var(--rb-control-type);
+  background:transparent;
+  color:inherit;
+  overflow-wrap:anywhere;
+  cursor:pointer;
+  transition:background-color var(--elbysodic-motion-feedback),color var(--elbysodic-motion-feedback);
+}
+.rb-shell :is(.rb-switch button[aria-selected=false]:hover:not(:disabled),.elbysodic-composer-toggle label:hover input:not(:checked) + span) {
+  color:var(--eb-link);
+  background:var(--eb-surface);
+}
+.rb-shell .rb-switch button[aria-selected=true],
+.rb-shell .elbysodic-composer-toggle input:checked + span {
+  background:var(--rb-action);
+  color:var(--rb-action-text);
+  font-weight:var(--eb-font-weight-bold);
+}
+.rb-shell .rb-switch button:focus-visible,.rb-shell [role=tabpanel]:focus-visible {
+  outline:2px solid var(--rb-focus);
+  outline-offset:2px;
+}
+.rb-shell .rb-switch button:disabled {cursor:not-allowed}
+@media(pointer:coarse) {
+  .rb-shell :is(.rb-switch button,.elbysodic-composer-toggle span) {min-block-size:var(--rb-control)}
+}
+@media(forced-colors:active) {
+  .rb-shell .rb-switch button[aria-selected=true],
+  .rb-shell .elbysodic-composer-toggle input:checked + span {outline:2px solid Highlight;outline-offset:-3px}
+}
+@media print {
+  .rb-shell .rb-switch:not([hidden]),.rb-shell .rb-cast-note:not([hidden]) {display:none}
+  .rb-shell .elbysodic-post-content[data-view-panel][hidden] {display:block}
 }

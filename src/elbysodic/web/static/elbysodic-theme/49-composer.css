@@ -176,17 +176,6 @@
     line-height: 1.4;
 }
 
-.elbysodic-composer-toggle {
-    align-items: center;
-    border: 1px solid var(--eb-border);
-    border-radius: var(--eb-radius-sm);
-    color: var(--eb-text-muted);
-    display: inline-flex;
-    gap: var(--elbysodic-space-2xs);
-    padding: 0.2rem;
-    width: fit-content;
-}
-
 .elbysodic-composer-toggle input {
     position: absolute;
     opacity: 0;
@@ -194,23 +183,6 @@
 
 .elbysodic-composer-toggle label {
     cursor: pointer;
-}
-
-.elbysodic-composer-toggle span {
-    border-radius: var(--eb-radius-sm);
-    display: block;
-    font-size: var(--eb-font-sm);
-    padding: var(--elbysodic-space-2xs) 0.55rem;
-}
-
-.elbysodic-composer-toggle input:focus-visible + span {
-    outline: 2px solid var(--eb-focus-ring);
-    outline-offset: 2px;
-}
-
-.elbysodic-composer-toggle input:checked + span {
-    background: var(--rb-action);
-    color: var(--rb-action-text);
 }
 
 .elbysodic-composer-toolbar {
@@ -728,12 +700,7 @@
 .rb-shell .elbysodic-composer-body textarea {
     font:400 clamp(1.06rem,1.55vw,1.22rem)/1.65 var(--rb-title);
 }
-.rb-shell .elbysodic-composer-toggle label {display:grid;align-items:center;min-block-size:var(--rb-compact)}
-.rb-shell .elbysodic-composer-toggle span {display:grid;align-items:center;min-block-size:100%}
 .rb-shell .elbysodic-composer-tool {border-radius:var(--rb-control-radius)}
-@media(pointer:coarse) {
-    .rb-shell .elbysodic-composer-toggle label {min-block-size:var(--rb-control)}
-}
 
 @media(max-width:48rem) {
   .rb-shell :is(.elbysodic-mention-picker,.elbysodic-mention-picker__control,.elbysodic-scene-form-grid > div) {min-width:0;grid-template-columns:minmax(0,1fr)}

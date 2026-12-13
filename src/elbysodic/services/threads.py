@@ -25,7 +25,7 @@ from elbysodic.services.facets import (
     facet_tags,
     facet_tags_with_groups,
 )
-from elbysodic.services.markup import render_post_body
+from elbysodic.services.markup import render_post_body, rendered_excerpt
 from elbysodic.services.posts import (
     PostViewContext,
     PostViewContextBuilder,
@@ -37,6 +37,7 @@ from elbysodic.services.read_models import (
     THREAD_STATUSES,
     THREAD_VISIBILITIES,
     BoardThreadFilter,
+    CharacterBeat,
     ForumView,
     MaterialSummary,
     PostingMode,
@@ -487,6 +488,47 @@ def next_unread_thread(
     return None
 
 
+def _recent_character_scenes(
+    history: _SceneHistory, current: Thread, cast: set[int]
+) -> dict[int, tuple[CharacterBeat, ...]]:
+    """The last post by each face in up to two other visible, active scenes."""
+    candidates: dict[int, list[tuple[Post, Board, Thread]]] = {}
+    # Attention already applies viewer permissions. Even staff snapshots omit private work.
+    for board, thread in history.attention:
+        if (
+            thread.id == current.id
+            or board.community_id != current.community_id
+            or thread.community_id != current.community_id
+            or board.is_private
+            or thread.visibility not in {"members", "public_preview"}
+            or not is_live_queue_thread(thread)
+        ):
+            continue
+        seen: set[int] = set()
+        for post in reversed(history.posts.get(thread.id, [])):
+            author = post.author_character_id
+            if author in cast and author not in seen:
+                candidates.setdefault(author, []).append((post, board, thread))
+                seen.add(author)
+    result = {}
+    for author, entries in candidates.items():
+        entries.sort(key=lambda row: (timestamp_key(row[0].created_at), row[0].id), reverse=True)
+        result[author] = tuple(
+            CharacterBeat(
+                rendered_excerpt(render_post_body(post.body), limit=110),
+                board.slug,
+                thread.slug,
+                thread.title,
+                thread.location or board.name,
+                post.post_number,
+                post.created_at,
+                relative_timestamp_label(post.created_at),
+            )
+            for post, board, thread in entries[:2]
+        )
+    return result
+
+
 def read_thread_view(
     repo: ThreadReadRepository,
     viewer: ForumView,
@@ -524,15 +566,22 @@ def read_thread_view(
         )
         for post in raw_posts
     ]
-    # Only enrich the member transcript. Exclude inactive writers and other scenes.
+    # Reuse the authorized history once per page, never one query per post.
     cast_ids = sorted({item.author.id for item in posts if item.author_membership.is_active})
     traits = repo.list_character_facets_for_characters(viewer.community.id, cast_ids)
     hooks = repo.scene_hook_previews(viewer.community.id, cast_ids)
+    recent = _recent_character_scenes(history, thread, set(cast_ids))
+    numbers: dict[int, list[int]] = {}
+    for post in raw_posts:
+        numbers.setdefault(post.author_character_id, []).append(post.post_number)
+    here = {author: tuple(values) for author, values in numbers.items()}
     posts = [
         replace(
             item,
             profile_traits=tuple(f.name for f in traits.get(item.author.id, ())),
             profile_hook=hooks.get(item.author.id),
+            recent_scenes=recent.get(item.author.id, ()),
+            scene_posts=here[item.author.id],
         )
         for item in posts
     ]

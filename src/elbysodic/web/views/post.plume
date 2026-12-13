@@ -47,6 +47,25 @@ input = true
 [username]
 type = "str"
 input = true
+[switch]
+type = "str"
+input = true
+[here]
+type = "int"
+input = true
+[last_here]
+type = "int"
+input = true
+[types.Beat]
+title = "str"
+excerpt = "str"
+location = "str"
+href = "str"
+posted = "str"
+when = "str"
+[recent]
+type = "list[Beat]"
+input = true
 [types.Trait]
 name = "str"
 [traits]
@@ -131,15 +150,11 @@ input = true
 
 </div>
 </div>
-  <div class="elbysodic-post__body">
+  <div class="elbysodic-post__body" data-view-group>
     <header class="elbysodic-post__meta">
       <div class="elbysodic-post__meta-line">
-        <strong class="elbysodic-post__author-name">{{ name }}</strong>
-        <a class="rb-profile-trigger" data-post-profile href="/characters/{{ slug }}"
-           aria-controls="post-cast-{{ id }}" aria-expanded="false">
-          <span>View profile<span class="elbysodic-visually-hidden"> for {{ name }}</span></span>
-          <span>Back to post {{ post_number }}</span>
-        </a>
+        <a class="eb-link elbysodic-post__author-name" href="/characters/{{ slug }}">{{ name }}</a>
+        {{ switch }}
         <time datetime="{{ created_at }}" title="{{ created_at_label }}">
           {{ created_at_relative_label }}
         </time>
@@ -167,10 +182,12 @@ input = true
         {% end %}
       </div>
     </header>
-    <section class="rb-cast-note" id="post-cast-{{ id }}" aria-label="{{ name }} character profile" hidden>
-      <p class="rb-kicker">Character profile</p>
-      <h3>{{ name }}</h3>
-      {% if summary %}<p>{{ summary }}</p>{% end %}
+    <div class="elbysodic-prose-body elbysodic-post-content" data-view-panel>{{ rendered_body }}</div>
+    <section class="rb-cast-note" data-view-panel hidden>
+      <div class="rb-snapshot-heading">
+        <h3>{{ name }}</h3>
+        <span>{{ here }} {{ "post" if here == 1 else "posts" }} in this scene</span>
+      </div>
       {% if traits %}
       <ul class="rb-trait-list" aria-label="Character traits">
         {% for trait in traits %}<li>{{ trait.name }}</li>{% end %}
@@ -183,9 +200,27 @@ input = true
         <a class="eb-link" href="/characters/{{ slug }}/hooks/{{ hook_slug }}">View plot hook</a>
       </details>
       {% end %}
-      <a class="eb-link" href="/characters/{{ slug }}">Full profile and scenes</a>
+      {% if recent %}
+      <h4 class="elbysodic-kicker">Elsewhere in the realm</h4>
+      <ol class="rb-beats">
+        {% for beat in recent %}
+        <li>
+          <a href="{{ beat.href }}" hx-boost="false">
+            <strong>{{ beat.title }}</strong>
+            <span>{{ beat.location }} · <time datetime="{{ beat.posted }}">{{ beat.when }}</time></span>
+            <span class="rb-beat-excerpt">{{ beat.excerpt }}</span>
+          </a>
+        </li>
+        {% end %}
+      </ol>
+      {% elif summary %}<p>{{ summary }}</p>
+      {% else %}<p>{{ name }}’s latest activity is here in this scene.</p>{% end %}
+      <div class="rb-snapshot-actions">
+        {% if last_here != post_number %}<a class="eb-link" href="#post-{{ last_here }}">Latest here · #{{ last_here }}</a>{% end %}
+        <a class="eb-link" href="/characters/{{ slug }}#plotter" hx-boost="false">Plotter</a>
+        <a class="eb-link" href="/characters/{{ slug }}" hx-boost="false">Full profile</a>
+      </div>
     </section>
-    <div class="elbysodic-prose-body elbysodic-post-content">{{ rendered_body }}</div>
   </div>
 </article>
 </div>

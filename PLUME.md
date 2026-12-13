@@ -31,16 +31,39 @@ checks ownership again when posting. An unknown character leaves the
 usual active or resumed character selected. Switching characters returns
 to Write and refreshes the portrait, draft, count and jump link.
 
-A member can open the author's profile in place. Back to post or Escape
-restores the prose and focus. Without JavaScript the link leads to the
-full profile. Only active authors in the member transcript get extra
-traits and their most recently updated open plot hook. On a full profile
-each trait links to discovery within that realm.
+## Post and Snapshot
 
-Guests can open an inline card or follow a portrait, name or cast link to
-a scene-scoped public profile. The profile only uses the faces and posts
-already in that preview. The return link matches an author and post inside
-the preview.
+The author name and portrait link to the profile. Post and Snapshot change
+only one post. The writer's draft, selected character, reading position and
+other posts stay independent. On a full profile each trait opens discovery.
+
+Members see the character’s post count here, traits, latest open plot hook
+and their own most recent contribution to each of up to two other active
+scenes. The page reuses authorized scene history and excludes private boards,
+private scenes, locked scenes and inactive authors. The excerpt comes from
+the rendered post. Other writers’ later replies do not replace that excerpt.
+
+Guests see only the public scene's setting, premise and timeline. The
+timeline links to the posts in the preview. A name, portrait or cast link
+leads to a scene-scoped public profile. Its return link matches an author
+and post inside the same preview.
+
+### Shared panel switch
+
+Call `panel_switch(label, first="Post", second="Snapshot")` inside one
+`data-view-group`. Supply a contextual accessible name and two direct
+`data-view-panel` children in tab order, with the second hidden. The
+control has no HTML slots. Its Plume view escapes all three strings.
+Keep the first panel usable before enhancement. Invalid groups and missing
+JavaScript leave the switch hidden and preserve the profile links.
+
+Each group owns its selection. Arrow keys wrap, Home and End select an
+edge and Escape restores the first panel and its focus. A selected tab has
+a filled background, heavier type, a forced-colors outline and
+`aria-selected`. Hover, press, focus, disabled and reduced motion use
+shared control styles. Selection needs no request, loading or error state.
+Write and Preview share the visual treatment and keep native radio behavior.
+The style editor previews the live character summary without invented activity.
 
 Appearance offers Light, Dark and System from the header or account menu.
 The choice is local to this browser. System follows device changes and a
