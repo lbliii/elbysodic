@@ -117,7 +117,7 @@
       {{ facet_pills(thread_view.thread_facets) }}
       {% end %}
     </div>
-    <aside class="elbysodic-thread-stage__aside">
+    <div class="elbysodic-thread-stage__aside">
       <div class="elbysodic-thread-stage__actions">
         {{ scene_writer_activity_trigger(scene_context | get('writer_activity', none), cls="eb-btn eb-btn--secondary elbysodic-scene-writer-activity-trigger elbysodic-scene-writer-activity-trigger--stage") }}
         <button type="button"
@@ -131,7 +131,7 @@
           <span class="elbysodic-visually-hidden">Scene actions</span>
         </button>
       </div>
-    </aside>
+    </div>
   </section>
 
   {% call thread_reader_layout(label="Scene transcript", cls="elbysodic-thread-reader-layout") %}
@@ -197,13 +197,12 @@
       <input type="hidden" name="idempotency_key" value="{{ idempotency_key }}">
       <div class="elbysodic-scene-composer-topline">
         <div class="elbysodic-scene-composer-identity">
-          <label class="elbysodic-reader-chip elbysodic-reader-chip--strong elbysodic-scene-composer-face"
+          <label class="elbysodic-scene-composer-face"
                  for="reply-character">
             <span>Reply as</span>
             <select id="reply-character"
                     name="character_id"
                     class="elbysodic-scene-composer-face-select"
-                    aria-label="Post as"
                     x-model="selectedCharacterId">
               {% for character in viewer.roster %}
               <option value="{{ character.id }}" {{ "selected" if character.id == selected_character.id else "" }}>
@@ -218,7 +217,7 @@
         </div>
       </div>
       {% if error %}
-      <p class="eb-field__error">{{ error }}</p>
+      <p class="eb-field__error" role="alert">{{ error }}</p>
       {% end %}
       <section class="elbysodic-composer-panel elbysodic-composer-panel--writing" aria-labelledby="reply-body">
         <div class="elbysodic-scene-composer-tools">
@@ -237,7 +236,7 @@
                     @click="searchBodyMention('reply-body')"
                     @keyup="searchBodyMention('reply-body')"
                     @keydown="bodyMentionKeydown($event, 'reply-body')">{{ body }}</textarea>
-          <div class="elbysodic-body-mention-list"
+          <div class="elbysodic-body-mention-list" aria-label="Mention suggestions"
                role="listbox"
                x-show="bodyMentionOpen && bodyMentionFieldId === 'reply-body'"
                x-cloak>
@@ -245,7 +244,7 @@
               <button type="button"
                       class="elbysodic-mention-picker__result"
                       :class="{ 'is-active': index === bodyMentionHighlightedIndex }"
-                      role="option"
+                      role="option" :aria-selected="(index === bodyMentionHighlightedIndex).toString()"
                       @click="insertBodyMention(item, 'reply-body')">
                 <span class="elbysodic-character-avatar" aria-hidden="true">
                   <img x-show="item.avatar_url" :src="item.avatar_url" alt="" x-cloak>
@@ -272,7 +271,7 @@
     {% end %}
     {% end %}
   {% else %}
-    <aside class="elbysodic-notice elbysodic-notice--staff" aria-label="Thread locked">
+    <div role="group" class="elbysodic-notice elbysodic-notice--staff" aria-label="Thread locked">
       <span class="elbysodic-notice__mark" aria-hidden="true">{{ icon("lock", size="sm") }}</span>
       <span class="elbysodic-notice__label">Thread locked</span>
       <span class="elbysodic-notice__body">
@@ -280,9 +279,9 @@
         <span class="elbysodic-notice__summary">This scene is available to read, but no new replies can be posted.</span>
       </span>
       {% if error %}
-      <p class="eb-field__error">{{ error }}</p>
+      <p class="eb-field__error" role="alert">{{ error }}</p>
       {% end %}
-    </aside>
+    </div>
   {% end %}
   {{ after_scene_continuation(thread_view) }}
   {% end %}

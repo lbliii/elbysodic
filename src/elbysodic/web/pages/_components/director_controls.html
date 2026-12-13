@@ -1,5 +1,5 @@
 {% def director_context_panel(kicker, title, summary="", cls="") %}
-<aside class="elbysodic-director-context{{ " " ~ cls if cls else "" }}" aria-label="{{ title }}">
+<div role="group" class="elbysodic-director-context{{ " " ~ cls if cls else "" }}" aria-label="{{ title }}">
   <div class="elbysodic-director-context__copy">
     <p class="elbysodic-kicker">{{ kicker }}</p>
     <h2>{{ title }}</h2>
@@ -10,7 +10,7 @@
   <div class="elbysodic-director-context__actions">
     {% slot %}
   </div>
-</aside>
+</div>
 {% end %}
 
 {% def director_action_menu(label, summary="Director tools") %}

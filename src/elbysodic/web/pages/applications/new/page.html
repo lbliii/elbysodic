@@ -60,7 +60,7 @@
         data-elbysodic-submit-label="Saving draft…">
         {{ csrf_field() }}
     {% if error %}
-    <p class="eb-field__error">{{ error }}</p>
+    <p class="eb-field__error" role="alert">{{ error }}</p>
     {% end %}
     <label>
       <span class="eb-field__label">Character name</span>

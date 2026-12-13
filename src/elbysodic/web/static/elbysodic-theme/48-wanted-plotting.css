@@ -567,7 +567,7 @@
     align-items: center;
     display: grid;
     gap: var(--elbysodic-space);
-    grid-template-columns: minmax(12rem, 0.42fr) minmax(18rem, 1fr) minmax(12rem, auto);
+    grid-template-columns: minmax(0, 0.65fr) minmax(0, 1fr) minmax(0, 0.8fr);
 }
 
 .elbysodic-application-card__face {
@@ -612,13 +612,13 @@
     min-width: 0;
 }
 
-.elbysodic-application-card__identity h3,
+.elbysodic-application-card__identity h2,
 .elbysodic-application-card__identity p,
 .elbysodic-application-card__body p {
     margin: 0;
 }
 
-.elbysodic-application-card__identity h3 {
+.elbysodic-application-card__identity h2 {
     font-size: var(--eb-font-xl);
     line-height: var(--eb-line-tight);
 }
@@ -634,6 +634,7 @@
 }
 
 .elbysodic-application-card__review {
+    overflow-wrap: anywhere;
     display: grid;
     gap: var(--elbysodic-space-sm);
     justify-items: end;

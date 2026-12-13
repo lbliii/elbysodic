@@ -41,7 +41,7 @@
   <form class="elbysodic-interaction-form" method="post" hx-boost="false">
         {{ csrf_field() }}
     {% if error %}
-    <p class="eb-field__error">{{ error }}</p>
+    <p class="eb-field__error" role="alert">{{ error }}</p>
     {% end %}
     {% for question in detail.questions %}
     <fieldset class="elbysodic-interaction-question">

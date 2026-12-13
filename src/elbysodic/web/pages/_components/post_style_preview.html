@@ -18,7 +18,7 @@
   {% call surface(variant="elevated", cls=shell_cls, style=shell_style) %}
   <article class="elbysodic-post elbysodic-post--preview"
            {% if live %}x-effect="syncPreviewClasses($el.closest('.elbysodic-post-style-preview__shell'))"{% end %}>
-    <aside class="elbysodic-post__poster elbysodic-post-profile elbysodic-post-profile--{{ post_profile_variant or 'bio' }}"
+    <div role="group" class="elbysodic-post__poster elbysodic-post-profile elbysodic-post-profile--{{ post_profile_variant or 'bio' }}"
            aria-label="{{ name }} preview profile"
            {% if live %}x-ref="previewRail" x-bind:aria-label="displayName() + ' preview profile'"{% end %}>
       <div class="elbysodic-post__poster-media">
@@ -68,7 +68,7 @@
           </div>
         </details>
       </div>
-    </aside>
+    </div>
     <div class="elbysodic-post__body">
       <header class="elbysodic-post__meta">
         <div class="elbysodic-post__meta-line">

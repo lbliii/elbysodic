@@ -55,7 +55,7 @@
       {% for item in preview.posts %}
       {% call surface(variant="elevated", cls="elbysodic-post-shell") %}
       <article id="{{ item.anchor }}" class="elbysodic-post">
-        <aside class="elbysodic-post__poster elbysodic-post-profile" aria-label="{{ item.author.name }} face">
+        <div role="group" class="elbysodic-post__poster elbysodic-post-profile" aria-label="{{ item.author.name }} face">
           <div class="elbysodic-post__poster-media" aria-hidden="true">
             {% if item.author.poster_url %}
             <img src="{{ item.author.poster_url }}" alt="{{ item.author.poster_alt or item.author.name }}">
@@ -67,7 +67,7 @@
             <div class="elbysodic-post__poster-name"><h2>{{ item.author.name }}</h2></div>
             {% if item.author.tagline %}<p class="elbysodic-post__poster-tagline">{{ item.author.tagline }}</p>{% end %}
           </div>
-        </aside>
+        </div>
         <div class="elbysodic-post__body">
           <header class="elbysodic-post__meta">
             <div class="elbysodic-post__meta-line">

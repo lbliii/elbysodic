@@ -32,7 +32,7 @@
         Choose what to ask about each character and which answers become claims when you approve them.
       </p>
     </div>
-    <aside class="elbysodic-director-hero__signals" aria-label="Application settings">
+    <div role="group" class="elbysodic-director-hero__signals" aria-label="Application settings">
       <div class="elbysodic-director-signal">
         <span>Claim types</span>
         <strong>{{ directory.groups | length }}</strong>
@@ -45,12 +45,12 @@
         <span>Claims</span>
         <strong>{{ directory.claim_count }}</strong>
       </div>
-    </aside>
+    </div>
   </section>
 
   {% if error %}
   {% call surface(variant="elevated") %}
-  <p class="eb-field__error">{{ error }}</p>
+  <p class="eb-field__error" role="alert">{{ error }}</p>
   {% end %}
   {% end %}
 
@@ -127,7 +127,7 @@
       <div class="eb-stack eb-stack--xs">
         <p class="eb-field__label">Validation notes</p>
         {% for item in blueprint_preview.errors %}
-        <p class="eb-field__error">{{ item }}</p>
+        <p class="eb-field__error" role="alert">{{ item }}</p>
         {% end %}
       </div>
       {% else %}

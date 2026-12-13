@@ -48,7 +48,7 @@
   {{ search_box("claim", "/claims", "Search claims", directory.search_query, "Face, role, faction", directory.status_filter, directory.has_active_filter) }}
 
   {% if error %}
-  <p class="elbysodic-form-error">{{ error }}</p>
+  <p class="elbysodic-form-error" role="alert">{{ error }}</p>
   {% end %}
 
   {% if directory.groups %}
@@ -77,8 +77,8 @@
       {% if group.claims %}
       <div class="elbysodic-claim-table" role="table" aria-label="{{ group.claim_type.name }}">
         {% for item in group.claims %}
-        <div class="elbysodic-claim-record">
-          <article class="elbysodic-claim-row" role="row">
+        <div class="elbysodic-claim-record" role="rowgroup">
+          <div class="elbysodic-claim-row" role="row">
             <span role="cell">
               <strong>{{ item.claim.label }}</strong>
               <small>{{ item.claim.value }}</small>
@@ -93,10 +93,11 @@
             <span role="cell">
               <span class="elbysodic-reader-chip{{ " elbysodic-reader-chip--strong" if item.claim.status == "claimed" or item.claim.status == "reserved" else "" }}">{{ item.status_label }}</span>
             </span>
-          </article>
+          </div>
           {% if can_manage %}
+          <div role="row"><div role="cell" aria-colspan="3">
           <details class="elbysodic-claim-maintenance">
-            <summary>Edit claim</summary>
+            <summary>Edit claim<span class="elbysodic-visually-hidden"> for {{ item.claim.label }}</span></summary>
             <form method="post"
                   hx-boost="false"
                   data-elbysodic-submit-label="Saving claim..."
@@ -136,6 +137,7 @@
               </div>
             </form>
           </details>
+          </div></div>
           {% end %}
         </div>
         {% end %}

@@ -28,11 +28,11 @@
         {% end %}
       </a>
       <div class="elbysodic-application-card__identity">
-        <h3>
+        <h2>
           <a class="eb-link" href="/characters/{{ room.character_view.character.slug }}">
             {{ room.character_view.character.name }}
           </a>
-        </h3>
+        </h2>
         <p class="elbysodic-copy-meta">
           writer
           <a class="eb-link" href="/members/{{ room.character_view.membership.username }}">
@@ -256,7 +256,7 @@
     {% call surface(variant="elevated") %}
     {% set revision_note_value = room.application.revision_notes or room.claim_conflict_revision_note %}
     {% if room.blocking_claim_conflicts %}
-    <aside class="elbysodic-notice elbysodic-notice--warning" aria-label="Claim conflict">
+    <div role="group" class="elbysodic-notice elbysodic-notice--warning" aria-label="Claim conflict">
       <span class="elbysodic-notice__mark" aria-hidden="true">!</span>
       <span class="elbysodic-notice__label">Claim conflict</span>
       <span class="elbysodic-notice__body">
@@ -282,7 +282,7 @@
         </ul>
       </span>
       <a class="elbysodic-notice__action" href="/claims">Review claims</a>
-    </aside>
+    </div>
     {% end %}
     <form class="eb-stack eb-stack--md"
           method="post"

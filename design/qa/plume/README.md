@@ -42,4 +42,46 @@ uv run python -X gil=1 scripts/visual_qa.py --engine webkit --interact --out var
 
 Inspect `report.json` under `var/visual-qa` or the chosen output directory. Use `--capture` with `--only desk thread studio` to inspect full pages. To update approved references, run `uv run python -X gil=1 scripts/visual_qa.py --interact --record --sizes phone desktop`, inspect the changed images and rerun the comparison.
 
-The layout sweep resizes pages across 320, 390, 820 and 1440 CSS pixels. Reviewing the rerenders exposed a WebKit legend that retained its previous width, a nested border color mix that crashed the mobile drawer, a squeezed save icon, overflowing guidebook and location content, and undersized native selects. Keep device testing, assistive technology, unusually long community content and real network interruptions in the release review. A browser viewport cannot certify those conditions.
+The layout sweep resizes pages across 320, 390, 820, 844 and 1440 CSS pixels. Reviewing the rerenders exposed a WebKit legend that retained its previous width, a nested border color mix that crashed the mobile drawer, a squeezed save icon, overflowing guidebook and location content, and undersized native selects. Keep device testing, assistive technology, unusually long community content and real network interruptions in the release review. A browser viewport cannot certify those conditions.
+
+## Mobile and accessibility review
+
+### Text, controls and icons
+
+* **Structure** — Give links inside sentences an underline. Keep the visible “Reply as” label and a single select arrow. Use the same focus treatment for buttons and links.
+* **Experience** — Deepen quiet text and the ribbon on paper. Over photography, keep the light ribbon and put status text on a dark backing. Use the theme tokens for focus rings and honor reduced motion.
+* **Signal** — A reader following a credit needs to distinguish links without color. A writer choosing a face needs its name, including when the field has focus. Visitors need a recognizable home link on every background.
+
+### Search, cast picker and scene controls
+
+* **Structure** — Keep submit, clear and dismiss separate because they have different effects. A single combobox owns the cast options and active suggestion. One status region announces carousel and queue changes.
+* **Experience** — Keep the writer in the field while moving between suggestions. A selected option, keyboard outline and spoken result give feedback without an extra panel. Forced colors retain system outlines and native selects.
+* **Signal** — When results open, a writer needs the highlighted name before confirming. When filtering, the selected filter and remaining count matter. A failed form needs its error announced.
+
+### Header, menus and panels
+
+* **Signal** — Visitors need Explore, theme and sign-in. Writers need the realm, desk and identity. Directors also need Studio. The compact Desk link keeps its full accessible name and the switcher retains the realm mark.
+* **Structure** — Size navigation to available text space. Let tab links scroll as whole items. Give drawer labels room to wrap and menus their own vertical scrolling.
+* **Experience** — The high-contrast mark anchors the row. Escape restores the opener and tabbing away from a nonmodal panel uncovers the next focus target. The theme picker stays native on narrow screens.
+
+### Reading, writing and directing
+
+* **Structure** — Group each poster and scene’s metadata with its content. Use ordered items for lore and named rows and cells for claim maintenance. Preserve the draft through preview.
+* **Experience** — Keep titles distinct from actions, preserve the reading column, and let enlarged text reflow in Explore, reviews and board previews. Validate muted text and status colors on the actual saved palette.
+* **Signal** — A reader needs the order of events. A writer needs the posting identity and draft status. Directors need the claim name beside each edit action and the effect of a palette change before saving.
+
+### Running the accessibility checks
+
+Use a trusted local copy of axe-core. The script injects it only into the isolated browser fixture. Run these commands in sequence.
+
+```sh
+npm install --prefix /tmp/elbysodic-qa --ignore-scripts --no-audit --no-fund axe-core@4.11.1
+AXE=/tmp/elbysodic-qa/node_modules/axe-core/axe.min.js
+uv run python -X gil=1 scripts/visual_qa.py --touch --interact --sizes phone --axe "$AXE" --out var/axe-phone
+uv run python -X gil=1 scripts/visual_qa.py --sizes desktop --axe "$AXE" --out var/axe-desktop
+uv run python -X gil=1 scripts/visual_qa.py --engine webkit --touch --interact --sizes compact phone landscape --out var/touch
+uv run python -X gil=1 scripts/visual_qa.py --large-text --sizes tablet desktop --themes light --out var/large
+uv run python -X gil=1 scripts/visual_qa.py --forced-colors --interact --sizes phone desktop --themes light --out var/forced
+```
+
+The axe sweep includes WCAG A and AA rules through 2.2 and best practices. It fails on reported violations. Review artwork, reading order, focus visibility and spoken output manually. The large-text sweep doubles the root font size on each route. It does not simulate browser zoom or change the reference images.

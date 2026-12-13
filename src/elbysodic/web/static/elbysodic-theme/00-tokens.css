@@ -7,6 +7,7 @@
   --rb-pad: max(5.1vw, (100vw - 1580px)/2);
   --rb-top: clamp(4.6rem,5.75vw,6.3rem);
   --rb-tint: #b9c2ff;
+  --rb-mark: var(--rb-tint);
   --rb-bg: #0a0c11;
   --rb-glass: #171b27ee;
   --rb-edge: #ffffff22;
@@ -150,7 +151,7 @@
     --eb-border-subtle: color-mix(in srgb, var(--eb-border) 64%, transparent);
     --eb-text: #f2f2ef;
     --eb-text-muted: #b0b6bb;
-    --eb-text-subtle: color-mix(in srgb, var(--eb-text-muted) 74%, transparent);
+    --eb-text-subtle: color-mix(in srgb, var(--eb-text-muted) 94%, transparent);
     --eb-accent: var(--elbysodic-identity-dye);
     --eb-accent-hover: var(--elbysodic-identity-dye-hover);
     --eb-accent-dim: var(--elbysodic-identity-dye-dim);
@@ -230,10 +231,10 @@
     --elbysodic-identity-dye-hover: #343b76;
     --elbysodic-identity-dye-dim: #7278aa;
     --elbysodic-atmosphere-dye: #007f9f;
-    --elbysodic-state-needs-reply: #9b6400;
+    --elbysodic-state-needs-reply: #815100;
     --elbysodic-state-waiting: #5f67cc;
-    --elbysodic-state-caught-up: #067858;
-    --elbysodic-state-watching: #007f9f;
+    --elbysodic-state-caught-up: #046448;
+    --elbysodic-state-watching: #00627e;
     --elbysodic-state-private: #637688;
     --elbysodic-state-staff: #3c4e60;
     --elbysodic-state-locked: #506273;
@@ -257,8 +258,9 @@
     --eb-border-strong: color-mix(in srgb, var(--eb-border) 78%, var(--eb-text));
     --eb-border-subtle: color-mix(in srgb, var(--eb-border) 72%, transparent);
     --eb-text: #202227;
-    --eb-text-muted: #62676d;
-    --eb-text-subtle: color-mix(in srgb, var(--eb-text-muted) 74%, transparent);
+    --rb-mark: #4855a4;
+    --eb-text-muted: #50555d;
+    --eb-text-subtle: color-mix(in srgb, var(--eb-text-muted) 94%, transparent);
     --eb-accent: var(--elbysodic-identity-dye);
     --eb-accent-hover: var(--elbysodic-identity-dye-hover);
     --eb-accent-dim: var(--elbysodic-identity-dye-dim);
@@ -301,10 +303,10 @@
         --elbysodic-identity-dye-hover: #343b76;
         --elbysodic-identity-dye-dim: #7278aa;
         --elbysodic-atmosphere-dye: #007f9f;
-        --elbysodic-state-needs-reply: #9b6400;
+        --elbysodic-state-needs-reply: #815100;
         --elbysodic-state-waiting: #5f67cc;
-        --elbysodic-state-caught-up: #067858;
-        --elbysodic-state-watching: #007f9f;
+        --elbysodic-state-caught-up: #046448;
+        --elbysodic-state-watching: #00627e;
         --elbysodic-state-private: #637688;
         --elbysodic-state-staff: #3c4e60;
         --elbysodic-state-locked: #506273;
@@ -328,8 +330,9 @@
         --eb-border-strong: color-mix(in srgb, var(--eb-border) 78%, var(--eb-text));
         --eb-border-subtle: color-mix(in srgb, var(--eb-border) 72%, transparent);
         --eb-text: #202227;
-        --eb-text-muted: #62676d;
-        --eb-text-subtle: color-mix(in srgb, var(--eb-text-muted) 74%, transparent);
+        --rb-mark: #4855a4;
+        --eb-text-muted: #50555d;
+        --eb-text-subtle: color-mix(in srgb, var(--eb-text-muted) 94%, transparent);
         --eb-accent: var(--elbysodic-identity-dye);
         --eb-accent-hover: var(--elbysodic-identity-dye-hover);
         --eb-accent-dim: var(--elbysodic-identity-dye-dim);
@@ -382,7 +385,7 @@ body {
         animation-iteration-count: 1 !important;
         scroll-behavior: auto !important;
         transition-delay: 0ms !important;
-        transition-duration: 1ms !important;
+        transition-duration: 0ms !important;
     }
 }
 

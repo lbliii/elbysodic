@@ -318,7 +318,7 @@
 }
 
 .elbysodic-character-card__tagline {
-    color: color-mix(in srgb, var(--elbysodic-character-accent) 78%, var(--eb-text));
+    color: color-mix(in srgb, var(--elbysodic-character-accent) 32%, var(--eb-text));
     font-size: var(--eb-font-sm);
     font-weight: 800;
     margin: 0.1rem 0 var(--elbysodic-space-2xs);
@@ -429,7 +429,7 @@
 }
 
 .elbysodic-face-hub__tagline {
-    color: var(--elbysodic-character-accent);
+    color: color-mix(in srgb, var(--elbysodic-character-accent) 32%, var(--eb-text));
     font-size: var(--eb-font-lg);
     font-weight: 900;
     line-height: 1.2;

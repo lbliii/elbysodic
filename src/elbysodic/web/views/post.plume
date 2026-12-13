@@ -94,7 +94,7 @@ input = true
 <article id="{{ anchor }}"
          class="elbysodic-post elbysodic-post--{{ slug }}">
   <span id="post-id-{{ id }}" class="elbysodic-visually-hidden" aria-hidden="true"></span>
-  <aside class="elbysodic-post__poster elbysodic-post-profile elbysodic-post-profile--{{ post_profile_variant or 'bio' }}"
+  <div role="group" class="elbysodic-post__poster elbysodic-post-profile elbysodic-post-profile--{{ post_profile_variant or 'bio' }}"
        aria-label="{{ name }} profile">
   <a class="elbysodic-post__poster-media elbysodic-character-poster--{{ slug }}"
    href="/characters/{{ slug }}"
@@ -139,7 +139,7 @@ input = true
     </div>
   </details>
 </div>
-</aside>
+</div>
   <div class="elbysodic-post__body">
     <header class="elbysodic-post__meta">
       <div class="elbysodic-post__meta-line">

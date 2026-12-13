@@ -14,7 +14,7 @@
     border-block-end: 1px solid var(--eb-border-subtle);
     display: grid;
     gap: var(--elbysodic-space-md);
-    grid-template-columns: minmax(0, 0.95fr) minmax(22rem, 0.85fr);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
     padding: clamp(1rem, 1.5vw, 1.25rem) 0;
 }
 

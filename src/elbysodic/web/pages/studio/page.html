@@ -208,7 +208,7 @@
 {% end %}
 
 {% def spotlight_preview(studio) %}
-<aside class="elbysodic-spotlight-preview" aria-label="Realm home spotlight preview">
+<div role="group" class="elbysodic-spotlight-preview" aria-label="Realm home spotlight preview">
   <div>
     <p class="elbysodic-kicker">Realm home preview</p>
     <h3>What visitors see first</h3>
@@ -235,7 +235,7 @@
     Visitors will see the default realm overview until you add spotlight items.
   </p>
   <a class="eb-btn eb-btn--secondary" href="/c/{{ viewer.community.slug }}">Preview realm home</a>
-</aside>
+</div>
 {% end %}
 
 {% block page_root %}
@@ -257,7 +257,7 @@
   {{ studio_header(viewer, studio, current_studio_room.title if current_studio_room else "Studio", studio_room) }}
 
   {% if not studio.can_manage %}
-  <aside class="elbysodic-notice elbysodic-notice--staff" aria-label="Staff preview">
+  <div role="group" class="elbysodic-notice elbysodic-notice--staff" aria-label="Staff preview">
     <span class="elbysodic-notice__mark" aria-hidden="true">i</span>
     <span class="elbysodic-notice__label">Staff preview</span>
     <span class="elbysodic-notice__body">
@@ -267,7 +267,7 @@
         community canon and queues.
       </span>
     </span>
-  </aside>
+  </div>
   {% end %}
 
   {% if studio_room == "overview" %}
@@ -319,7 +319,7 @@
       </p>
     </div>
     {% if error %}
-    <p class="elbysodic-form-error">{{ error }}</p>
+    <p class="elbysodic-form-error" role="alert">{{ error }}</p>
     {% end %}
     <div class="elbysodic-theme-editor-grid">
       <label class="eb-field eb-field--outlined elbysodic-form-field">
@@ -475,7 +475,7 @@
       {% end %}
     </div>
     {% if error %}
-    <p class="elbysodic-form-error">{{ error }}</p>
+    <p class="elbysodic-form-error" role="alert">{{ error }}</p>
     {% end %}
     <label class="eb-field eb-field--outlined elbysodic-form-field">
       <span class="eb-field__label">Accent source</span>
@@ -884,7 +884,7 @@
     {{ csrf_field() }}
     <input type="hidden" name="intent" value="gateway_curation">
     {% if error %}
-    <p class="elbysodic-form-error">{{ error }}</p>
+    <p class="elbysodic-form-error" role="alert">{{ error }}</p>
     {% end %}
     <div class="elbysodic-spotlight-composer__brief">
       <p class="elbysodic-kicker">Visitor-facing curation</p>
@@ -905,7 +905,7 @@
         {{ spotlight_selected_lane(studio.gateway_curation.wanted_hooks, "wanted_hook_target_id", "wanted_hook_position_", "Wanted hook") }}
         {{ spotlight_selected_lane(studio.gateway_curation.guidebook_materials, "guidebook_material_target_id", "guidebook_material_position_", "Guidebook") }}
       </section>
-      <aside class="elbysodic-spotlight-library" aria-label="Available public home spotlight items">
+      <div role="group" class="elbysodic-spotlight-library" aria-label="Available public home spotlight items">
         <div class="elbysodic-spotlight-section-heading">
           <div>
             <p class="elbysodic-kicker">Available</p>
@@ -916,7 +916,7 @@
         {{ spotlight_library_section(studio.gateway_curation.scene_hubs, "scene_hub_target_id", "scene_hub_position_", "Scene hub") }}
         {{ spotlight_library_section(studio.gateway_curation.wanted_hooks, "wanted_hook_target_id", "wanted_hook_position_", "Wanted hook") }}
         {{ spotlight_library_section(studio.gateway_curation.guidebook_materials, "guidebook_material_target_id", "guidebook_material_position_", "Guidebook") }}
-      </aside>
+      </div>
     </div>
     {{ spotlight_preview(studio) }}
     <div class="elbysodic-spotlight-savebar">

@@ -66,36 +66,19 @@
 }
 
 .elbysodic-scene-composer-face {
-    cursor: pointer;
-    gap: 0.28rem;
-    padding-inline-end: 0.35rem;
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--elbysodic-space-xs);
+    font: var(--rb-control-type);
+    color: var(--eb-text-muted);
+    min-width: 0;
+    max-width: 100%;
 }
 
 .elbysodic-scene-composer-face-select {
-    appearance: none;
-    background: transparent;
-    border: 0;
-    color: var(--eb-text);
     cursor: pointer;
-    font: inherit;
-    font-weight: 820;
-    margin: 0;
-    max-inline-size: 9rem;
-    min-inline-size: 0;
-    outline: 0;
-    padding: 0 0.9rem 0 0;
-}
-
-.elbysodic-scene-composer-face::after {
-    border-block-start: 0.32rem solid currentColor;
-    border-inline: 0.26rem solid transparent;
-    content: "";
-    opacity: 0.62;
-}
-
-.elbysodic-scene-composer-face:focus-within {
-    border-color: color-mix(in srgb, var(--eb-focus-ring) 62%, var(--eb-border));
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--eb-focus-ring) 20%, transparent);
+    font-weight: 600;
 }
 
 .elbysodic-composer-heading h2 {

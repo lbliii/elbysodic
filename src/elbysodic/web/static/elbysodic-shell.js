@@ -3,6 +3,10 @@
     try { return localStorage.getItem(key) || fallback; }
     catch { return fallback; }
   }
+  function announce(message) {
+    const status = document.getElementById('ribbon-status');
+    if (status) status.textContent = message;
+  }
   const savedKey = 'elbysodic-saved-realms-v1';
   const saved = new Set(storageRead(savedKey, '').split(' ').filter(Boolean));
   function displaySaved() {
@@ -53,6 +57,13 @@
   });
   // Native details owns the open state, including rapid keyboard toggles.
   const openMenu = () => document.querySelector('details[name="ribbon-menu"][open]');
+  // These are nonmodal. When Tab moves on, remove the panel covering the next target.
+  document.addEventListener('focusin', (event) => {
+    const menu = openMenu();
+    if (menu && !menu.contains(event.target)) menu.open = false;
+    const panel = document.querySelector('[role=dialog]:popover-open');
+    if (panel && !panel.contains(event.target)) panel.hidePopover();
+  });
   document.addEventListener('keydown', (event) => {
     if (event.key !== 'Escape' || event.defaultPrevented) return;
     const menu = openMenu();
@@ -72,13 +83,16 @@
       const next = button.hasAttribute('data-slide') ? Number(button.dataset.slide)
         : (current + Number(button.dataset.step) + slides.length) % slides.length;
       slides.forEach((slide, i) => {slide.hidden = i !== next;});
+      announce(slides[next].querySelector('h1').textContent.trim() + ', ' + (next + 1) + ' of ' + slides.length);
       root.querySelectorAll('[data-slide]').forEach((dot,i) => dot.setAttribute('aria-pressed', String(i===next)));
     }
     if (button.dataset.save) {
       const key = button.dataset.save;
       if (saved.has(key)) saved.delete(key); else saved.add(key);
       try {localStorage.setItem(savedKey, Array.from(saved).join(' '));}
-      catch {button.title = 'Saved for this visit only';}
+      catch {
+        announce(saved.has(key) ? 'Saved for this visit only.' : 'Removed for this visit only.');
+      }
       displaySaved();
     }
     if (button.dataset.filter) {
@@ -88,7 +102,9 @@
       queue.querySelectorAll('[data-turn]').forEach((card) => {
         card.hidden = button.dataset.filter !== 'all' && !card.dataset.turn.split(' ').includes(button.dataset.filter);
       });
-      queue.querySelector('.rb-nothing').hidden = Boolean(queue.querySelector('[data-turn]:not([hidden])'));
+      const count = queue.querySelectorAll('[data-turn]:not([hidden])').length;
+      queue.querySelector('.rb-nothing').hidden = count > 0;
+      announce(button.textContent.trim() + ', ' + count + (count === 1 ? ' scene' : ' scenes'));
     }
   });
 

@@ -185,3 +185,73 @@
 @media(max-width:35rem) {
   .rb-header .elbysodic-realm-switcher {min-inline-size:var(--rb-compact)}
 }
+
+/* Keep text links distinguishable inside prose and attribution lines. */
+.rb-shell :is(.elbysodic-copy-meta,.elbysodic-copy-section,.elbysodic-wanted-card__meta,
+    .elbysodic-activity-log-item__meta,.elbysodic-wanted-detail__header,.elbysodic-text-muted) a:not(.eb-btn,.elbysodic-btn) {
+  text-decoration:underline;
+  text-underline-offset:.18em;
+}
+.rb-shell :is(.elbysodic-character-card__identity,.elbysodic-application-card__identity,.elbysodic-post__poster-name) h2 a {
+  display:inline-block;
+  min-block-size:1.5rem;
+  align-content:center;
+}
+.rb-shell .rb-pager button {min-inline-size:var(--rb-compact);min-block-size:var(--rb-control)}
+.rb-shell .rb-pager button[data-slide] {padding-inline:var(--elbysodic-space-xs)}
+.rb-shell :is(.rb-dialog>button:first-child,.eb-drawer__header button,.rb-map>header button) {
+  min-inline-size:var(--rb-control);
+  min-block-size:var(--rb-control);
+}
+@media(pointer:coarse) {
+  .rb-shell .rb-header select.eb-theme-toggle,
+  .rb-shell :is(input:not([type=checkbox],[type=radio]),select,textarea) {
+    font-size:max(1rem,16px);
+    min-block-size:var(--rb-control);
+  }
+  .rb-shell .rb-pager button[data-step] {min-inline-size:var(--rb-control)}
+}
+@media(forced-colors:active) {
+  .rb-shell :is([aria-pressed=true],[aria-current]) {outline:2px solid Highlight;outline-offset:-3px}
+  .rb-shell :focus-visible {outline:3px solid CanvasText}
+  .rb-shell .rb-pager [data-slide]:before {background:ButtonText}
+}
+
+@media(max-width:56rem) {
+  .rb-header .elbysodic-realm-switcher__summary::after {display:none}
+  .rb-header .elbysodic-realm-switcher {flex-shrink:0}
+}
+/* Base navigation density on available text space, including enlarged type. */
+.rb-header {container:ribbon / inline-size}
+@container ribbon (max-width:55rem) {
+  .rb-header .rb-logo span,.rb-header .rb-links a:first-child,
+  .rb-header .elbysodic-community-brand__name,.rb-header .elbysodic-anonymous-actions .eb-btn--secondary,
+  .rb-header .elbysodic-realm-switcher__summary::after {display:none}
+  .rb-header .elbysodic-realm-switcher__summary {padding:0}
+  .rb-header .rb-links {margin-inline-start:0}
+}
+@container ribbon (max-width:31rem) {
+  .rb-header:has(.rb-directions) .rb-links a:nth-child(2),
+  .rb-header .rb-links:has(.rb-studio-link) a:nth-child(3) {display:none}
+}
+@container ribbon (max-width:24rem) {
+  .rb-header .rb-desk-prefix {display:none}
+}
+@media(max-width:25rem) and (forced-colors:none) {
+  /* Keep the native theme picker and its accessible value on narrow screens. */
+  .rb-shell .elbysodic-anonymous-actions select.eb-theme-toggle {
+    min-inline-size:var(--rb-control);
+    inline-size:var(--rb-control);
+    padding:0;
+    color:transparent;
+    block-size:var(--rb-control);
+    background-color:var(--eb-surface);
+    background-image:linear-gradient(to right,var(--rb-on-image) 50%,var(--rb-night) 50%);
+    background-position:center;
+    background-size:100% 100%;
+    border:1px solid var(--rb-control-border);
+    box-shadow:inset 0 0 0 .55rem var(--eb-bg-subtle);
+    border-radius:50%;
+  }
+  .rb-shell .eb-theme-toggle option {color:var(--eb-text);background:var(--eb-bg)}
+}

@@ -119,7 +119,9 @@
                   <button type="button" :aria-label="'Remove ' + item.label" @click.stop="remove(item)">&times;</button>
                 </span>
               </template>
-              <input id="{{ scene_cast_search_id }}"
+              <input id="{{ scene_cast_search_id }}" role="combobox" aria-autocomplete="list"
+                 aria-controls="{{ scene_cast_search_id }}-options" :aria-expanded="open.toString()"
+                 :aria-activedescendant="open && results[highlightedIndex] ? '{{ scene_cast_search_id }}-' + highlightedIndex : null"
                      x-ref="search"
                      type="text"
                      class="elbysodic-mention-picker__input"
@@ -133,7 +135,7 @@
                      @keydown.enter.prevent="chooseHighlighted()"
                      @keydown.escape.prevent="close()">
             </div>
-            <div class="elbysodic-mention-picker__list"
+            <div class="elbysodic-mention-picker__list" id="{{ scene_cast_search_id }}-options" aria-label="Cast suggestions"
                  role="listbox"
                  x-show="open"
                  x-cloak>
@@ -141,7 +143,8 @@
                 <button type="button"
                         class="elbysodic-mention-picker__result"
                         :class="{ 'is-active': index === highlightedIndex }"
-                        role="option"
+                        role="option" tabindex="-1" :id="'{{ scene_cast_search_id }}-' + index"
+                        :aria-selected="(index === highlightedIndex).toString()"
                         @click="select(item)">
                   <span class="elbysodic-character-avatar" aria-hidden="true">
                     <img x-show="item.avatar_url" :src="item.avatar_url" alt="" x-cloak>
@@ -647,13 +650,13 @@
     </div>
     {% yield %}
   </div>
-  <aside class="elbysodic-scene-context-layout__grounding elbysodic-scene-context-layout__grounding--docked"
+  <div role="group" class="elbysodic-scene-context-layout__grounding elbysodic-scene-context-layout__grounding--docked"
          aria-label="Scene context panel" id="scene-inspector"
          @keydown.escape.stop="closeInspector()"
          x-bind:aria-hidden="inspectorOpen ? 'false' : 'true'"
          x-bind:inert="!inspectorOpen">
     {{ scene_grounding_inspector(scene_context.grounding, thread_view, thread_statuses, thread_visibilities, posting_modes, cast_picker_config_id, cast_picker_config, selected_character, inspector_close_btn=true, control_id_prefix="scene-context-docked") }}
-  </aside>
+  </div>
   {% call drawer("elbysodic-scenes-here-drawer", title="Scenes here", side="left", cls="elbysodic-scenes-here-drawer") %}
     {{ location_scene_lane(scene_context.location_lane) }}
   {% end %}

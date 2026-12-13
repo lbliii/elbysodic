@@ -388,7 +388,7 @@
           x-data="elbysodicPostStylePreview('{{ post_style_preview_config_id }}')">
         {{ csrf_field() }}
       {% if error %}
-      <p class="eb-field__error">{{ error }}</p>
+      <p class="eb-field__error" role="alert">{{ error }}</p>
       {% end %}
       <input type="hidden" name="intent" value="save">
       <div class="elbysodic-form-grid">

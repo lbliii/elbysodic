@@ -72,7 +72,7 @@
       </div>
     </div>
     {% if error %}
-    <p class="eb-field__error">{{ error }}</p>
+    <p class="eb-field__error" role="alert">{{ error }}</p>
     {% end %}
     <div class="elbysodic-composer-title-line">
         <label class="eb-field__label" for="thread-title">Title</label>
@@ -106,7 +106,7 @@
                 @click="searchBodyMention('thread-body')"
                 @keyup="searchBodyMention('thread-body')"
                 @keydown="bodyMentionKeydown($event, 'thread-body')">{{ body }}</textarea>
-      <div class="elbysodic-body-mention-list"
+      <div class="elbysodic-body-mention-list" aria-label="Mention suggestions"
            role="listbox"
            x-show="bodyMentionOpen && bodyMentionFieldId === 'thread-body'"
            x-cloak>
@@ -114,7 +114,7 @@
           <button type="button"
                   class="elbysodic-mention-picker__result"
                   :class="{ 'is-active': index === bodyMentionHighlightedIndex }"
-                  role="option"
+                  role="option" :aria-selected="(index === bodyMentionHighlightedIndex).toString()"
                   @click="insertBodyMention(item, 'thread-body')">
             <span class="elbysodic-character-avatar" aria-hidden="true">
               <img x-show="item.avatar_url" :src="item.avatar_url" alt="" x-cloak>
@@ -220,7 +220,9 @@
               <button type="button" :aria-label="'Remove ' + item.label" @click.stop="remove(item)">&times;</button>
             </span>
           </template>
-          <input id="thread-cast-search"
+          <input id="thread-cast-search" role="combobox" aria-autocomplete="list"
+                 aria-controls="thread-cast-search-options" :aria-expanded="open.toString()"
+                 :aria-activedescendant="open && results[highlightedIndex] ? 'thread-cast-search-' + highlightedIndex : null"
                  x-ref="search"
                  type="text"
                  class="elbysodic-mention-picker__input"
@@ -234,7 +236,7 @@
                  @keydown.enter.prevent="chooseHighlighted()"
                  @keydown.escape.prevent="close()">
         </div>
-        <div class="elbysodic-mention-picker__list"
+        <div class="elbysodic-mention-picker__list" id="thread-cast-search-options" aria-label="Cast suggestions"
              role="listbox"
              x-show="open"
              x-cloak>
@@ -242,7 +244,8 @@
             <button type="button"
                     class="elbysodic-mention-picker__result"
                     :class="{ 'is-active': index === highlightedIndex }"
-                    role="option"
+                    role="option" tabindex="-1" :id="'thread-cast-search-' + index"
+                    :aria-selected="(index === highlightedIndex).toString()"
                     @click="select(item)">
               <span class="elbysodic-character-avatar" aria-hidden="true">
                 <img x-show="item.avatar_url" :src="item.avatar_url" alt="" x-cloak>

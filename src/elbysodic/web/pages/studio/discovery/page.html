@@ -50,17 +50,17 @@
         Tell writers what {{ viewer.community.name }} is about, how often people post and which roles are open.
       </p>
     </div>
-    <aside class="elbysodic-director-hero__signals" aria-label="Public listing state">
+    <div role="group" class="elbysodic-director-hero__signals" aria-label="Public listing state">
       {{ preview_metric("Tags", editor.tags | length) }}
       {{ preview_metric("Faces", editor.preview_card.roster_count) }}
       {{ preview_metric("Wanted", editor.preview_card.open_wanted_count) }}
       {{ preview_metric("Claims", editor.preview_card.claim_type_count) }}
-    </aside>
+    </div>
   </section>
 
   {% if error %}
   {% call surface(variant="elevated") %}
-  <p class="elbysodic-form-error">{{ error }}</p>
+  <p class="elbysodic-form-error" role="alert">{{ error }}</p>
   {% end %}
   {% end %}
 

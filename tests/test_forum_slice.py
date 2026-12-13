@@ -6790,7 +6790,7 @@ def test_ribbon_map_is_available_with_a_legacy_sidebar_cookie() -> None:
             )
             assert world.status == 200
             assert 'popovertarget="ribbon-map"' in world.text
-            assert '<aside popover id="ribbon-map"' in world.text
+            assert '<div popover id="ribbon-map" role="dialog"' in world.text
             assert "elbysodic-app-shell--sidebar-hidden" not in world.text
             assert "/elbysodic-static/elbysodic-theme.css?v=" in world.text
             assert "/elbysodic-static/elbysodic-shell.js?v=" in world.text

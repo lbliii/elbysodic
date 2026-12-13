@@ -39,7 +39,7 @@
     <h2 id="realm-stage-title">{{ gateway.premise_stage.title }}</h2>
     <p>{{ gateway.premise_stage.summary }}</p>
   </div>
-  <aside class="elbysodic-realm-stage__pressure" aria-label="Story pressure">
+  <div role="group" class="elbysodic-realm-stage__pressure" aria-label="Story pressure">
     <dl class="elbysodic-realm-stage__beats">
     {% if premise_evolution %}
     <div class="elbysodic-realm-stage__beat">
@@ -62,7 +62,7 @@
       {{ gateway_action(gateway.premise_stage.action, "secondary") }}
     </div>
     {% end %}
-  </aside>
+  </div>
 </section>
 {% end %}
 

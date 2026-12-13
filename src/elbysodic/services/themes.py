@@ -391,6 +391,15 @@ def _mode_variables(raw_mode: object) -> tuple[tuple[str, str], ...]:
         for key in ("bg", "bg_subtle", "surface", "surface_elevated")
         if isinstance(value := mode.get(key), str) and _is_hex_color(value)
     ]
+    if backgrounds and isinstance(text, str) and _is_hex_color(text):
+        # Leave room for tinted chips and cards. Keep the saved palette editable as supplied.
+        secondary = {MODE_VARIABLES[k] for k in ("text_muted", "success", "warning", "error")}
+        variables = [
+            (name, _readable_accent(value, text, backgrounds, minimum=5.5))
+            if name in secondary and _is_hex_color(value)
+            else (name, value)
+            for name, value in variables
+        ]
     if isinstance(accent, str) and _is_hex_color(accent):
         variables.append(("--eb-on-accent", _ink(accent)))
         if backgrounds and isinstance(text, str) and _is_hex_color(text):
@@ -405,13 +414,15 @@ def _ink(fill: str) -> str:
     return max(("#10121c", "#ffffff", "#000000"), key=lambda color: _contrast_ratio(color, fill))
 
 
-def _readable_accent(accent: str, text: str, backgrounds: list[str]) -> str:
+def _readable_accent(
+    accent: str, text: str, backgrounds: list[str], *, minimum: float = 4.5
+) -> str:
     """Preserve the director's hue, increasing contrast only for text on surfaces."""
 
     def score(color: str) -> float:
         return min(_contrast_ratio(color, bg) for bg in backgrounds)
 
-    target = text if score(text) >= 4.5 else max(("#ffffff", "#000000"), key=score)
+    target = text if score(text) >= minimum else max(("#ffffff", "#000000"), key=score)
     for step in range(21):
         channels = [
             round(
@@ -420,7 +431,7 @@ def _readable_accent(accent: str, text: str, backgrounds: list[str]) -> str:
             for i in (1, 3, 5)
         ]
         mixed = "#" + "".join(f"{value:02x}" for value in channels)
-        if score(mixed) >= 4.5:
+        if score(mixed) >= minimum:
             return mixed
     return target
 

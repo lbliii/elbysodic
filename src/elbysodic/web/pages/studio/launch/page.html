@@ -19,7 +19,7 @@
       <h1 id="launch-heading">{{ launch.hero_heading }}</h1>
       <p>{{ launch.hero_summary }}</p>
     </div>
-    <aside class="elbysodic-director-hero__signals" aria-label="Launch readiness">
+    <div role="group" class="elbysodic-director-hero__signals" aria-label="Launch readiness">
       <div class="elbysodic-director-signal">
         <span>Ready lanes</span>
         <strong>{{ launch.completed_count }}</strong>
@@ -32,7 +32,7 @@
         <span>Current status</span>
         <strong>{{ viewer.community.launch_status_label }}</strong>
       </div>
-    </aside>
+    </div>
     {% if launch_status_error %}
     <p class="elbysodic-form-error" role="alert">{{ launch_status_error }}</p>
     {% end %}

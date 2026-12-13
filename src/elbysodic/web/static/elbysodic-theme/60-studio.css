@@ -418,7 +418,6 @@
 
 .elbysodic-launch-checklist__actions .eb-badge {
     font-size: var(--eb-font-xs);
-    opacity: 0.78;
 }
 
 .elbysodic-launch-checklist__actions .eb-btn {
@@ -1486,6 +1485,7 @@
 }
 
 .elbysodic-navigation-preview__header {
+    flex-wrap: wrap;
     align-items: start;
     display: flex;
     gap: var(--elbysodic-space-sm);

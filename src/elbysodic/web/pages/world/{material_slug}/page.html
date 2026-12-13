@@ -137,7 +137,7 @@
     <form method="post" hx-boost="false" class="eb-stack eb-stack--md elbysodic-material-editor">
         {{ csrf_field() }}
       {% if error %}
-      <p class="eb-field__error">{{ error }}</p>
+      <p class="eb-field__error" role="alert">{{ error }}</p>
       {% end %}
       <div class="elbysodic-form-grid">
         <div>

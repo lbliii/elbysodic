@@ -121,3 +121,19 @@ def test_realm_accent_preserves_brand_and_keeps_links_readable(
         assert min(_contrast_ratio(variables[key], fill) for fill in (bg, surface)) >= 4.5
         if accent == "#952277":
             assert variables[key] == accent
+
+
+def test_realm_state_labels_remain_readable_on_tinted_surfaces() -> None:
+    mode = {
+        "text": "#202227",
+        "text_muted": "#aaaaaa",
+        "success": "#88ddaa",
+        "warning": "#eecc66",
+        "error": "#ff8888",
+        "bg": "#ffffff",
+        "surface": "#eeeeee",
+    }
+    variables = dict(_mode_variables(mode))
+    for key in ("--eb-text-muted", "--eb-warning", "--eb-success", "--eb-error"):
+        assert _contrast_ratio(variables[key], "#eeeeee") >= 5.5
+    assert mode["text_muted"] == "#aaaaaa"

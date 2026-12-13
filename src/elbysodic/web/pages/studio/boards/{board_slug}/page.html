@@ -32,7 +32,7 @@
       <h1>Edit {{ editor.board.name }}</h1>
       <p class="elbysodic-copy-lead">{{ editor.guidance }}</p>
     </div>
-    <aside class="elbysodic-director-hero__signals" aria-label="Board production state">
+    <div role="group" class="elbysodic-director-hero__signals" aria-label="Board production state">
       <div class="elbysodic-director-signal">
         <span>Kind</span>
         <strong>{{ editor.kind_label }}</strong>
@@ -45,11 +45,11 @@
         <span>Sidebar</span>
         <strong>{{ editor.sidebar_section_label }}</strong>
       </div>
-    </aside>
+    </div>
   </section>
 
   {% if not editor.can_manage %}
-  <aside class="elbysodic-notice elbysodic-notice--staff" aria-label="Staff preview">
+  <div role="group" class="elbysodic-notice elbysodic-notice--staff" aria-label="Staff preview">
     <span class="elbysodic-notice__mark" aria-hidden="true">i</span>
     <span class="elbysodic-notice__label">Staff preview</span>
     <span class="elbysodic-notice__body">
@@ -58,14 +58,14 @@
         Board editor is visible as a preview, but only staff memberships can manage board production.
       </span>
     </span>
-  </aside>
+  </div>
   {% else %}
   <section class="elbysodic-board-editor-layout">
     {% call surface(variant="elevated") %}
     <form method="post" hx-boost="false" class="eb-stack eb-stack--md elbysodic-board-editor-form">
         {{ csrf_field() }}
       {% if error %}
-      <p class="eb-field__error">{{ error }}</p>
+      <p class="eb-field__error" role="alert">{{ error }}</p>
       {% end %}
       <div>
         <p class="elbysodic-kicker">Identity</p>
@@ -227,7 +227,7 @@
     </form>
     {% end %}
 
-    <aside class="eb-stack eb-stack--md">
+    <div class="eb-stack eb-stack--md">
       {% call surface(variant="elevated") %}
       <section class="eb-stack eb-stack--sm">
         <p class="elbysodic-kicker">Preview</p>
@@ -282,7 +282,7 @@
         </p>
       </section>
       {% end %}
-    </aside>
+    </div>
   </section>
   {% end %}
 {% end %}

@@ -1387,6 +1387,7 @@
     color: var(--eb-text-muted);
 }
 
+.elbysodic-thread-stage--with-media .elbysodic-thread-stage__state .eb-badge,
 .elbysodic-thread-stage--editorial.elbysodic-thread-stage--with-media .elbysodic-facet-pill {
     background: var(--elbysodic-on-media-chip-bg);
     color: var(--elbysodic-on-media-text);

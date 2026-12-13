@@ -86,7 +86,7 @@
     </div>
   </div>
 
-  <aside class="elbysodic-thread-card__aside" aria-label="Scene activity">
+  <div role="group" class="elbysodic-thread-card__aside" aria-label="Scene activity">
     <div class="elbysodic-thread-card__cast">
       <span>Cast</span>
       {{ cast_faces(participants, label="Cast", stacked=true) }}
@@ -109,7 +109,7 @@
     {% if show_last_own_post and last_own_post %}
     {{ latest_line("Your last post", "/boards/" ~ board.slug ~ "/threads/" ~ thread.slug ~ "#" ~ last_own_post.anchor, last_own_post.author.name, None, None, None, None, last_own_post.updated_at_label) }}
     {% end %}
-  </aside>
+  </div>
 </article>
 {% end %}
 {% end %}

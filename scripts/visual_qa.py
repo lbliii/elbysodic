@@ -35,7 +35,13 @@ BASE = "https://127.0.0.1:8001"
 REALM = "/c/x-men-apocalypse"
 SCENE = "/boards/danger-room/threads/sentinel-drill"
 MEASURE = Path(__file__).with_name("measure_ui.js").read_text()
-SIZES = {"compact": (320, 700), "phone": (390, 844), "tablet": (820, 1050), "desktop": (1440, 962)}
+SIZES = {
+    "landscape": (844, 390),
+    "compact": (320, 700),
+    "phone": (390, 844),
+    "tablet": (820, 1050),
+    "desktop": (1440, 962),
+}
 WRITER = {
     "realm": "",
     "desk": "/desk",
@@ -309,6 +315,20 @@ async def set_theme(p: Page, theme: str) -> None:
     )
 
 
+async def check_accessibility(p: Page, args: argparse.Namespace, data: dict[str, Any]) -> None:
+    if args.axe:
+        findings = await p.evaluate("""async () => {
+          await document.fonts.ready;
+          await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
+          const {violations} = await axe.run(document, {
+            runOnly: {type:'tag', values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa','best-practice']},
+            resultTypes: ['violations']
+          });
+          return violations.map(rule => rule.id + ' ' + rule.nodes.map(n=>n.target.join(' ')).join(', '));
+        }""")
+        data["issues"].extend(findings)
+
+
 async def interactions(
     p: Page, role: str, args: argparse.Namespace, report: dict[str, Any]
 ) -> None:
@@ -322,6 +342,7 @@ async def interactions(
         # Avoid changing the very disclosure the interaction just opened.
         data = await p.evaluate(MEASURE, False)
         data["role"] = role
+        await check_accessibility(p, args, data)
         report[key] = data
         if args.capture:
             await p.screenshot(path=args.out / (key + ".png"), animations="disabled")
@@ -353,7 +374,7 @@ async def interactions(
         await p.locator("input[name=email]").fill("absent@example.com")
         await p.locator("input[name=password]").fill("invalid")
         await p.locator(".rb-login button[type=submit]").click()
-        await p.locator(".rb-login [role=alert]").wait_for()
+        await p.locator(".rb-login [role=alert]:visible").wait_for()
         await state("error")
         await visit("/network")
         await submit("#network-search", "small town")
@@ -364,7 +385,14 @@ async def interactions(
             raise AssertionError("Missing empty search result")
         await state("no-match")
         await visit("/")
-        await p.locator("[data-step='1']").click()
+        next_realm = p.locator("[data-step='1']")
+        if args.touch:
+            await next_realm.tap()
+        else:
+            await next_realm.click()
+        title = await p.locator("[data-feature]:visible h1").inner_text()
+        if title not in await p.locator("#ribbon-status").inner_text():
+            raise AssertionError("Carousel did not announce the new realm")
         save = p.locator("[data-save]:visible").first
         await save.click()
         await p.reload()
@@ -372,6 +400,9 @@ async def interactions(
         await state("saved")
     if role == "writer":
         await visit(REALM + "/desk")
+        await p.locator(".rb-skip").focus()
+        await p.keyboard.press("Enter")
+        await p.locator("main:focus").wait_for()
         for name, selector in [
             ("menu", ".rb-directions"),
             ("identity", ".elbysodic-identity-menu__summary"),
@@ -396,7 +427,13 @@ async def interactions(
                 await opened.wait_for(state="hidden")
         for filter_name in ["reply", "waiting", "unread", "all"]:
             button = p.locator(f"[data-filter={filter_name}]").first
-            await button.click()
+            if args.touch:
+                await button.tap()
+            else:
+                await button.click()
+            count = await p.locator("[data-turn]:visible").count()
+            if f"{count} scene" not in await p.locator("#ribbon-status").inner_text():
+                raise AssertionError("Missing scene count")
             if await button.get_attribute("aria-pressed") != "true":
                 raise AssertionError(f"Desk filter {filter_name} did not activate")
         opener = p.locator("button[popovertarget=ribbon-search]:not([popovertargetaction])")
@@ -406,12 +443,25 @@ async def interactions(
         await field.wait_for()
         if not await field.evaluate("el=>el===document.activeElement"):
             raise AssertionError("Search did not get focus")
+        if not await field.evaluate("el=>parseFloat(getComputedStyle(el).outlineWidth) >= 2"):
+            raise AssertionError("Missing search focus indicator")
         await state("finder")
         await p.keyboard.press("Escape")
         await field.wait_for(state="hidden")
         if not await opener.evaluate("el=>el===document.activeElement"):
             raise AssertionError("Escape did not restore focus")
-        await opener.click()
+        await opener.press("Enter")
+        await field.wait_for()
+        for _ in range(6):
+            await p.keyboard.press("Tab")
+            if not await field.is_visible():
+                break
+        if await field.is_visible():
+            raise AssertionError("Tab left search covering the page")
+        if args.touch:
+            await opener.tap()
+        else:
+            await opener.click()
         await field.fill("Rogue")
         await field.press("Enter")
         await p.wait_for_url(BASE + REALM + "/search?q=Rogue")
@@ -424,13 +474,20 @@ async def interactions(
         await p.locator("[data-search=claim] a").click()
         await p.wait_for_url(BASE + REALM + "/claims")
         await visit(REALM)
-        await p.locator(".rb-role").first.click()
+        role_card = p.locator(".rb-role").first
+        if args.touch:
+            await role_card.tap()
+        else:
+            await role_card.click()
         await p.locator(".rb-dialog:popover-open").wait_for()
         await state("opened-cast")
         await p.keyboard.press("Escape")
         await visit(REALM + SCENE)
         context = p.locator(".elbysodic-scene-context-trigger:visible").first
-        await context.click()
+        if args.touch:
+            await context.tap()
+        else:
+            await context.click()
         await p.locator("#elbysodic-scene-context-drawer:popover-open").wait_for()
         await state("drawer")
         await p.keyboard.press("Escape")
@@ -465,10 +522,20 @@ async def interactions(
         await p.locator(".elbysodic-mention-picker__result:visible").first.wait_for()
         await state("suggestions")
         await picker.press("ArrowDown")
+        await p.wait_for_function("""() => {
+            const input = document.getElementById("thread-cast-search");
+            const selected = document.getElementById(input.getAttribute("aria-activedescendant"));
+            return input.getAttribute("aria-expanded")==="true" &&
+                selected?.getAttribute("aria-selected")==="true" &&
+                document.getElementById(input.getAttribute("aria-controls")).contains(selected);
+        }""")
         await picker.press("Enter")
         await p.locator(".elbysodic-mention-token:visible").first.wait_for()
+        await p.locator('#thread-cast-search[aria-expanded="false"]').wait_for()
     if role == "director":
         await visit(REALM + "/studio/appearance")
+        if args.touch:
+            await p.locator("[name=theme_light_accent]").tap()
         await p.locator("[name=theme_light_accent]").fill("#eeccff")
         if await p.locator("[data-preview-mode]").input_value() != "light":
             raise AssertionError("Editing the light palette did not select its preview")
@@ -511,8 +578,13 @@ async def run(args: argparse.Namespace) -> int:
                 p = await browser.new_page(
                     ignore_https_errors=True,
                     reduced_motion="reduce",
+                    is_mobile=args.touch,
+                    has_touch=args.touch,
+                    forced_colors="active" if args.forced_colors else "none",
                     viewport={"width": 390, "height": 844},
                 )
+                if args.axe:
+                    await p.add_init_script(path=args.axe)
                 p.set_default_timeout(6000)
                 errors: list[str] = []
                 p.on(
@@ -527,6 +599,8 @@ async def run(args: argparse.Namespace) -> int:
                     if args.only and name not in args.only:
                         continue
                     response = await p.goto(BASE + path)
+                    if args.large_text:
+                        await p.evaluate("document.documentElement.style.fontSize='200%'")
                     status = response.status if response else 0
                     expected_status = 404 if name == "recovery" else 200
                     redirect = urlsplit(p.url).path != (
@@ -556,6 +630,7 @@ async def run(args: argparse.Namespace) -> int:
                             )
                             key = f"{name}-{size}-{mode}"
                             data = await p.evaluate(MEASURE, True)
+                            await check_accessibility(p, args, data)
                             data["role"] = role
                             if status != expected_status or redirect:
                                 data["issues"].append(f"unexpected route or HTTP {status}")
@@ -605,6 +680,10 @@ if __name__ == "__main__":
     )
     parser.add_argument("--engine", choices=("chromium", "webkit"), default="chromium")
     parser.add_argument("--capture", action="store_true")
+    parser.add_argument("--axe", type=Path, help="Local axe-core distribution (axe.min.js)")
+    parser.add_argument("--touch", action="store_true", help="Mobile viewport and touch input")
+    parser.add_argument("--forced-colors", action="store_true")
+    parser.add_argument("--large-text", action="store_true", help="Double root text on route sweep")
     parser.add_argument("--interact", action="store_true")
     saved = parser.add_mutually_exclusive_group()
     saved.add_argument("--compare", action="store_true")
@@ -612,4 +691,8 @@ if __name__ == "__main__":
     options = parser.parse_args()
     if (options.record or options.compare) and options.engine != "chromium":
         parser.error("Pixel references use Chromium. Use --capture for WebKit.")
+    if (options.record or options.compare) and (
+        options.touch or options.large_text or options.forced_colors
+    ):
+        parser.error("Use standard pointer, text size and colors for pixel references.")
     sys.exit(asyncio.run(run(options)))

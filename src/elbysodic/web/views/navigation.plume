@@ -22,10 +22,10 @@ input = true
 <nav class="rb-links" aria-label="Global">
   <a href="/" data-elbysodic-global-link hx-boost="false" {% if path == "/" and not realm %}aria-current="page"{% end %}>Home</a>
   <a href="/network" aria-label="Explore realms" data-elbysodic-global-link hx-boost="false" {% if path == "/network" %}aria-current="page"{% end %}>Explore</a>
-  {% if member %}<a href="/desk" hx-boost="false" {% if path == "/desk" %}aria-current="page"{% end %}>Writer Desk</a>{% end %}
+  {% if member %}<a href="/desk" hx-boost="false" {% if path == "/desk" %}aria-current="page"{% end %} aria-label="Writer Desk"><span class="rb-desk-prefix">Writer </span>Desk</a>{% end %}
   {% if staff %}<a href="/studio" class="rb-studio-link" {% if path[:7] == "/studio" %}aria-current="page"{% end %}>Studio</a>{% end %}
 </nav>
-{% if realm %}<button class="rb-icon rb-directions" popovertarget="ribbon-map" aria-label="Open navigation"><svg class="elbysodic-icon" width="20" height="20" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-menu"></use></svg></button>{% end %}
-<button class="rb-icon" type="button" aria-label="Search" popovertarget="ribbon-search"><svg class="elbysodic-icon" width="20" height="20" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-search"></use></svg></button>
+{% if realm %}<button class="rb-icon rb-directions" aria-haspopup="dialog" popovertarget="ribbon-map" aria-label="Open navigation"><svg class="elbysodic-icon" width="20" height="20" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-menu"></use></svg></button>{% end %}
+<button class="rb-icon" type="button" aria-label="Search" aria-haspopup="dialog" popovertarget="ribbon-search"><svg class="elbysodic-icon" width="20" height="20" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-search"></use></svg></button>
 {% if member %}<a href="/notifications" class="rb-icon rb-bell" aria-label="Notifications, {{ unread }} unread">
 <svg class="elbysodic-icon" width="20" height="20" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-notifications"></use></svg>{% if unread %}<i></i>{% end %}</a>{% end %}
