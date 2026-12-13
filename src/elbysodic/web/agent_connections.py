@@ -115,6 +115,8 @@ def plugin_zip(issuer: str, *, drafts: bool = False) -> bytes:
             "tokenUrl": issuer + EXCHANGE_PATH,
             "registrationUrl": issuer + REGISTER,
             "client": {"mode": "dcr"},
+            "resource": issuer + RESOURCE,
+            "defaultScopes": [],
             "baseScopes": SCOPES,
         }
     )

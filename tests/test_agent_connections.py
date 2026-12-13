@@ -69,6 +69,8 @@ def test_public_package_and_private_launchers(monkeypatch: pytest.MonkeyPatch) -
                 "registrationUrl": metadata["registration_endpoint"],
                 "authorizationUrl": metadata["authorization_endpoint"],
                 "tokenUrl": metadata["token_endpoint"],
+                "resource": server["url"],
+                "defaultScopes": [],
                 "baseScopes": metadata["scopes_supported"],
             }
             drafts = await client.get("/c/x-men-apocalypse/studio/intake", headers=cookie)
