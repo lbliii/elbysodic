@@ -211,13 +211,14 @@ def sample_preview() -> Markup:
     return Markup(_layout("preview").render({}))
 
 
-def scene_heading(view: ThreadView, *, has_face: bool) -> Markup:
+def scene_heading(view: ThreadView, *, has_face: bool, reply_name: str = "") -> Markup:
     return Markup(
         _layout("scene").render(
             {
                 "name": view.thread.title,
                 "summary": view.thread.summary or "",
                 "can_reply": view.can_reply and has_face,
+                "reply_name": reply_name,
             }
         )
     )

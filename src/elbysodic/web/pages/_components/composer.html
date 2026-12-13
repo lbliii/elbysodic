@@ -5,3 +5,10 @@
 {% def composer_toolbar(field_id) %}
 {{ composer_controls(false, field_id) }}
 {% end %}
+
+{% def draft_feedback() %}
+<div class="rb-draft-feedback">
+  <span class="rb-word-count" x-cloak x-text="wordCountLabel()"></span>
+  <p class="elbysodic-draft-status" role="status" aria-live="polite" x-text="draftStatusText()"></p>
+</div>
+{% end %}

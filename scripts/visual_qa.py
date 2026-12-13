@@ -191,6 +191,16 @@ def demo() -> Iterator[dict[str, dict[str, str]]]:
                 "request": REALM + f"/studio/access-requests/{request.id}",
             },
         }
+        # The seeded relationship is already in progress. Exercise a distinct open hook.
+        rogue = services.repo.get_character_by_slug(staff.community.id, "rogue")
+        services.repo.create_character_plot_hook(
+            staff.community.id,
+            rogue.membership_id,
+            rogue.id,
+            "borrowed-memories",
+            "Borrowed memories",
+            summary="Someone else remembers the night the perimeter failed, right down to the song on the radio.",
+        )
         services.close()
         env = {
             **os.environ,
@@ -266,6 +276,22 @@ ANCHORS = {
 }
 
 
+async def stabilize_scene_clock(p: Page) -> None:
+    # The minute in the seeded reply badge changes line wrapping at phone width.
+    await (
+        p.locator(".elbysodic-reader-chip strong")
+        .filter(has_text="Needs reply")
+        .evaluate_all(
+            """labels => labels.forEach(label => {
+            const stamp = label.nextSibling;
+            if (stamp?.nodeType === Node.TEXT_NODE && stamp.data.includes('since ')) {
+                stamp.data = ' since Today, 10:45 AM';
+            }
+        })"""
+        )
+    )
+
+
 async def snapshot(p: Page, key: str, args: argparse.Namespace, data: dict[str, Any]) -> None:
     """Compare current pixels to a reviewed, stable viewport. Never refresh on failure."""
     # A Playwright mask creates a native popover, which activates the app's backdrop.
@@ -304,11 +330,9 @@ async def snapshot(p: Page, key: str, args: argparse.Namespace, data: dict[str, 
 async def set_theme(p: Page, theme: str) -> None:
     await p.evaluate(
         """theme=>{
-      const select=document.querySelector('[data-ribbon-theme]');
-      if (select) {
-        select.value=theme;
-        select.dispatchEvent(new Event('change',{bubbles:true}));
-      } else document.documentElement.dataset.theme=theme;
+      const choice=document.querySelector('[data-ribbon-theme="'+theme+'"]');
+      if (choice) choice.click();
+      else document.documentElement.dataset.theme=theme;
       if (document.documentElement.dataset.theme!==theme) throw new Error('Theme did not change');
     }""",
         theme,
@@ -347,6 +371,8 @@ async def interactions(
         if args.capture:
             await p.screenshot(path=args.out / (key + ".png"), animations="disabled")
         if (args.record or args.compare) and name in {
+            "appearance-choice",
+            "character-note",
             "finder",
             "switcher",
             "menu",
@@ -370,6 +396,22 @@ async def interactions(
 
     await p.set_viewport_size({"width": 390, "height": 844})
     if role == "visitor":
+        await visit("/")
+        picker_button = p.locator(".rb-appearance summary")
+        for mode in ("dark", "system", "light"):
+            if args.touch:
+                await picker_button.tap()
+            else:
+                await picker_button.press("Enter")
+            await p.locator(f'[data-ribbon-theme="{mode}"]').click()
+            await p.reload()
+            await p.locator(f'html[data-theme="{mode}"] .rb-mode--{mode}').wait_for()
+            if not await p.locator(f'[data-ribbon-theme="{mode}"][aria-pressed=true]').count():
+                raise AssertionError(f"Theme selection did not persist for {mode}")
+        await picker_button.press("Enter")
+        await state("appearance-choice")
+        await p.keyboard.press("Escape")
+        await p.locator(".rb-appearance summary:focus").wait_for()
         await visit("/login")
         await p.locator("input[name=email]").fill("absent@example.com")
         await p.locator("input[name=password]").fill("invalid")
@@ -425,6 +467,14 @@ async def interactions(
                 await opened.wait_for()
                 await p.locator("h1").first.click()
                 await opened.wait_for(state="hidden")
+        await p.locator(".elbysodic-identity-menu__summary").first.click()
+        await p.locator(".rb-appearance summary").click()
+        await state("member-theme")
+        await p.keyboard.press("Escape")
+        await p.locator(
+            ".elbysodic-identity-menu[open] .rb-appearance:not([open]) summary:focus"
+        ).wait_for()
+        await p.keyboard.press("Escape")
         for filter_name in ["reply", "waiting", "unread", "all"]:
             button = p.locator(f"[data-filter={filter_name}]").first
             if args.touch:
@@ -483,6 +533,25 @@ async def interactions(
         await state("opened-cast")
         await p.keyboard.press("Escape")
         await visit(REALM + SCENE)
+        if args.record or args.compare:
+            await stabilize_scene_clock(p)
+        trigger = p.locator("[data-post-profile]").first
+        await trigger.scroll_into_view_if_needed()
+        if args.touch:
+            await trigger.tap()
+        else:
+            await trigger.press("Enter")
+        await p.locator(".rb-cast-note:visible").first.wait_for()
+        await trigger.evaluate("el=>el.scrollIntoView({block:'center'})")
+        await state("character-note")
+        hook = p.locator(".rb-cast-note:visible .rb-hook summary").first
+        await hook.click()
+        await hook.focus()
+        await state("open-hook")
+        await p.keyboard.press("Escape")
+        await p.locator("[data-post-profile][aria-expanded=false]:focus").wait_for()
+        await p.locator(".elbysodic-post-content").first.wait_for()
+        await p.evaluate("window.scrollTo(0,0)")
         context = p.locator(".elbysodic-scene-context-trigger:visible").first
         if args.touch:
             await context.tap()
@@ -492,15 +561,38 @@ async def interactions(
         await state("drawer")
         await p.keyboard.press("Escape")
         reply = p.locator("#reply-body")
+        bold = p.locator("#reply-composer button[aria-label=Bold]")
+        await reply.fill("Quiet")
+        await reply.select_text()
+        await bold.click()
+        if await reply.input_value() != "**Quiet**":
+            raise AssertionError("Formatting did not apply to the selected text")
         await reply.fill("A quiet moment by the lake.")
         await p.locator("#reply-composer .elbysodic-composer-toggle label").last.click()
         await p.wait_for_function(
             "document.querySelector('#reply-composer').innerText.includes('A quiet moment')"
         )
+        if not await bold.evaluate("el => !!el.closest('[inert]')"):
+            raise AssertionError("Preview left the formatting toolbar active")
+        await p.locator("#reply-composer").evaluate("el=>el.scrollIntoView({block:'center'})")
         await state("preview")
+        await p.locator("#reply-composer .rb-word-count").filter(has_text="6 words").wait_for()
+        selector = p.locator("#reply-character")
+        first_face = await selector.input_value()
+        await selector.select_option(label="Storm")
+        await reply.wait_for()
+        if await reply.input_value():
+            raise AssertionError("A draft crossed character boundaries")
+        await p.locator("[data-reply-label]").filter(has_text="Reply as Storm").wait_for()
+        await selector.select_option(value=first_face)
+        await p.wait_for_function(
+            "document.getElementById('reply-body').value.includes('A quiet moment')"
+        )
         await p.locator("#reply-composer .elbysodic-composer-toggle label").first.click()
         if await reply.input_value() != "A quiet moment by the lake.":
             raise AssertionError("Preview discarded the draft")
+        if await bold.evaluate("el => !!el.closest('[inert]')"):
+            raise AssertionError("Returning to write left the toolbar inactive")
         await p.set_viewport_size({"width": 1440, "height": 962})
         await p.evaluate("window.scrollTo(0,0)")
         more = p.locator(".elbysodic-scene-context-inspector-toggle")
@@ -514,6 +606,13 @@ async def interactions(
         await p.wait_for_function(
             "document.activeElement.classList.contains('elbysodic-scene-context-inspector-toggle')"
         )
+        await visit(REALM + "/characters/rogue")
+        await p.locator("a[href='#character-studio']").click()
+        await p.locator("#character-studio").evaluate(
+            "el=>el.closest('details[open]') || Promise.reject('Editor closed')"
+        )
+        await p.locator(".rb-character-traits a").first.click()
+        await p.wait_for_url(BASE + REALM + "/discover?facets=*")
         await visit(REALM + "/boards/danger-room/threads/new")
         picker = p.locator("#thread-cast-search")
         if not await picker.is_visible():
@@ -599,6 +698,8 @@ async def run(args: argparse.Namespace) -> int:
                     if args.only and name not in args.only:
                         continue
                     response = await p.goto(BASE + path)
+                    if name == "thread" and (args.record or args.compare):
+                        await stabilize_scene_clock(p)
                     if args.large_text:
                         await p.evaluate("document.documentElement.style.fontSize='200%'")
                     status = response.status if response else 0

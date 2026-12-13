@@ -28,6 +28,17 @@ The checks cover the seeded visitor, writer and director paths in `scripts/visua
 
 The reference images cover selected desktop dark and phone light views and opened states. They use Chromium on macOS, local fonts, reduced motion and seeded artwork. Timestamps in selected components are hidden. Seeded wanted ads share an update time so their sort order is stable. The active room tab stays visible when the page resizes. A change in more than 0.4% of pixels at a luminance difference of at least 32 triggers review. Browser and font upgrades can require review too.
 
+## Reading and writing review
+
+| Level | Signal | Structure | Experience |
+| --- | --- | --- | --- |
+| Primitive | Which mode is active? | One [appearance selector](state-appearance-choice.webp) with a named option for each mode | A symbol and check mark show selection. Escape dismisses one menu at a time. |
+| Component | Who wrote this, and what can I do here? | Keep portrait, author, time, permalink and permitted edits together. Reveal [traits and one open invitation](state-character-note.webp) from the post. | Focus returns to the same control. The two labels share a grid cell so the time stays put. No hover is required. |
+| Layout | Can I still read comfortably on a narrow screen? | The portrait rail becomes a compact byline. Brackets sit outside the text. The context drawer replaces the desktop inspector. | Check [phone](thread-phone-light.webp) and [desktop](thread-desktop-dark.webp) for wrapping, focus rings, motion preferences and usable targets. |
+| View | Whose reply am I writing? | A [profile](face-phone-light.webp) leads to filtered plots or a character-specific reply. The heading and [composer](state-preview.webp) name the same character. | Formatting applies in Write. Preview preserves text. Change character and return to recover the original draft without changing the account default. |
+
+The isolated fixture adds an open plot invitation. A hook already being plotted stays out of the post. Pixel runs give the reply badge a stable time because variable minute widths can move a whole row. Ordinary layout and accessibility runs keep real timestamps. Browser automation does not establish physical-device usability or screen reader comprehension.
+
 ## Reproduce
 
 Run from the repository root with the project Python and a free loopback port 8001. The process generates a short-lived local certificate and an isolated SQLite database. All role sessions and edits stay local.
@@ -80,7 +91,7 @@ AXE=/tmp/elbysodic-qa/node_modules/axe-core/axe.min.js
 uv run python -X gil=1 scripts/visual_qa.py --touch --interact --sizes phone --axe "$AXE" --out var/axe-phone
 uv run python -X gil=1 scripts/visual_qa.py --sizes desktop --axe "$AXE" --out var/axe-desktop
 uv run python -X gil=1 scripts/visual_qa.py --engine webkit --touch --interact --sizes compact phone landscape --out var/touch
-uv run python -X gil=1 scripts/visual_qa.py --large-text --sizes tablet desktop --themes light --out var/large
+uv run python -X gil=1 scripts/visual_qa.py --large-text --sizes compact phone tablet desktop --themes light --out var/large
 uv run python -X gil=1 scripts/visual_qa.py --forced-colors --interact --sizes phone desktop --themes light --out var/forced
 ```
 

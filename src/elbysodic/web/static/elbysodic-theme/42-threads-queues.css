@@ -24,8 +24,8 @@
         scrollbar-width: thin;
         transform: translateX(calc(100% + 1rem));
         transition:
-            opacity 180ms ease,
-            transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+            opacity var(--elbysodic-motion-reveal),
+            transform var(--elbysodic-motion-surface);
         z-index: calc(var(--eb-z-sticky) + 2);
     }
 
@@ -2550,4 +2550,11 @@
         -webkit-line-clamp: 2;
         overflow: hidden;
     }
+}
+
+@media(max-width:48rem) {
+  .rb-shell .elbysodic-thread-card__poster {aspect-ratio:auto;min-height:max(8rem,calc((100vw - 2 * var(--rb-pad)) * 7 / 16))}
+  .rb-shell .elbysodic-management-disclosure {grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere}
+  .rb-shell .elbysodic-management-disclosure > summary {min-inline-size:0}
+  .rb-shell .elbysodic-management-disclosure > summary > * {min-inline-size:0;overflow-wrap:anywhere}
 }

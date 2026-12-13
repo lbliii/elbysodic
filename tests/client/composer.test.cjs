@@ -317,3 +317,16 @@ test("closing the standalone picker invalidates a pending response", async () =>
   assert.equal(picker.results.length, 0);
   assert.equal(picker.loading, false);
 });
+
+test("draft length follows the active character and preview returns to writing on a switch", () => {
+  const loaded = loadComposer({ config: baseConfig });
+  const { composer, watchers } = makeComposer(loaded);
+  composer.init();
+  composer.body = "A sound.   Then silence.";
+  assert.equal(composer.wordCountLabel(), "4 words");
+  composer.viewMode = "preview";
+  composer.selectedCharacterId = "2";
+  watchers.selectedCharacterId("2", "1");
+  assert.equal(composer.viewMode, "write");
+  assert.equal(composer.wordCountLabel(), "0 words");
+});

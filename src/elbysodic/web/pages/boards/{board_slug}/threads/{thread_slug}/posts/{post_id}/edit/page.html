@@ -1,4 +1,5 @@
 {% imports %}
+  {% from "_components/composer.html" import draft_feedback %}
   {% from "_components/ribbon.html" import route_layout %}
   {% from "_components/icons.html" import icon %}
   {% from "_components/ribbon.html" import badge %}
@@ -98,7 +99,7 @@
       <p class="elbysodic-copy-status" x-show="!hasPreview()">Preview will appear once the post has body text.</p>
     </div>
     <div class="eb-cluster elbysodic-cluster--end">
-      <p class="elbysodic-draft-status" aria-live="polite" x-text="draftStatusText()"></p>
+      {{ draft_feedback() }}
       <a class="eb-btn eb-btn--secondary"
          href="/boards/{{ edit_view.board.slug }}/threads/{{ edit_view.thread.slug }}#{{ edit_view.post.anchor }}">
         Cancel

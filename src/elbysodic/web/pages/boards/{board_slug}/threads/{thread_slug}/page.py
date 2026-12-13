@@ -175,6 +175,10 @@ def _render_thread(
         scope="cast",
         selected=selected_cast,
     )
+    if request.method == "GET" and thread_view.can_reply and request.query.get("as"):
+        selected_character_id = next(
+            (c.id for c in viewer.roster if c.slug == request.query.get("as")), None
+        )
     selected_character = reply_character(
         viewer,
         thread_view,
@@ -210,7 +214,7 @@ def _render_thread(
         "boards/{board_slug}/threads/{thread_slug}/page.html",
         current_path=request.url,
         viewer=viewer,
-        heading=scene_heading(thread_view, has_face=True),
+        heading=scene_heading(thread_view, has_face=True, reply_name=selected_character.name),
         selected_character=selected_character,
         scene_context=scene_context,
         thread_view=thread_view,

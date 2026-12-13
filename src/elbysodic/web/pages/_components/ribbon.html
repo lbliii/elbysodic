@@ -67,7 +67,24 @@
 <div class="eb-drawer__body">{% slot %}</div></div>
 {% end %}
 {% def theme_toggle() %}
-<select class="eb-theme-toggle" aria-label="Theme" data-ribbon-theme><option value="dark">Dark</option><option value="light">Light</option><option value="system">System</option></select>
+<details class="eb-theme-toggle rb-appearance">
+  <summary>
+    <span class="elbysodic-visually-hidden">Appearance, </span>
+    {% for mode in ("light", "dark", "system") %}
+    <span class="rb-mode rb-mode--{{ mode }}">{{ icon("sun" if mode == "light" else ("moon" if mode == "dark" else "system"), size="sm") }}<span>{{ mode | capitalize }}</span></span>
+    {% end %}
+    {{ icon("chevron-right", size="sm", cls="rb-chevron") }}
+  </summary>
+  <div class="rb-appearance__panel" role="group" aria-label="Appearance">
+    {% for mode in ("light", "dark", "system") %}
+    <button type="button" data-ribbon-theme="{{ mode }}" aria-pressed="false">
+      {{ icon("sun" if mode == "light" else ("moon" if mode == "dark" else "system"), size="sm") }}
+      {{ mode | capitalize }}
+      {{ icon("check", size="sm", cls="rb-tick") }}
+    </button>
+    {% end %}
+  </div>
+</details>
 {% end %}
 {% def thread_reader_layout(label, cls="") %}
 <section aria-label="{{ label }}" class="eb-thread-reader-layout {{ cls }}">

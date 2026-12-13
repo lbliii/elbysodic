@@ -28,7 +28,7 @@ input = true
   </label>
 </div>
 {% else %}
-<div class="elbysodic-composer-toolbar" role="toolbar" aria-label="Formatting">
+<div class="elbysodic-composer-toolbar" role="toolbar" :inert="previewMode ? true : null" aria-label="Formatting">
   <button type="button" class="elbysodic-composer-tool" title="Bold" aria-label="Bold" @click="applyFormat('bold', '{{ field_id }}')">B</button>
   <button type="button" class="elbysodic-composer-tool" title="Italic" aria-label="Italic" @click="applyFormat('italic', '{{ field_id }}')">I</button>
   <button type="button" class="elbysodic-composer-tool" title="Quote" aria-label="Quote" @click="applyFormat('quote', '{{ field_id }}')"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M4 6h7v7l-4 6H4l3-6H4zm10 0h7v7l-4 6h-3l3-6h-3z"/></svg></button>

@@ -133,6 +133,12 @@ def test_desk_resume_uses_last_owned_face_and_preserves_manual_choice() -> None:
             reader = await client.get(resume)
             assert f'<option value="{other.id}" selected>' in reader.text
             assert services.viewer().current_character == active
+            chosen = await client.get(scene + "?as=magneto")
+            assert f'<option value="{other.id}" selected>' in chosen.text
+            assert "Reply as Magneto" in chosen.text
+            assert services.viewer().current_character == active
+            unknown = await client.get(scene + "?as=not-owned")
+            assert f'<option value="{active.id}" selected>' in unknown.text
             direct = await client.get(scene)
             assert f'<option value="{active.id}" selected>' in direct.text
             token = re.search(r'name="idempotency_key" value="([^"]+)"', reader.text)
@@ -178,7 +184,16 @@ def test_plume_slots_and_character_markup_keep_escape_boundaries() -> None:
     view = services.read_thread("danger-room", "sentinel-drill")
     post = view.posts[0]
     author = replace(post.author, name="<i>Rogue</i>")
-    result = plume_post(replace(post, author=author), view.board.slug, view.thread.slug)
+    marked = replace(
+        post,
+        author=author,
+        profile_traits=("<b>Hero</b>",),
+        profile_hook=("plot", "<i>Invitation</i>", "<script>unsafe</script>"),
+    )
+    result = plume_post(marked, view.board.slug, view.thread.slug)
+    assert "&lt;b&gt;Hero&lt;/b&gt;" in result
+    assert "&lt;i&gt;Invitation&lt;/i&gt;" in result
+    assert "&lt;script&gt;unsafe&lt;/script&gt;" in result
     assert "&lt;i&gt;Rogue&lt;/i&gt;" in result
     assert "<i>Rogue</i>" not in result
     assert str(post.rendered_body) in result

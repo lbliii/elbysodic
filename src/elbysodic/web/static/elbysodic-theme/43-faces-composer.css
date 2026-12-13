@@ -592,3 +592,37 @@
         justify-content: flex-start;
     }
 }
+
+.rb-shell .elbysodic-profile-hero {align-items:center;gap:clamp(1.4rem,4vw,4rem)}
+.rb-shell .elbysodic-profile-hero__body {align-content:center}
+.rb-shell .elbysodic-face-hub__identity {gap:var(--elbysodic-space-sm)}
+.rb-shell .elbysodic-face-hub__identity h1 {margin:0;overflow-wrap:anywhere}
+.rb-shell .elbysodic-face-hub__tagline {font-weight:600;letter-spacing:normal;margin-top:var(--elbysodic-space-xs)}
+.rb-shell .elbysodic-face-hub__identity .elbysodic-copy-lead {font:400 1.17rem/1.55 var(--rb-title);max-width:54ch}
+.rb-shell .elbysodic-face-hub__actions {justify-content:flex-start}
+.rb-character-traits {
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(min(100%,9.5rem),1fr));
+    gap:var(--elbysodic-space-xs);
+    margin-top:var(--elbysodic-space-xs);
+}
+.rb-character-traits > div {
+    display:flex;
+    align-content:start;
+    align-items:start;
+    flex-wrap:wrap;
+    gap:var(--elbysodic-space-2xs);
+    min-block-size:var(--rb-control);
+    padding:var(--elbysodic-space-xs) var(--elbysodic-space-sm);
+    border-inline-start:2px solid color-mix(in srgb,var(--elbysodic-character-accent) 66%,var(--eb-border));
+    border-radius:var(--eb-radius-xs);
+    background:color-mix(in srgb,var(--elbysodic-character-accent) 6%,var(--eb-bg-subtle));
+    overflow-wrap:anywhere;
+    transition:background-color var(--elbysodic-motion-feedback);
+}
+.rb-character-traits a:is(:hover,:focus-visible) {color:var(--eb-link)}
+.rb-character-traits span {width:100%;color:var(--eb-text-muted);font-size:var(--eb-font-xs)}
+.rb-character-traits a {display:flex;align-items:center;min-height:1.5rem;color:var(--eb-text);font:var(--rb-control-type);text-decoration:underline;text-decoration-color:var(--eb-border);text-underline-offset:.2em;margin-inline-end:.5rem}
+.rb-scene-actions {display:grid;justify-items:start;gap:var(--elbysodic-space-xs)}
+.rb-scene-actions .eb-link {display:flex;align-items:center;min-block-size:var(--rb-compact)}
+.rb-shell .elbysodic-profile-hero__poster::before {display:none}

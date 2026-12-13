@@ -4,7 +4,7 @@
   {% from "_components/ribbon.html" import badge %}
   {% from "_components/ribbon.html" import container, stack, section_header %}
   {% from "_components/ribbon.html" import surface %}
-  {% from "_components/facets.html" import facet_pills %}
+  {% from "_components/facets.html" import facet_pills, character_traits %}
   {% from "_components/plot_hooks.html" import plot_hook_card %}
   {% from "_components/post_style_preview.html" import post_style_preview %}
   {% from "_components/thread_summary.html" import thread_card %}
@@ -40,17 +40,14 @@
       {% else %}
       <span aria-hidden="true">{{ profile.character.name[:1] }}</span>
       {% end %}
-      {% if profile.character.tagline %}
-      <em>{{ profile.character.tagline }}</em>
-      {% end %}
     </a>
     <div class="elbysodic-profile-hero__body">
       <div class="elbysodic-face-hub__identity">
         <div class="elbysodic-face-hub__status">
-          <span class="elbysodic-section-kicker">Face</span>
+          <span class="elbysodic-section-kicker">{{ viewer.community.name }}</span>
           <span class="elbysodic-face-hub__badges">
-            {{ badge("current", variant="success") if profile.is_default else badge(viewer.community.name, variant="muted") }}
-            {{ badge(profile.application_status_label, variant=profile.application_status_variant) }}
+            {% if profile.is_default %}{{ badge("Current character", variant="success") }}{% end %}
+            {% if profile.can_manage %}{{ badge(profile.application_status_label, variant=profile.application_status_variant) }}{% end %}
           </span>
         </div>
         <div>
@@ -62,35 +59,23 @@
         <p class="elbysodic-copy-lead">{{ profile.character.summary }}</p>
         <div class="elbysodic-face-hub__meta">
           <p class="elbysodic-copy-meta">
-            writer
+            Written by
             <a class="eb-link" href="/members/{{ profile.owner_membership.username }}">
               {{ profile.owner_membership.username }}
             </a>
           </p>
-          <p class="elbysodic-copy-status">
-            {% if profile.is_default %}
-            Active in the identity menu
-            {% else %}
-            Community face: {{ viewer.community.name }}
-            {% end %}
-          </p>
         </div>
-        <p class="elbysodic-accent-source">
-          <span class="elbysodic-accent-source__swatch" aria-hidden="true"
-                {% if profile.accent_color %}style="--elbysodic-accent-source-color: {{ profile.accent_color }}"{% end %}></span>
-          <span>{{ profile.accent_source_label }}</span>
-          <small>{{ profile.accent_source_detail }}</small>
-        </p>
-        {{ facet_pills(profile.facets) }}
+        {{ character_traits(trait_groups) }}
       </div>
       <div class="elbysodic-face-hub__actions">
-        <a class="eb-btn eb-btn--secondary" href="#tracker">Scene tracker</a>
-        <a class="eb-btn eb-btn--secondary" href="#plotter">Plotter</a>
+        <a class="eb-btn eb-btn--secondary" href="#tracker">{{ icon("scene", size="sm") }} Scene tracker</a>
+        <a class="eb-btn eb-btn--secondary" href="#plotter">{{ icon("plotting", size="sm") }} Plotter</a>
         {% if profile.can_manage %}
-        <a class="eb-btn eb-btn--secondary" href="/applications/{{ profile.character.slug }}">Open review room</a>
+        <a class="eb-btn eb-btn--secondary" href="#character-studio" data-open-editor>{{ icon("settings", size="sm") }} Edit character</a>
         {% end %}
       </div>
       {% if profile.can_manage %}
+      {% if not profile.is_default or profile.character.application_status in ("draft", "revision_requested") %}
       <div class="elbysodic-face-hub__actions elbysodic-face-hub__actions--primary">
         {% if profile.character.application_status == "draft" %}
         <form method="post" hx-boost="false">
@@ -109,10 +94,11 @@
         <form method="post" hx-boost="false">
         {{ csrf_field() }}
           <input type="hidden" name="intent" value="set_default">
-          <button type="submit" class="eb-btn eb-btn--secondary">Set current face</button>
+          <button type="submit" class="eb-btn eb-btn--secondary">Make {{ profile.character.name }} current</button>
         </form>
         {% end %}
       </div>
+      {% end %}
       {% end %}
     </div>
   </article>
@@ -122,14 +108,14 @@
   <section class="elbysodic-face-writing-lane" aria-labelledby="face-writing-lane-heading">
     <div class="elbysodic-face-writing-lane__copy">
       <p class="elbysodic-section-kicker">Scenes</p>
-      <h2 id="face-writing-lane-heading">{{ profile.character.name }}'s replies</h2>
+      <h2 id="face-writing-lane-heading">{% if profile.can_manage %}Write as {{ profile.character.name }}{% else %}{{ profile.character.name }}’s scenes{% end %}</h2>
       {% if profile.activity.needs_reply %}
       {% set next_reply = profile.activity.needs_reply[0] %}
       <p class="elbysodic-face-writing-lane__next">
         <a class="eb-link" href="/my/threads?character={{ profile.character.slug }}">Needs {{ profile.character.name }}</a>
         · latest in
         <a class="eb-link"
-           href="/boards/{{ next_reply.board.slug }}/threads/{{ next_reply.thread.slug }}{{ "#" ~ next_reply.jump_post.anchor if next_reply.jump_post else "" }}">
+           href="/boards/{{ next_reply.board.slug }}/threads/{{ next_reply.thread.slug }}?as={{ profile.character.slug }}{{ "#" ~ next_reply.jump_post.anchor if next_reply.jump_post else "" }}">
           {{ next_reply.thread.title }}
         </a>
       </p>
@@ -153,10 +139,15 @@
       {{ metric_item(profile.post_count, "Posts") }}
     </div>
     {% if profile.can_manage %}
-    <a class="eb-btn eb-btn--primary elbysodic-face-writing-lane__action"
-       href="/my/threads?character={{ profile.character.slug }}">
-      View character scenes
-    </a>
+    <div class="rb-scene-actions">
+      {% if profile.activity.needs_reply %}
+      {% set next_reply = profile.activity.needs_reply[0] %}
+      <a class="eb-btn eb-btn--primary" href="/boards/{{ next_reply.board.slug }}/threads/{{ next_reply.thread.slug }}?as={{ profile.character.slug }}{{ "#" ~ next_reply.jump_post.anchor if next_reply.jump_post else "" }}">
+        {{ icon("reply", size="sm") }} Reply as {{ profile.character.name }}
+      </a>
+      {% end %}
+      <a class="eb-link" href="/my/threads?character={{ profile.character.slug }}">View character scenes</a>
+    </div>
     {% else %}
     <a class="eb-btn eb-btn--secondary elbysodic-face-writing-lane__action"
        href="/members/{{ profile.owner_membership.username }}">
@@ -166,57 +157,21 @@
   </section>
   {% end %}
 
-  {% if profile.can_manage %}
-  {% call surface(variant="elevated") %}
-  <section class="eb-stack eb-stack--md" aria-labelledby="face-next-actions-heading">
-    <div class="eb-cluster elbysodic-cluster--between">
-      <div>
-        <p class="elbysodic-section-kicker">Now</p>
-        <h2 id="face-next-actions-heading">Write as {{ profile.character.name }}</h2>
-      </div>
-      {% if profile.is_default %}
-      {{ badge("active-face defaults on", variant="success") }}
-      {% else %}
-      {{ badge("set current for discovery", variant="warning") }}
-      {% end %}
-    </div>
-    <div class="elbysodic-profile-section-actions">
-      {% if profile.activity.needs_reply %}
-      {% set next_reply = profile.activity.needs_reply[0] %}
-      <a class="eb-btn eb-btn--primary"
-         href="/boards/{{ next_reply.board.slug }}/threads/{{ next_reply.thread.slug }}{{ "#" ~ next_reply.jump_post.anchor if next_reply.jump_post else "" }}">
-        Reply as {{ profile.character.name }}
-      </a>
-      {% end %}
-      {% if not profile.is_default %}
-      <form method="post" hx-boost="false">
-        {{ csrf_field() }}
-        <input type="hidden" name="intent" value="set_default">
-        <button type="submit" class="eb-btn eb-btn--secondary">
-          Make {{ profile.character.name }} current
-        </button>
-      </form>
-      {% end %}
-      <a class="eb-btn eb-btn--secondary" href="#new-plot-hook">Publish plot hook</a>
-    </div>
-  </section>
-  {% end %}
-  {% end %}
-
   <section id="plotter" class="eb-stack eb-stack--md">
     {% call section_header("Plotter") %}
-    Character hooks, wanted hooks, and story invitations orbiting this face.
+    {% if profile.can_manage %}
+    <a class="eb-link" href="#new-plot-hook" data-open-editor>{{ icon("add", size="sm") }} New plot hook</a>
+    {% end %}
     {% end %}
     {% if profile.plot_hooks %}
-    <div class="elbysodic-section-kicker">Character hooks</div>
     <div class="elbysodic-wanted-grid">
       {% for item in profile.plot_hooks %}
       {{ plot_hook_card(item) }}
       {% end %}
     </div>
-    {% elif profile.can_manage %}
+    {% elif not profile.wanted_ads %}
     {% call surface(variant="elevated") %}
-    <p class="elbysodic-empty-state">No plot hooks for {{ profile.character.name }} yet. Open New plot hook when you are ready to invite a scene or connection.</p>
+    <p class="elbysodic-empty-state">{% if profile.can_manage %}Invite another writer into {{ profile.character.name }}’s story with a plot hook.{% else %}No open invitations right now.{% end %}</p>
     {% end %}
     {% end %}
     {% if profile.wanted_ads %}
@@ -390,6 +345,7 @@
       {% if error %}
       <p class="eb-field__error" role="alert">{{ error }}</p>
       {% end %}
+      <a class="eb-link" href="/applications/{{ profile.character.slug }}">Open review room</a>
       <input type="hidden" name="intent" value="save">
       <div class="elbysodic-form-grid">
         <div>
@@ -457,7 +413,7 @@
                  placeholder="Inherit from community direction"
                  autocomplete="off">
           <p class="elbysodic-field-hint">
-            Current source: {{ profile.accent_source_label }}. Leave blank to inherit from the community direction.
+            Current source: {{ profile.accent_source_label }} · {{ profile.accent_source_detail }}. Leave blank to inherit from the realm.
           </p>
         </div>
         <div>

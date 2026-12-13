@@ -38,27 +38,86 @@
     }
   }
   window.addEventListener('resize', centerCurrentTab);
+  function reflectTheme() {
+    const mode = document.documentElement.dataset.theme || 'dark';
+    document.querySelectorAll('[data-ribbon-theme]').forEach((button) => {
+      button.setAttribute('aria-pressed', String(button.dataset.ribbonTheme === mode));
+    });
+  }
   function initRibbon() {
     centerCurrentTab();
-    document.querySelectorAll('[data-ribbon-theme]').forEach((field) => {
-      field.value = document.documentElement.dataset.theme || 'dark';
-    });
+    reflectTheme();
+    document.querySelectorAll('[data-post-profile]').forEach(link => link.setAttribute('role','button'));
     displaySaved();
   }
-  document.addEventListener('change', (event) => {
-    if (!event.target.matches('[data-ribbon-theme]')) return;
-    document.documentElement.dataset.theme = event.target.value;
-    try {localStorage.setItem('elbysodic-theme',event.target.value);}
-    catch { /* The page still uses the selected theme for this visit. */ }
-  });
+  function chooseTheme(button) {
+    const mode = button.dataset.ribbonTheme;
+    document.documentElement.dataset.theme = mode;
+    reflectTheme();
+    closeAppearance(true);
+    try {
+      localStorage.setItem('elbysodic-theme', mode);
+      announce('Appearance set to ' + mode + '.');
+    } catch {
+      announce('Appearance set to ' + mode + ' for this page only.');
+    }
+  }
+  function closeAppearance(restoreFocus, target) {
+    const picker = document.querySelector('.rb-appearance[open]');
+    if (!picker || (target && picker.contains(target))) return false;
+    picker.open = false;
+    if (restoreFocus) picker.querySelector('summary').focus();
+    return true;
+  }
+  document.addEventListener('toggle', (event) => {
+    if (event.target.matches?.('details[name="ribbon-menu"]') && !event.target.open) {
+      const picker = event.target.querySelector('.rb-appearance');
+      if (picker) picker.open = false;
+    }
+  }, true);
   document.addEventListener('htmx:configRequest', (event) => {
     const csrf = document.querySelector('meta[name="csrf-token"]');
     if (csrf) event.detail.headers['X-CSRF-Token'] = csrf.content;
+  });
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest('[data-open-editor]');
+    if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const section = document.getElementById(link.hash.slice(1))?.closest('details');
+    if (!section) return;
+    section.open = true;
+    section.querySelector('summary').focus();
+  });
+  function flipProfile(trigger, expanded) {
+    const card = trigger.closest('.elbysodic-post__body').querySelector('.rb-cast-note');
+    const prose = card.parentElement.querySelector('.elbysodic-post-content');
+    card.hidden = !expanded;
+    prose.hidden = expanded;
+    trigger.setAttribute('aria-expanded', String(expanded));
+    if (!expanded) trigger.focus({preventScroll:true});
+    trigger.scrollIntoView({block:'nearest'});
+  }
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest('[data-post-profile],[data-preview-profile]');
+    if (!link || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || event.defaultPrevented) return;
+    event.preventDefault();
+    flipProfile(link, link.getAttribute('aria-expanded') !== 'true');
+  });
+  document.addEventListener('keydown', (event) => {
+    const link = event.target.closest('.elbysodic-post__body')?.querySelector('[data-post-profile],[data-preview-profile]');
+    if (!link || event.defaultPrevented) return;
+    if (event.key === ' ' && event.target === link) {
+      event.preventDefault();
+      link.click();
+    }
+    if (event.key === 'Escape' && link.getAttribute('aria-expanded') === 'true') {
+      flipProfile(link, false);
+    }
   });
   // Native details owns the open state, including rapid keyboard toggles.
   const openMenu = () => document.querySelector('details[name="ribbon-menu"][open]');
   // These are nonmodal. When Tab moves on, remove the panel covering the next target.
   document.addEventListener('focusin', (event) => {
+    closeAppearance(false, event.target);
     const menu = openMenu();
     if (menu && !menu.contains(event.target)) menu.open = false;
     const panel = document.querySelector('[role=dialog]:popover-open');
@@ -66,16 +125,19 @@
   });
   document.addEventListener('keydown', (event) => {
     if (event.key !== 'Escape' || event.defaultPrevented) return;
+    if (closeAppearance(true)) return;
     const menu = openMenu();
     if (!menu) return;
     menu.open = false;
     menu.querySelector('summary').focus();
   });
   document.addEventListener('click', (event) => {
+    closeAppearance(false, event.target);
     const menu = openMenu();
     if (menu && !menu.contains(event.target)) menu.open = false;
     const button = event.target.closest('button');
     if (!button) return;
+    if (button.matches('[data-ribbon-theme]')) chooseTheme(button);
     if (button.matches('[data-slide],[data-step]')) {
       const root = button.closest('.rb-billboard');
       const slides = Array.from(root.querySelectorAll('[data-feature]'));

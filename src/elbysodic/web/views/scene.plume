@@ -8,6 +8,9 @@ input = true
 [summary]
 type = "str"
 input = true
+[reply_name]
+type = "str"
+input = true
 [can_reply]
 type = "bool"
 input = true
@@ -16,5 +19,5 @@ input = true
 <h1 id="scene-title" data-plume="scene">{{ name }}</h1>
 {% if summary %}<p class="elbysodic-thread-stage__logline">{{ summary }}</p>{% end %}
 {% if can_reply %}
-<a class="elbysodic-jump-reply" href="#reply-body" hx-boost="false">Write a reply <svg class="elbysodic-icon" width="20" height="20" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-arrow-down"></use></svg></a>
+<a class="elbysodic-jump-reply" href="#reply-body" hx-boost="false"><span data-reply-label>{% if reply_name %}Reply as {{ reply_name }}{% else %}Write a reply{% end %}</span> <svg class="elbysodic-icon" width="20" height="20" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-arrow-down"></use></svg></a>
 {% end %}

@@ -18,6 +18,7 @@ from elbysodic.services.read_models import (
     POST_PROFILE_VARIANT_LABELS,
     POST_STYLE_PRESETS,
     POST_TITLE_STYLE_LABELS,
+    FacetTag,
 )
 from elbysodic.web.recovery import recover_missing_route
 from elbysodic.web.state import get_services
@@ -209,8 +210,12 @@ def _render_profile(
         else profile.accent_source_label
     )
     post_style_preview_config_id = f"character-post-style-preview-config-{profile.character.id}"
+    trait_groups: dict[str, list[FacetTag]] = {}
+    for tag in profile.facets:
+        trait_groups.setdefault(tag.group_label, []).append(tag)
     return Page.mounted(
         "characters/{character_slug}/page.html",
+        trait_groups=trait_groups,
         current_path=request.url,
         viewer=viewer,
         profile=profile,

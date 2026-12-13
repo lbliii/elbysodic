@@ -1,4 +1,5 @@
 {% imports %}
+  {% from "_components/composer.html" import draft_feedback %}
   {% from "_components/ribbon.html" import route_layout %}
   {% from "_components/ribbon.html" import breadcrumbs %}
   {% from "_components/ribbon.html" import container, stack, cluster, section_header %}
@@ -197,6 +198,10 @@
       <input type="hidden" name="idempotency_key" value="{{ idempotency_key }}">
       <div class="elbysodic-scene-composer-topline">
         <div class="elbysodic-scene-composer-identity">
+          <span class="rb-reply-face" aria-hidden="true" x-cloak>
+            <template x-if="character().avatar_url"><img :src="character().avatar_url" alt=""></template>
+            <span x-show="!character().avatar_url" x-text="character().initial"></span>
+          </span>
           <label class="elbysodic-scene-composer-face"
                  for="reply-character">
             <span>Reply as</span>
@@ -231,6 +236,7 @@
                     class="eb-field__input"
                     rows="5"
                     placeholder="Write {{ selected_character.name }}'s reply..."
+                    :placeholder="'Write a reply as ' + character().name + '…'"
                     x-model="body"
                     @input.debounce.150ms="searchBodyMention('reply-body')"
                     @click="searchBodyMention('reply-body')"
@@ -264,8 +270,8 @@
         </div>
       </section>
       <div class="elbysodic-scene-composer-actions">
-        <p class="elbysodic-draft-status" aria-live="polite" x-text="draftStatusText()"></p>
-        <button type="submit" class="eb-btn eb-btn--primary">Post reply</button>
+        {{ draft_feedback() }}
+        <button type="submit" class="eb-btn eb-btn--primary" :disabled="!hasPreview()">Post reply</button>
       </div>
     </form>
     {% end %}

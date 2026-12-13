@@ -44,11 +44,9 @@
               {% if card.character.tagline %}
               <p class="elbysodic-character-card__tagline">{{ card.character.tagline }}</p>
               {% end %}
-              <p class="elbysodic-accent-source">
-                <span class="elbysodic-accent-source__swatch" aria-hidden="true"
-                      {% if card.accent_color %}style="--elbysodic-accent-source-color: {{ card.accent_color }}"{% end %}></span>
-                <span>{{ card.accent_source_label }}</span>
-              </p>
+              {% if card.accent_color and not card.character.accent_color %}
+              <p class="elbysodic-copy-meta">{{ card.accent_source_label }}</p>
+              {% end %}
             </div>
           </div>
           <div class="elbysodic-roster-card__status">
@@ -78,7 +76,7 @@
           <a class="eb-link" href="/my/threads?character={{ card.character.slug }}">Needs {{ card.character.name }}</a>
           · latest in
           <a class="eb-link"
-             href="/boards/{{ card.activity.needs_reply[0].board.slug }}/threads/{{ card.activity.needs_reply[0].thread.slug }}">
+             href="/boards/{{ card.activity.needs_reply[0].board.slug }}/threads/{{ card.activity.needs_reply[0].thread.slug }}?as={{ card.character.slug }}">
             {{ card.activity.needs_reply[0].thread.title }}
           </a>
         </p>

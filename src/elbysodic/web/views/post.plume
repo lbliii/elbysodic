@@ -47,8 +47,19 @@ input = true
 [username]
 type = "str"
 input = true
-[post_count]
-type = "int"
+[types.Trait]
+name = "str"
+[traits]
+type = "list[Trait]"
+input = true
+[hook_slug]
+type = "str"
+input = true
+[hook_title]
+type = "str"
+input = true
+[hook_summary]
+type = "str"
 input = true
 [id]
 type = "int"
@@ -104,9 +115,6 @@ input = true
   {% else %}
   <span aria-hidden="true">{{ name[:1] }}</span>
   {% end %}
-  {% if tagline %}
-  <em>{{ tagline }}</em>
-  {% end %}
 </a>
   <div class="elbysodic-post__poster-card">
   <div class="elbysodic-post__poster-name">
@@ -120,30 +128,18 @@ input = true
   {% if tagline %}
   <p class="elbysodic-post__poster-tagline">{{ tagline }}</p>
   {% end %}
-  <details class="elbysodic-post-profile-disclosure">
-    <summary>
-      <span>Profile note</span>
-    </summary>
-    <div class="elbysodic-post-profile-disclosure__body">
-      <p class="elbysodic-post__poster-summary">{{ summary }}</p>
-      <dl class="elbysodic-post__poster-stats">
-        <div>
-          <dt>Posts</dt>
-          <dd>{{ post_count }}</dd>
-        </div>
-        <div>
-          <dt>Face</dt>
-          <dd>{{ name[:1] }}</dd>
-        </div>
-      </dl>
-    </div>
-  </details>
+
 </div>
 </div>
   <div class="elbysodic-post__body">
     <header class="elbysodic-post__meta">
       <div class="elbysodic-post__meta-line">
         <strong class="elbysodic-post__author-name">{{ name }}</strong>
+        <a class="rb-profile-trigger" data-post-profile href="/characters/{{ slug }}"
+           aria-controls="post-cast-{{ id }}" aria-expanded="false">
+          <span>View profile<span class="elbysodic-visually-hidden"> for {{ name }}</span></span>
+          <span>Back to post {{ post_number }}</span>
+        </a>
         <time datetime="{{ created_at }}" title="{{ created_at_label }}">
           {{ created_at_relative_label }}
         </time>
@@ -171,6 +167,24 @@ input = true
         {% end %}
       </div>
     </header>
+    <section class="rb-cast-note" id="post-cast-{{ id }}" aria-label="{{ name }} character profile" hidden>
+      <p class="rb-kicker">Character profile</p>
+      <h3>{{ name }}</h3>
+      {% if summary %}<p>{{ summary }}</p>{% end %}
+      {% if traits %}
+      <ul class="rb-trait-list" aria-label="Character traits">
+        {% for trait in traits %}<li>{{ trait.name }}</li>{% end %}
+      </ul>
+      {% end %}
+      {% if hook_slug %}
+      <details class="rb-hook">
+        <summary>Open plot hook · {{ hook_title }}</summary>
+        {% if hook_summary %}<p>{{ hook_summary }}</p>{% end %}
+        <a class="eb-link" href="/characters/{{ slug }}/hooks/{{ hook_slug }}">View plot hook</a>
+      </details>
+      {% end %}
+      <a class="eb-link" href="/characters/{{ slug }}">Full profile and scenes</a>
+    </section>
     <div class="elbysodic-prose-body elbysodic-post-content">{{ rendered_body }}</div>
   </div>
 </article>

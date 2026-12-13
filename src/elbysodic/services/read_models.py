@@ -444,6 +444,8 @@ class PostView:
     updated_at_label: str
     updated_at_relative_label: str
     anchor: str
+    profile_traits: tuple[str, ...] = ()
+    profile_hook: tuple[str, str, str] | None = None
 
 
 @dataclass(frozen=True, slots=True)

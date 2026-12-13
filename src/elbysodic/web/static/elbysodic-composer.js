@@ -367,7 +367,7 @@
       },
 
       previewBodyLead() {
-        return `${this.displayName()} steps into the scene with just enough atmosphere to feel authored, while the prose column keeps its calm reading rhythm.`;
+        return `${this.displayName()} paused at the doorway. On the other side, someone was humming a tune that had been lost for years.`;
       },
 
       syncPreviewClasses(shell) {
@@ -561,6 +561,10 @@
           this.restoringDraft = true;
           this.loadDraft(characterId, false);
           this.previousCharacterId = String(characterId || "");
+          this.viewMode = "write";
+          this.closeBodyMention();
+          const label = document.querySelector?.("[data-reply-label]");
+          if (label) label.textContent = "Reply as " + this.character().name;
           this.$nextTick(() => {
             this.restoringDraft = false;
           });
@@ -691,6 +695,11 @@
         this.title = "";
         this.saveDraft(characterId);
         return false;
+      },
+
+      wordCountLabel() {
+        const words = this.body.trim().match(/\S+/gu)?.length || 0;
+        return words === 1 ? "1 word" : words.toLocaleString() + " words";
       },
 
       hasPreview() {

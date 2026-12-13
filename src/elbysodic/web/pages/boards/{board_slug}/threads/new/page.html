@@ -1,4 +1,5 @@
 {% imports %}
+  {% from "_components/composer.html" import draft_feedback %}
   {% from "_components/ribbon.html" import route_layout %}
   {% from "_components/icons.html" import icon %}
   {% from "_components/ribbon.html" import badge %}
@@ -263,7 +264,7 @@
       </div>
     </details>
     <div class="eb-cluster elbysodic-cluster--end">
-      <p class="elbysodic-draft-status" aria-live="polite" x-text="draftStatusText()"></p>
+      {{ draft_feedback() }}
       <button type="submit" class="eb-btn eb-btn--primary">Start scene</button>
     </div>
   </form>

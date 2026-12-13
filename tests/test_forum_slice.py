@@ -3325,7 +3325,8 @@ def test_forum_pages_render_seeded_boards_and_thread() -> None:
             assert "elbysodic-identity-menu__notification-link" in index.text
             assert "elbysodic-identity-menu__theme-row" in index.text
             identity_panel = re.search(
-                r'<div class="elbysodic-identity-menu__panel">(?P<body>.*?)</details>',
+                r'<div class="elbysodic-identity-menu__panel">(?P<body>.*?)'
+                r"</div>\s*</div>\s*</details>",
                 index.text,
                 re.S,
             )
@@ -3334,6 +3335,7 @@ def test_forum_pages_render_seeded_boards_and_thread() -> None:
             assert "/members/" in identity_menu
             assert ">Writer</a>" in identity_menu
             assert "/notifications" in identity_menu
+            assert "rb-appearance" in identity_menu
             assert "Identity &amp; security" in identity_menu
             assert "/my/threads" not in identity_menu
             assert ">My scenes</a>" not in identity_menu
@@ -12017,7 +12019,7 @@ def test_character_activity_center_tracks_identity_specific_threads() -> None:
             profile = await client.get("/characters/rogue")
             assert profile.status == 200
             assert "Write as Rogue" in profile.text
-            assert "active-face defaults on" in profile.text
+            assert "Current character" in profile.text
             assert "Reply as Rogue" in profile.text
             assert "Find play for Rogue" not in _page_content(profile.text)
             assert "Casting as Rogue" not in _page_content(profile.text)
@@ -12113,8 +12115,8 @@ def test_character_profile_can_set_current_face() -> None:
         async with TestClient(app) as client:
             pending_profile = await client.get("/characters/storm")
             assert pending_profile.status == 200
-            assert "set current for discovery" in pending_profile.text
-            assert "Make Storm current" in pending_profile.text
+            assert "Current character" not in _page_content(pending_profile.text)
+            assert pending_profile.text.count("Make Storm current") == 1
 
             response = await client.post(
                 "/characters/storm",
@@ -12126,7 +12128,7 @@ def test_character_profile_can_set_current_face() -> None:
 
             profile = await client.get("/characters/storm")
             assert "current" in profile.text
-            assert "active-face defaults on" in profile.text
+            assert "Current character" in profile.text
             assert "Find play for Storm" not in _page_content(profile.text)
 
             index = await client.get("/c/x-men-apocalypse")
@@ -12269,12 +12271,13 @@ def test_thread_reader_uses_editorial_poster_wrap_without_losing_post_contracts(
         assert ".elbysodic-scene-composer-tools" in stylesheet_text
         assert "min-height: 8.5rem;" in stylesheet_text
         assert ".elbysodic-post__author-name" in stylesheet_text
-        assert ":where(time, .eb-link)" in stylesheet_text
-        assert (
-            ".elbysodic-post-list--editorial-wrap .elbysodic-post__meta-actions" in stylesheet_text
-        )
-        assert "opacity: 0;" in stylesheet_text
-        assert "pointer-events: none;" in stylesheet_text
+        assert ":where(time, .eb-link)" not in stylesheet_text
+        assert "data-post-profile" in content
+        assert "rb-cast-note" in content
+        assert 'aria-expanded="false"' in content
+        assert "Back to post 1" in content
+        assert "Profile note" not in content
+        assert ".rb-shell .elbysodic-post__meta-actions" in stylesheet_text
         assert "float: inline-start;" in stylesheet_text
         assert "float: inline-end;" in stylesheet_text
         assert "aspect-ratio: var(--elbysodic-ratio-poster);" in stylesheet_text

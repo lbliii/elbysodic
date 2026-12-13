@@ -93,9 +93,9 @@
     border-color: transparent;
     box-shadow: none;
     transition:
-        background-color 160ms ease,
-        box-shadow 160ms ease,
-        outline-color 160ms ease;
+        background-color var(--elbysodic-motion-feedback),
+        box-shadow var(--elbysodic-motion-feedback),
+        outline-color var(--elbysodic-motion-feedback);
 }
 
 .elbysodic-post-list--editorial-wrap > .elbysodic-post-border--hairline {
@@ -109,7 +109,7 @@
 .elbysodic-post-list--editorial-wrap > .elbysodic-post-border--bracket::before,
 .elbysodic-post-list--editorial-wrap > .elbysodic-post-border--bracket::after {
     opacity: 0;
-    transition: opacity 160ms ease;
+    transition: opacity var(--elbysodic-motion-feedback);
 }
 
 .elbysodic-post-list--editorial-wrap > .eb-surface:hover,
@@ -253,11 +253,11 @@
     pointer-events: none;
     transform: translateY(0.75rem);
     transition:
-        background-color 160ms ease,
-        border-color 160ms ease,
-        opacity 160ms ease,
-        transform 160ms ease,
-        visibility 160ms ease;
+        background-color var(--elbysodic-motion-feedback),
+        border-color var(--elbysodic-motion-feedback),
+        opacity var(--elbysodic-motion-feedback),
+        transform var(--elbysodic-motion-feedback),
+        visibility var(--elbysodic-motion-feedback);
     visibility: hidden;
 }
 
@@ -738,43 +738,6 @@
         gap: 0.45rem;
     }
 
-    .elbysodic-post-list--editorial-wrap
-        .elbysodic-post__meta-line
-        :where(time, .eb-link) {
-        opacity: 0;
-        pointer-events: none;
-        transform: translateY(-0.08rem);
-        transition:
-            opacity 160ms ease,
-            transform 160ms ease;
-    }
-
-    .elbysodic-post-list--editorial-wrap .elbysodic-post__meta-actions {
-        opacity: 0;
-        pointer-events: none;
-        transform: translateY(-0.1rem);
-        transition:
-            opacity 160ms ease,
-            transform 160ms ease;
-    }
-
-    .elbysodic-post-list--editorial-wrap > .eb-surface:hover .elbysodic-post__meta-actions,
-    .elbysodic-post-list--editorial-wrap
-        > .eb-surface:focus-within
-        .elbysodic-post__meta-line
-        :where(time, .eb-link),
-    .elbysodic-post-list--editorial-wrap
-        > .eb-surface:hover
-        .elbysodic-post__meta-line
-        :where(time, .eb-link),
-    .elbysodic-post-list--editorial-wrap
-        > .eb-surface:focus-within
-        .elbysodic-post__meta-actions {
-        opacity: 1;
-        pointer-events: auto;
-        transform: none;
-    }
-
     .elbysodic-post-list--editorial-wrap .elbysodic-post__author-name {
         font-size: var(--eb-font-sm);
     }
@@ -931,8 +894,8 @@
 .elbysodic-scene-cast--stacked .eb-avatar-stack__link,
 .elbysodic-scene-cast--stacked .eb-avatar-stack__more {
     transition:
-        margin-inline-start 0.18s ease,
-        transform 0.18s ease;
+        margin-inline-start var(--elbysodic-motion-reveal),
+        transform var(--elbysodic-motion-reveal);
 }
 
 .elbysodic-scene-cast--stacked:hover .eb-avatar-stack .eb-avatar,
@@ -1084,4 +1047,91 @@
         text-overflow: ellipsis;
         white-space: nowrap;
     }
+}
+
+/* A character can be read without losing the current post or the draft below it. */
+.rb-shell .elbysodic-post__body .elbysodic-post__meta {
+    color: var(--eb-text-muted);
+    font: var(--rb-control-type);
+    font-weight: 400;
+    gap: var(--elbysodic-space-xs);
+    flex-wrap: wrap;
+    margin-bottom: var(--elbysodic-space-sm);
+}
+.rb-shell .elbysodic-post__meta-line,
+.rb-shell .elbysodic-post__meta-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--elbysodic-space-sm);
+}
+.rb-shell .elbysodic-post__meta-actions:empty {display:none}
+.rb-shell .elbysodic-post__meta a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--rb-compact);
+    color: var(--eb-link);
+}
+.rb-shell .elbysodic-post__meta a:hover {text-decoration:underline;text-underline-offset:.2em}
+.rb-shell .elbysodic-post__meta .rb-profile-trigger {display:inline-grid;font-weight:600}
+.rb-profile-trigger>span {grid-area:1/1}
+.rb-profile-trigger[aria-expanded=false]>span+span,
+.rb-profile-trigger[aria-expanded=true]>span:first-child {visibility:hidden}
+.rb-shell .rb-cast-note:not([hidden]) {
+    display: grid;
+    min-inline-size: 0;
+    gap: var(--elbysodic-space-sm);
+    font: 400 var(--eb-font-base)/1.55 var(--eb-ui-font-family);
+    overflow-wrap: anywhere;
+    padding-block: var(--elbysodic-space-sm);
+}
+.rb-cast-note :is(p,h3,ul) {margin:0}
+.rb-cast-note h3 {font:italic 400 2rem/1.12 var(--rb-title)}
+.rb-cast-note .rb-kicker {color:var(--eb-link)}
+.rb-cast-note a {justify-self:start;text-decoration:underline;text-underline-offset:.2em}
+.rb-trait-list {display:flex;flex-wrap:wrap;gap:var(--elbysodic-space-xs);list-style:none;padding:0}
+.rb-trait-list li {background:var(--eb-bg-subtle);color:var(--eb-text);padding:.2rem .6rem;border-radius:var(--eb-radius-xs);font-size:var(--eb-font-sm)}
+.rb-hook {border-block:1px solid var(--eb-border);padding-block:var(--elbysodic-space-xs)}
+.rb-hook summary {cursor:pointer;font:var(--rb-control-type)}
+.rb-hook[open] {padding-bottom:var(--elbysodic-space)}
+.rb-hook p {margin-block:var(--elbysodic-space-xs)}
+@media(prefers-reduced-motion:no-preference) {
+    .rb-cast-note:not([hidden]),.rb-cast-note[hidden]+.elbysodic-post-content,
+    .rb-hook[open]>p {animation:rb-enter var(--elbysodic-motion-reveal)}
+}
+@media(pointer:coarse) {
+    .rb-shell .elbysodic-post__meta a {min-block-size:var(--rb-control)}
+}
+
+@media(max-width:48rem) {
+    .rb-shell .elbysodic-post__meta .elbysodic-post__author-name {display:none}
+    .rb-shell .elbysodic-post__body .elbysodic-post__meta {font-size:var(--eb-font-xs)}
+}
+
+.rb-shell button[data-preview-profile] {color:var(--eb-link);min-block-size:var(--rb-compact);font:var(--rb-control-type)}
+.rb-shell .rb-cast-note[hidden],.rb-shell .elbysodic-post-content[hidden] {display:none}
+
+/* Keep the same reading measure and trigger position in either state.
+   Leave room between the optional character brackets and the portrait. */
+.rb-shell .elbysodic-post-list--editorial-wrap > .elbysodic-post-shell {
+    --post-gutter:min(var(--elbysodic-space-sm),3.75vw);
+    margin-inline:calc(-1 * var(--post-gutter));
+    padding:var(--post-gutter);
+}
+.rb-shell .elbysodic-post-list--editorial-wrap > .elbysodic-post-border--bracket::before {
+    inset-block-start:.25rem;
+    inset-inline-start:.25rem;
+}
+.rb-shell .elbysodic-post-list--editorial-wrap > .elbysodic-post-border--bracket::after {
+    inset-block-end:.25rem;
+    inset-inline-end:.25rem;
+}
+.rb-shell .elbysodic-post-shell:has(.rb-cast-note:not([hidden])) {
+    border-radius:var(--eb-radius);
+    background:var(--eb-bg-subtle);
+}
+.rb-shell .rb-cast-note .rb-trait-list li {background:var(--eb-surface)}
+
+@media(max-width:48rem) {
+  .rb-shell .elbysodic-post-style-preview .elbysodic-post {grid-template-columns:minmax(0,1fr)}
 }

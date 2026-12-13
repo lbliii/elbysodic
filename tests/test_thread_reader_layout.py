@@ -75,6 +75,8 @@ def test_public_thread_preview_keeps_its_boundary_and_reading_order() -> None:
 
         assert page.status == 200
         assert "Public scene preview" in page.text
+        assert "data-post-profile" not in page.text
+        assert "rb-cast-note" not in page.text
         assert 'aria-labelledby="public-preview-posts"' in page.text
         assert page.text.index('aria-labelledby="public-preview-posts"') < page.text.index(
             'id="post-1"'
@@ -86,3 +88,38 @@ def test_public_thread_preview_keeps_its_boundary_and_reading_order() -> None:
         assert "Scene context" not in page.text
 
     asyncio.run(run())
+
+
+def test_member_profile_notes_only_include_open_hooks_in_this_realm() -> None:
+    services = create_services(path=":memory:")
+    scene = services.read_thread("danger-room", "sentinel-drill")
+    author = scene.posts[0].author
+    community = services.seed.community
+    assert scene.posts[0].profile_traits
+    assert services.repo.scene_hook_previews(-1, [author.id]) == {}
+    services.repo.create_character_plot_hook(
+        community.id,
+        author.membership_id,
+        author.id,
+        "hidden-story",
+        "Hidden story",
+        status="archived",
+    )
+    assert services.repo.scene_hook_previews(community.id, [author.id]) == {}
+    services.repo.create_character_plot_hook(
+        community.id,
+        author.membership_id,
+        author.id,
+        "open-story",
+        "Open story",
+        summary="A familiar face.",
+    )
+    previews = services.repo.scene_hook_previews(community.id, [author.id])
+    assert author.id in previews
+    assert previews[author.id][0] != "hidden-story"
+    assert scene.posts[0].profile_hook is None
+    assert (
+        services.read_thread("danger-room", "sentinel-drill").posts[0].profile_hook
+        == previews[author.id]
+    )
+    assert services.repo.scene_hook_previews(community.id, []) == {}

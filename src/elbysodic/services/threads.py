@@ -75,6 +75,10 @@ class ThreadReadRepository(
     PostViewRepository,
     Protocol,
 ):
+    def scene_hook_previews(
+        self, community_id: int, character_ids: list[int]
+    ) -> dict[int, tuple[str, str, str]]: ...
+
     def get_board(self, community_id: int, board_id: int) -> Board: ...
 
     def get_board_by_slug(self, community_id: int, slug: str) -> Board: ...
@@ -519,6 +523,18 @@ def read_thread_view(
             context=history.context,
         )
         for post in raw_posts
+    ]
+    # Only enrich the member transcript. Exclude inactive writers and other scenes.
+    cast_ids = sorted({item.author.id for item in posts if item.author_membership.is_active})
+    traits = repo.list_character_facets_for_characters(viewer.community.id, cast_ids)
+    hooks = repo.scene_hook_previews(viewer.community.id, cast_ids)
+    posts = [
+        replace(
+            item,
+            profile_traits=tuple(f.name for f in traits.get(item.author.id, ())),
+            profile_hook=hooks.get(item.author.id),
+        )
+        for item in posts
     ]
     first_unread_post_view = (
         next((pv for pv in posts if pv.post.id == first_unread_domain.id), None)

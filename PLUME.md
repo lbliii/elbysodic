@@ -25,7 +25,22 @@ Resuming from the desk preselects that face in the reply composer. A direct
 visit uses the active face. Changing the composer does not switch the writer's
 default. Each face has its own local draft for the scene.
 Members with a face and permission to reply can jump to the composer directly
-from the new scene heading. Public previews keep their own rendering path.
+from the scene heading. A character's next reply uses `?as=<slug>`. The
+server resolves the slug against the current membership and realm, then
+checks ownership again when posting. An unknown character leaves the
+usual active or resumed character selected. Switching characters returns
+to Write and refreshes the portrait, draft, count and jump link.
+
+A member can open the author's profile in place. Back to post or Escape
+restores the prose and focus. Without JavaScript the link leads to the
+full profile. Only active authors in the member transcript get extra
+traits and their most recently updated open plot hook. Public previews
+keep their own rendering path. On a full profile each trait links to
+discovery within that realm.
+
+Appearance offers Light, Dark and System from the header or account menu.
+The choice is local to this browser. System follows device changes and a
+missing or invalid preference falls back to Dark.
 
 The Plume layouts live in `src/elbysodic/web/views`. Chirp routes continue
 to authorize requests and mount the shell. Only the checked templates are

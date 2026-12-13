@@ -22,6 +22,7 @@ test("director actions survive form serialization and the guard preserves disabl
     querySelectorAll: (query) => query.startsWith("button") ? buttons : [],
   };
   const document = {
+    documentElement: {dataset: {theme: "dark"}},
     addEventListener: listen, body: { addEventListener: listen },
     querySelector: () => null,
     querySelectorAll: (query) => query.startsWith("form[") ? [form] : [],
