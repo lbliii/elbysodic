@@ -93,7 +93,7 @@
     card.hidden = !expanded;
     prose.hidden = expanded;
     trigger.setAttribute('aria-expanded', String(expanded));
-    if (!expanded) trigger.focus({preventScroll:true});
+    trigger.focus({preventScroll:true});
     trigger.scrollIntoView({block:'nearest'});
   }
   document.addEventListener('click', (event) => {

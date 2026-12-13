@@ -25,6 +25,8 @@
 }
 
 .elbysodic-composer {
+    grid-template-columns:minmax(0,1fr);
+    min-width:0;
     --elbysodic-composer-field-bg: color-mix(in srgb, var(--eb-surface) 88%, var(--eb-bg));
 }
 

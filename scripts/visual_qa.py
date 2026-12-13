@@ -101,6 +101,7 @@ PUBLIC = {
     "access": REALM + "/request-access",
     "public": REALM,
     "preview": REALM + SCENE,
+    "public-character": REALM + SCENE + "?profile=rogue&from=post-1",
     "guide": REALM + "/world",
     "recovery": REALM + "/world/no-such-material",
     "other": "/c/wayfarer-station",
@@ -186,7 +187,9 @@ def demo() -> Iterator[dict[str, dict[str, str]]]:
         routes = {
             "visitor": {**PUBLIC, "invite": invitation.path},
             "writer": {**{k: REALM + v for k, v in WRITER.items()}, "identity": "/identity"},
+            "observer": {"outside-thread": REALM + SCENE},
             "director": {
+                "admin-thread": REALM + SCENE,
                 **{k: REALM + v for k, v in DIRECTOR.items()},
                 "request": REALM + f"/studio/access-requests/{request.id}",
             },
@@ -236,7 +239,7 @@ async def login(p: Page, role: str) -> None:
     dest = REALM + ("/studio" if role == "director" else "/desk")
     await p.goto(BASE + "/login?next=" + dest)
     await p.locator("input[name=email]").fill(
-        ("moira" if role == "director" else "writer") + "@example.com"
+        {"writer": "writer", "observer": "simon", "director": "moira"}[role] + "@example.com"
     )
     await p.locator("input[name=password]").fill("password")
     await p.locator("form:has(input[name=email]) button[type=submit]").click()
@@ -269,6 +272,7 @@ ANCHORS = {
     "login",
     "wanted",
     "face",
+    "public-character",
     "new",
     "public",
     "guide",
@@ -396,6 +400,38 @@ async def interactions(
 
     await p.set_viewport_size({"width": 390, "height": 844})
     if role == "visitor":
+        await visit(REALM + SCENE)
+        for selector in (
+            ".rb-public-cast",
+            ".elbysodic-post__poster-media",
+            ".elbysodic-post__poster-name a",
+            "[data-post-profile]",
+        ):
+            trigger = p.locator(selector).first
+            if args.touch:
+                await trigger.tap()
+            else:
+                await trigger.press("Enter")
+            if selector == "[data-post-profile]":
+                note = p.locator(".rb-cast-note:visible").first
+                await note.wait_for()
+                await state("guest-note")
+                await p.keyboard.press("Escape")
+                await p.locator("#post-1 [data-post-profile][aria-expanded=false]:focus").wait_for()
+                await trigger.click()
+                await note.locator("a").click()
+            await p.locator("[data-plume=public-character]").wait_for()
+            if await p.locator(
+                "a[href*='/members/'], #reply-composer, [data-post-profile]"
+            ).count():
+                raise AssertionError("Member controls appeared on a public character")
+            back = p.locator("[data-back-to-scene]")
+            if selector != ".rb-public-cast":
+                await state("guest-character")
+                if not (await back.get_attribute("href") or "").endswith("#post-1"):
+                    raise AssertionError("Guest lost the originating post")
+            await back.click()
+            await p.locator("#post-1").wait_for()
         await visit("/")
         picker_button = p.locator(".rb-appearance summary")
         for mode in ("dark", "system", "light"):
@@ -440,6 +476,21 @@ async def interactions(
         await p.reload()
         await p.locator(".rb-saved a").first.wait_for()
         await state("saved")
+    if role != "visitor":
+        await visit(REALM + SCENE)
+        await p.locator("#reply-composer").wait_for()
+        moderation = await p.locator("input[name=intent][value=move]").count()
+        edits = await p.locator(".elbysodic-post__meta a[href$='/edit']").count()
+        if bool(moderation) != (role == "director") or bool(edits) != (role != "observer"):
+            raise AssertionError(f"Wrong moderation or edit access for {role}")
+        toggle = p.locator("[data-post-profile]").first
+        await toggle.click()
+        await p.locator(".rb-cast-note:visible").first.wait_for()
+        await state(role + "-profile")
+        await p.locator(".rb-cast-note:visible a[href$='/characters/rogue']").first.click()
+        await p.locator(".elbysodic-profile-hero").wait_for()
+        if role == "observer" and await p.locator("#character-studio").count():
+            raise AssertionError("Uninvolved reader received character management")
     if role == "writer":
         await visit(REALM + "/desk")
         await p.locator(".rb-skip").focus()

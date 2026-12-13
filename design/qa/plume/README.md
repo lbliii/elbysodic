@@ -39,6 +39,12 @@ The reference images cover selected desktop dark and phone light views and opene
 
 The isolated fixture adds an open plot invitation. A hook already being plotted stays out of the post. Pixel runs give the reply badge a stable time because variable minute widths can move a whole row. Ordinary layout and accessibility runs keep real timestamps. Browser automation does not establish physical-device usability or screen reader comprehension.
 
+## Same scene, four readers
+
+Use the Danger Room scene in each role. Visitors can switch from a post to a [public character](public-character-phone-light.webp), read the character’s excerpts and get back to the same post. The profile is scoped to public cast and authors. Changing the query cannot reveal another character, a fifth post, writer ownership or a private hook.
+
+The participating writer can edit their own post and open the full profile. The other writer (Simon) can read the same scene, visit its profiles and reply, with no edit or moderation controls. The director has moderation. The interactive walkthrough exercises all four sessions separately.
+
 ## Reproduce
 
 Run from the repository root with the project Python and a free loopback port 8001. The process generates a short-lived local certificate and an isolated SQLite database. All role sessions and edits stay local.

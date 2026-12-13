@@ -34,9 +34,13 @@ to Write and refreshes the portrait, draft, count and jump link.
 A member can open the author's profile in place. Back to post or Escape
 restores the prose and focus. Without JavaScript the link leads to the
 full profile. Only active authors in the member transcript get extra
-traits and their most recently updated open plot hook. Public previews
-keep their own rendering path. On a full profile each trait links to
-discovery within that realm.
+traits and their most recently updated open plot hook. On a full profile
+each trait links to discovery within that realm.
+
+Guests can open an inline card or follow a portrait, name or cast link to
+a scene-scoped public profile. The profile only uses the faces and posts
+already in that preview. The return link matches an author and post inside
+the preview.
 
 Appearance offers Light, Dark and System from the header or account menu.
 The choice is local to this browser. System follows device changes and a

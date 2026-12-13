@@ -13,6 +13,10 @@
 {% call route_layout("reader", "boards/board_slug/threads/thread_slug", "", viewer | default(none)) %}
 {% call container(max_width="72rem") %}
 {% call stack(gap="lg") %}
+  {% if profile %}
+  <a class="eb-link" data-back-to-scene hx-boost="false" href="{{ scene_path }}{% if return_post %}#{{ return_post.anchor }}{% elif preview.cast %}#public-preview-cast{% end %}">{{ icon("arrow-left") }} {% if return_post %}Back to post {{ return_post.post_number }}{% else %}Back to scene{% end %}</a>
+  {{ profile }}
+  {% else %}
   <a class="eb-link" href="/">{{ icon("arrow-left") }} {{ preview.community.name }}</a>
 
   <header class="elbysodic-thread-stage elbysodic-thread-stage--editorial">
@@ -38,12 +42,12 @@
     <h2 id="public-preview-cast" class="elbysodic-kicker">Faces in this scene</h2>
     <div class="eb-cluster eb-cluster--sm">
       {% for face in preview.cast %}
-      <span class="elbysodic-reader-chip">
+      <a class="elbysodic-reader-chip rb-public-cast" href="?profile={{ face.slug }}" hx-boost="false" aria-label="View {{ face.name }}’s profile">
         <span class="elbysodic-character-avatar" aria-hidden="true">
           {% if face.avatar_url %}<img src="{{ face.avatar_url }}" alt="">{% else %}<span>{{ face.name[:1] }}</span>{% end %}
         </span>
         <strong>{{ face.name }}</strong>
-      </span>
+      </a>
       {% end %}
     </div>
   </section>
@@ -53,30 +57,48 @@
     <h2 id="public-preview-posts" class="elbysodic-visually-hidden">Scene preview posts</h2>
     <div class="elbysodic-post-list elbysodic-post-list--editorial-wrap" aria-label="First four scene posts">
       {% for item in preview.posts %}
+      {% set profile_href = "?profile=" ~ item.author.slug ~ "&from=" ~ item.anchor %}
       {% call surface(variant="elevated", cls="elbysodic-post-shell") %}
       <article id="{{ item.anchor }}" class="elbysodic-post">
         <div role="group" class="elbysodic-post__poster elbysodic-post-profile" aria-label="{{ item.author.name }} face">
-          <div class="elbysodic-post__poster-media" aria-hidden="true">
-            {% if item.author.poster_url %}
-            <img src="{{ item.author.poster_url }}" alt="{{ item.author.poster_alt or item.author.name }}">
+          <a class="elbysodic-post__poster-media" hx-boost="false" href="{{ profile_href }}" aria-label="View {{ item.author.name }}’s profile">
+            {% if item.author.poster_url or item.author.avatar_url %}
+            <img src="{{ item.author.poster_url or item.author.avatar_url }}" alt="{{ item.author.poster_alt or item.author.name }}">
             {% else %}
             <span>{{ item.author.name[:1] }}</span>
             {% end %}
-          </div>
+          </a>
           <div class="elbysodic-post__poster-card">
-            <div class="elbysodic-post__poster-name"><h2>{{ item.author.name }}</h2></div>
+            <div class="elbysodic-post__poster-name"><h2><a class="eb-link" hx-boost="false" href="{{ profile_href }}">{{ item.author.name }}</a></h2></div>
             {% if item.author.tagline %}<p class="elbysodic-post__poster-tagline">{{ item.author.tagline }}</p>{% end %}
           </div>
         </div>
         <div class="elbysodic-post__body">
           <header class="elbysodic-post__meta">
             <div class="elbysodic-post__meta-line">
-              <strong class="elbysodic-post__author-name">{{ item.author.name }}</strong>
+              <a class="eb-link elbysodic-post__author-name" href="{{ profile_href }}" hx-boost="false">{{ item.author.name }}</a>
+              <a class="rb-profile-trigger" data-post-profile href="{{ profile_href }}" hx-boost="false"
+                 aria-controls="preview-cast-{{ item.post_number }}" aria-expanded="false">
+                <span>View profile<span class="elbysodic-visually-hidden"> for {{ item.author.name }}</span></span>
+                <span>Back to post {{ item.post_number }}</span>
+              </a>
               <time datetime="{{ item.created_at }}" title="{{ item.created_at_label }}">{{ item.created_at_relative_label }}</time>
               <a class="eb-link" href="#{{ item.anchor }}" aria-label="Permalink to preview post {{ item.post_number }}">#{{ item.post_number }}</a>
               {% if item.is_edited %}<span>edited</span>{% end %}
             </div>
           </header>
+          <section class="rb-cast-note" id="preview-cast-{{ item.post_number }}" aria-label="{{ item.author.name }} character profile" hidden>
+            <p class="rb-kicker">{{ item.author.name }} · In this scene</p>
+            <h3>{{ preview.thread_title }}</h3>
+            {% if preview.location or preview.timeline %}
+            <ul class="rb-trait-list" aria-label="Scene setting">
+              {% if preview.location %}<li>{{ preview.location }}</li>{% end %}
+              {% if preview.timeline %}<li>{{ preview.timeline }}</li>{% end %}
+            </ul>
+            {% end %}
+            {% if preview.thread_summary %}<p>{{ preview.thread_summary }}</p>{% end %}
+            <a class="eb-link" href="{{ profile_href }}" hx-boost="false">{{ item.author.name }}’s profile and posts</a>
+          </section>
           <div class="elbysodic-prose-body elbysodic-post-content">{{ item.rendered_body }}</div>
         </div>
       </article>
@@ -85,13 +107,17 @@
     </div>
   </section>
 
+  {% end %}
   {% call surface(variant="elevated", cls="elbysodic-access-account") %}
   <section aria-labelledby="public-preview-gate">
-    <p class="elbysodic-kicker">Preview boundary</p>
-    <h2 id="public-preview-gate">{% if preview.has_more_posts %}The scene continues inside the realm{% else %}Follow this scene inside the realm{% end %}</h2>
+    <h2 id="public-preview-gate">{% if profile %}Join {{ preview.community.name }}{% elif preview.has_more_posts %}The scene continues inside the realm{% else %}Follow this scene inside the realm{% end %}</h2>
+    {% if profile %}
+    <p>Members can explore full character profiles, discover plots and write together.</p>
+    {% else %}
     <p>
-      You’ve reached the public preview boundary. Join {{ preview.community.name }} to read realm-only posts and participate with a face of your own.
+      Join {{ preview.community.name }} to read realm-only posts and participate with a face of your own.
     </p>
+    {% end %}
     {% call cluster(gap="sm") %}
       <a class="eb-btn eb-btn--primary" href="/request-access">Request access</a>
       <a class="eb-btn eb-btn--secondary" href="{{ login_entry_href(current_path) }}" data-elbysodic-global-link>Log in</a>

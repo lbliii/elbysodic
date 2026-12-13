@@ -64,6 +64,7 @@ def test_public_thread_preview_keeps_its_boundary_and_reading_order() -> None:
     async def run() -> None:
         services = create_services(path=":memory:")
         first_author_name = _remove_first_author_poster(services)
+        author = services.read_thread("danger-room", "sentinel-drill").posts[0].author
         community = services.seed.community
         services.repo.update_community_launch_status(community.id, "public-preview")
         public_app = create_app(debug=False, services=AppServices(services.repo, None))
@@ -75,13 +76,18 @@ def test_public_thread_preview_keeps_its_boundary_and_reading_order() -> None:
 
         assert page.status == 200
         assert "Public scene preview" in page.text
-        assert "data-post-profile" not in page.text
-        assert "rb-cast-note" not in page.text
+        assert "data-post-profile" in page.text
+        assert 'aria-controls="preview-cast-1"' in page.text
+        assert 'href="?profile=rogue&amp;from=post-1"' in page.text
+        assert f'href="/c/{community.slug}/characters/rogue"' not in page.text
+        assert 'href="/characters/rogue"' not in page.text
+        assert "/members/" not in page.text
+        assert "Open plot hook" not in page.text
         assert 'aria-labelledby="public-preview-posts"' in page.text
         assert page.text.index('aria-labelledby="public-preview-posts"') < page.text.index(
             'id="post-1"'
         )
-        assert f"<span>{first_author_name[:1]}</span>" in page.text
+        assert f'<img src="{author.avatar_url}" alt="{first_author_name}">' in page.text
         assert "Request access" in page.text
         assert "realm-only posts and participate with a face of your own" in page.text
         assert 'id="reply-composer"' not in page.text

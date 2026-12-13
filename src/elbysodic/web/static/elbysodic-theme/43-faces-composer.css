@@ -626,3 +626,27 @@
 .rb-scene-actions {display:grid;justify-items:start;gap:var(--elbysodic-space-xs)}
 .rb-scene-actions .eb-link {display:flex;align-items:center;min-block-size:var(--rb-compact)}
 .rb-shell .elbysodic-profile-hero__poster::before {display:none}
+
+/* The public card shares the profile portrait and stays within the preview. */
+.rb-shell .rb-public-cast {
+    color:var(--eb-link);
+    min-block-size:var(--rb-control);
+    text-decoration:none;
+    transition:background-color var(--elbysodic-motion-feedback);
+}
+.rb-shell .rb-public-cast:is(:hover,:focus-visible) {background:var(--eb-bg-subtle);text-decoration:underline}
+.rb-public-character {overflow-wrap:anywhere}
+.rb-public-character .rb-kicker {color:var(--eb-link)}
+.rb-public-character :is(h2,p) {margin:0}
+.rb-public-character section {display:grid;gap:var(--elbysodic-space-sm);min-width:0}
+.rb-public-excerpt {
+    display:grid;
+    gap:var(--elbysodic-space-xs);
+    border-block-start:1px solid var(--eb-border);
+    padding-block:var(--elbysodic-space);
+    color:var(--eb-text);
+    text-decoration:none;
+    font:400 1.2rem/1.5 var(--rb-title);
+}
+.rb-public-excerpt strong {font:var(--rb-control-type);color:var(--eb-link)}
+.rb-public-excerpt:is(:hover,:focus-visible) strong {text-decoration:underline;text-underline-offset:.2em}

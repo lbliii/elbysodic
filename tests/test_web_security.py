@@ -855,6 +855,9 @@ def test_production_signed_out_public_scene_stops_after_four_posts(monkeypatch) 
 
         async with TestClient(app) as client:
             public = await client.get(path)
+            card = await client.get(path + "?profile=rogue&from=post-3")
+            missing = await client.get(path + "?profile=storm")
+            forged = await client.get(path + "?profile=rogue&from=post-5")
             login, cookies = await _production_login(
                 client,
                 email="writer@example.com",
@@ -866,6 +869,26 @@ def test_production_signed_out_public_scene_stops_after_four_posts(monkeypatch) 
         assert public.status == 200
         assert "Public scene preview" in public.text
         assert "The second Sentinel unfolded" in public.text
+        assert 'href="?profile=rogue"' in public.text
+        assert 'href="?profile=rogue&amp;from=post-3"' in public.text
+        assert card.status == 200
+        assert 'data-plume="public-character"' in card.text
+        assert "Careful hands, reckless heart." in card.text
+        assert f'href="{path}#post-3"' in card.text
+        assert "Back to post 3" in card.text
+        assert "PUBLIC PREVIEW THIRD POST" in card.text
+        assert "PUBLIC PREVIEW FOURTH POST" not in card.text
+        assert "MEMBER ONLY FIFTH POST" not in card.text
+        assert "starlane" not in card.text
+        assert "/members/" not in card.text
+        assert "reply-composer" not in card.text
+        assert "Thread moderation" not in card.text
+        assert "Old ghosts" not in card.text
+        assert '<meta name="robots" content="noindex, nofollow">' in card.text
+        assert not _response_headers(card, "set-cookie")
+        assert missing.status == 404
+        assert "#post-5" not in forged.text
+        assert "Back to scene" in forged.text
         assert "PUBLIC PREVIEW FOURTH POST" in public.text
         assert "MEMBER ONLY FIFTH POST" not in public.text
         assert "The scene continues inside the realm" in public.text

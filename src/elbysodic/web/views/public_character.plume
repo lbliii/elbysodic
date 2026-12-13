@@ -1,0 +1,57 @@
+@plume 1
+title = "Public character profile"
+
+@data
+[name]
+type = "str"
+input = true
+[portrait]
+type = "str"
+input = true
+[alt]
+type = "str"
+input = true
+[tagline]
+type = "str"
+input = true
+[realm]
+type = "str"
+input = true
+[scene]
+type = "str"
+input = true
+[setting]
+type = "str"
+input = true
+[types.Appearance]
+number = "int"
+href = "str"
+excerpt = "str"
+[appearances]
+type = "list[Appearance]"
+input = true
+
+@layout
+<article data-plume="public-character" class="elbysodic-profile-hero rb-public-character">
+  <div class="elbysodic-profile-hero__poster">
+    {% if portrait %}<img src="{{ portrait }}" alt="{{ alt }}">{% else %}<span aria-hidden="true">{{ name[:1] }}</span>{% end %}
+  </div>
+  <div class="elbysodic-profile-hero__body">
+    <div class="elbysodic-face-hub__identity">
+      <p class="rb-kicker">{{ realm }}</p>
+      <h1>{{ name }}</h1>
+      {% if tagline %}<p class="elbysodic-face-hub__tagline">{{ tagline }}</p>{% end %}
+    </div>
+    <section aria-labelledby="profile-scene">
+      <p class="elbysodic-kicker">In this scene</p>
+      <h2 id="profile-scene">{{ scene }}</h2>
+      {% if setting %}<p class="elbysodic-copy-meta">{{ setting }}</p>{% end %}
+      {% for entry in appearances %}
+      <a class="rb-public-excerpt" href="{{ entry.href }}" hx-boost="false">
+        <strong>Read post {{ entry.number }} <span aria-hidden="true">→</span></strong>
+        <span>{{ entry.excerpt }}</span>
+      </a>
+      {% end %}
+    </section>
+  </div>
+</article>

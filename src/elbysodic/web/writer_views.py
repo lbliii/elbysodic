@@ -9,11 +9,14 @@ from typing import Literal
 from kida import Markup
 from plume import Page
 
+from elbysodic.services.markup import post_snippet
 from elbysodic.services.read_models import (
     ForumView,
     NetworkEmptyState,
     NetworkHomeView,
     PublicCatalogCard,
+    PublicSceneFace,
+    PublicScenePreview,
     RealmGatewayView,
     ThreadObligationItem,
     ThreadView,
@@ -29,6 +32,7 @@ def _layout(
         "home",
         "desk",
         "scene",
+        "public_character",
         "navigation",
         "preview",
         "opening",
@@ -202,6 +206,32 @@ def catalog_opening(state: NetworkEmptyState, *, anonymous: bool) -> Markup:
                 "heading": state.title,
                 "summary": state.summary,
                 "anonymous": anonymous,
+            }
+        )
+    )
+
+
+def public_character(preview: PublicScenePreview, face: PublicSceneFace, scene_path: str) -> Markup:
+    """Use only the already-authorized preview, even for direct links."""
+    return Markup(
+        _layout("public_character").render(
+            {
+                "name": face.name,
+                "portrait": face.poster_url or face.avatar_url or "",
+                "alt": face.poster_alt or face.name,
+                "tagline": face.tagline,
+                "realm": preview.community.name,
+                "scene": preview.thread_title,
+                "setting": " · ".join(filter(None, (preview.location, preview.timeline))),
+                "appearances": [
+                    {
+                        "number": item.post_number,
+                        "href": f"{scene_path}#{item.anchor}",
+                        "excerpt": post_snippet(Markup(str(item.rendered_body)).striptags()),
+                    }
+                    for item in preview.posts
+                    if item.author.slug == face.slug
+                ],
             }
         )
     )

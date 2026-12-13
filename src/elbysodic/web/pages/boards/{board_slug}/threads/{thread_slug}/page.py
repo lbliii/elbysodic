@@ -15,7 +15,7 @@ from elbysodic.web.commands import draft_ack_path, idempotency_key
 from elbysodic.web.composer import composer_config, mention_picker_config
 from elbysodic.web.state import get_services
 from elbysodic.web.tenant import request_scoped_path, request_tenant_slug
-from elbysodic.web.writer_views import scene_heading
+from elbysodic.web.writer_views import public_character, scene_heading
 
 
 def get(request: Request, board_slug: str, thread_slug: str) -> Page:
@@ -253,10 +253,34 @@ def _render_public_thread(
         preview = services.public_scene_preview(community_slug, board_slug, thread_slug)
     except LookupError as exc:
         raise HTTPError(status=404, detail=str(exc)) from exc
+    scene_path = f"/boards/{preview.board_slug}/threads/{preview.thread_slug}"
+    profile = None
+    return_post = None
+    title = preview.thread_title
+    if slug := request.query.get("profile"):
+        # No roster lookup. Only the faces already visible in this public scene qualify.
+        faces = {face.slug: face for face in preview.cast}
+        faces.update({item.author.slug: item.author for item in preview.posts})
+        face = faces.get(slug)
+        if face is None:
+            raise HTTPError(status=404, detail="Character not in this preview")
+        title = face.name
+        profile = public_character(preview, face, scene_path)
+        return_post = next(
+            (
+                item
+                for item in preview.posts
+                if item.anchor == request.query.get("from") and item.author.slug == slug
+            ),
+            None,
+        )
     return Page.mounted(
         "boards/{board_slug}/threads/{thread_slug}/_public_page.html",
         current_path=request.url,
-        page_title=f"{preview.thread_title} · {preview.community.name}",
+        scene_path=scene_path,
+        profile=profile,
+        return_post=return_post,
+        page_title=f"{title} · {preview.community.name}",
         viewer=None,
         account_visitor=services.account_visitor(
             request,
