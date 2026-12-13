@@ -1,4 +1,5 @@
 {% imports %}
+  {% from "_components/agent_providers.html" import agent_providers %}
   {% from "_components/ribbon.html" import route_layout, container, stack, surface %}
 {% end %}
 
@@ -23,9 +24,19 @@
   </header>
   <section class="eb-stack eb-stack--sm" aria-labelledby="agent-connect">
     <h2 id="agent-connect">Connect an agent</h2>
-    <label class="eb-field__label" for="agent-endpoint">MCP server URL</label>
-    <input class="eb-field__input" id="agent-endpoint" value="/mcp/admin" readonly>
-    <p>Add this server in your MCP client and choose OAuth. Sign in to Elbysodic, select one realm and choose what to share.</p>
+    {% if providers.claude %}
+    <p>Sign in to Elbysodic from your assistant and choose one realm. Read-only access is the default.</p>
+    {{ agent_providers(providers) }}
+    <p class="elbysodic-copy-helper" id="agent-return" role="status" hidden></p>
+    {% end %}
+    <details class="rb-help" id="agent-custom">
+      <summary>Other clients and manual setup</summary>
+      <div class="eb-stack eb-stack--sm">
+        <label class="eb-field__label" for="agent-endpoint">MCP server URL</label>
+        <input class="eb-field__input" id="agent-endpoint" value="{{ providers.endpoint }}" readonly>
+        <p>Use Streamable HTTP with OAuth. If Claude asked you to sign in first, reopen the Claude link after signing in.</p>
+      </div>
+    </details>
   </section>
   {% if error %}<p role="alert" class="eb-field__error">{{ error }}</p>{% end %}
   {% if notice %}<p role="status">{{ notice }}</p>{% end %}
@@ -74,8 +85,10 @@
   </section>
   <section class="eb-stack eb-stack--md" aria-labelledby="agent-keys">
     <h2 id="agent-keys">Connections</h2>
+    <div class="eb-stack eb-stack--sm" id="agent-connections" data-owner="{{ viewer.membership.id }}">
+    {% if not grants %}<p>No agents connected to this realm.</p>{% end %}
     {% for grant in grants %}
-      <form method="post" hx-boost="false" class="eb-cluster eb-cluster--sm">
+      <form method="post" hx-boost="false" class="eb-cluster eb-cluster--sm"{% if grant.oauth %} data-grant="{{ grant.id }}"{% end %}>
         {{ csrf_field() }}
         <input type="hidden" name="target" value="{{ grant.id }}">
         <strong>{{ grant.label }}</strong>
@@ -84,6 +97,7 @@
         <button class="eb-btn" type="submit" name="intent" value="revoke" aria-label="Revoke {{ grant.label }}">Revoke</button>
       </form>
     {% end %}
+    </div>
     <details id="agent-manual" class="rb-help">
     <summary>Use a manual key instead</summary>
     <p>For clients without OAuth, set the Authorization header to <code>Bearer &lt;your key&gt;</code>.</p>
@@ -111,7 +125,7 @@
       <p id="agent-error" class="eb-field__error" role="alert"></p>
     </form>
     </details>
-    <script defer src="/elbysodic-static/elbysodic-agents.js?v=1"></script>
+    <script defer src="/elbysodic-static/elbysodic-agents.js?v=providers-1"></script>
   </section>
 {% end %}
 {% end %}

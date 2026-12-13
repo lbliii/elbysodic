@@ -1,4 +1,5 @@
 {% imports %}
+  {% from "_components/agent_providers.html" import agent_providers %}
   {% from "_components/ribbon.html" import route_layout %}
   {% from "_components/ribbon.html" import badge %}
   {% from "_components/ribbon.html" import container, stack, section_header %}
@@ -68,11 +69,17 @@
     <details class="rb-help">
       <summary>Draft with an agent</summary>
       <div class="eb-stack eb-stack--sm">
-        <label class="eb-field">
-          <span class="eb-field__label">MCP server · Streamable HTTP</span>
-          <input class="eb-field__input" readonly data-authoring-url value="/mcp">
-        </label>
-        <p class="elbysodic-copy-summary">Add this server to your agent without signing in. Use only material you’re comfortable sharing. The agent can prepare a draft from your notes. It has no access to your realm.</p>
+        <p class="elbysodic-copy-summary">Elbysodic Drafts works from the notes you share. It can’t read or change your realm.</p>
+        {% if providers.claude %}
+          {{ agent_providers(providers, drafts=true) }}
+        {% end %}
+        <details class="rb-help">
+          <summary>Other clients and manual setup</summary>
+          <label class="eb-field">
+            <span class="eb-field__label">MCP server · Streamable HTTP without authentication</span>
+            <input class="eb-field__input" readonly data-authoring-url value="{{ providers.endpoint }}">
+          </label>
+        </details>
         <p class="elbysodic-copy-summary">Try “Use draft_realm for {{ viewer.community.name }} ({{ viewer.community.slug }}). Turn my notes into a starter cast, a location, a premise and a wanted ad. Return the YAML for review.”</p>
       </div>
     </details>

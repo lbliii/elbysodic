@@ -220,6 +220,15 @@ export const sections = {
   ],
   Studio: [
     [
+      'agents',
+      'Connect an agent',
+      'Choose an assistant. Keep import instructions behind the choice that needs them.',
+      'Choices=providers|ChatGPT=providers.open|Drafting=draftProviders.open|Published=listedProviders',
+      'agent_providers.html icons.html',
+      'Expand ChatGPT to compare the realm and drafting packages. This preview never leaves the gallery.',
+      'The disclosure opens in place. Studio checks for a new connection when you return from the assistant.',
+    ],
+    [
       'tasks',
       'Review queue',
       'Focus attention on the decision that needs an admin.',

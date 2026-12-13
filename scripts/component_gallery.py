@@ -195,6 +195,25 @@ async def build() -> None:
         {% end %}{% end %}""",
         name="gallery-staff",
     ).render()
+    provider_example = env.from_string(
+        """
+        {% from "_components/agent_providers.html" import agent_providers %}
+        {{ agent_providers(providers, drafts=drafts) }}""",
+        name="gallery-agent-providers",
+    )
+    for key in ("providers", "draftProviders", "listedProviders"):
+        drafts = key == "draftProviders"
+        markup = provider_example.render(
+            drafts=drafts,
+            providers={
+                "claude": "#",
+                "listing": "#" if key == "listedProviders" else "",
+                "package": "#",
+                "plugins": "#",
+                "filename": "elbysodic-drafts.zip" if drafts else "elbysodic.zip",
+            },
+        )
+        fragments[key] = re.sub(r' (?:hx-boost|target|download)="[^"]*"', "", markup)
     fragments["sampleRealm"] = str(sample_preview())
     fragments["opening"] = Page.load(WEB / "views/opening.plume").render(
         {

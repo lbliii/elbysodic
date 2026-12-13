@@ -14,6 +14,7 @@ from chirp.pages.shell_actions import ShellAction, ShellActions, ShellActionZone
 from chirp.templating.returns import Page
 
 from elbysodic.blueprints import BlueprintApplyMode, ProgramBlueprintPreview
+from elbysodic.web.agent_connections import provider_links
 from elbysodic.web.state import get_services
 
 
@@ -147,6 +148,7 @@ def _render_intake_editor(
     return Page.mounted(
         "studio/intake/page.html",
         current_path=request.url,
+        providers=provider_links(request, drafts=True),
         viewer=services.viewer(),
         studio=services.director_studio(),
         directory=services.claims_directory(),

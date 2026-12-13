@@ -417,6 +417,20 @@ issuer stable for existing clients. Local development supports loopback.
 Only the board resource is an accepted audience. The public draft endpoint
 ignores all credentials.
 
+Studio uses the configured public HTTPS issuer for both the Claude connector
+link and the [ChatGPT plugin package](https://developers.openai.com/plugins/build/plugins).
+The public GET /integrations/chatgpt serves only the mark and configuration.
+The default package uses the board resource and OAuth. The mode=drafts variant
+only points to the anonymous draft service. Neither includes credentials, user
+identity, realm data or a preselected grant. Opening an assistant or downloading
+a ZIP grants no access. Studio checks for a new grant on return.
+
+After [directory approval](https://developers.openai.com/plugins/deploy/submission),
+set ELBYSODIC_CHATGPT_PLUGIN_URL for the board plugin or
+ELBYSODIC_CHATGPT_DRAFTS_URL for the draft plugin to the matching ChatGPT
+listing on that deployment. Leave these unset on staging to avoid redirecting
+test users to a production integration.
+
 Registration accepts public clients and HTTP Basic or form-authenticated
 confidential clients. Treat client names as unverified. Do not fetch client
 metadata or logos. Registered redirects must match exactly, use HTTPS or a

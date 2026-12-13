@@ -30,7 +30,16 @@ CHIRP_CSRF_SESSION_KEY = "_csrf_token"
 PRODUCTION_ENVS = frozenset({"production", "prod", "staging"})
 DEFAULT_PRODUCTION_ALLOWED_HOSTS = (".up.railway.app", ".railway.app")
 PUBLIC_PATHS = frozenset(
-    {"/", "/health", "/login", "/logout", "/network", "/request-access", "/search"}
+    {
+        "/",
+        "/health",
+        "/integrations/chatgpt",
+        "/login",
+        "/logout",
+        "/network",
+        "/request-access",
+        "/search",
+    }
 )
 PUBLIC_PREFIXES = ("/elbysodic-static/", "/invite/", "/login/passkeys/")
 PUBLIC_TENANT_GET_PATHS = frozenset({"/", "/request-access", "/search", "/world", "/wanted"})

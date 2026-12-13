@@ -639,3 +639,26 @@
 .elbysodic-board-stat-row [data-reference-action] {margin-inline-start:auto}
 /* Swap foreground and background together, including inherited tool colors. */
 :root[data-changing-palette] * {transition:none!important}
+
+/* Provider choices open a handoff. Only a grant returned by Studio is a connection. */
+.rb-agent-options {border-block:1px solid var(--rb-edge)}
+.rb-agent-options > * + * {border-block-start:1px solid var(--rb-edge)}
+.rb-shell .rb-agent-option {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:var(--elbysodic-space-sm);
+  padding:var(--elbysodic-space-sm) var(--elbysodic-space-xs);
+  min-block-size:var(--rb-control);
+  color:inherit;
+  cursor:pointer;
+  text-decoration:none;
+  list-style:none;
+}
+.rb-agent-option::-webkit-details-marker {display:none}
+.rb-agent-option > span {display:grid;gap:var(--elbysodic-space-2xs)}
+.rb-agent-option small {color:var(--eb-text-muted);font:var(--rb-quiet-type)}
+.rb-agent-option svg {color:var(--eb-link);flex:none}
+.rb-shell .rb-agent-option:is(:hover,:focus-visible) {background:var(--eb-bg-subtle);color:var(--eb-link)}
+.rb-agent-options details[open] > summary svg {transform:rotate(90deg)}
+.rb-agent-install {padding:var(--elbysodic-space-xs) var(--elbysodic-space-xs) var(--elbysodic-space-md)}

@@ -7,6 +7,7 @@ from chirp.templating.returns import Page
 
 from elbysodic.services import AppServices
 from elbysodic.services.agents import can_manage_agents, studio_action, studio_agents
+from elbysodic.web.agent_connections import provider_links
 from elbysodic.web.state import get_services
 
 
@@ -28,6 +29,7 @@ def _page(request: Request, *, error: str = "") -> Page:
         viewer=services.viewer(),
         current_path=request.url,
         error=error,
+        providers=provider_links(request),
         grants=panel["grants"],
         reviews=panel["reviews"],
         notice={

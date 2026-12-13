@@ -3,7 +3,10 @@
 from __future__ import annotations
 
 import asyncio
+import json
 from typing import Any
+from unittest.mock import patch
+from zipfile import ZipFile
 
 from playwright.async_api import Page, async_playwright
 from visual_qa import BASE, REALM, demo, login
@@ -21,6 +24,33 @@ async def check(page: Page, engine: str) -> None:
     )
     if forbidden.status != 403:
         raise AssertionError(f"Expected CSRF rejection, got {forbidden.status}")
+    claude = page.locator('[data-agent-launch="claude"]')
+    if await claude.get_attribute("href") != (
+        "https://claude.ai/customize/connectors?modal=add-custom-connector"
+        "&connectorName=Elbysodic&connectorUrl=https%3A%2F%2Fstudio.example%2Fmcp%2Fadmin"
+    ):
+        raise AssertionError("Unexpected Claude connector")
+    await page.locator("#chatgpt-setup summary").press("Enter")
+    if not await page.evaluate("document.documentElement.scrollWidth <= innerWidth"):
+        raise AssertionError("Provider setup overflowed phone width")
+    async with page.expect_download() as download:
+        await page.get_by_role("link", name="Download plugin").click()
+    package = await download.value
+    if package.suggested_filename != "elbysodic.zip":
+        raise AssertionError("ChatGPT import filename changed")
+    with ZipFile(await package.path()) as archive:
+        server = json.loads(archive.read("mcp.json"))["mcpServers"]["elbysodic"]
+        if server["url"] != "https://studio.example/mcp/admin":
+            raise AssertionError("Plugin points to unexpected deployment")
+    await page.context.route("https://chatgpt.com/**", lambda route: route.fulfill(body="Plugins"))
+    async with page.expect_popup() as popup:
+        await page.get_by_role("link", name="Open ChatGPT").click()
+    provider = await popup.value
+    await provider.wait_for_url("https://chatgpt.com/plugins")
+    await provider.close()
+    await page.bring_to_front()
+    await page.evaluate("window.dispatchEvent(new Event('focus'))")
+    await page.locator("#agent-return").get_by_text("No new connection", exact=False).wait_for()
     await page.locator("#agent-manual summary").click()
     await page.get_by_label("Key name").fill("Atlas")
     await page.get_by_label("Access", exact=True).select_option("propose")
@@ -89,10 +119,34 @@ async def check(page: Page, engine: str) -> None:
     await page.get_by_role("button", name="Revoke Atlas").click()
     await page.get_by_text("Access revoked.", exact=False).wait_for()
     await rpc("tools/list", {}, 401)
+    await page.goto(BASE + REALM + "/studio/intake")
+    await page.get_by_text("Program Blueprint", exact=True).click()
+    await page.get_by_text("Draft with an agent", exact=True).click()
+    await page.locator("#chatgpt-setup summary").click()
+    if not await page.evaluate("document.documentElement.scrollWidth <= innerWidth"):
+        raise AssertionError("Draft provider setup overflowed phone width")
+    async with page.expect_download() as download:
+        await page.get_by_role("link", name="Download plugin").click()
+    package = await download.value
+    if package.suggested_filename != "elbysodic-drafts.zip":
+        raise AssertionError("Expected the standalone drafting plugin")
+    with ZipFile(await package.path()) as archive:
+        server = json.loads(archive.read("mcp.json"))["mcpServers"]["elbysodic-drafts"]
+        if server["url"] != "https://studio.example/mcp":
+            raise AssertionError("Drafts must use the public endpoint")
 
 
 async def run() -> None:
-    with demo():
+    with (
+        patch.dict(
+            "os.environ",
+            {
+                "ELBYSODIC_OAUTH_ORIGIN": "https://studio.example",
+                "ELBYSODIC_CHATGPT_PLUGIN_URL": "",
+            },
+        ),
+        demo(),
+    ):
         async with async_playwright() as pw:
             for engine in (pw.chromium, pw.webkit):
                 browser = await engine.launch()

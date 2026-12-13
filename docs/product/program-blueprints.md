@@ -45,10 +45,13 @@ later support import previews, templates, exports, and hosted onboarding.
 
 ## Editing the board map with an agent
 
-Copy the server address from **Studio → Boards → Agent access & proposals**.
-For production use `https://elbysodic-production.up.railway.app/mcp/admin`.
-Add it as a Streamable HTTP server in a client with OAuth dynamic registration.
-Choose OAuth, then sign in to Elbysodic with your usual password or passkey.
+Open **Studio → Boards → Agent access & proposals**.
+
+- **Claude** opens [custom connector setup](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp) with the name and address filled in. Add the connector and choose **Connect**. If sign-in takes you away from setup, return to Studio and open Claude again.
+- **ChatGPT** offers a plugin download. On the web, open [Plugins](https://chatgpt.com/plugins), choose **Add ZIP file**, select **elbysodic.zip** and connect. [Plugin imports](https://help.openai.com/en/articles/20001256-plugins-in-chatgpt) depend on your account and workspace permissions. If Studio opens a published listing instead, install from there.
+- For another client, use **Other clients and manual setup**. Choose Streamable HTTP and OAuth with dynamic registration.
+
+Sign in to Elbysodic with your usual password or passkey.
 Check the app name and return address before continuing.
 
 Choose one realm. The list only includes active memberships with board
@@ -74,7 +77,7 @@ the old proposal and request a fresh one.
 
 ## Drafting with an agent
 
-In **Studio → Intake → Program Blueprint**, expand **Draft with an agent**. Copy the server URL into an MCP client that supports Streamable HTTP. Use no authentication. The production endpoint is `https://elbysodic-production.up.railway.app/mcp`. Staging uses `https://elbysodic-staging.up.railway.app/mcp`.
+In **Studio → Intake → Program Blueprint**, expand **Draft with an agent**. Choose **Claude** or import **elbysodic-drafts.zip** in ChatGPT Plugins. Elbysodic Drafts works only with the material you supply. It requires no Elbysodic sign-in or realm selection. For other clients, use the Streamable HTTP address under **Other clients and manual setup** with authentication disabled.
 
 Supply original fiction or public notes. Keep private scenes, login details, personal information and signed media URLs out of prompts. The tools only use the text supplied with the call. Your client or model provider can have its own retention policy.
 

@@ -5,7 +5,51 @@
   const reveal = document.getElementById("agent-reveal");
   const error = document.getElementById("agent-error");
   if (!form || !key || !reveal || !error) return;
-  document.getElementById("agent-endpoint").value = new URL("/mcp/admin", location.origin).href;
+  // Provider windows are cross-origin. Only show success when Studio returns a new grant.
+  const notice = document.getElementById("agent-return");
+  const connections = document.getElementById("agent-connections");
+  let pending = "";
+  let checking = false;
+  document.querySelectorAll("[data-agent-launch]").forEach(link => {
+    link.addEventListener("click", () => {
+      pending = link.dataset.agentLaunch;
+      notice.hidden = false;
+      notice.textContent = pending === "claude"
+        ? "In Claude, choose Add, then Connect. If you had to sign in first, reopen the link."
+        : "Finish connecting Elbysodic in ChatGPT, then return here.";
+    });
+  });
+  async function checkConnections() {
+    if (!pending || checking || document.hidden || !connections || !reveal.hidden) return;
+    checking = true;
+    try {
+      const response = await fetch(location.pathname, {
+        cache: "no-store", mode: "same-origin", redirect: "error"
+      });
+      if (!response.ok) throw new Error();
+      const doc = new DOMParser().parseFromString(await response.text(), "text/html");
+      const next = doc.getElementById("agent-connections");
+      if (!next || !connections.dataset.owner || next.dataset.owner !== connections.dataset.owner) throw new Error();
+      const oldIds = new Set(Array.from(connections.querySelectorAll("[data-grant]"), row => row.dataset.grant));
+      const added = Array.from(next.querySelectorAll("[data-grant]")).some(row => !oldIds.has(row.dataset.grant));
+      if (added) {
+        pending = "";
+        if (button.disabled || document.getElementById("agent-name").value || !reveal.hidden) {
+          notice.textContent = "New connection saved. Reload after finishing your key setup.";
+        } else {
+          location.reload();
+        }
+      } else {
+        notice.textContent = "No new connection here yet. Finish setup in your assistant or check the realm you chose.";
+      }
+    } catch {
+      notice.textContent = "Couldn’t check connections. Reload Studio to try again.";
+    } finally {
+      checking = false;
+    }
+  }
+  window.addEventListener("focus", checkConnections);
+  document.addEventListener("visibilitychange", checkConnections);
   const button = form.querySelector("button");
   button.disabled = false;
   form.addEventListener("submit", async (event) => {

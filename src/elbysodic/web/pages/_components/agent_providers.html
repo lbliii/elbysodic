@@ -1,0 +1,33 @@
+{% imports %}
+  {% from "_components/icons.html" import icon %}
+{% end %}
+
+{% def agent_providers(providers, drafts=false) %}
+    <div class="rb-agent-options">
+      <a class="rb-agent-option" href="{{ providers.claude }}" data-agent-launch="claude" target="_blank" rel="noopener noreferrer" hx-boost="false">
+        <span><strong>Claude</strong><small>Open prefilled connector</small></span>
+        {{ icon("arrow-right", size="sm") }}
+      </a>
+      {% if providers.listing %}
+      <a class="rb-agent-option" href="{{ providers.listing }}" data-agent-launch="chatgpt" target="_blank" rel="noopener noreferrer" hx-boost="false">
+        <span><strong>ChatGPT</strong><small>Open Elbysodic in Plugins</small></span>
+        {{ icon("arrow-right", size="sm") }}
+      </a>
+      {% else %}
+      <details id="chatgpt-setup">
+        <summary class="rb-agent-option">
+          <span><strong>ChatGPT</strong><small>Import a plugin on the web</small></span>
+          {{ icon("chevron-right", size="sm") }}
+        </summary>
+        <div class="rb-agent-install eb-stack eb-stack--sm">
+          <p>Download the plugin, then open ChatGPT Plugins and choose <strong>Add ZIP file</strong>. Select <bdi>{{ providers.filename }}</bdi> {% if drafts %}to install Elbysodic Drafts.{% else %}and connect your account.{% end %}</p>
+          <div class="eb-cluster eb-cluster--sm">
+            <a class="eb-btn eb-btn--primary eb-btn--sm" href="{{ providers.package }}" download="{{ providers.filename }}" hx-boost="false">{{ icon("arrow-down", size="sm") }} Download plugin</a>
+            <a class="eb-btn" href="{{ providers.plugins }}" data-agent-launch="chatgpt" target="_blank" rel="noopener noreferrer" hx-boost="false">Open ChatGPT {{ icon("arrow-right", size="sm") }}</a>
+          </div>
+          <p class="elbysodic-copy-helper">If your workspace restricts imports, ask an admin to install the plugin.</p>
+        </div>
+      </details>
+      {% end %}
+    </div>
+{% end %}
