@@ -701,6 +701,10 @@
 
   function setupEnhancements() {
     initRibbon();
+    document.querySelectorAll("[data-authoring-url]").forEach((field) => {
+      field.value = new URL("/mcp", window.location.origin).href;
+      field.onfocus = () => field.select();
+    });
     document.querySelectorAll("#appearance-theme form:has([data-preview-mode])").forEach(setupPalette);
     setupSubmitGuards(document);
     setupSubmitOnChange(document);

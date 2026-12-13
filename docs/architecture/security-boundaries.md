@@ -395,3 +395,11 @@ member routes, unread-count effects, notification copy, additional source
 families, archive formats, or automatic canon from thread text, plotting-room
 notes, application review, staff notes, or access-request notes require a new
 privacy review and rendered proof.
+
+## Hosted authoring
+
+The global `POST /mcp` endpoint uses stateless [Streamable HTTP](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports) with JSON responses. It receives no app services and runs before tenant rewriting and cookie resolution. No session cookie, bearer token or realm identifier grants authority here. All other paths continue down the normal chain. The CLI command allowlist remains empty.
+
+The endpoint accepts a single bounded JSON-RPC message, validates supplied origins against configured HTTPS hosts, limits POST requests per trusted client IP in each worker and returns uncached responses. The payload limit is 64 KiB. The named tools accept only closed field sets with bounded text and lists. They serialize structured arguments to YAML for the existing validator. Media references stay inert. No arbitrary YAML parsing, URL fetching, durable drafts or background jobs are exposed through these tools.
+
+A successful response means the supplied content fits the draft format. Any changes to a realm still require the signed-in Studio preview, permissions, ownership checks and accepted diff fingerprint. Keep account-linked read and write tools separate from this public endpoint. Those require scoped authorization, tenant binding, review, idempotency and audit records.

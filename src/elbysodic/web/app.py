@@ -16,6 +16,7 @@ from chirp.middleware.static import StaticFiles
 from chirp.templating.fragment_target_registry import PageShellContract, PageShellTarget
 
 from elbysodic.services import AppServices, create_services
+from elbysodic.web.authoring import AuthoringEndpoint
 from elbysodic.web.compositions import (
     composer_controls,
     guide_header,
@@ -207,6 +208,7 @@ def create_app(
     # Explicit priorities pin the resolved order regardless of registration
     # order: lower priority runs outermost.
     app.add_middleware(RequestTimingMiddleware(), priority=-30)
+    app.add_middleware(AuthoringEndpoint(security.allowed_hosts), priority=-28)
     app.add_middleware(RequestServicesCleanupMiddleware(), priority=-25)
     app.add_middleware(TenantPrefixMiddleware(), priority=-20)
     app.add_middleware(

@@ -62,9 +62,20 @@
     <div>
       <h2 id="program-blueprint-preview">Reviewed YAML intake</h2>
       <p class="elbysodic-copy-section">
-        Paste a director-authored Program Blueprint to validate its current-realm diff before choosing an explicit hydration mode.
+        Paste your YAML to see what would change in {{ viewer.community.name }}. You’ll review the changes before applying them.
       </p>
     </div>
+    <details class="rb-help">
+      <summary>Draft with an agent</summary>
+      <div class="eb-stack eb-stack--sm">
+        <label class="eb-field">
+          <span class="eb-field__label">MCP server · Streamable HTTP</span>
+          <input class="eb-field__input" readonly data-authoring-url value="/mcp">
+        </label>
+        <p class="elbysodic-copy-summary">Add this server to your agent without signing in. Use only material you’re comfortable sharing. The agent can prepare a draft from your notes. It has no access to your realm.</p>
+        <p class="elbysodic-copy-summary">Try “Use draft_realm for {{ viewer.community.name }} ({{ viewer.community.slug }}). Turn my notes into a starter cast, a location, a premise and a wanted ad. Return the YAML for review.”</p>
+      </div>
+    </details>
     <form method="post" hx-boost="false" class="eb-stack eb-stack--md">
         {{ csrf_field() }}
       <input type="hidden" name="intent" value="preview_blueprint">

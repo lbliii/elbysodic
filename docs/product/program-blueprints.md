@@ -43,6 +43,26 @@ Blueprints are not only seed data. The development seed uses them first because
 that is the safest place to harden the contract, but the same shape should
 later support import previews, templates, exports, and hosted onboarding.
 
+## Drafting with an agent
+
+In **Studio → Intake → Program Blueprint**, expand **Draft with an agent**. Copy the server URL into an MCP client that supports Streamable HTTP. Use no authentication. The production endpoint is `https://elbysodic-production.up.railway.app/mcp`. Staging uses `https://elbysodic-staging.up.railway.app/mcp`.
+
+Supply original fiction or public notes. Keep private scenes, login details, personal information and signed media URLs out of prompts. The tools only use the text supplied with the call. Your client or model provider can have its own retention policy.
+
+| Tool | Give it | You get |
+| --- | --- | --- |
+| `draft_character` | A slug, name, summary and optional tagline | A starter face and a portrait brief for an image tool |
+| `draft_board` | A slug, name, kind and description. Optionally pair an image URL with alt text. | A board and an establishing shot brief |
+| `draft_realm` | Realm slug and name, characters, boards, materials and optional wanted ads | Validated version 1 Program Blueprint YAML with an ordinary member role |
+
+For example, send your agent this request.
+
+> Use draft_character and draft_board to prepare an archivist and a station where the last train never arrives. Use draft_realm for Paper Town (paper-town) with those two records, a premise and a wanted ad tied to that premise. Show me the artwork briefs and give me the YAML to review.
+
+Use the name and slug of your own target realm. Paste just the YAML and select **Preview blueprint**. Check the diff and any ownership conflicts before choosing an apply mode. This is the first point where Elbysodic looks at the destination. The importing director owns new starter faces. Writers can use the character tool independently and take their draft to the character editor.
+
+The public tools draft new content. They cannot inspect or edit a live board, change permissions, create accounts or generate or upload images. Board hierarchy and advanced appearance settings remain in Studio. The complete hand-authored format follows.
+
 ## YAML Shape
 
 YAML should be the human-friendly authoring surface. JSON can use the same

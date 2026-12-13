@@ -880,6 +880,53 @@ async def interactions(
         await visit(REALM + "/studio/intake#program-blueprint-preview")
         await p.locator("textarea[name=blueprint_yaml]:visible").first.wait_for()
         await state("blueprint")
+        await p.get_by_text("Draft with an agent", exact=True).click()
+        if await p.locator("[data-authoring-url]").input_value() != BASE + "/mcp":
+            raise AssertionError("Studio offered a realm-scoped authoring URL")
+        await state("agent-intake")
+        draft = await p.request.post(
+            BASE + "/mcp",
+            data={
+                "jsonrpc": "2.0",
+                "method": "tools/call",
+                "id": 1,
+                "params": {
+                    "name": "draft_realm",
+                    "arguments": {
+                        "slug": "x-men-apocalypse",
+                        "name": "X-Men Apocalypse",
+                        "characters": [
+                            {
+                                "slug": "review-face",
+                                "name": "Nadia",
+                                "summary": "A stranger arrives.",
+                            }
+                        ],
+                        "boards": [
+                            {
+                                "slug": "review-place",
+                                "name": "The pier",
+                                "kind": "location",
+                                "description": "The tide is turning.",
+                            }
+                        ],
+                        "materials": [
+                            {
+                                "slug": "review-guide",
+                                "title": "Before dawn",
+                                "type": "premise",
+                                "summary": "A bell rings.",
+                                "body": "An island appears.",
+                            }
+                        ],
+                    },
+                },
+            },
+        )
+        source = (await draft.json())["result"]["structuredContent"]["blueprint_yaml"]
+        await p.locator("textarea[name=blueprint_yaml]:visible").first.fill(source)
+        await p.get_by_role("button", name="Preview blueprint", exact=True).click()
+        await p.get_by_text("valid dry run", exact=True).first.wait_for()
         await visit(REALM + "/studio/appearance")
         if args.touch:
             await p.locator("[name=theme_light_accent]").tap()
