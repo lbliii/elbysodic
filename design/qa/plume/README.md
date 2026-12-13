@@ -4,6 +4,8 @@ The first screen answers a different question for each visitor. Where would I wr
 
 See the [component inventory and page review](component-inventory.md) for coverage, decisions and remaining gaps.
 
+[Open the component gallery](gallery.md) to compare two states in isolation or inspect the size and timing of a control.
+
 ## Structure
 
 * The realm poster and premise carry the first five seconds on Explore. A named cast member opens a profile. The scene and its writer take priority once someone starts reading. A generic dashboard of equally weighted counts would bury both.

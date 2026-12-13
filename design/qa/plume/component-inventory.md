@@ -4,6 +4,8 @@
 
 The simplicity has two sources. The quiet reading surface is deliberate. The repeated button rows came from using the same general purpose action for navigation, inspection and submission. Plume owns the workspace and several typed views. Kida supplies form and list slots. Three class families still style actions, `eb-`, `elbysodic-` and `rb-`. A shared palette alone cannot determine which action matters. The app decides how to assemble these controls. Plume already supports the richer post interaction.
 
+The [interactive component gallery](gallery.md) adds isolated examples and a searchable source index to this page review.
+
 ## What a reader sees
 
 [Read the post](state-reading.webp) · [Reach its footer](state-post-footer.webp) · [Inspect the snapshot](state-character-note.webp) · [Open the profile](public-character-phone-light.webp)
@@ -15,7 +17,7 @@ The simplicity has two sources. The quiet reading surface is deliberate. The rep
 | Reading and writing | Integrated | Profile links, independent two-panel posts, public timeline, role-aware editing, cast suggestions, per-character drafts and preview work together. | The snapshot symbol needs a findability study with new readers. Retain titles and accessible names. |
 | Lists and context | Partial | Inbox, roster, scene queues and Studio now use titles or counts as destinations. The inbox still posts a checked form to mark an item read. | Extract a common row with linked title, optional status, metadata and explicit permission slot. Do not nest actions inside a clickable card. |
 | Editors and feedback | Partial | Inline errors, save guards, empty states, native disclosures, preview and palette controls exist. | Standardize pending, retry, stale data and long-content fixtures per family. Prioritize recovery of unsaved edits after a failed submission. |
-| Coverage | Page-led | The route exercise records roles, panels, viewports, themes and interaction states. | A page snapshot cannot guarantee every isolated state. Add individual examples for each primitive and composite. |
+| Coverage | Page-led | The route exercise records roles, panels, viewports, themes and interaction states. | A page snapshot cannot guarantee every isolated state. Extend the gallery when an interaction or fallback lacks an isolated example. |
 
 ## Hierarchy decisions
 

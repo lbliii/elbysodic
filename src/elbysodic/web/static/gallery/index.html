@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>Component gallery · Elbysodic</title>
+    <link rel="icon" href="../brand/elbysodic-favicon.svg" />
+    <link rel="stylesheet" href="../elbysodic-theme.css?v=gallery-1" />
+    <link rel="stylesheet" href="gallery.css" />
+    <script type="module" src="gallery.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#piece">Skip to example</a>
+    <header class="mast">
+      <button
+        id="menu"
+        aria-label="Components"
+        aria-controls="library"
+        aria-expanded="false"
+        data-icon="menu"
+      ></button>
+      <a href="#post" class="brand"><img src="../brand/elbysodic-mark.svg" alt="" />Elbysodic</a>
+      <span class="edition">Component gallery</span>
+      <div class="tools">
+        <button id="motion" aria-pressed="false" title="Reduce motion" aria-label="Reduce motion">
+          <svg viewBox="0 0 24 24"><path d="M6 4v16M14 4v16M19 4v16" /></svg><span>Reduce motion</span>
+        </button>
+        <button id="theme" data-icon="moon" aria-label="Light theme" title="Light theme"></button>
+      </div>
+    </header>
+    <div class="shell">
+      <aside id="library">
+        <label class="finder"
+          ><span data-icon="search"></span
+          ><input
+            type="search"
+            id="filter"
+            aria-label="Find a component"
+            placeholder="Find a component"
+            autocomplete="off"
+          /><kbd>/</kbd></label
+        >
+        <nav id="list" aria-label="Components"></nav>
+      </aside>
+      <main id="piece" tabindex="-1">
+        <div class="line">
+          <div class="path" id="path"></div>
+          <div class="arrows">
+            <a id="prev" aria-label="Previous component" data-icon="chevron-left"></a
+            ><a id="next" aria-label="Next component" data-icon="chevron-right"></a>
+          </div>
+        </div>
+        <h1 id="title">Component gallery</h1>
+        <p id="lead" class="sub"></p>
+        <div class="bar">
+          <div id="states" role="group" aria-label="Example state"></div>
+          <div class="tools">
+            <button id="inspect" aria-pressed="false" aria-controls="probe" title="Inspect interaction">
+              <svg viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6M4 14v6h6m0-10 10 4-4 2-2 4z" /></svg
+              >Inspect
+            </button>
+            <button id="width" title="Phone width" aria-pressed="false" aria-label="Phone width">
+              <svg viewBox="0 0 24 24">
+                <rect x="5.5" y="2" width="13" height="20" rx="2.5" />
+                <path d="M11 18.5h2" />
+              </svg>
+            </button>
+            <button id="compare" title="Compare two states" aria-pressed="false">
+              <svg viewBox="0 0 24 24">
+                <rect x="2" y="4" width="20" height="16" rx="2" />
+                <path d="M12 4v16" /></svg
+              >Compare
+            </button>
+            <button id="reset" aria-label="Reset example" title="Reset example">
+              <svg viewBox="0 0 24 24"><path d="M3 5v6h6M3 11a9 9 0 1 1 2 7" /></svg>
+            </button>
+          </div>
+        </div>
+        <div id="stage"></div>
+        <div id="probe" hidden>Hover, press or focus a component to inspect its state.</div>
+        <div id="feedback" role="status"></div>
+        <div class="notes">
+          <div>
+            <h2>Interaction</h2>
+            <p id="keys"></p>
+          </div>
+          <div>
+            <h2>Transition</h2>
+            <p id="transition"></p>
+          </div>
+        </div>
+        <details id="contract">
+          <summary>Component contract</summary>
+          <div id="api"></div>
+        </details>
+        <p class="foot">Demo content · Actions stay in this preview. Reset clears local changes.</p>
+        <noscript>Enable JavaScript to interact with the component gallery.</noscript>
+      </main>
+    </div>
+  </body>
+</html>

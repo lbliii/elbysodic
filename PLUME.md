@@ -44,6 +44,12 @@ In My scenes the heading opens the roster filter. Nonzero counts jump
 to their sections, opening history where needed. Continuing a filtered
 scene carries the selected character into the composer.
 
+## Component gallery
+
+[Compare components](design/qa/plume/gallery.md) before reviewing the complete
+page. Use the gallery to inspect the real theme at different widths and to
+rehearse keyboard, touch, role and feedback states with disposable examples.
+
 ## Component inventory
 
 The [inventory](design/qa/plume/component-inventory.md) maps the shared views,
