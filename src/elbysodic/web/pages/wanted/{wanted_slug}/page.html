@@ -1,4 +1,5 @@
 {% imports %}
+  {% from "_components/character_picker.html" import character_identity %}
   {% from "_components/ribbon.html" import route_layout %}
   {% from "_components/icons.html" import icon %}
   {% from "_components/ribbon.html" import badge %}
@@ -59,29 +60,7 @@
       <p class="elbysodic-copy-meta">Related characters</p>
       <div class="elbysodic-character-chip-row">
         {% for character in wanted.related_characters %}
-        {% if viewer %}
-        <a class="elbysodic-character-chip" href="/characters/{{ character.slug }}">
-          <span class="elbysodic-character-avatar" aria-hidden="true">
-            {% if character.avatar_url %}
-            <img src="{{ character.avatar_url }}" alt="">
-            {% else %}
-            {{ character.name[:1] }}
-            {% end %}
-          </span>
-          <span>{{ character.name }}</span>
-        </a>
-        {% else %}
-        <span class="elbysodic-character-chip">
-          <span class="elbysodic-character-avatar" aria-hidden="true">
-            {% if character.avatar_url %}
-            <img src="{{ character.avatar_url }}" alt="">
-            {% else %}
-            {{ character.name[:1] }}
-            {% end %}
-          </span>
-          <span>{{ character.name }}</span>
-        </span>
-        {% end %}
+        {{ character_identity(character, linked=viewer) }}
         {% end %}
       </div>
     </div>
@@ -277,16 +256,7 @@
         {% for item in wanted.interests %}
         <article class="elbysodic-interest-card elbysodic-interest-card--{{ item.interest.status }}">
           {% if item.character %}
-          <a class="elbysodic-character-chip" href="/characters/{{ item.character.slug }}">
-            <span class="elbysodic-character-avatar" aria-hidden="true">
-              {% if item.character.avatar_url %}
-              <img src="{{ item.character.avatar_url }}" alt="">
-              {% else %}
-              {{ item.character.name[:1] }}
-              {% end %}
-            </span>
-            <span>{{ item.character.name }}</span>
-          </a>
+          {{ character_identity(item.character) }}
           {% else %}
           <div>
             <h3>{{ item.interest.prospective_character_name }}</h3>
@@ -378,16 +348,7 @@
       <div class="elbysodic-lifecycle-list">
         {% for item in wanted.reserves %}
         <article class="elbysodic-interest-card elbysodic-interest-card--reserved">
-          <a class="elbysodic-character-chip" href="/characters/{{ item.character.slug }}">
-            <span class="elbysodic-character-avatar" aria-hidden="true">
-              {% if item.character.avatar_url %}
-              <img src="{{ item.character.avatar_url }}" alt="">
-              {% else %}
-              {{ item.character.name[:1] }}
-              {% end %}
-            </span>
-            <span>{{ item.character.name }}</span>
-          </a>
+          {{ character_identity(item.character) }}
           <div class="elbysodic-interest-card__meta">
             {{ badge(item.reserve.status, variant="success") }}
             <span>{{ item.created_at_label }}</span>

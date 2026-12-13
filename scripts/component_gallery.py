@@ -84,6 +84,8 @@ FRAGMENTS = {
     "sample": ("public", ".elbysodic-realm-scene-row"),
     "appearance": ("home", ".rb-appearance"),
     "nav": ("home", ".rb-header"),
+    "guidePanel": ("thread", "#ribbon-search"),
+    "guideButton": ("thread", "button[data-reference-guide]"),
     "crumbs": ("board", ".eb-breadcrumbs"),
     "facet": ("board", ".elbysodic-facet-pills"),
     "faces": ("queue", ".eb-avatar-stack"),

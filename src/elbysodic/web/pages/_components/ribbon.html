@@ -99,3 +99,28 @@
 {% def route_layout(section, room, title, account) %}
 {{ workspace(section, room, title, account, caller()) }}
 {% end %}
+
+{% def reference_action(label) %}
+<button type="button" hidden class="rb-icon-action" data-reference-action aria-label="Preview {{ label }}" title="Preview {{ label }}" aria-haspopup="dialog">{{ icon("panel", size="sm") }}</button>
+{% end %}
+
+{% def scene_guide() %}
+<button type="button" hidden class="rb-guide" aria-label="Scene guide" title="Scene guide" data-reference-guide aria-haspopup="dialog">{{ icon("panel", size="sm") }} <span>Scene guide</span></button>
+{% end %}
+
+{# A destination, a quiet preview and an optional permission-aware action slot. #}
+{% def story_row(title, href, summary, status="", eyebrow="", featured=false, heading_cls="", link_cls="eb-link") %}
+<header class="rb-story-row">
+  <div class="{{ heading_cls }}">
+    {% if eyebrow %}<p class="elbysodic-wanted-card__type">{{ eyebrow }}</p>{% end %}
+    <h2><a class="{{ link_cls }}" href="{{ href }}">{{ title }}</a></h2>
+  </div>
+  <div class="rb-story-actions">
+    {% if featured %}<span class="elbysodic-world-guide-featured">featured</span>{% end %}
+    {% if status %}{{ badge(status, variant="success" if status == "open" else "muted") }}{% end %}
+    {{ reference_action(title) }}
+    {% slot %}
+  </div>
+</header>
+{% if summary %}<p class="elbysodic-copy-summary">{{ summary }}</p>{% end %}
+{% end %}

@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from chirp.contracts import FormContract, contract
 from chirp.errors import HTTPError
 from chirp.http.request import Request
-from chirp.http.response import Redirect
+from chirp.http.response import JSONResponse, Redirect
 from chirp.templating.returns import Page
 
 from elbysodic.services.plot_hooks import PLOT_HOOK_TYPES
@@ -21,6 +21,7 @@ from elbysodic.services.read_models import (
     FacetTag,
 )
 from elbysodic.web.recovery import recover_missing_route
+from elbysodic.web.reference import reference_response
 from elbysodic.web.state import get_services
 
 
@@ -48,8 +49,8 @@ class CharacterProfileForm:
     plot_hook_facets: str = ""
 
 
-def get(request: Request, character_slug: str) -> Page:
-    return _render_profile(request, character_slug)
+def get(request: Request, character_slug: str) -> Page | JSONResponse:
+    return reference_response(request, _render_profile(request, character_slug))
 
 
 @contract(form=FormContract(CharacterProfileForm, "characters/{character_slug}/page.html"))

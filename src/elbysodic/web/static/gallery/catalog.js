@@ -11,6 +11,15 @@ export const sections = {
       'The marker changes immediately. Snapshot fades in over 180 ms while the footer stays within reach.',
     ],
     [
+      'references',
+      'Scene guide',
+      'Look up a character, place or opening without leaving the draft.',
+      'Index=references|Character=references.character|Location=references.place|Loading=references.loading|Retry=references.retry',
+      'search.plume ribbon.html',
+      'Choose a row, go back or press Escape. Try again recovers the interrupted example. These examples use local data.',
+      'The guide fades in over 180 ms. Closing cancels pending work and returns focus to the trigger.',
+    ],
+    [
       'roles',
       'Reader permissions',
       'Compare the same scene from four seats at the table.',

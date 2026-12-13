@@ -48,3 +48,26 @@ input = true
     </button>
   </div>
 </form>
+
+{% if kind == "topbar" %}
+<button type="button" class="rb-guide rb-guide-index" data-reference-index hidden>On this page <span></span></button>
+<section class="rb-reference" data-reference hidden>
+  <div class="rb-search-label">
+    <button type="button" class="rb-guide" data-reference-back>
+      <svg width="16" height="16" aria-hidden="true"><use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-arrow-left"></use></svg>
+      <span>On this page</span>
+    </button>
+    <button type="button" class="rb-icon" aria-label="Close preview" data-reference-close>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-close"></use></svg>
+    </button>
+  </div>
+  <div data-reference-list></div>
+  <div data-reference-detail hidden>
+    <div role="status" aria-live="polite" aria-atomic="true" data-reference-content></div>
+    <div class="rb-story-actions">
+      <button class="rb-guide" type="button" data-reference-retry hidden>Try again</button>
+      <a class="eb-link" hx-boost="false" data-reference-open>Open full page</a>
+    </div>
+  </div>
+</section>
+{% end %}

@@ -37,9 +37,9 @@ input = true
     <div class="rb-traits">{% for trait in featured.traits %}<span>{{ trait }}</span>{% end %}</div>
     {% if featured.pitch %}<p>{{ featured.pitch }}</p>{% end %}
     <div class="rb-actions">
-      <a href="{{ featured.url }}" class="rb-primary">Enter realm <svg class="elbysodic-icon" width="20" height="20" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-arrow-right"></use></svg></a>
-      {% if featured.wanted %}<a class="rb-secondary" href="{{ featured.url }}/wanted">Open calls <small>{{ featured.wanted }}</small></a>{% end %}
-      <button type="button" class="rb-secondary" data-save="{{ featured.url }}" aria-label="Save {{ featured.name }} on this device" aria-pressed="false"><svg class="elbysodic-icon" width="20" height="20" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-bookmark"></use></svg></button>
+      <a href="{{ featured.url }}" class="eb-btn eb-btn--primary">Enter realm <svg class="elbysodic-icon" width="20" height="20" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-arrow-right"></use></svg></a>
+      {% if featured.wanted %}<a class="eb-btn eb-btn--glass" href="{{ featured.url }}/wanted">Open calls <small>{{ featured.wanted }}</small></a>{% end %}
+      <button type="button" class="eb-btn eb-btn--glass" data-save="{{ featured.url }}" aria-label="Save {{ featured.name }} on this device" aria-pressed="false"><svg class="elbysodic-icon" width="20" height="20" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-bookmark"></use></svg></button>
     </div>
   </div>
 </section>

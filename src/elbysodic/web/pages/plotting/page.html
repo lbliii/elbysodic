@@ -1,4 +1,5 @@
 {% imports %}
+  {% from "_components/character_picker.html" import character_identity, identity_label %}
   {% from "_components/ribbon.html" import route_layout %}
   {% from "_components/ribbon.html" import badge %}
   {% from "_components/ribbon.html" import container, stack, section_header %}
@@ -33,20 +34,10 @@
     <div class="elbysodic-character-chip-row" aria-label="Room participants">
       {% for participant in item.participants %}
       {% if participant.character %}
-      <a class="elbysodic-character-chip" href="/characters/{{ participant.character.slug }}">
-        <span class="elbysodic-character-avatar" aria-hidden="true">
-          {% if participant.character.avatar_url %}
-          <img src="{{ participant.character.avatar_url }}" alt="">
-          {% else %}
-          {{ participant.character.name[:1] }}
-          {% end %}
-        </span>
-        <span>{{ participant.character.name }}</span>
-      </a>
+      {{ character_identity(participant.character) }}
       {% else %}
-      <span class="elbysodic-character-chip">
-        <span>{{ participant.display_name }}</span>
-      </span>
+      {% call identity_label(participant.display_name) %}
+      {% end %}
       {% end %}
       {% end %}
     </div>

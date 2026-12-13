@@ -40,3 +40,46 @@ test("director actions survive form serialization and the guard preserves disabl
   assert.equal(revise.disabled, false);
   assert.equal(restricted.disabled, true);
 });
+
+test("failed requests restore the same action without replaying a change", () => {
+  const events = {};
+  const listen = (name, handler) => { events[name] = handler; };
+  const glyph = {};
+  const submit = {
+    dataset: {}, childNodes: [glyph], name: "", disabled: false,
+    setAttribute() {}, removeAttribute() {},
+    replaceChildren(...items) { this.childNodes = items; },
+  };
+  let warning;
+  const form = {
+    dataset: {elbysodicSubmitLabel: "Sending…"},
+    setAttribute() {}, removeAttribute() {}, addEventListener: listen,
+    closest: selector => selector === "form" ? form : null,
+    querySelector: () => warning,
+    querySelectorAll: () => [submit],
+    append(el) { warning = el; },
+  };
+  const document = {
+    documentElement: {dataset: {theme: "light"}},
+    addEventListener: listen, body: {addEventListener: listen},
+    querySelector: () => null,
+    querySelectorAll: query => query.startsWith("form[") ? [form] : [],
+    createElement: () => ({dataset: {}, setAttribute() {}, remove() { warning = undefined; }}),
+  };
+  vm.runInNewContext(shell, {document, location: {hash: ""}, window: {addEventListener: listen}});
+  for (const name of ["sendError", "timeout", "responseError"]) {
+    events.submit({submitter: submit});
+    assert.equal(warning, undefined);
+    assert.equal(submit.disabled, true);
+    submit.childNodes = [];
+    events["htmx:" + name]({type: "htmx:" + name, target: form});
+    assert.equal(submit.disabled, false);
+    assert.equal(submit.childNodes[0], glyph);
+    assert.match(warning.textContent, /Check its status/);
+    assert.equal(form.dataset.elbysodicSubmitPending, "false");
+  }
+  events.submit({submitter: submit});
+  events["htmx:afterRequest"]({target: form, detail: {successful: true}});
+  assert.equal(warning, undefined);
+  assert.equal(submit.disabled, false);
+});

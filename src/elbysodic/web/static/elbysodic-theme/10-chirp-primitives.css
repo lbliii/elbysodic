@@ -1,6 +1,6 @@
 /* Elbysodic primitive CSS (ADR 0002).
  *
- * Public API: elbysodic-btn, elbysodic-field, elbysodic-cluster, elbysodic-stack.
+ * Public API: elbysodic-field, elbysodic-cluster, elbysodic-stack.
  * The eb-* primitives are shared by Plume views and Kida slots.
  */
 
@@ -170,126 +170,6 @@
     display: block;
     font-size: var(--elbysodic-font-sm);
     color: var(--elbysodic-state-error);
-}
-
-/* -------------------------------------------------------------------------- */
-/* Button                                                                     */
-/* -------------------------------------------------------------------------- */
-
-button.elbysodic-btn,
-a.elbysodic-btn {
-    cursor: pointer;
-}
-
-.elbysodic-btn {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: var(--elbysodic-space-xs);
-    padding: var(--elbysodic-control-padding-block) var(--elbysodic-control-padding-inline);
-    font-size: var(--elbysodic-font-sm);
-    font-weight: 500;
-    line-height: 1.25;
-    text-decoration: none;
-    border: 1px solid var(--eb-border);
-    border-radius: var(--elbysodic-radius);
-    background: var(--eb-surface);
-    color: var(--eb-text);
-    cursor: pointer;
-    box-shadow: none;
-    transition:
-        background var(--elbysodic-motion-feedback),
-        border-color var(--elbysodic-motion-feedback),
-        color var(--elbysodic-motion-feedback),
-        transform var(--elbysodic-motion-feedback);
-}
-
-.elbysodic-btn:hover:not(:disabled) {
-    background: var(--eb-bg-subtle);
-}
-
-.elbysodic-btn:active:not(:disabled) {
-    background: var(--eb-border);
-}
-
-.elbysodic-btn:focus-visible {
-    outline: var(--elbysodic-focus-outline);
-    outline-offset: var(--elbysodic-focus-offset);
-}
-
-.elbysodic-btn:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-    pointer-events: none;
-}
-
-.elbysodic-btn--primary {
-    background: var(--elbysodic-identity-dye);
-    border-color: var(--elbysodic-identity-dye);
-    color: var(--eb-on-accent);
-}
-
-.elbysodic-btn--primary:hover:not(:disabled) {
-    background: var(--elbysodic-identity-dye-hover);
-    border-color: var(--elbysodic-identity-dye-hover);
-}
-
-.elbysodic-btn--primary:active:not(:disabled) {
-    background: var(--elbysodic-identity-dye-hover);
-    border-color: var(--elbysodic-identity-dye-hover);
-}
-
-.elbysodic-btn--secondary {
-    background: var(--eb-bg-subtle);
-    border-color: var(--eb-border);
-}
-
-.elbysodic-btn--secondary:hover:not(:disabled) {
-    background: var(--eb-border);
-}
-
-.elbysodic-btn--ghost {
-    background: transparent;
-    border-color: transparent;
-    box-shadow: none;
-}
-
-.elbysodic-btn--ghost:hover:not(:disabled) {
-    background: var(--eb-bg-subtle);
-}
-
-.elbysodic-btn--danger {
-    background: var(--elbysodic-state-error);
-    border-color: var(--elbysodic-state-error);
-    color: var(--eb-on-accent);
-}
-
-.elbysodic-btn--danger:hover:not(:disabled) {
-    background: color-mix(in srgb, var(--elbysodic-state-error) 85%, black);
-    border-color: color-mix(in srgb, var(--elbysodic-state-error) 85%, black);
-}
-
-.elbysodic-btn--sm {
-    padding: var(--elbysodic-space-xs) var(--elbysodic-space-sm);
-    font-size: var(--elbysodic-font-xs);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-    .elbysodic-btn:hover:not(:disabled) {
-        transform: translateY(-1px);
-    }
-
-    .elbysodic-btn:active:not(:disabled) {
-        transition: none;
-        transform: scale(0.98) translateY(0);
-        box-shadow: var(--eb-shadow-sm);
-    }
-
-    .elbysodic-btn--ghost:hover:not(:disabled),
-    .elbysodic-btn--ghost:active:not(:disabled) {
-        box-shadow: none;
-    }
 }
 
 @layer app.overrides {

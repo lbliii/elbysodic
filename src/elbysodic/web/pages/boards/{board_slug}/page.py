@@ -6,9 +6,11 @@ from dataclasses import dataclass
 from typing import cast
 
 from chirp.http.request import Request
+from chirp.http.response import JSONResponse
 from chirp.templating.returns import Page
 
 from elbysodic.services.forum import BoardThreadFilter
+from elbysodic.web.reference import board_reference
 from elbysodic.web.state import get_services
 
 _FILTERS: tuple[BoardThreadFilter, ...] = (
@@ -29,11 +31,13 @@ class ThreadFilterOption:
     is_active: bool
 
 
-def get(request: Request, board_slug: str) -> Page:
+def get(request: Request, board_slug: str) -> Page | JSONResponse:
     services = get_services(request)
     viewer = services.viewer()
     active_filter = _parse_filter(request.query.get("filter", "all"))
     board_page = services.board_page(board_slug, filter_by=active_filter)
+    if request.query.get("view") == "reference":
+        return board_reference(board_page)
     return Page.mounted(
         "boards/{board_slug}/page.html",
         current_path=request.url,

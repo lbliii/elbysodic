@@ -45,9 +45,9 @@ input = true
     <p>{{ realm.lead }}</p>
     <div class="rb-actions">
       {% for action in actions %}
-      <a class="{{ 'rb-primary' if loop.first else 'rb-secondary' }}" href="{{ action.href }}" hx-boost="false">{{ action.label }}</a>
+      <a class="{{ 'eb-btn eb-btn--primary' if loop.first else 'eb-btn eb-btn--glass' }}" href="{{ action.href }}" hx-boost="false">{{ action.label }}</a>
       {% end %}
-      <button class="rb-secondary" type="button" aria-haspopup="dialog" popovertarget="realm-about">About</button>
+      <button class="eb-btn eb-btn--glass" type="button" aria-haspopup="dialog" popovertarget="realm-about">About</button>
     </div>
   </div>
   {% if realm.image %}
@@ -77,7 +77,7 @@ input = true
       {% if role.image %}<img class="rb-headshot" src="{{ role.image }}" alt="" loading="lazy">{% end %}
       <span class="rb-kicker">{{ realm.title }}</span>
       <h2>{{ role.name }}</h2><p>{{ role.summary }}</p>
-      {% if role.href %}<a class="rb-primary" href="{{ role.href }}">View profile</a>{% end %}
+      {% if role.href %}<a class="eb-btn eb-btn--primary" href="{{ role.href }}">View profile</a>{% end %}
     </div>
     {% end %}
   </div>

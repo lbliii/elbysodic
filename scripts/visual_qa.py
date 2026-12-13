@@ -387,10 +387,44 @@ async def interactions(
             "error",
             "opened-cast",
             "inspector",
+            "reference-writer",
+            "reference-list",
         }:
             await snapshot(p, key, args, data)
         if data["issues"]:
             print(key, data["issues"], flush=True)
+
+    async def guide() -> None:
+        if args.record or args.compare:
+            await stabilize_scene_clock(p)
+        trigger = p.locator("[data-reference-guide]").first
+        await trigger.focus()
+        start = await p.evaluate("scrollY")
+        await trigger.press("Enter")
+        rows = p.locator("[data-reference-list] button")
+        await rows.first.wait_for()
+        await rows.filter(has_text="Rogue").first.click()
+        await p.locator("[data-reference-content] h2").first.wait_for()
+        await state("reference-" + role)
+        await p.locator("[data-reference-back]").click()
+        await rows.first.wait_for()
+        if role == "writer":
+            await state("reference-list")
+            await p.route(
+                "**/boards/danger-room?view=reference",
+                lambda route: route.fulfill(status=503),
+                times=1,
+            )
+            await rows.filter(has_text="Danger Room").first.click()
+            await p.locator("[data-reference-retry]").click()
+            await p.locator("[data-reference-content] h2").wait_for()
+        await p.keyboard.press("Escape")
+        await p.locator("[data-reference]").wait_for(state="hidden")
+        if (
+            not await trigger.evaluate("el=>el===document.activeElement")
+            or abs(start - await p.evaluate("scrollY")) > 2
+        ):
+            raise AssertionError("The guide lost the reader's focus or place")
 
     async def submit(selector: str, query: str) -> None:
         field = p.locator(selector)
@@ -403,6 +437,7 @@ async def interactions(
     await p.set_viewport_size({"width": 390, "height": 844})
     if role == "visitor":
         await visit(REALM + SCENE)
+        await guide()
         for selector in (
             ".rb-public-cast",
             ".elbysodic-post__poster-media",
@@ -486,6 +521,7 @@ async def interactions(
     if role != "visitor":
         await visit(REALM + SCENE)
         await p.locator("#reply-composer").wait_for()
+        await guide()
         moderation = await p.locator("input[name=intent][value=move]").count()
         edits = await p.locator(".elbysodic-post__meta a[href$='/edit']").count()
         if bool(moderation) != (role == "director") or bool(edits) != (role != "observer"):
@@ -677,6 +713,13 @@ async def interactions(
         if await reply.input_value() != "**Quiet**":
             raise AssertionError("Formatting did not apply to the selected text")
         await reply.fill("A quiet moment by the lake.")
+        await p.locator("#reply-composer [data-reference-guide]").click()
+        await p.locator("[data-reference-list] button").first.click()
+        await p.locator("[data-reference-content] h2").wait_for()
+        await p.keyboard.press("Escape")
+        await p.locator(".elbysodic-post__poster-name a").first.press("Alt+Enter")
+        await p.locator("[data-reference-content] h2").wait_for()
+        await p.keyboard.press("Escape")
         await trigger.click()
         await post_tab.click()
         if await reply.input_value() != "A quiet moment by the lake.":
@@ -728,6 +771,9 @@ async def interactions(
         await p.locator(".rb-character-traits a").first.click()
         await p.wait_for_url(BASE + REALM + "/discover?facets=*")
         await visit(REALM + "/characters")
+        await p.locator("[data-reference-action]:visible").first.click()
+        await p.locator("[data-reference-content] h2").wait_for()
+        await p.locator("[data-reference-close]").click()
         customize = p.locator(".rb-customize")
         if not await customize.evaluate("el=>el.open"):
             await customize.locator("summary").click()
@@ -783,6 +829,35 @@ async def interactions(
         if await breakdown.count():
             await breakdown.click()
             await state("breakdown")
+        await visit(REALM + "/studio/structure")
+        library = p.locator(".elbysodic-spotlight-library-section")
+        if (
+            await library.locator("summary:visible").count() == 0
+            or await library.locator("button:visible").count()
+        ):
+            raise AssertionError("Studio libraries must start collapsed")
+        section = library.filter(has=p.locator("[data-elbysodic-spotlight-item]")).first
+        await section.locator("summary").click()
+        link = section.locator("[data-reference-inline]").first
+        await link.click()
+        await p.locator("[data-reference-content] h2").wait_for()
+        await p.keyboard.press("Escape")
+        before = await section.locator("[data-library-count]").inner_text()
+        await section.locator("[data-elbysodic-spotlight-add]").first.click()
+        if before == await section.locator("[data-library-count]").inner_text():
+            raise AssertionError("Spotlight count did not update")
+        added = await p.locator(
+            "[data-elbysodic-spotlight-item]:focus [data-elbysodic-spotlight-remove]"
+        ).element_handle()
+        await section.locator("summary").click()
+        if not added:
+            raise AssertionError("Studio lost focus after adding")
+        await added.click()
+        if (
+            not await link.is_visible()
+            or before != await section.locator("[data-library-count]").inner_text()
+        ):
+            raise AssertionError("Removing an item must reopen its library and restore its count")
         await visit(REALM + "/studio/structure")
         placement = p.locator(".elbysodic-board-taxonomy-row__editor").first
         await placement.locator("summary").click()

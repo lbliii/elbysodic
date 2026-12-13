@@ -12,6 +12,19 @@ Use the gallery to decide what a reader, writer or director needs to notice firs
 4. Try phone width, both themes and reduced motion. The phone control changes layout width. Use the touch test for pointer behavior. **Reset** rebuilds the selected examples.
 5. Open **Component contract** for state presets and the source files, typed Plume inputs and Kida signatures for the family. The section links related helpers, including some that only appear on full pages.
 
+## Scene guide
+
+[Try the guide](https://elbysodic-staging.up.railway.app/elbysodic-static/gallery/index.html#references) or compare [the index](state-reference-list.webp) and [a character](state-reference-writer.webp). The gallery runs the production panel with offline samples. In a realm, focus an eligible link and press Alt+Enter. Enter alone follows the link.
+
+| Level | Structure | Experience | Signal |
+| --- | --- | --- | --- |
+| Primitive | One named button with an independent hit target | Preserve ordinary links when scripting is unavailable. | Muted ink at rest. Visible focus and link color on hover. |
+| Component | A linked title, optional status and adjacent actions share one row. | Back restores the chosen row. Escape dismisses. | Text carries status. The reveal respects reduced motion. |
+| Layout | The search popover hosts one index and one detail. | Keep the draft and reading position on the underlying page. | Portraits support names. An absent image leaves no placeholder. |
+| View | Reader, reply box and Studio share the panel. | Guest scene details come from the public preview. Member responses reuse authorized page reads. | Retry and full-page navigation are separate choices. |
+
+Exercise a network failure, back during loading, successful retry and keyboard dismissal. Never replay a submission when delivery is uncertain. In Studio, preview a change and remove it without saving. The source library reopens with the item focused.
+
 ## Scope
 
 The gallery is a public, unlisted, no-index static review tool within the existing static prefix. No user menu or routing change is needed. It reads a checked-in bundle of disposable demo content and uses the shipped styles, icon sprite, shell, composer and Alpine version. It accepts no tenant, credential, HTML, account or remote URL. Every preview has separate in-memory storage. Submission is prevented and its document disallows form destinations and connections. Login fields are disabled. Follow application links on staging for real navigation or service behavior.

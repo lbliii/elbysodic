@@ -44,9 +44,9 @@ input = true
       {% if realm %}<span class="rb-kicker">{{ realm }}</span>{% end %}
       <h1>{{ title }}</h1>
     </div>
-    {% if room == "characters" %}<a class="rb-primary" href="#new-character">New character <svg class="elbysodic-icon" width="20" height="20" aria-hidden="true" viewBox="0 0 24 24"><use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-add"></use></svg></a>{% end %}
-    {% if room == "members" %}<a class="rb-secondary" href="/discover">Find plot hooks</a>{% end %}
-    {% if room == "applications" %}<a class="rb-primary" href="/applications/new">Start application</a>{% end %}
+    {% if room == "characters" %}<a class="eb-btn eb-btn--primary" href="#new-character">New character <svg class="elbysodic-icon" width="20" height="20" aria-hidden="true" viewBox="0 0 24 24"><use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-add"></use></svg></a>{% end %}
+    {% if room == "members" %}<a class="eb-btn eb-btn--glass" href="/discover">Find plot hooks</a>{% end %}
+    {% if room == "applications" %}<a class="eb-btn eb-btn--primary" href="/applications/new">Start application</a>{% end %}
   </header>
   {% end %}
   <div class="rb-content">{{ content }}</div>

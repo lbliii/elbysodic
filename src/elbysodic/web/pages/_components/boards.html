@@ -1,4 +1,5 @@
 {% imports %}
+  {% from "_components/ribbon.html" import reference_action %}
   {% from "_components/ribbon.html" import badge %}
   {% from "_components/ribbon.html" import surface %}
   {% from "_components/ribbon.html" import tooltip %}
@@ -82,12 +83,13 @@ elbysodic-board-media--{{ board.slug }} elbysodic-board-media-treatment--{{ boar
   {{ badge(summary.unread_thread_count ~ " new", variant="info") }}
   {% end %}
   {{ badge("private", variant="muted") if summary.board.is_private else "" }}
+  {{ reference_action(summary.board.name) }}
 </div>
 {% end %}
 
 {% def board_signal(summary, viewer, heading_level="h2") %}
 {% call surface(variant="elevated") %}
-<article class="eb-stack eb-stack--sm elbysodic-board-card elbysodic-location-card">
+<article data-reference-card class="eb-stack eb-stack--sm elbysodic-board-card elbysodic-location-card">
   {{ board_poster(summary, viewer, False, True, heading_level) }}
   <div class="elbysodic-board-card__body">
     <p class="elbysodic-board-card__description elbysodic-copy-summary">{{ summary.board.description }}</p>
@@ -117,7 +119,7 @@ elbysodic-board-media--{{ board.slug }} elbysodic-board-media-treatment--{{ boar
 {% end %}
 
 {% def community_board_row(summary, viewer) %}
-<article class="elbysodic-community-row">
+<article data-reference-card class="elbysodic-community-row">
   <a class="elbysodic-community-row__mark" href="{{ summary.href }}" aria-label="{{ summary.board.name }}">
     {{ community_board_icon(summary) }}
   </a>
@@ -141,7 +143,7 @@ elbysodic-board-media--{{ board.slug }} elbysodic-board-media-treatment--{{ boar
 
 {% def subboard_card(summary, viewer) %}
 {% call surface(variant="elevated") %}
-<article class="eb-stack eb-stack--sm elbysodic-subboard-card">
+<article data-reference-card class="eb-stack eb-stack--sm elbysodic-subboard-card">
   {{ board_poster(summary, viewer, True, True, "h3") }}
   <div class="elbysodic-subboard-card__body">
     <p class="elbysodic-board-card__description elbysodic-copy-summary">{{ summary.board.description }}</p>

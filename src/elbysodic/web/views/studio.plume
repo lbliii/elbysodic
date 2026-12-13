@@ -42,7 +42,7 @@ input = true
       <a href="/wanted"><b>{{ hooks }}</b> Open hooks</a>
     </div>
   </div>
-  <a class="rb-secondary" href="/c/{{ slug }}">Preview realm <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-arrow-right"></use></svg></a>
+  <a class="eb-btn eb-btn--glass" href="/c/{{ slug }}">Preview realm <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-arrow-right"></use></svg></a>
 </header>
 {% if room == "structure" %}
 <nav class="rb-jump" aria-label="Board settings">

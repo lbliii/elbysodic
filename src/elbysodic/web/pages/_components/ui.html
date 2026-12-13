@@ -1,5 +1,5 @@
 {% imports %}
-  {% from "_components/ribbon.html" import avatar %}
+  {% from "_components/character_picker.html" import character_identity %}
   {% from "_components/ribbon.html" import avatar_stack %}
   {% from "_components/ribbon.html" import badge %}
   {% from "_components/ribbon.html" import timeline %}
@@ -138,23 +138,13 @@
   {% call avatar_stack(max_visible=4, total=characters | length, cls="elbysodic-scene-cast__stack") %}
     {% for character in characters %}
     {% if loop.index <= 4 %}
-    <a class="elbysodic-scene-cast__face"
-       href="/characters/{{ character.slug }}"
-       title="{{ character.name }}"
-       aria-label="{{ character.name }}">
-      {{ avatar(src=character.avatar_url, initials=character.name[:1], alt=character.name, size="sm") }}
-    </a>
+    {{ character_identity(character, face=true) }}
     {% end %}
     {% end %}
   {% end %}
   {% else %}
   {% for character in characters %}
-  <a class="elbysodic-scene-cast__face"
-     href="/characters/{{ character.slug }}"
-     title="{{ character.name }}"
-     aria-label="{{ character.name }}">
-    {{ avatar(src=character.avatar_url, initials=character.name[:1], alt=character.name, size="sm") }}
-  </a>
+  {{ character_identity(character, face=true) }}
   {% end %}
   {% end %}
 </div>

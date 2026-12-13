@@ -7,11 +7,12 @@ from dataclasses import dataclass
 from chirp.contracts import FormContract, contract
 from chirp.errors import HTTPError
 from chirp.http.request import Request
-from chirp.http.response import Redirect
+from chirp.http.response import JSONResponse, Redirect
 from chirp.templating.returns import Page
 
 from elbysodic.services.forum import MATERIAL_STATUSES, MATERIAL_TYPES
 from elbysodic.web.recovery import recover_missing_route
+from elbysodic.web.reference import reference_response
 from elbysodic.web.state import get_services
 from elbysodic.web.tenant import request_tenant_slug
 
@@ -26,8 +27,8 @@ class MaterialEditorForm:
     body: str = ""
 
 
-def get(request: Request, material_slug: str) -> Page:
-    return _render_material(request, material_slug)
+def get(request: Request, material_slug: str) -> Page | JSONResponse:
+    return reference_response(request, _render_material(request, material_slug))
 
 
 @contract(form=FormContract(MaterialEditorForm, "world/{material_slug}/page.html"))

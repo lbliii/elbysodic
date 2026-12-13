@@ -1,4 +1,4 @@
-import { sections } from './catalog.js';
+import { sections } from './catalog.js?v=system-2';
 
 const $ = (id) => document.getElementById(id);
 const sprite = '../icons/sidebar.svg#elbysodic-icon-';
@@ -97,9 +97,10 @@ function write(frame, which) {
     frame.title +
     '</title>' +
     '<meta http-equiv="Content-Security-Policy" content="connect-src &#39;none&#39;; form-action &#39;none&#39;; object-src &#39;none&#39;">' +
-    '<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="../elbysodic-theme.css?v=gallery-1">' +
+    '<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="../elbysodic-theme.css?v=system-2">' +
     '<link rel="stylesheet" href="specimen.css"></head><body class="rb-shell"><main id="example"></main><p id="status" role="status"></p>' +
-    '<script src="specimen.js"></script><script src="../elbysodic-shell.js?v=gallery-1"></script>' +
+    '<script src="specimen.js?v=system-2"></script><script src="../elbysodic-shell.js?v=system-2"></script>' +
+    (base === 'references' ? '<script type="module" src="references.js?v=system-2"></script>' : '') +
     (base === 'composer'
       ? '<script src="../elbysodic-composer.js?v=picker-1"></script><script src="https://cdn.jsdelivr.net/npm/alpinejs@3.15.8/dist/cdn.min.js"></script>'
       : '') +
@@ -250,10 +251,21 @@ $('reset').onclick = () => {
 };
 $('theme').onclick = () => {
   const light = root.dataset.theme !== 'light';
+  const roots = [
+    root,
+    ...Array.from(document.querySelectorAll('iframe'), (f) => f.contentDocument?.documentElement).filter(
+      Boolean,
+    ),
+  ];
+  roots.forEach((el) => el.setAttribute('data-changing-palette', ''));
   root.dataset.theme = light ? 'light' : 'dark';
   $('theme').innerHTML = icon(light ? 'sun' : 'moon');
   $('theme').setAttribute('aria-label', ($('theme').title = light ? 'Dark theme' : 'Light theme'));
   sync();
+  for (const el of roots) {
+    void el.offsetHeight;
+    el.removeAttribute('data-changing-palette');
+  }
 };
 $('compare').onclick = () => {
   compare = !compare;
@@ -296,7 +308,7 @@ document.onkeydown = (e) => {
 compact.onchange = () => menu(false);
 reduce.onchange = motion;
 motion();
-fetch('fixtures.json')
+fetch('fixtures.json?v=system-2')
   .then((r) => r.json())
   .then((data) => {
     fixtures = data;

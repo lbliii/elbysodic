@@ -1,4 +1,5 @@
 {% imports %}
+  {% from "_components/character_picker.html" import character_identity %}
   {% from "_components/ribbon.html" import route_layout %}
   {% from "_components/icons.html" import icon %}
   {% from "_components/ribbon.html" import badge %}
@@ -30,16 +31,7 @@
 {% def participant_card(item) %}
 <article class="elbysodic-plotting-participant">
   {% if item.character %}
-  <a class="elbysodic-character-chip" href="/characters/{{ item.character.slug }}">
-    <span class="elbysodic-character-avatar" aria-hidden="true">
-      {% if item.character.avatar_url %}
-      <img src="{{ item.character.avatar_url }}" alt="">
-      {% else %}
-      {{ item.character.name[:1] }}
-      {% end %}
-    </span>
-    <span>{{ item.character.name }}</span>
-  </a>
+  {{ character_identity(item.character) }}
   {% else %}
   <div>
     <h3>{{ item.display_name }}</h3>

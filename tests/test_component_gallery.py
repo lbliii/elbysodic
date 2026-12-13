@@ -54,3 +54,15 @@ def test_demo_fragments_are_inert_and_role_specific() -> None:
     assert "Borrowed memories" in examples["post"]
     assert re.search(r'<input[^>]*type="password"[^>]*disabled', examples["login"])
     assert "form-action &#39;none&#39;" in (GALLERY / "gallery.js").read_text()
+
+
+def test_actions_and_character_chips_use_shared_primitives() -> None:
+    templates = [*(WEB / "views").glob("*.plume"), *(WEB / "pages").rglob("*.html")]
+    for path in templates:
+        source = path.read_text()
+        assert not re.search(r"\b(?:elbysodic-btn|rb-primary|rb-secondary)\b", source), path
+        if path.name != "character_picker.html":
+            assert 'class="elbysodic-character-chip"' not in source, path
+    for name in ("wanted", "plot_hooks"):
+        assert "call story_row(" in (WEB / f"pages/_components/{name}.html").read_text()
+    assert "call story_row(" in (WEB / "pages/world/page.html").read_text()

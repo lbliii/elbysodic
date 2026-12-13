@@ -1,8 +1,8 @@
 # Component inventory and page review
 
-**Verdict — strong reading and writing interactions, uneven reuse across workflows.** A reader can switch one post to its character’s recent scenes, inspect a hook and return without losing a reply draft. Building a new list still requires a developer to decide how to compose the title, metadata, counters, link and optional actions. That second decision keeps producing different answers.
+Use a linked title or portrait to navigate. Use the panel icon to look something up in place. The same guide works from the reply composer and the search panel’s **On this page** index. The index covers the current page of the scene.
 
-The simplicity has two sources. The quiet reading surface is deliberate. The repeated button rows came from using the same general purpose action for navigation, inspection and submission. Plume owns the workspace and several typed views. Kida supplies form and list slots. Three class families still style actions, `eb-`, `elbysodic-` and `rb-`. A shared palette alone cannot determine which action matters. The app decides how to assemble these controls. Plume already supports the richer post interaction.
+Use one action family across Plume and Kida. The plain `eb-btn` is secondary. Choose `eb-btn--primary` for a commitment, `eb-btn--glass` for a supporting control over artwork and `eb-btn--danger` for destructive actions. Use `rb-icon-action` with an accessible name for compact tools.
 
 The [interactive component gallery](gallery.md) adds isolated examples and a searchable source index to this page review.
 
@@ -13,9 +13,9 @@ The [interactive component gallery](gallery.md) adds isolated examples and a sea
 | Layer | Current maturity | Evidence | Next gap |
 | --- | --- | --- | --- |
 | Color, type, spacing, motion | Shared | The theme entry point loads 23 style sheets. Tokens set focus, type, ink, control sizes and marker thickness. | Family rules still override one another. Retire duplicate selectors when moving each family. |
-| Primitives | Shared, multiple spellings | A named icon action, secondary link, primary submit, selected marker, native summary and picker support keyboard and touch. | Make emphasis explicit on one action API. Keep danger, errors and decisions legible. |
+| Primitives | Shared | A named icon action, secondary link, primary submit, selected marker, native summary and picker support keyboard and touch. | Check foreground contrast on new realm artwork. |
 | Reading and writing | Integrated | Profile links, independent two-panel posts, public timeline, role-aware editing, cast suggestions, per-character drafts and preview work together. | The snapshot symbol needs a findability study with new readers. Retain titles and accessible names. |
-| Lists and context | Partial | Inbox, roster, scene queues and Studio now use titles or counts as destinations. The inbox still posts a checked form to mark an item read. | Extract a common row with linked title, optional status, metadata and explicit permission slot. Do not nest actions inside a clickable card. |
+| Lists and context | Shared story cards | Inbox, roster, scene queues and Studio now use titles or counts as destinations. The inbox still posts a checked form to mark an item read. | Use the shared story row for calls, hooks and lore. Audit longer result lists separately. |
 | Editors and feedback | Partial | Inline errors, save guards, empty states, native disclosures, preview and palette controls exist. | Standardize pending, retry, stale data and long-content fixtures per family. Prioritize recovery of unsaved edits after a failed submission. |
 | Coverage | Page-led | The route exercise records roles, panels, viewports, themes and interaction states. | A page snapshot cannot guarantee every isolated state. Extend the gallery when an interaction or fallback lacks an isolated example. |
 
@@ -122,7 +122,7 @@ The application has 18 Plume view files and 20 shared template files containing 
 | _rate_limited.html | Response fragment |
 | access.html | `product_identity`, `access_account_notice` |
 | boards.html | `board_media_image`, `board_media_classes`, `board_poster`, `board_latest`, `subboard_strip`, `board_stat_row`, `board_signal`, `community_board_icon`, `community_board_row`, `subboard_card` |
-| character_picker.html | `character_picker`, `character_options` |
+| character_picker.html | `identity_portrait`, `identity_label`, `character_identity`, `character_picker`, `character_options` |
 | composer.html | `composer_view_toggle`, `composer_toolbar`, `draft_feedback` |
 | director_controls.html | `director_context_panel`, `director_action_menu` |
 | facets.html | `facet_pills`, `facet_filter_link`, `character_traits` |
@@ -132,7 +132,7 @@ The application has 18 Plume view files and 20 shared template files containing 
 | post_style_preview.html | `post_style_preview` |
 | posts.html | `post_frame` |
 | realm_gateway.html | `gateway_action`, `gateway_section_header`, `gateway_section`, `gateway_premise_stage`, `gateway_signal_band`, `gateway_continuation`, `gateway_account_status`, `gateway_scene_hubs`, `gateway_scene_previews`, `gateway_lore`, `gateway_wanted`, `realm_gateway_home` |
-| ribbon.html | `container`, `stack`, `cluster`, `section_header`, `surface`, `detail_header`, `badge`, `stat`, `avatar`, `avatar_stack`, `breadcrumbs`, `chip_group`, `chip`, `filter_group`, `filter_chip`, `facet_chip`, `timeline`, `tooltip`, `sidebar`, `sidebar_section`, `drawer_trigger`, `drawer`, `theme_toggle`, `thread_reader_layout`, `route_layout` |
+| ribbon.html | `container`, `stack`, `cluster`, `section_header`, `surface`, `detail_header`, `badge`, `stat`, `avatar`, `avatar_stack`, `breadcrumbs`, `chip_group`, `chip`, `filter_group`, `filter_chip`, `facet_chip`, `timeline`, `tooltip`, `sidebar`, `sidebar_section`, `drawer_trigger`, `drawer`, `theme_toggle`, `thread_reader_layout`, `route_layout`, `reference_action`, `scene_guide`, `story_row` |
 | scene_context.html | `scene_management_controls`, `scene_reader_actions`, `scene_grounding_inspector`, `scene_lane_row_link`, `scene_writer_activity_trigger`, `scene_writer_activity_row`, `scene_writer_activity_drawer`, `location_scene_lane`, `scene_context_shell` |
 | sidebar.html | `sidebar_svg_icon`, `sidebar_count`, `sidebar_link`, `sidebar_destination`, `rail_icon_link`, `rail_platform_link`, `primary_icon_rail`, `shell_nav_item`, `shell_nav_section`, `inner_sidebar_shell`, `sidebar_attention_link`, `sidebar_plain_link`, `sidebar_location_tree` |
 | thread_summary.html | `thread_card`, `compact_thread_card`, `activity_item`, `activity_log_item` |

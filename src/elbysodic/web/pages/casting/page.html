@@ -1,4 +1,5 @@
 {% imports %}
+  {% from "_components/character_picker.html" import character_identity, identity_label %}
   {% from "_components/ribbon.html" import route_layout %}
   {% from "_components/ui.html" import empty_policy_block, page_section %}
   {% from "_components/vocabulary.html" import metric_item %}
@@ -12,16 +13,7 @@
 {% def reserve_card(item) %}
 <div class="eb-surface eb-surface--elevated">
 <article class="elbysodic-interest-card elbysodic-interest-card--reserve">
-  <a class="elbysodic-character-chip" href="/characters/{{ item.character.slug }}">
-    <span class="elbysodic-character-avatar" aria-hidden="true">
-      {% if item.character.avatar_url %}
-      <img src="{{ item.character.avatar_url }}" alt="">
-      {% else %}
-      {{ item.character.name[:1] }}
-      {% end %}
-    </span>
-    <span>{{ item.character.name }}</span>
-  </a>
+  {{ character_identity(item.character) }}
   <div>
     {% if item.wanted_ad %}
     <h3><a class="eb-link" href="/wanted/{{ item.wanted_ad.slug }}">{{ item.reserve.title }}</a></h3>
@@ -133,22 +125,11 @@
           <div class="elbysodic-character-chip-row">
             {% for interest in item.interests %}
             {% if interest.character %}
-            <a class="elbysodic-character-chip" href="/characters/{{ interest.character.slug }}">
-              <span class="elbysodic-character-avatar" aria-hidden="true">
-                {% if interest.character.avatar_url %}
-                <img src="{{ interest.character.avatar_url }}" alt="">
-                {% else %}
-                {{ interest.character.name[:1] }}
-                {% end %}
-              </span>
-              <span>{{ interest.character.name }}</span>
-              {{ casting_label(interest.interest.status, interest.interest.status == "reserved") }}
-            </a>
+            {{ character_identity(interest.character) }}
             {% else %}
-            <span class="elbysodic-character-chip">
-              <span>{{ interest.interest.prospective_character_name }}</span>
+            {% call identity_label(interest.interest.prospective_character_name) %}
               {{ casting_label(interest.interest.status, interest.interest.status == "reserved") }}
-            </span>
+            {% end %}
             {% end %}
             {% end %}
           </div>
@@ -159,16 +140,7 @@
           <p class="elbysodic-section-kicker">Reserves created</p>
           <div class="elbysodic-character-chip-row">
             {% for reserve in item.reserves %}
-            <a class="elbysodic-character-chip" href="/characters/{{ reserve.character.slug }}">
-              <span class="elbysodic-character-avatar" aria-hidden="true">
-                {% if reserve.character.avatar_url %}
-                <img src="{{ reserve.character.avatar_url }}" alt="">
-                {% else %}
-                {{ reserve.character.name[:1] }}
-                {% end %}
-              </span>
-              <span>{{ reserve.character.name }}</span>
-            </a>
+            {{ character_identity(reserve.character) }}
             {% end %}
           </div>
         </div>

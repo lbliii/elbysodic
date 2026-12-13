@@ -8708,6 +8708,11 @@ def test_public_wanted_routes_hide_non_open_hooks() -> None:
         async with TestClient(app) as client:
             public_board = await client.get("/c/x-men-apocalypse/wanted")
             public_detail = await client.get("/c/x-men-apocalypse/wanted/human-un-liaison-for-b24")
+            card = await client.get(
+                "/c/x-men-apocalypse/wanted/human-un-liaison-for-b24?view=reference"
+            )
+            assert card.status == 404
+            assert "Human UN liaison for B-24 talks" not in card.text
 
         assert public_board.status == 200
         assert "Human UN liaison for B-24 talks" not in public_board.text
@@ -14322,3 +14327,46 @@ def _moderation_reader_identity(repo: ForumRepository, community: Community) -> 
         make_default=True,
     )
     return f"elbysodic_dev_identity={community.id}:{user.id}:{membership.id}"
+
+
+def test_references_are_bounded_projections_of_permitted_pages() -> None:
+    async def run() -> None:
+        base = "/c/x-men-apocalypse"
+        services = _seeded_services()
+        services.create_plot_hook(
+            "rogue",
+            title="Borrowed memories",
+            hook_type="scene",
+            summary="A new opening.",
+            body="Long form description.",
+            facet_slugs=[],
+        )
+        async with TestClient(create_app(debug=False, services=services)) as client:
+            for path in (
+                "/characters/rogue",
+                "/boards/danger-room",
+                "/characters/rogue/hooks/borrowed-memories",
+                "/world/premise",
+                "/wanted/brotherhood-rival-for-rogue",
+            ):
+                response = await client.get(base + path + "?view=reference")
+                assert response.status == 200, path
+                assert "no-store" in str(response.headers).lower()
+                card = json.loads(response.text)
+                assert set(card) == {
+                    "title",
+                    "kind",
+                    "subtitle",
+                    "image",
+                    "summary",
+                    "traits",
+                    "note",
+                }
+                assert card["title"]
+                assert len(card["summary"]) <= 440
+                assert len(card["traits"]) <= 5
+            private = await client.get(base + "/boards/staff-room?view=reference")
+            assert private.status != 200
+            assert "Staff Room" not in private.text
+
+    asyncio.run(run())

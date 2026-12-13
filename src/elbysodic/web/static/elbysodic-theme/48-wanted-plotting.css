@@ -132,12 +132,17 @@
     border-block-start-color: color-mix(in srgb, var(--elbysodic-wanted-accent) 84%, var(--eb-border));
 }
 
-.elbysodic-wanted-card__header {
+.rb-story-row {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
     align-items: flex-start;
     gap: var(--elbysodic-space-sm);
 }
 
-.elbysodic-wanted-card__heading {
+.rb-story-row > :first-child {
+    flex: 1 1 10rem;
+    overflow-wrap: anywhere;
     align-items: flex-start;
     display: grid;
     gap: 0.35rem;

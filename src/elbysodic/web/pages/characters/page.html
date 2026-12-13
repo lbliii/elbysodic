@@ -1,4 +1,5 @@
 {% imports %}
+  {% from "_components/ribbon.html" import reference_action %}
   {% from "_components/vocabulary.html" import metric_item %}
   {% from "_components/ribbon.html" import route_layout %}
   {% from "_components/ribbon.html" import badge %}
@@ -22,7 +23,7 @@
   <div class="elbysodic-character-grid">
     {% for card in roster_dashboard.cards %}
     {% call surface(variant="elevated") %}
-    <article class="elbysodic-roster-card"
+    <article data-reference-card class="elbysodic-roster-card"
              {% if card.accent_color %}style="--elbysodic-character-accent: {{ card.accent_color }}"{% end %}>
       <a class="elbysodic-roster-card__poster elbysodic-character-poster--{{ card.character.slug }}"
          href="/characters/{{ card.character.slug }}"
@@ -54,6 +55,7 @@
             {{ badge("current", variant="success") }}
             {% end %}
             {{ badge(card.application_status_label, variant=card.application_status_variant) }}
+            {{ reference_action(card.character.name) }}
           </div>
         </header>
         <p class="elbysodic-copy-summary">{{ card.character.summary }}</p>

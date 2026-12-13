@@ -52,7 +52,12 @@
   }
   function chooseTheme(button) {
     const mode = button.dataset.ribbonTheme;
-    document.documentElement.dataset.theme = mode;
+    const root = document.documentElement;
+    root.setAttribute("data-changing-palette", "");
+    root.dataset.theme = mode;
+    // Flush the new palette before restoring hover and focus transitions.
+    void root.offsetHeight;
+    root.removeAttribute("data-changing-palette");
     reflectTheme();
     closeAppearance(true);
     try {
@@ -237,12 +242,14 @@
     );
   }
 
+  const originalLabels = new WeakMap();
+
   function setButtonLabel(button, label) {
     if (!button || !label || button.dataset.elbysodicSubmitLabelApplied === "true") {
       return;
     }
     button.dataset.elbysodicSubmitLabelApplied = "true";
-    button.dataset.elbysodicSubmitOriginalLabel = button.textContent || "";
+    originalLabels.set(button, Array.from(button.childNodes));
     button.textContent = label;
   }
 
@@ -259,6 +266,7 @@
           return;
         }
 
+        form.querySelector?.("[data-submit-failure]")?.remove();
         form.dataset.elbysodicSubmitPending = "true";
         form.setAttribute("aria-busy", "true");
         const group = form.closest("[data-elbysodic-submit-group]") || form;
@@ -399,7 +407,10 @@
     if (!empty) {
       return;
     }
-    empty.hidden = gatewayItems(list).length > 0;
+    const size = gatewayItems(list).length;
+    empty.hidden = size > 0;
+    const count = list.closest("details")?.querySelector("[data-library-count]");
+    if (count) count.textContent = " · " + size + " available";
   }
 
   function setSpotlightItemState(item, selected) {
@@ -453,6 +464,7 @@
     updateGatewayCurationPositions(list);
     updateSpotlightComposer(list.closest("[data-elbysodic-spotlight-composer]"), true);
     item.focus({ preventScroll: true });
+    item.scrollIntoView({ block: "nearest" });
   }
 
   function gatewayCurationDropTarget(list, y) {
@@ -481,6 +493,8 @@
     if (!targetList || targetList === currentList) {
       return;
     }
+    const library = targetList.closest(".elbysodic-spotlight-library-section");
+    if (library) library.open = true;
     targetList.appendChild(item);
     setSpotlightItemState(item, selected);
     updateSpotlightEmpty(currentList);
@@ -493,6 +507,7 @@
     }
     updateSpotlightComposer(composer, true);
     item.focus({ preventScroll: true });
+    item.scrollIntoView({ block: "nearest" });
   }
 
   function updateSpotlightPreview(composer) {
@@ -645,9 +660,10 @@
     });
     const labelled = group.querySelectorAll("[data-elbysodic-submit-label-applied='true']");
     labelled.forEach((control) => {
-      control.textContent = control.dataset.elbysodicSubmitOriginalLabel || control.textContent;
+      const original = originalLabels.get(control);
+      if (original) control.replaceChildren(...original);
+      originalLabels.delete(control);
       delete control.dataset.elbysodicSubmitLabelApplied;
-      delete control.dataset.elbysodicSubmitOriginalLabel;
     });
   }
 
@@ -698,9 +714,22 @@
     setupEnhancements();
   }
   document.body.addEventListener("htmx:afterSettle", () => setupEnhancements());
-  document.body.addEventListener("htmx:responseError", (event) => {
-    resetSubmitGuard(event.target && event.target.closest ? event.target.closest("form") : null);
-  });
+  function finishSubmission(event) {
+    const form = (event.detail?.elt || event.target)?.closest?.("form");
+    if (form?.dataset.elbysodicSubmitPending !== "true") return;
+    resetSubmitGuard(form);
+    if (event.type === "htmx:sendAbort" || event.detail?.successful) return;
+    // A lost response does not mean the server rejected the action. Never replay it.
+    const message = document.createElement("p");
+    message.dataset.submitFailure = "";
+    message.className = "eb-field__error";
+    message.setAttribute("role", "alert");
+    message.textContent = "We couldn’t confirm that change. Check its status before trying again.";
+    form.append(message);
+  }
+  for (const name of ["afterRequest", "responseError", "sendError", "sendAbort", "timeout"]) {
+    document.body.addEventListener("htmx:" + name, finishSubmission);
+  }
   window.addEventListener("pageshow", () => {
     document
       .querySelectorAll("form[data-elbysodic-submit-pending='true']")

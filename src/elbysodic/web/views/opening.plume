@@ -23,10 +23,10 @@ input = true
     <h1>{{ heading }}</h1>
     <p>{{ summary }}</p>
     <div class="rb-actions">
-      <a class="rb-primary" href="/" data-elbysodic-global-link hx-boost="false">Preview Nocturne Row
+      <a class="eb-btn eb-btn--primary" href="/" data-elbysodic-global-link hx-boost="false">Preview Nocturne Row
         <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-arrow-right"></use></svg>
       </a>
-      {% if anonymous %}<a class="rb-secondary" href="/login?next=/">Log in</a>{% end %}
+      {% if anonymous %}<a class="eb-btn eb-btn--glass" href="/login?next=/">Log in</a>{% end %}
     </div>
   </div>
 </section>

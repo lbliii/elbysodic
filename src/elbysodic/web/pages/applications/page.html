@@ -48,7 +48,7 @@
     <p class="elbysodic-copy-meta">{{ item.claim_conflict_summary }} Open the review room to resolve it.</p>
     {% end %}
     <div class="elbysodic-application-card__actions">
-      <a class="elbysodic-btn" href="/applications/{{ item.character.slug }}">
+      <a class="eb-btn" href="/applications/{{ item.character.slug }}">
         {{ "Open review room" if desk.can_review else "Open application room" }}
       </a>
       {% if item.is_owned_by_viewer and item.character.application_status == "draft" %}
@@ -57,7 +57,7 @@
         <input type="hidden" name="_action" value="submit_application">
         <input type="hidden" name="character_slug" value="{{ item.character.slug }}">
         <button type="submit"
-                class="elbysodic-btn elbysodic-btn--primary"
+                class="eb-btn eb-btn--primary"
                 {{ "disabled" if item.has_claim_conflicts else "" }}>
           Submit application
         </button>
@@ -68,7 +68,7 @@
         <input type="hidden" name="_action" value="submit_application">
         <input type="hidden" name="character_slug" value="{{ item.character.slug }}">
         <button type="submit"
-                class="elbysodic-btn elbysodic-btn--primary"
+                class="eb-btn eb-btn--primary"
                 {{ "disabled" if item.has_claim_conflicts else "" }}>
           Resubmit application
         </button>
@@ -80,12 +80,12 @@
         <input type="hidden" name="_action" value="accept_application">
         <input type="hidden" name="character_slug" value="{{ item.character.slug }}">
         <button type="submit"
-                class="elbysodic-btn elbysodic-btn--primary"
+                class="eb-btn eb-btn--primary"
                 {{ "disabled" if item.has_claim_conflicts else "" }}>
           Accept
         </button>
       </form>
-      <a class="elbysodic-btn" href="/applications/{{ item.character.slug }}">
+      <a class="eb-btn" href="/applications/{{ item.character.slug }}">
         Request revisions
       </a>
       {% end %}
@@ -110,7 +110,7 @@
       {% end %}
     </div>
     {% if desk.application_materials %}
-    <a class="elbysodic-btn" href="/world/{{ desk.application_materials[0].material.slug }}">Application guide</a>
+    <a class="eb-btn" href="/world/{{ desk.application_materials[0].material.slug }}">Application guide</a>
     {% end %}
   </div>
 

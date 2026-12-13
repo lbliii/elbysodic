@@ -1,4 +1,5 @@
 {% imports %}
+  {% from "_components/ribbon.html" import scene_guide %}
   {% from "_components/ribbon.html" import route_layout %}
   {% from "_components/icons.html" import icon %}
   {% from "_components/ribbon.html" import badge %}
@@ -41,6 +42,7 @@
   <section aria-labelledby="public-preview-cast">
     <h2 id="public-preview-cast" class="elbysodic-kicker">Faces in this scene</h2>
     <div class="eb-cluster eb-cluster--sm">
+      {{ scene_guide() }}
       {% for face in preview.cast %}
       <a class="elbysodic-reader-chip rb-public-cast" href="?profile={{ face.slug }}" hx-boost="false" aria-label="View {{ face.name }}’s profile">
         <span class="elbysodic-character-avatar" aria-hidden="true">

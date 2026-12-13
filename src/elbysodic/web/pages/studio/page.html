@@ -141,7 +141,7 @@
   </div>
   <div class="elbysodic-spotlight-item__actions">
     <span class="elbysodic-spotlight-item__rank" data-elbysodic-gateway-curation-rank></span>
-    <a class="eb-link" href="{{ choice.href }}">Preview</a>
+    <a class="eb-link" href="{{ choice.href }}" data-reference-inline aria-label="Preview {{ choice.title }}">Preview</a>
     <button class="eb-btn eb-btn--secondary elbysodic-spotlight-item__add"
             type="button"
             data-elbysodic-spotlight-add>
@@ -187,9 +187,9 @@
 {% end %}
 
 {% def spotlight_library_section(section, field_name, position_prefix, type_label) %}
-<details class="elbysodic-spotlight-library-section" open>
+<details class="elbysodic-spotlight-library-section">
   <summary>
-    <span>{{ section.title }}</span>
+    <span>{{ section.title }}<span data-library-count></span></span>
     <small>{{ section.summary }}</small>
   </summary>
   <div class="elbysodic-spotlight-library-list"
@@ -876,7 +876,7 @@
   {% if studio_room == "structure" %}
   {% if studio.can_manage %}
   <section id="gateway-curation" class="elbysodic-studio-room eb-stack eb-stack--md" aria-labelledby="gateway-curation-heading">
-  {{ room_header("Public home", "Home spotlight audit", "Review the first scene hubs, wanted hooks, and guidebook materials visitors see before they request access or make a first face.", "gateway-curation-heading") }}
+  {{ room_header("Public home", "Home spotlight audit", "Choose what visitors see first on your realm home.", "gateway-curation-heading") }}
   {% call surface(variant="elevated") %}
   <form class="elbysodic-spotlight-composer eb-stack eb-stack--md"
         method="post"
@@ -886,20 +886,13 @@
     {% if error %}
     <p class="elbysodic-form-error" role="alert">{{ error }}</p>
     {% end %}
-    <div class="elbysodic-spotlight-composer__brief">
-      <p class="elbysodic-kicker">Visitor-facing curation</p>
-      <p>
-        Choose what visitors see first on your realm home.
-      </p>
-    </div>
     <div class="elbysodic-spotlight-composer__layout">
       <section class="elbysodic-spotlight-sequence" aria-label="Selected public home spotlight">
         <div class="elbysodic-spotlight-section-heading">
           <div>
-            <p class="elbysodic-kicker">Shown on home</p>
             <h3>Selected spotlight</h3>
           </div>
-          <p>Move selected items into the order visitors should scan them.</p>
+          <p>Drag or use Move up and Move down to reorder.</p>
         </div>
         {{ spotlight_selected_lane(studio.gateway_curation.scene_hubs, "scene_hub_target_id", "scene_hub_position_", "Scene hub") }}
         {{ spotlight_selected_lane(studio.gateway_curation.wanted_hooks, "wanted_hook_target_id", "wanted_hook_position_", "Wanted hook") }}
@@ -908,7 +901,6 @@
       <div role="group" class="elbysodic-spotlight-library" aria-label="Available public home spotlight items">
         <div class="elbysodic-spotlight-section-heading">
           <div>
-            <p class="elbysodic-kicker">Available</p>
             <h3>Spotlight library</h3>
           </div>
           <p>Add published material without changing board placement.</p>

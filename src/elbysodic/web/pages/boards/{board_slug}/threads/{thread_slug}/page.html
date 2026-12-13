@@ -1,4 +1,5 @@
 {% imports %}
+  {% from "_components/ribbon.html" import scene_guide %}
   {% from "_components/character_picker.html" import character_picker, character_options %}
   {% from "_components/composer.html" import draft_feedback %}
   {% from "_components/ribbon.html" import route_layout %}
@@ -92,6 +93,7 @@
       ], cls="elbysodic-place-path", overflow="collapse", max_items=4) }}
       {% end %}
     </div>
+    {{ scene_guide() }}
   </div>
 
   <section class="elbysodic-thread-stage elbysodic-thread-stage--editorial{% if scene_context.media_band %} elbysodic-thread-stage--with-media {{ board_media_classes(scene_context.media_band.source_board) }}{% end %}" aria-labelledby="scene-title">
@@ -252,6 +254,7 @@
       </section>
       <div class="elbysodic-scene-composer-actions">
         {{ draft_feedback() }}
+        <button type="button" class="rb-icon-action" hidden data-reference-guide aria-label="Scene guide" title="Scene guide" aria-haspopup="dialog">{{ icon("panel", size="sm") }}</button>
         <button type="submit" class="eb-btn eb-btn--primary" :disabled="!hasPreview()" aria-label="Reply to scene">Reply</button>
       </div>
     </form>

@@ -75,6 +75,16 @@
       '<p role="alert" class="elbysodic-form-error">Too many login attempts. Wait 30 seconds, then try again.</p>',
   };
   let html = f[base] || examples[base];
+  if (base === 'references') {
+    main.style.minHeight = '34rem';
+    html =
+      f.guideButton +
+      f.guidePanel +
+      '<div class="elbysodic-post-list elbysodic-post-list--editorial-wrap">' +
+      f.post +
+      '</div>';
+    main.classList.add('elbysodic-scene-reader-root');
+  }
   if (['post', 'guest', 'outside', 'admin'].includes(base))
     html = '<div class="elbysodic-post-list elbysodic-post-list--editorial-wrap">' + html + '</div>';
   if (base === 'roster') html = '<div class="elbysodic-character-grid">' + html + '</div>';
