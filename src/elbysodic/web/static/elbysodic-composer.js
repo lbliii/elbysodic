@@ -786,10 +786,10 @@
 
       draftStatusText() {
         if (this.draftState === "restored") {
-          return "Draft restored.";
+          return "Draft restored";
         }
         if (this.draftState === "saved") {
-          return "Draft saved.";
+          return "Saved locally";
         }
         if (this.draftState === "unavailable") {
           return "Draft autosave unavailable.";

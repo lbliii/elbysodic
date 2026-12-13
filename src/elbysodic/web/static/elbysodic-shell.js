@@ -80,7 +80,7 @@
     if (csrf) event.detail.headers['X-CSRF-Token'] = csrf.content;
   });
   document.addEventListener('click', (event) => {
-    const link = event.target.closest('[data-open-editor]');
+    const link = event.target.closest('[data-open-editor], .elbysodic-queue-focus__metrics a[href^="#"]');
     if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     const section = document.getElementById(link.hash.slice(1))?.closest('details');
     if (!section) return;

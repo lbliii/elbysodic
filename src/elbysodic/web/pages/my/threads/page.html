@@ -1,4 +1,5 @@
 {% imports %}
+  {% from "_components/icons.html" import icon %}
   {% from "_components/ribbon.html" import route_layout %}
   {% from "_components/ribbon.html" import filter_chip, filter_group %}
   {% from "_components/ribbon.html" import container, stack, section_header %}
@@ -17,7 +18,7 @@
 {% end %}
 
 {% def thread_section(title, subtitle, items, empty_text, tone="neutral") %}
-<section class="elbysodic-queue-section elbysodic-queue-section--{{ tone }}" aria-label="{{ title }}">
+<section id="scenes-{{ tone }}" tabindex="-1" class="elbysodic-queue-section elbysodic-queue-section--{{ tone }}" aria-label="{{ title }}">
 {% call section_header(title) %}
 {{ subtitle }}
 {% end %}
@@ -35,8 +36,8 @@
   </section>
 {% end %}
 
-{% def compact_thread_section(title, subtitle, items, empty_text, tone="neutral") %}
-<section class="elbysodic-queue-section elbysodic-queue-section--{{ tone }}" aria-label="{{ title }}">
+{% def compact_thread_section(title, subtitle, items, empty_text, anchor) %}
+<section id="scenes-{{ anchor }}" tabindex="-1" class="elbysodic-queue-section elbysodic-queue-section--history" aria-label="{{ title }}">
 {% call section_header(title) %}
 {{ subtitle }}
 {% end %}
@@ -63,57 +64,43 @@
 
   {% call surface(variant="elevated") %}
   <section class="elbysodic-queue-focus" aria-labelledby="queue-focus-heading">
-    <div class="elbysodic-queue-focus__copy">
-      <p class="elbysodic-section-kicker">Now</p>
-      <h2 id="queue-focus-heading">{% if dashboard.selected_character %}{{ dashboard.selected_character.name }}'s replies{% else %}Roster replies{% end %}</h2>
-      {% if dashboard.selected_character %}
-      <p class="elbysodic-copy-section">See where it’s your turn, who you’re waiting on and the scenes you’ve joined.</p>
-      {% else %}
-      <p class="elbysodic-copy-section">Follow every character you write in this realm.</p>
+    <details class="elbysodic-queue-focus__copy elbysodic-queue-lens">
+      <summary>
+        <h2 id="queue-focus-heading">{% if dashboard.selected_character %}{{ dashboard.selected_character.name }}'s replies{% else %}Roster replies{% end %} {{ icon("chevron-right", size="sm", cls="rb-picker-caret") }}</h2>
+      </summary>
+      <nav aria-label="Filter scenes by character">
+      {% call filter_group("Characters") %}
+        {% if dashboard.selected_character %}
+        {{ filter_chip("Whole roster", href="/my/threads?character=all", active=False) }}
+        {% end %}
+        {% for activity in dashboard.roster_activity %}
+        {% if not dashboard.selected_character or dashboard.selected_character.id != activity.character.id %}
+        {{ filter_chip(activity.character.name ~ " · " ~ (activity.needs_reply | length), href="/my/threads?character=" ~ activity.character.slug, active=False) }}
+        {% end %}
+        {% end %}
       {% end %}
-    </div>
-    <div class="elbysodic-queue-focus__metrics" aria-label="Queue totals">
-      {{ metric_item(dashboard.needs_reply | length, "Needs reply") }}
-      {{ metric_item(dashboard.waiting_on_others | length, "Waiting") }}
-      {{ metric_item(dashboard.started_by_me | length, "Started") }}
-      {{ metric_item(dashboard.participated | length, "All active") }}
+      </nav>
+    </details>
+    <div class="elbysodic-queue-focus__metrics" hx-boost="false" aria-label="Queue totals">
+      {{ metric_item(dashboard.needs_reply | length, "Needs reply", href="#scenes-needs-reply" if dashboard.needs_reply else "") }}
+      {{ metric_item(dashboard.waiting_on_others | length, "Waiting", href="#scenes-waiting" if dashboard.waiting_on_others else "") }}
+      {{ metric_item(dashboard.started_by_me | length, "Started", href="#scenes-started" if dashboard.started_by_me else "") }}
+      {{ metric_item(dashboard.participated | length, "All active", href="#scenes-all" if dashboard.participated else "") }}
     </div>
     {% if dashboard.needs_reply %}
     {% set next_reply = dashboard.needs_reply[0] %}
     <a class="eb-btn eb-btn--primary elbysodic-queue-focus__action"
-       href="/boards/{{ next_reply.board.slug }}/threads/{{ next_reply.thread.slug }}{{ "#" ~ next_reply.jump_post.anchor if next_reply.jump_post else "" }}">
-      Continue scene
+       href="/boards/{{ next_reply.board.slug }}/threads/{{ next_reply.thread.slug }}{% if dashboard.selected_character %}?as={{ dashboard.selected_character.slug }}{% end %}{{ "#" ~ next_reply.jump_post.anchor if next_reply.jump_post else "" }}">
+      Continue
     </a>
     {% elif dashboard.waiting_on_others %}
     {% set waiting_scene = dashboard.waiting_on_others[0] %}
     <a class="eb-btn eb-btn--secondary elbysodic-queue-focus__action"
-       href="/boards/{{ waiting_scene.board.slug }}/threads/{{ waiting_scene.thread.slug }}">
-      Read latest scene
+       href="/boards/{{ waiting_scene.board.slug }}/threads/{{ waiting_scene.thread.slug }}{% if dashboard.selected_character %}?as={{ dashboard.selected_character.slug }}{% end %}">
+      Read latest
     </a>
     {% endif %}
   </section>
-  {% end %}
-
-  {% call surface(variant="elevated") %}
-  <details class="elbysodic-management-disclosure elbysodic-action-disclosure elbysodic-queue-lens">
-    <summary>
-      {% if dashboard.selected_character %}
-      <span>Showing {{ dashboard.selected_character.name }}</span>
-      <small>Switch characters or show your whole roster.</small>
-      {% else %}
-      <span>Showing all characters</span>
-      <small>Filter by character.</small>
-      {% end %}
-    </summary>
-    <nav aria-label="Filter scenes by character">
-    {% call filter_group("Characters") %}
-      {{ filter_chip("Whole roster", href="/my/threads?character=all", active=not dashboard.selected_character) }}
-      {% for activity in dashboard.roster_activity %}
-      {{ filter_chip(activity.character.name ~ " · " ~ (activity.needs_reply | length), href="/my/threads?character=" ~ activity.character.slug, active=dashboard.selected_character and dashboard.selected_character.id == activity.character.id) }}
-      {% end %}
-    {% end %}
-    </nav>
-  </details>
   {% end %}
 
   {% set has_thread_activity = dashboard.needs_reply or dashboard.waiting_on_others or dashboard.started_by_me or dashboard.participated %}
@@ -142,11 +129,11 @@
     </summary>
     <div class="elbysodic-queue-history__body">
       {% if dashboard.started_by_me %}
-      {{ compact_thread_section("Started by character", "Scenes this character started.", dashboard.started_by_me, "This character has not opened any visible scenes yet.", "history") }}
+      {{ compact_thread_section("Started by character", "Scenes this character started.", dashboard.started_by_me, "This character has not opened any visible scenes yet.", "started") }}
       {% end %}
 
       {% if dashboard.participated %}
-      {{ compact_thread_section("All scenes", "Every scene this character joined.", dashboard.participated, "This character has not joined any visible scenes yet.", "history") }}
+      {{ compact_thread_section("All scenes", "Every scene this character joined.", dashboard.participated, "This character has not joined any visible scenes yet.", "all") }}
       {% end %}
     </div>
   </details>
@@ -178,11 +165,11 @@
     </summary>
     <div class="elbysodic-queue-history__body">
       {% if dashboard.started_by_me %}
-      {{ compact_thread_section("Started by me", "Scenes you started in this realm.", dashboard.started_by_me, "Your roster has not opened any visible scenes yet.", "history") }}
+      {{ compact_thread_section("Started by me", "Scenes you started in this realm.", dashboard.started_by_me, "Your roster has not opened any visible scenes yet.", "started") }}
       {% end %}
 
       {% if dashboard.participated %}
-      {{ compact_thread_section("All scenes", "Every scene you joined in this realm.", dashboard.participated, "Your roster has not joined any visible scenes yet.", "history") }}
+      {{ compact_thread_section("All scenes", "Every scene you joined in this realm.", dashboard.participated, "Your roster has not joined any visible scenes yet.", "all") }}
       {% end %}
     </div>
   </details>

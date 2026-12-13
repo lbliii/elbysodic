@@ -419,7 +419,7 @@ async def interactions(
                 await p.keyboard.press("Escape")
                 await p.locator("#post-1 [data-view-tab='0'][aria-selected=true]:focus").wait_for()
                 await trigger.click()
-                await note.locator(".rb-snapshot-actions a").click()
+                await p.locator("#post-1 .elbysodic-post__poster-name a").click()
             await p.locator("[data-plume=public-character]").wait_for()
             if await p.locator(
                 "a[href*='/members/'], #reply-composer, [data-view-tab='1']"
@@ -497,10 +497,31 @@ async def interactions(
             await p.locator("#" + destination.split("#")[1]).wait_for()
             await visit(REALM + SCENE)
             await toggle.click()
-        await p.locator(".rb-cast-note:visible a[href$='/characters/rogue']").first.click()
+        await p.locator(
+            "#post-1 .elbysodic-post__poster-name a[href$='/characters/rogue']"
+        ).first.click()
         await p.locator(".elbysodic-profile-hero").wait_for()
         if role == "observer" and await p.locator("#character-studio").count():
             raise AssertionError("Uninvolved reader received character management")
+
+    async def check_character_picker(field, label):
+        control = p.get_by_role("combobox", name=label, exact=True)
+        await control.scroll_into_view_if_needed()
+        if not await control.evaluate(
+            """(select, id) => {
+                const row = select.closest('.rb-picker');
+                return select.id === id &&
+                    row.querySelector("strong").innerText === select.selectedOptions[0].text &&
+                    [".rb-picker-avatar","strong","small",".rb-picker-caret"].every(selector => {
+                        const rect = row.querySelector(selector).getBoundingClientRect();
+                        return rect.width && rect.height &&
+                            document.elementFromPoint(rect.x+rect.width/2,rect.y+rect.height/2) === select;
+                    });
+            }""",
+            field,
+        ):
+            raise AssertionError(f"{field} does not cover its identity row")
+
     if role == "writer":
         await visit(REALM + "/desk")
         await p.locator(".rb-skip").focus()
@@ -519,6 +540,8 @@ async def interactions(
             ).first
             await opened.wait_for()
             await state(name)
+            if name == "identity":
+                await check_character_picker("active-character", "Playing as")
             await p.keyboard.press("Escape")
             await opened.wait_for(state="hidden")
             if not await trigger.evaluate("el=>el===document.activeElement"):
@@ -654,6 +677,7 @@ async def interactions(
         await p.locator("#reply-composer").evaluate("el=>el.scrollIntoView({block:'center'})")
         await state("preview")
         await p.locator("#reply-composer .rb-word-count").filter(has_text="6 words").wait_for()
+        await check_character_picker("reply-character", "Reply as")
         selector = p.locator("#reply-character")
         first_face = await selector.input_value()
         await selector.select_option(label="Storm")
@@ -690,7 +714,28 @@ async def interactions(
         )
         await p.locator(".rb-character-traits a").first.click()
         await p.wait_for_url(BASE + REALM + "/discover?facets=*")
+        await visit(REALM + "/my/threads?character=rogue")
+        await p.locator(".elbysodic-queue-lens summary").click()
+        await p.locator('.elbysodic-queue-lens a[href$="character=all"]').wait_for()
+        await p.locator(".elbysodic-queue-lens summary").click()
+        for anchor in ("needs-reply", "waiting", "started", "all"):
+            await p.locator(f'.elbysodic-queue-focus__metrics a[href="#scenes-{anchor}"]').click()
+            await p.locator(f"#scenes-{anchor}:target").wait_for()
         await visit(REALM + "/boards/danger-room/threads/new")
+        await check_character_picker("thread-character", "Post as")
+        author = p.locator("#thread-character")
+        original = await author.input_value()
+        opening = p.locator("#thread-body")
+        await opening.fill("A storm on the horizon.")
+        await author.select_option(label="Storm")
+        await p.locator(".elbysodic-composer .rb-picker strong").filter(has_text="Storm").wait_for()
+        if await opening.input_value():
+            raise AssertionError("Opening draft crossed character boundaries")
+        await author.select_option(value=original)
+        await p.wait_for_function(
+            "document.getElementById('thread-body').value === 'A storm on the horizon.'"
+        )
+        await opening.fill("")
         picker = p.locator("#thread-cast-search")
         if not await picker.is_visible():
             await picker.evaluate("el=>el.closest('details').open=true")
@@ -762,6 +807,7 @@ async def run(args: argparse.Namespace) -> int:
                 if args.axe:
                     await p.add_init_script(path=args.axe)
                 p.set_default_timeout(6000)
+                p.set_default_navigation_timeout(20000)
                 errors: list[str] = []
                 p.on(
                     "pageerror", lambda error, collected=errors: collected.append(str(error)[:120])

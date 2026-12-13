@@ -76,7 +76,6 @@
         <div class="elbysodic-post__body" data-view-group>
           <header class="elbysodic-post__meta">
             <div class="elbysodic-post__meta-line">
-              <a class="eb-link elbysodic-post__author-name" href="{{ profile_href }}" hx-boost="false">{{ item.author.name }}</a>
               {{ panel_switch(item.author.name ~ ", post " ~ item.post_number) }}
               <time datetime="{{ item.created_at }}" title="{{ item.created_at_label }}">{{ item.created_at_relative_label }}</time>
               <a class="eb-link" href="#{{ item.anchor }}" aria-label="Permalink to preview post {{ item.post_number }}">#{{ item.post_number }}</a>
@@ -85,16 +84,12 @@
           </header>
           <div class="elbysodic-prose-body elbysodic-post-content" data-view-panel>{{ item.rendered_body }}</div>
           <section class="rb-cast-note" data-view-panel hidden>
-            <div class="rb-snapshot-heading">
-              <h3>{{ item.author.name }}</h3>
-              <span>In this preview</span>
-            </div>
             <ul class="rb-trait-list" aria-label="Scene setting">
               <li>{{ preview.location or preview.board_name }}</li>
               {% if preview.timeline %}<li>{{ preview.timeline }}</li>{% end %}
             </ul>
             {% if preview.thread_summary %}<p>{{ preview.thread_summary }}</p>{% end %}
-            <h4 class="elbysodic-kicker">Scene timeline</h4>
+            <h3>Scene timeline</h3>
             <ol class="rb-beats">
               {% for beat in preview.posts %}
               <li>
@@ -105,9 +100,6 @@
               </li>
               {% end %}
             </ol>
-            <div class="rb-snapshot-actions">
-              <a class="eb-link" href="{{ profile_href }}" hx-boost="false">{{ item.author.name }}’s profile and posts</a>
-            </div>
           </section>
         </div>
       </article>

@@ -1,4 +1,5 @@
 {% imports %}
+  {% from "_components/character_picker.html" import character_picker, character_options %}
   {% from "_components/composer.html" import draft_feedback %}
   {% from "_components/ribbon.html" import route_layout %}
   {% from "_components/icons.html" import icon %}
@@ -42,36 +43,12 @@
         @submit="submitDraft()">
         {{ csrf_field() }}
     <input type="hidden" name="idempotency_key" value="{{ idempotency_key }}">
-    <div class="elbysodic-composer-heading">
-      <div>
-        <p class="elbysodic-kicker">Scene draft</p>
-        <h2>Opening post</h2>
-        <p class="elbysodic-copy-helper">Set the hook, tag the cast, and write the first beat.</p>
-      </div>
-    </div>
-    <div class="elbysodic-composer-character elbysodic-composer-character--selectable elbysodic-composer-character--quiet" aria-label="Active face for this post">
-      <div class="elbysodic-character-avatar" aria-hidden="true">
-        <img x-show="character().avatar_url" :src="character().avatar_url" alt="" x-cloak>
-        <span x-show="!character().avatar_url" x-text="character().initial">{{ selected_character.name[:1] }}</span>
-      </div>
-      <div>
-        <strong x-text="character().name">{{ selected_character.name }}</strong>
-        <p class="elbysodic-copy-summary" x-text="character().summary">{{ selected_character.summary }}</p>
-      </div>
-      <div class="elbysodic-composer-character__control">
-        <label class="eb-field__label" for="thread-character">Post as</label>
-        <select id="thread-character"
-                name="character_id"
-                class="eb-field__input"
-                x-model="selectedCharacterId">
-          {% for character in viewer.roster %}
-          <option value="{{ character.id }}" {{ "selected" if character.id == selected_character_id else "" }}>
-            {{ character.name }}
-          </option>
-          {% end %}
-        </select>
-      </div>
-    </div>
+    {% call character_picker() %}
+      <label class="elbysodic-visually-hidden" for="thread-character">Post as</label>
+      <select id="thread-character" name="character_id" class="eb-field__input" x-model="selectedCharacterId">
+        {{ character_options(viewer.roster, selected_character) }}
+      </select>
+    {% end %}
     {% if error %}
     <p class="eb-field__error" role="alert">{{ error }}</p>
     {% end %}
@@ -88,14 +65,10 @@
 
     <section class="elbysodic-composer-panel elbysodic-composer-panel--writing" aria-labelledby="thread-writing">
       <div class="elbysodic-composer-panel__bar">
-        <div>
-          <h3 id="thread-writing">Opening post</h3>
-          <p class="elbysodic-copy-helper">Drafts stay in this browser.</p>
-        </div>
+        <h2 id="thread-writing"><label for="thread-body">Opening post</label></h2>
         {{ composer_view_toggle("thread-composer-view") }}
       </div>
       <div class="elbysodic-composer-body" x-show="!previewMode">
-        <label class="elbysodic-visually-hidden" for="thread-body">Opening post</label>
         {{ composer_toolbar("thread-body") }}
       <textarea id="thread-body"
                 class="eb-field__input"

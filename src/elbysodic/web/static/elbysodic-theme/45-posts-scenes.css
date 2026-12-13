@@ -1082,7 +1082,14 @@
     padding-block-end: var(--elbysodic-space-sm);
 }
 .rb-cast-note :is(p,h3,ul) {margin:0}
-.rb-cast-note h3 {font:italic 400 2rem/1.12 var(--rb-title)}
+.rb-cast-note h3 {font:italic 400 1.55rem/1.25 var(--rb-title)}
+.rb-snapshot-actions h3 {margin-inline-end:auto}
+.rb-shell .elbysodic-post__meta .rb-edit-post {
+    justify-content:center;
+    min-inline-size:var(--rb-compact);
+    border-radius:var(--rb-control-radius);
+}
+.rb-shell .elbysodic-post__meta .rb-edit-post:hover {background:var(--eb-bg-subtle)}
 .rb-cast-note .rb-kicker {color:var(--eb-link)}
 .rb-cast-note .eb-link {text-decoration:underline;text-underline-offset:.2em}
 .rb-trait-list {display:flex;flex-wrap:wrap;gap:var(--elbysodic-space-xs);list-style:none;padding:0}
@@ -1132,13 +1139,13 @@
 }
 
 .rb-shell .elbysodic-post__body[data-view-group] {gap:var(--elbysodic-space-2xs)}
-.rb-snapshot-heading,.rb-snapshot-actions {
+.rb-snapshot-actions {
     display:flex;
     align-items:baseline;
     flex-wrap:wrap;
     gap:var(--elbysodic-space-xs) var(--elbysodic-space);
 }
-.rb-snapshot-heading span,.rb-beats a > span:first-of-type {
+.rb-beats a > span:first-of-type {
     color:var(--eb-text-muted);
     font-size:var(--eb-font-sm);
 }

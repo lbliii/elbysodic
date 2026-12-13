@@ -1,5 +1,6 @@
 {# target: body #}
 {% extends "chirp/layouts/shell.html" %}
+{% from "_components/character_picker.html" import character_picker, character_options %}
 {% from "_components/icons.html" import icon %}
 {% from "_components/ribbon.html" import theme_toggle %}
 {% from "_components/scene_context.html" import location_scene_lane %}
@@ -71,15 +72,15 @@ try {const mode=localStorage.getItem("elbysodic-theme");document.documentElement
     <meta name="robots" content="noindex, nofollow">
 {% end %}
     <link rel="icon" href="/elbysodic-static/brand/elbysodic-favicon.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="/elbysodic-static/elbysodic-theme.css?v=snapshot-1">
+    <link rel="stylesheet" href="/elbysodic-static/elbysodic-theme.css?v=picker-1">
     <style id="elbysodic-program-theme">
 {{ program_theme_css(shell_has_community, viewer) }}
     </style>
     <style id="elbysodic-product-shell">
 {{ product_shell_css(shell_has_community) }}
     </style>
-    <script defer src="/elbysodic-static/elbysodic-shell.js?v=snapshot-1"></script>
-    <script defer src="/elbysodic-static/elbysodic-composer.js?v=reader-1"></script>
+    <script defer src="/elbysodic-static/elbysodic-shell.js?v=picker-1"></script>
+    <script defer src="/elbysodic-static/elbysodic-composer.js?v=picker-1"></script>
     <script defer src="/elbysodic-static/elbysodic-passkeys.js?v=1"></script>
     {% if dev_tools_enabled() %}
     <script defer src="/elbysodic-static/elbysodic-htmx-timing.js?v=1"></script>
@@ -230,54 +231,37 @@ try {const mode=localStorage.getItem("elbysodic-theme");document.documentElement
       {% end %}
     </summary>
     <div class="elbysodic-identity-menu__panel">
-      <div class="elbysodic-identity-menu__hero">
-        <span class="elbysodic-identity-menu__hero-avatar" aria-hidden="true">
-          {% if viewer.current_character and viewer.current_character.avatar_url %}
-          <img src="{{ viewer.current_character.avatar_url }}" alt="">
-          {% elif viewer.current_character %}
-          {{ viewer.current_character.name[:1] }}
-          {% else %}
-          {{ (viewer.membership.display_name or viewer.membership.username)[:1] }}
-          {% end %}
-        </span>
-        <span class="elbysodic-identity-menu__hero-copy">
-          <span class="elbysodic-identity-menu__kicker">{{ viewer.community.name }}</span>
-          {% if viewer.current_character %}
-          <strong>{{ viewer.current_character.name }}</strong>
-          <small>{{ viewer.membership.display_name or viewer.membership.username }} · {{ viewer.role.name }} in {{ viewer.community.name }} · playing as {{ viewer.current_character.name }}</small>
-          {% else %}
-          <strong>{{ viewer.membership.display_name or viewer.membership.username }}</strong>
-          <small>{{ viewer.role.name }} in {{ viewer.community.name }} · no face selected</small>
-          {% end %}
-        </span>
-      </div>
-      <div class="elbysodic-identity-menu__quick-links">
-        <a href="/members/{{ viewer.membership.username }}">Writer</a>
-        {% if viewer.current_character %}
-        <a href="/characters/{{ viewer.current_character.slug }}">Character profile</a>
-        {% else %}
-        <a href="/characters">Choose character</a>
-        {% end %}
-      </div>
       {% if viewer.current_character %}
       <form action="/identity" method="post" hx-boost="false" class="elbysodic-identity-menu__face-form">
         {{ csrf_field() }}
         <input type="hidden" name="intent" value="set_default_character">
         <input type="hidden" name="membership_id" value="{{ viewer.membership.id }}">
         <input type="hidden" name="next" value="{{ current_path or "/" }}">
-        <label class="elbysodic-identity-menu__kicker" for="active-character">Playing as</label>
-        <select id="active-character"
-                name="character_id"
-                class="eb-field__input"
-                data-elbysodic-submit-on-change>
-          {% for character in viewer.roster %}
-          <option value="{{ character.id }}" {{ "selected" if character.id == viewer.current_character.id else "" }}>
-            {{ character.name }}
-          </option>
-          {% end %}
-        </select>
+        {% call character_picker(account=viewer) %}
+          <label class="elbysodic-visually-hidden" for="active-character">Playing as</label>
+          <select id="active-character" name="character_id" class="eb-field__input" data-elbysodic-submit-on-change>
+            {{ character_options(viewer.roster, viewer.current_character) }}
+          </select>
+        {% end %}
+        <noscript><button class="eb-btn" type="submit">Switch</button></noscript>
       </form>
+      {% else %}
+      <div class="elbysodic-identity-menu__hero">
+        <span class="elbysodic-identity-menu__hero-avatar" aria-hidden="true">{{ (viewer.membership.display_name or viewer.membership.username)[:1] }}</span>
+        <span class="elbysodic-identity-menu__hero-copy">
+          <strong>{{ viewer.membership.display_name or viewer.membership.username }}</strong>
+          <small>{{ viewer.role.name }} in {{ viewer.community.name }}</small>
+        </span>
+      </div>
       {% end %}
+      <div class="elbysodic-identity-menu__quick-links">
+        <a href="/members/{{ viewer.membership.username }}">Writer</a>
+        {% if viewer.current_character %}
+        <a href="/characters/{{ viewer.current_character.slug }}">Character</a>
+        {% else %}
+        <a href="/characters">Choose character</a>
+        {% end %}
+      </div>
       <div class="elbysodic-identity-menu__compact-tools">
         <a class="elbysodic-identity-menu__notification-link{{ " elbysodic-identity-menu__notification-link--active" if notifications_active else "" }}"
            href="/notifications"

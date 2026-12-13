@@ -33,6 +33,7 @@ The reference images cover selected desktop dark and phone light views and opene
 | Level | Signal | Structure | Experience |
 | --- | --- | --- | --- |
 | Primitive | Which mode is active? | One [appearance selector](state-appearance-choice.webp) with a named option for each mode | A symbol and check mark show selection. Escape dismisses one menu at a time. |
+| Control | Can I change this here? | The [character row](new-phone-light.webp) is a single native selector. Its portrait, summary and chevron all open the same picker. The [queue heading](queue-phone-light.webp) switches the filter and nonzero counts lead to their sections. | Keep one accessible name per control. Switching characters in the account menu changes the default character. Switching in the composer changes only this draft. |
 | Component | Who wrote this, and what can I do here? | Keep portrait, author, time, permalink and permitted edits together. [Snapshot](state-character-note.webp) shows an invitation and recent contributions. | Post and Snapshot stay visible. Escape returns focus to Post. Arrow keys change only the current post. Portrait and name always open the profile. |
 | Layout | Can I still read comfortably on a narrow screen? | The portrait rail becomes a compact byline. Brackets sit outside the text. The context drawer replaces the desktop inspector. | Check [phone](thread-phone-light.webp) and [desktop](thread-desktop-dark.webp) for wrapping, focus rings, motion preferences and usable targets. |
 | View | Whose reply am I writing? | A [profile](face-phone-light.webp) leads to filtered plots or a character-specific reply. The heading and [composer](state-preview.webp) name the same character. | Formatting applies in Write. Preview preserves text. Change character and return to recover the original draft without changing the account default. |
@@ -65,7 +66,7 @@ The layout sweep resizes pages across 320, 390, 820, 844 and 1440 CSS pixels. Re
 
 ### Text, controls and icons
 
-* **Structure** — Give links inside sentences an underline. Keep the visible “Reply as” label and a single select arrow. Use the same focus treatment for buttons and links.
+* **Structure** — Give links inside sentences an underline. Show the active character once. Keep “Reply as” as the native selector’s accessible name. Use the same focus treatment for buttons and links.
 * **Experience** — Deepen quiet text and the ribbon on paper. Over photography, keep the light ribbon and put status text on a dark backing. Use the theme tokens for focus rings and honor reduced motion.
 * **Signal** — A reader following a credit needs to distinguish links without color. A writer choosing a face needs its name, including when the field has focus. Visitors need a recognizable home link on every background.
 

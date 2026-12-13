@@ -153,7 +153,9 @@ input = true
   <div class="elbysodic-post__body" data-view-group>
     <header class="elbysodic-post__meta">
       <div class="elbysodic-post__meta-line">
+        {% if post_profile_variant == "poster" %}
         <a class="eb-link elbysodic-post__author-name" href="/characters/{{ slug }}">{{ name }}</a>
+        {% end %}
         {{ switch }}
         <time datetime="{{ created_at }}" title="{{ created_at_label }}">
           {{ created_at_relative_label }}
@@ -175,18 +177,19 @@ input = true
         {% end %}
         {% end %}
         {% if can_edit %}
-        <a class="eb-link"
+        <a class="eb-link rb-edit-post" aria-label="Edit post {{ post_number }}" title="Edit post"
            href="/boards/{{ board }}/threads/{{ thread }}/posts/{{ post_number }}/edit">
-          Edit
+          <svg class="elbysodic-icon elbysodic-icon--sm" width="20" height="20" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-write"></use></svg>
         </a>
         {% end %}
       </div>
     </header>
     <div class="elbysodic-prose-body elbysodic-post-content" data-view-panel>{{ rendered_body }}</div>
     <section class="rb-cast-note" data-view-panel hidden>
-      <div class="rb-snapshot-heading">
-        <h3>{{ name }}</h3>
-        <span>{{ here }} {{ "post" if here == 1 else "posts" }} in this scene</span>
+      <div class="rb-snapshot-actions">
+        <h3>{{ here }} {{ "post" if here == 1 else "posts" }} in this scene</h3>
+        {% if last_here != post_number %}<a class="eb-link" href="#post-{{ last_here }}">Latest · #{{ last_here }}</a>{% end %}
+        <a class="eb-link" href="/characters/{{ slug }}#plotter" hx-boost="false">Plotter</a>
       </div>
       {% if traits %}
       <ul class="rb-trait-list" aria-label="Character traits">
@@ -195,9 +198,9 @@ input = true
       {% end %}
       {% if hook_slug %}
       <details class="rb-hook">
-        <summary>Open plot hook · {{ hook_title }}</summary>
+        <summary>Hook · {{ hook_title }}</summary>
         {% if hook_summary %}<p>{{ hook_summary }}</p>{% end %}
-        <a class="eb-link" href="/characters/{{ slug }}/hooks/{{ hook_slug }}">View plot hook</a>
+        <a class="eb-link" href="/characters/{{ slug }}/hooks/{{ hook_slug }}">View hook</a>
       </details>
       {% end %}
       {% if recent %}
@@ -215,11 +218,6 @@ input = true
       </ol>
       {% elif summary %}<p>{{ summary }}</p>
       {% else %}<p>{{ name }}’s latest activity is here in this scene.</p>{% end %}
-      <div class="rb-snapshot-actions">
-        {% if last_here != post_number %}<a class="eb-link" href="#post-{{ last_here }}">Latest here · #{{ last_here }}</a>{% end %}
-        <a class="eb-link" href="/characters/{{ slug }}#plotter" hx-boost="false">Plotter</a>
-        <a class="eb-link" href="/characters/{{ slug }}" hx-boost="false">Full profile</a>
-      </div>
     </section>
   </div>
 </article>

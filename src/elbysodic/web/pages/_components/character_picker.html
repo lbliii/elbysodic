@@ -1,0 +1,36 @@
+{% imports %}
+  {% from "_components/icons.html" import icon %}
+{% end %}
+
+{# The native control stays visible until its binding is ready. #}
+{% def character_picker(account=none) %}
+<div class="rb-picker"{% if not account %} :data-picker-ready="character().name ? 'true' : null"{% end %}>
+  <div class="rb-picker-row" aria-hidden="true">
+    <span class="rb-picker-avatar">
+      {% if account %}
+      {% if account.current_character.avatar_url %}<img src="{{ account.current_character.avatar_url }}" alt="">{% else %}{{ account.current_character.name[:1] }}{% end %}
+      {% else %}
+      <template x-if="character().avatar_url"><img :src="character().avatar_url" alt=""></template>
+      <span x-show="!character().avatar_url" x-text="character().initial"></span>
+      {% end %}
+    </span>
+    <span class="rb-picker-copy">
+      {% if account %}
+      <strong>{{ account.current_character.name }}</strong>
+      <small>{{ account.membership.display_name or account.membership.username }} · {{ account.role.name }} in {{ account.community.name }}</small>
+      {% else %}
+      <strong x-text="character().name"></strong>
+      <small x-text="character().summary || ''"></small>
+      {% end %}
+    </span>
+    {{ icon("chevron-right", size="sm", cls="rb-picker-caret") }}
+  </div>
+  {% slot %}
+</div>
+{% end %}
+
+{% def character_options(roster, selected) %}
+{% for character in roster %}
+<option value="{{ character.id }}" {{ "selected" if character.id == selected.id else "" }}>{{ character.name }}</option>
+{% end %}
+{% end %}

@@ -654,9 +654,9 @@ def test_writer_queue_batch_render_preserves_lenses() -> None:
         assert active_face.status == 200
         assert whole_roster.status == 200
         assert "My scenes" in active_face.text
-        assert re.search(r"<span>Showing (?!all characters)[^<]+</span>", active_face.text)
+        assert re.search(r"""<h2 id="queue-focus-heading">[^<]+'s replies""", active_face.text)
         assert "Needs reply" in active_face.text or "Queue clear" in active_face.text
-        assert "Showing all characters" in whole_roster.text
+        assert "Roster replies" in whole_roster.text
         assert "Waiting" in whole_roster.text or "Queue clear" in whole_roster.text
 
     asyncio.run(run())
@@ -3320,7 +3320,7 @@ def test_forum_pages_render_seeded_boards_and_thread() -> None:
             assert 'href="/c/x-men-apocalypse/characters/rogue"' in index.text
             assert "elbysodic-identity-menu" in index.text
             assert index.text.count('name="ribbon-menu"') == 2
-            assert "elbysodic-identity-menu__hero" in index.text
+            assert index.text.count('id="active-character"') == 1
             assert "elbysodic-identity-menu__quick-links" in index.text
             assert "elbysodic-identity-menu__notification-link" in index.text
             assert "elbysodic-identity-menu__theme-row" in index.text
@@ -7457,10 +7457,9 @@ def test_scene_context_shell_preserves_reader_landmarks_and_controls() -> None:
         assert 'href="/boards/danger-room"' in html
         assert "Next unread" in html
         assert 'for="reply-character"' in html
-        assert "elbysodic-scene-composer-face-select" in html
-        assert re.search(r'<span>Reply as</span>\s*<select[^>]+id="reply-character"', html)
-        assert "Drafts autosave locally in this community." in html
-        assert "Write Rogue's reply..." in html
+        assert html.count('id="reply-character"') == 1
+        assert 'class="elbysodic-visually-hidden" for="reply-character">Reply as</label>' in html
+        assert 'placeholder="Write a reply…"' in html
         assert "elbysodic-scene-composer-tools" in html
         assert html.index('id="reply-composer"') < html.index("After this scene")
         assert 'name="intent" value="mark_caught_up"' in html
@@ -11909,14 +11908,14 @@ def test_my_threads_defaults_to_current_face_lens() -> None:
         assert dashboard.status == 200
         assert "My scenes" in dashboard.text
         assert "Rogue's replies" in dashboard.text
-        assert "Showing Rogue" in dashboard.text
+        assert "Showing Rogue" not in dashboard.text
         assert "Rogue's writing lane" not in dashboard.text
         assert 'href="/my/threads?character=all"' in dashboard.text
         assert "Open thread roster" in dashboard.text
         assert "Welcome to the rebuild" not in dashboard.text
         assert whole_roster.status == 200
         assert "My scenes" in whole_roster.text
-        assert "Showing all characters" in whole_roster.text
+        assert "Roster replies" in whole_roster.text
 
     asyncio.run(run())
 
@@ -11934,7 +11933,7 @@ def test_locked_seed_thread_suppresses_reply_composer() -> None:
             assert thread.status == 200
             assert "locked" in thread.text
             assert "Thread locked" in thread.text
-            assert "Post reply" not in thread.text
+            assert 'aria-label="Reply to scene"' not in thread.text
 
             response = await client.post(
                 "/boards/announcements/threads/welcome-to-the-rebuild",
@@ -12034,7 +12033,9 @@ def test_character_activity_center_tracks_identity_specific_threads() -> None:
             filtered = await client.get("/my/threads?character=rogue")
             assert filtered.status == 200
             assert "My scenes" in filtered.text
-            assert "Rogue · 2" in filtered.text
+            assert "Rogue's replies" in filtered.text
+            assert 'href="#scenes-needs-reply" aria-label="2 Needs reply"' in filtered.text
+            assert "Rogue · 2" not in filtered.text
             assert "Open thread roster" in filtered.text
             assert "Sentinel drill after midnight" in filtered.text
             assert "Welcome to the rebuild" not in filtered.text
@@ -12958,7 +12959,7 @@ def test_staff_can_pin_and_lock_threads() -> None:
             )
             assert "pinned" not in writer_page.text
             assert "locked" not in writer_page.text
-            assert "Post reply" in writer_page.text
+            assert 'aria-label="Reply to scene"' in writer_page.text
 
     asyncio.run(run())
 
@@ -13095,7 +13096,8 @@ def test_start_thread_creates_opening_post_as_selected_character() -> None:
             assert "Start scene" in form.text
             assert "elbysodicComposer" in form.text
             assert "thread-composer-config" in form.text
-            assert "Post as" in form.text
+            assert form.text.count('id="thread-character"') == 1
+            assert 'for="thread-character">Post as</label>' in form.text
             assert "Scene summary" in form.text
             assert "Tag cast" in form.text
             assert "elbysodicMentionPicker" in form.text
@@ -13166,7 +13168,7 @@ def test_start_thread_creates_opening_post_as_selected_character() -> None:
             assert "Metal and Memory" in thread.text
             assert "Magneto sets the simulation to unfair." in thread.text
             assert "Magneto" in thread.text
-            assert "Post reply" in thread.text
+            assert 'aria-label="Reply to scene"' in thread.text
             assert "elbysodic-scene-composer-tools" in thread.text
             assert "open to join" in thread.text
             assert "Sublevel 3" in thread.text

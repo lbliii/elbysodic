@@ -31,6 +31,19 @@ checks ownership again when posting. An unknown character leaves the
 usual active or resumed character selected. Switching characters returns
 to Write and refreshes the portrait, draft, count and jump link.
 
+## Identity as a control
+
+Use the shared `character_picker` around one labeled native select. The
+portrait, name, short description and chevron form its hit area. The HTML
+select stays visible until the account handler or composer is ready. Keep
+the label in the form so assistive technology announces the action and
+Chirp can verify the submitted field. Only the account menu changes the
+default character. A composer switch restores that character’s local draft.
+
+In My scenes the heading opens the roster filter. Nonzero counts jump
+to their sections, opening history where needed. Continuing a filtered
+scene carries the selected character into the composer.
+
 ## Post and Snapshot
 
 The author name and portrait link to the profile. Post and Snapshot change
