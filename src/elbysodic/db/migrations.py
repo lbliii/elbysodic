@@ -9,7 +9,7 @@ from datetime import UTC, datetime
 
 from elbysodic.domain.capabilities import STAFF_CAPABILITIES
 
-CURRENT_SCHEMA_VERSION = 28
+CURRENT_SCHEMA_VERSION = 29
 BASELINE_MIGRATION_NAME = "baseline-current-schema"
 
 
@@ -759,6 +759,17 @@ def _add_user_passkey_credentials(connection: sqlite3.Connection) -> None:
 
 
 TENANT_PAIR_RULES: tuple[tuple[str, str], ...] = (
+    (
+        "agent_grants",
+        """
+        EXISTS (
+            SELECT 1 FROM community_memberships AS owner
+            WHERE owner.id = {row}.membership_id
+              AND owner.community_id = {row}.community_id
+              AND owner.user_id = {row}.user_id
+        )
+        """,
+    ),
     (
         "community_memberships",
         """
@@ -1745,6 +1756,40 @@ def _tighten_canon_entry_public_visibility(connection: sqlite3.Connection) -> No
     ensure_tenant_pair_triggers(connection)
 
 
+AGENT_SCHEMA = (
+    """CREATE TABLE IF NOT EXISTS agent_grants (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        community_id INTEGER NOT NULL REFERENCES communities(id) ON DELETE CASCADE,
+        membership_id INTEGER NOT NULL REFERENCES community_memberships(id) ON DELETE CASCADE,
+        user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        label TEXT NOT NULL,
+        scope TEXT NOT NULL CHECK(scope IN ('inspect','propose')),
+        digest TEXT NOT NULL UNIQUE,
+        expires INTEGER NOT NULL,
+        revoked INTEGER NOT NULL DEFAULT 0 CHECK(revoked IN (0,1)),
+        UNIQUE (community_id,id)
+    )""",
+    """CREATE TABLE IF NOT EXISTS agent_reviews (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        community_id INTEGER NOT NULL,
+        grant_id INTEGER NOT NULL,
+        payload TEXT NOT NULL,
+        expires INTEGER NOT NULL,
+        state TEXT NOT NULL DEFAULT 'pending'
+            CHECK(state IN ('pending','applied','declined','revoked')),
+        FOREIGN KEY (community_id,grant_id) REFERENCES agent_grants(community_id,id)
+            ON DELETE CASCADE
+    )""",
+    "CREATE INDEX IF NOT EXISTS idx_agent_owner ON agent_grants(community_id,membership_id,user_id)",
+    "CREATE INDEX IF NOT EXISTS idx_agent_reviews ON agent_reviews(community_id,grant_id,state,expires)",
+)
+
+
+def _add_agent_tables(connection: sqlite3.Connection) -> None:
+    for statement in AGENT_SCHEMA:
+        connection.execute(statement)
+
+
 MIGRATIONS: tuple[Migration, ...] = (
     Migration(2, "plotting-room-planning-fields", _add_plotting_room_planning_fields),
     Migration(3, "plotting-room-messages", _add_plotting_room_messages),
@@ -1789,6 +1834,7 @@ MIGRATIONS: tuple[Migration, ...] = (
         "canon-entry-public-visibility-constraint",
         _tighten_canon_entry_public_visibility,
     ),
+    Migration(29, "board-agent-grants", _add_agent_tables),
 )
 
 

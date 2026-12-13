@@ -57,6 +57,17 @@ _BOARD = _fields(
     image_focal_point=_choice(BOARD_IMAGE_FOCAL_POINTS),
     image_overlay=_choice(BOARD_IMAGE_OVERLAYS),
 )
+BOARD_CHANGE = _fields(
+    "board",
+    board=_SLUG,
+    changes=_fields(
+        "", **{k: v for k, v in _BOARD["properties"].items() if k not in {"kind", "slug"}}
+    ),
+    subzones={
+        **_rows(_fields("slug name description", slug=_SLUG, name=_NAME, description=_TEXT)),
+        "maxItems": 5,
+    },
+)
 _MATERIAL = _fields(
     "slug title type summary body",
     slug=_SLUG,
@@ -116,7 +127,7 @@ def authoring_tools() -> list[Schema]:
     ]
 
 
-def _check(schema: Schema, value: object, path: str) -> None:
+def check_arguments(schema: Schema, value: object, path: str) -> None:
     """Enforce our closed subset of the advertised tool contract before rendering YAML."""
     if schema["type"] == "object":
         if not isinstance(value, dict):
@@ -127,7 +138,7 @@ def _check(schema: Schema, value: object, path: str) -> None:
             if key not in value:
                 raise ValueError(f"{path}.{key} is required.")
         for key, child in value.items():
-            _check(schema["properties"][key], child, f"{path}.{key}")
+            check_arguments(schema["properties"][key], child, f"{path}.{key}")
     elif schema["type"] == "array":
         if (
             not isinstance(value, list)
@@ -137,7 +148,7 @@ def _check(schema: Schema, value: object, path: str) -> None:
                 f"{path} requires {schema['minItems']} to {schema['maxItems']} entries."
             )
         for index, child in enumerate(value):
-            _check(schema["items"], child, f"{path}[{index}]")
+            check_arguments(schema["items"], child, f"{path}[{index}]")
     elif (
         not isinstance(value, str)
         or not value.strip()
@@ -152,7 +163,7 @@ def _check(schema: Schema, value: object, path: str) -> None:
         raise ValueError(f"{path} must be one of {', '.join(schema['enum'])}.")
 
 
-def _check_media(board: Schema) -> None:
+def check_media(board: Schema) -> None:
     url = board.get("image_url")
     if bool(url) != bool(board.get("image_alt")):
         raise ValueError("Pair board image_url and image_alt.")
@@ -173,7 +184,7 @@ def author(name: str, arguments: Schema) -> Schema:
     """Return a draft with no session, database, filesystem, generation or URL access."""
     if name not in _TOOLS:
         raise ValueError("Unknown authoring tool.")
-    _check(_TOOLS[name][1], arguments, name)
+    check_arguments(_TOOLS[name][1], arguments, name)
     if name == "draft_character":
         return {
             "character": arguments,
@@ -185,7 +196,7 @@ def author(name: str, arguments: Schema) -> Schema:
             },
         }
     if name == "draft_board":
-        _check_media(arguments)
+        check_media(arguments)
         return {
             "board": arguments,
             "art_brief": {
@@ -197,7 +208,7 @@ def author(name: str, arguments: Schema) -> Schema:
             },
         }
     for board in arguments["boards"]:
-        _check_media(board)
+        check_media(board)
     packet = {
         "elbysodic_blueprint": 1,
         "program": {

@@ -43,6 +43,29 @@ Blueprints are not only seed data. The development seed uses them first because
 that is the safest place to harden the contract, but the same shape should
 later support import previews, templates, exports, and hosted onboarding.
 
+## Editing the board map with an agent
+
+Open **Studio → Boards → Agent access & proposals** as a signed-in board
+manager. Name a key for one client. Start with **Read only** to inspect the
+map, or choose **Read and propose edits** to prepare changes. The client
+can see names, descriptions and artwork on non-private boards in this
+realm, including those hidden from navigation. Use public, permanent art
+URLs without credentials.
+
+Expand **Connect an MCP client** and use the displayed Streamable HTTP
+address. Production uses `https://elbysodic-production.up.railway.app/mcp/admin`.
+Set the client's Authorization header to `Bearer <your key>` using its secret
+settings. Copy the key once and keep it out of prompts. OAuth-only clients
+cannot connect to board administration yet.
+
+Try “List our locations. Under the observatory, propose a telescope dome
+and a reading room. Update the observatory artwork using this image URL and
+write its alt text.” The client uses `list_boards` and `propose_board_changes`.
+Review the proposed text, artwork source and new public subzones together
+in Studio. Publish or decline within a day. If the board changed, decline
+the old proposal and request a fresh one. Keys expire in seven days.
+Revoking a key also closes its pending proposals.
+
 ## Drafting with an agent
 
 In **Studio → Intake → Program Blueprint**, expand **Draft with an agent**. Copy the server URL into an MCP client that supports Streamable HTTP. Use no authentication. The production endpoint is `https://elbysodic-production.up.railway.app/mcp`. Staging uses `https://elbysodic-staging.up.railway.app/mcp`.

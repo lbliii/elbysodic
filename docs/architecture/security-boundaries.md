@@ -398,8 +398,39 @@ privacy review and rendered proof.
 
 ## Hosted authoring
 
-The global `POST /mcp` endpoint uses stateless [Streamable HTTP](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports) with JSON responses. It receives no app services and runs before tenant rewriting and cookie resolution. No session cookie, bearer token or realm identifier grants authority here. All other paths continue down the normal chain. The CLI command allowlist remains empty.
+The global `POST /mcp` endpoint uses stateless [Streamable HTTP](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports) with JSON responses. Its draft functions receive no app services. The handler runs before tenant rewriting and cookie resolution. No session cookie, bearer token or realm identifier grants authority here. Only the separate board endpoint below shares this transport. The CLI command allowlist remains empty.
 
 The endpoint accepts a single bounded JSON-RPC message, validates supplied origins against configured HTTPS hosts, limits POST requests per trusted client IP in each worker and returns uncached responses. The payload limit is 64 KiB. The named tools accept only closed field sets with bounded text and lists. They serialize structured arguments to YAML for the existing validator. Media references stay inert. No arbitrary YAML parsing, URL fetching, durable drafts or background jobs are exposed through these tools.
 
 A successful response means the supplied content fits the draft format. Any changes to a realm still require the signed-in Studio preview, permissions, ownership checks and accepted diff fingerprint. Keep account-linked read and write tools separate from this public endpoint. Those require scoped authorization, tenant binding, review, idempotency and audit records.
+
+## Board agents
+
+`POST /mcp/admin` accepts a manually configured bearer key over HTTPS. This
+is a private client integration. It does not implement the
+[MCP OAuth authorization flow](https://modelcontextprotocol.io/specification/2025-11-25/basic/authorization).
+The transport enforces the public endpoint's origin, size and rate limits.
+Cookies, proposal IDs and input parameters grant no authority. A client
+must send its own key on every request.
+
+Studio requires the issuing account's authenticated session and board
+management permission. Key creation, revocation and decisions are CSRF
+protected. Creation returns 256 random bits in a single uncached JSON
+response. SQLite stores a SHA-256 digest. Never log the Authorization header,
+the issuance response or a client's secret settings. Keys expire after seven
+days. Revocation closes pending proposals. Membership, account binding,
+active status and current role are checked again in the database transaction.
+
+Read access covers non-private board metadata, including boards hidden from
+navigation. Children of private locations are excluded. Proposal access
+adds a bounded review queue. The server validates closed fields, media pairs,
+parent type and slug uniqueness. Proposals never fetch media. A proposal
+expires after 24 hours or when its key expires, whichever comes first.
+Only its owner can apply or decline it in Studio. Approval validates the
+stored plan against a fresh board fingerprint and current policy. The
+decision, board edits, subzones and staff audit event commit together.
+Duplicate pending plans reuse a review. An accepted review cannot apply twice.
+Issued and revoked keys and review decisions are audited without the key.
+
+Run `uv run pytest tests/test_board_agents.py` for scope and isolation
+checks and `uv run python scripts/agent_qa.py` for disposable browser tests.

@@ -10,6 +10,7 @@ from chirp.http.response import Redirect
 from chirp.templating.returns import Page
 
 from elbysodic.domain.boards import BOARD_KIND_LABELS, BOARD_SIDEBAR_SECTION_LABELS
+from elbysodic.services.agents import can_manage_agents
 from elbysodic.services.operations import OperationsCard, OperationsInspectionConfig
 from elbysodic.services.read_models import (
     POST_ACCENT_STYLE_LABELS,
@@ -242,6 +243,7 @@ def render_studio_room(
         viewer=services.viewer(),
         studio=studio,
         studio_room=room,
+        can_manage_agents=room == "structure" and can_manage_agents(services, request),
         studio_rooms=studio_rooms,
         operations=operations,
         today_queue_cards=today_queue_cards,

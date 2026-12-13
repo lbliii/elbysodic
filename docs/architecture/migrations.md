@@ -8,7 +8,7 @@ ledger.
 
 ## Current Version
 
-The checked-in schema currently creates databases at version `28`. Calling
+The checked-in schema currently creates databases at version `29`. Calling
 `create_schema()` creates or upgrades the database, ensures
 `schema_migrations` exists, records the current schema as a baseline when no
 ledger row exists, and sets SQLite `PRAGMA user_version`.
@@ -49,6 +49,11 @@ Every table carries `community_id`; fresh and upgraded schemas install matching
 indexes and tenant-pair triggers. Existing scene, post, material, and identity
 rows are not rewritten, and legacy tenant drift is diagnosed rather than
 auto-repaired.
+
+Version `29` adds board agent grants and change reviews. Fresh and upgraded
+databases use the same definitions. A tenant trigger binds the grant to a
+membership and its account. A composite foreign key ties each review to its
+grant in the same realm. Existing boards remain untouched.
 
 Version `28` tightens the canon-entry storage guard so a public canon row can
 only reference a proposal whose review visibility is also public. The migration

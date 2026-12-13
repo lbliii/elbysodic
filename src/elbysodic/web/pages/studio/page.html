@@ -500,6 +500,9 @@
   <section id="{{ world_structure_id }}" class="elbysodic-studio-room eb-stack eb-stack--md" aria-labelledby="world-structure-heading">
   {{ room_header("Board map", "Boards, places, and community rooms", "Select a board to edit its description and art. Expand a row to change where it appears.", "world-structure-heading") }}
   {% call surface(variant="elevated") %}
+  {% if can_manage_agents %}
+  <a class="eb-link" href="/studio/agents" hx-boost="false">Agent access &amp; proposals</a>
+  {% end %}
   <section id="{{ board_taxonomy_id }}" class="eb-stack eb-stack--md" aria-labelledby="board-taxonomy-heading">
     <div class="eb-cluster elbysodic-cluster--between">
       <div>
