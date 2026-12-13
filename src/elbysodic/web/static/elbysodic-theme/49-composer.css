@@ -125,10 +125,6 @@
     opacity: 0;
 }
 
-.elbysodic-composer-toggle label {
-    cursor: pointer;
-}
-
 .elbysodic-composer-toolbar {
     align-items: center;
     background: transparent;
@@ -143,21 +139,19 @@
 
 .elbysodic-scene-composer-tools {
     align-items: center;
-    border-bottom: 1px solid var(--eb-border-subtle);
     display: flex;
     flex-wrap: wrap;
     gap: var(--elbysodic-space-xs);
     justify-content: space-between;
-    padding-bottom: 0.45rem;
 }
 
 .elbysodic-composer-tool {
     align-items: center;
     aspect-ratio: 1;
-    background: color-mix(in srgb, var(--eb-accent) 5%, var(--eb-bg-subtle));
-    border: 1px solid var(--eb-border);
+    background: transparent;
+    border: 0;
     border-radius: var(--eb-radius-sm);
-    color: var(--eb-text);
+    color: var(--eb-text-muted);
     cursor: pointer;
     display: inline-flex;
     font-family: var(--eb-ui-font-family);
@@ -171,7 +165,6 @@
 
 .elbysodic-composer-tool:hover {
     background: color-mix(in srgb, var(--eb-accent) 12%, var(--eb-bg-subtle));
-    border-color: var(--eb-card-hover-border);
     color: var(--eb-link);
 }
 
@@ -579,12 +572,6 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-}
-
-.elbysodic-composer--opening .elbysodic-composer-tool {
-    background: transparent;
-    border-color: transparent;
-    border-radius: 0.35rem;
 }
 
 .elbysodic-composer--opening .elbysodic-composer-body textarea {

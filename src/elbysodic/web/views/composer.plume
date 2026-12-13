@@ -11,7 +11,7 @@ input = true
 
 @layout
 {% if toggle %}
-<div class="elbysodic-composer-toggle" role="radiogroup" aria-label="Composer view">
+<div class="elbysodic-composer-toggle rb-switch" role="radiogroup" aria-label="Composer view">
   <label>
     <input type="radio"
            name="{{ field_id }}"

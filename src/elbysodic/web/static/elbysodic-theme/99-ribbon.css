@@ -410,7 +410,7 @@ small,.eb-section-header>div,.eb-detail-header>p {color:var(--eb-text-muted)}
 .rb-workspace :is(button,.eb-btn,.elbysodic-btn):focus-visible {outline:2px solid var(--eb-link)}
 .rb-workspace :is(input:not([type=checkbox],[type=radio]),select,textarea) {max-width:100%;min-width:0;border-radius:var(--rb-control-radius)}
 .rb-workspace :is(input,select,textarea):focus {border-color:var(--eb-link)}
-.rb-workspace :is(.elbysodic-composer-tool,.elbysodic-composer-toggle label) {display:inline-flex;justify-content:center;align-items:center;min-width:2.25rem;min-height:var(--rb-compact)}
+.rb-workspace .elbysodic-composer-tool {display:inline-flex;justify-content:center;align-items:center;min-width:2.25rem;min-height:var(--rb-compact)}
 .rb-workspace .elbysodic-composer-tool[title=Italic] {font:italic 700 1.1rem var(--rb-title)}
 .rb-workspace .elbysodic-composer-tool[title=Bold] {font-weight:750}
 .rb-workspace :is(#reply-body,#thread-body) {font:1.125rem/1.72 var(--rb-title);padding:1.2rem;min-height:13rem}

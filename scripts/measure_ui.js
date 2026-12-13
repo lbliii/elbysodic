@@ -33,13 +33,32 @@
     const r=rect(tab), rail=rect(tab.parentElement);
     check(r.left>=rail.left-1 && r.right<=rail.right+1, "selected tab clipped");
   }
+  // The local switch is part of the byline. It must stay quiet in either state,
+  // but both the native radio labels and ARIA tabs need real touch targets.
+  for (const group of $all(".rb-switch").filter(visible)) {
+    const items = Array.from(group.children).filter(visible);
+    const selected = items.filter(el => el.matches('[aria-selected=true],label:has(:checked)'));
+    check(items.length === 2 && selected.length === 1, "ambiguous mode "+key(group));
+    const coarse = matchMedia("(pointer: coarse)").matches;
+    for (const item of items) {
+      const r = rect(item), style = getComputedStyle(item);
+      check(r.width >= (coarse ? 44 : 32) && r.height >= (coarse ? 44 : 32), "mode target "+key(item));
+      check(style.textDecorationLine.includes("underline") === selected.includes(item), "mode indicator "+key(item));
+    }
+    if (!matchMedia("(forced-colors: active)").matches) {
+      for (const el of [group, ...items]) {
+        const style = getComputedStyle(el);
+        check(style.backgroundColor === "rgba(0, 0, 0, 0)" && style.borderTopWidth === "0px", "heavy mode "+key(el));
+      }
+    }
+  }
   for (const group of $all("[data-search]").filter(visible)) {
     const input=group.querySelector("input[type=search]"), button=group.querySelector("[type=submit]");
     const r=rect(input), s=rect(button);
     check(Math.abs(r.top-s.top)<1 && Math.abs(r.bottom-s.bottom)<1 && r.right<=s.left, "search misaligned");
     check(r.width>98 && r.height>=42 && input.labels.length>0,"search size or name");
   }
-  for (const row of $all(".rb-room-tabs,.rb-header,.elbysodic-composer-toolbar,.rb-filters").filter(visible)) {
+  for (const row of $all(".rb-room-tabs,.rb-header,.rb-switch,.elbysodic-composer-toolbar,.rb-filters").filter(visible)) {
     const cells=Array.from(row.children).filter(el=>visible(el) && getComputedStyle(el).position!=="absolute").map(rect);
     cells.forEach((r,i)=>cells.slice(i+1).forEach(s=>{
       const inRow = Math.min(r.bottom,s.bottom)-Math.max(r.top,s.top)>3;

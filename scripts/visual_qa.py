@@ -377,6 +377,7 @@ async def interactions(
         if (args.record or args.compare) and name in {
             "appearance-choice",
             "character-note",
+            "reading",
             "finder",
             "switcher",
             "menu",
@@ -620,7 +621,9 @@ async def interactions(
         if args.record or args.compare:
             await stabilize_scene_clock(p)
         trigger = p.locator("[data-view-tab='1']").first
-        await trigger.scroll_into_view_if_needed()
+        await p.locator("#post-1").evaluate("el=>el.scrollIntoView({block:'start'})")
+        await p.mouse.move(0, 0)
+        await state("reading")
         if args.touch:
             await trigger.tap()
         else:

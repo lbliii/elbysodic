@@ -44,13 +44,13 @@
 .rb-shell :is(input,textarea)::placeholder {opacity:1;color:var(--eb-text-muted)}
 .rb-shell :is(select,input,textarea)[aria-invalid=true] {border-color:var(--eb-error)}
 .rb-shell :is(button,input,textarea,select,a,summary):focus-visible {
-  outline:2px solid var(--rb-focus);
+  outline:var(--rb-focus-outline);
   outline-offset:var(--elbysodic-focus-offset);
   box-shadow:0 0 0 2px var(--eb-bg);
 }
 .rb-shell :is(input,textarea,select,button):disabled,.rb-shell [aria-disabled=true] {
   cursor:not-allowed;
-  opacity:.65;
+  opacity:var(--rb-disabled-opacity);
 }
 .rb-shell form[aria-busy=true] :is(button,input[type=submit]) {cursor:progress}
 .rb-shell [aria-busy=true] button[data-elbysodic-submit-label-applied] {opacity:1}
@@ -66,7 +66,6 @@
 .rb-shell .rb-room-tabs a:focus-visible {outline-offset:-3px;box-shadow:none}
 .rb-shell :is(.rb-feature,.rb-mast,.rb-realm,.rb-scene,.rb-role) .rb-kicker {color:var(--rb-on-image-kicker)}
 .rb-shell :is(.eb-link,.elbysodic-section-kicker,.elbysodic-kicker) {overflow-wrap:anywhere}
-.rb-shell .elbysodic-composer-toggle label:has(input:focus-visible) {outline:2px solid var(--rb-focus);outline-offset:2px}
 @media (pointer:coarse) {
   .rb-shell :is(.eb-btn--sm,.elbysodic-btn--sm,.rb-icon,.elbysodic-composer-tool,.rb-filters button,.eb-filter-chip) {min-block-size:var(--rb-control)}
 }
@@ -106,7 +105,6 @@
 [data-search] button[type=submit] {align-self:stretch}
 .rb-shell #ribbon-search {padding:var(--elbysodic-space);padding-block-start:var(--elbysodic-space-xs)}
 .rb-shell [data-search=claim] {max-width:44rem}
-.rb-shell .elbysodic-composer-toggle label:has(input:checked) {border-radius:var(--rb-control-radius)}
 
 .rb-shell summary {min-block-size:var(--rb-compact);align-content:center}
 .rb-shell summary:is(.elbysodic-realm-switcher__summary,.elbysodic-identity-menu__summary) {
@@ -312,55 +310,61 @@
   .rb-shell :is(.elbysodic-reader-chip,.elbysodic-studio-facts__pill,.elbysodic-facet-choice small,summary) {white-space:normal;overflow-wrap:anywhere;max-inline-size:100%}
 }
 
-/* A single segmented surface for local tabs and composer radio choices. */
-.rb-shell :is(.rb-switch:not([hidden]),.elbysodic-composer-toggle) {
+/* Local view choices have a text indicator. Only the hit area grows on touch.
+   Tab buttons and radio labels share the treatment, keeping their own semantics. */
+.rb-shell .rb-switch:not([hidden]) {
   display:inline-flex;
   align-items:stretch;
-  gap:var(--elbysodic-space-2xs);
-  padding:var(--elbysodic-space-2xs);
+  flex-wrap:wrap;
+  inline-size:fit-content;
+  gap:var(--rb-quiet-gap);
   max-inline-size:100%;
-  border:1px solid var(--rb-control-border);
-  border-radius:var(--rb-control-radius);
-  background:var(--eb-bg-subtle);
   color:var(--eb-text-muted);
 }
-.rb-shell :is(.rb-switch button,.elbysodic-composer-toggle span) {
-  display:grid;
+.rb-shell .rb-switch :is(button,label) {
+  display:inline-grid;
   place-items:center;
+  position:relative;
   margin:0;
   border:0;
-  border-radius:var(--rb-control-radius);
-  padding-inline:var(--elbysodic-space-sm);
-  min-inline-size:0;
-  min-block-size:var(--rb-compact);
-  font:var(--rb-control-type);
-  background:transparent;
+  border-radius:var(--eb-radius-xs);
+  padding:0 var(--rb-quiet-inset);
+  min-block-size:var(--rb-quiet-target);
+  min-inline-size:var(--rb-compact);
+  font:var(--rb-quiet-type);
   color:inherit;
+  background:transparent;
   overflow-wrap:anywhere;
   cursor:pointer;
-  transition:background-color var(--elbysodic-motion-feedback),color var(--elbysodic-motion-feedback);
+  transition:color var(--elbysodic-motion-feedback);
 }
-.rb-shell :is(.rb-switch button[aria-selected=false]:hover:not(:disabled),.elbysodic-composer-toggle label:hover input:not(:checked) + span) {
+.rb-shell .rb-switch :is(button[aria-selected=true],label:has(input:checked)) {
+  color:var(--eb-text);
+  text-decoration:underline;
+  text-decoration-thickness:var(--rb-quiet-rule);
+  text-underline-offset:var(--rb-quiet-offset);
+}
+.rb-shell .rb-switch :is(button,label):is(:hover,:active):not(:disabled,:has(input:disabled)) {
   color:var(--eb-link);
-  background:var(--eb-surface);
 }
-.rb-shell .rb-switch button[aria-selected=true],
-.rb-shell .elbysodic-composer-toggle input:checked + span {
-  background:var(--rb-action);
-  color:var(--rb-action-text);
-  font-weight:var(--eb-font-weight-bold);
-}
-.rb-shell .rb-switch button:focus-visible,.rb-shell [role=tabpanel]:focus-visible {
-  outline:2px solid var(--rb-focus);
-  outline-offset:2px;
-}
+.rb-shell .rb-switch label:has(input:disabled) {cursor:not-allowed;opacity:var(--rb-disabled-opacity)}
 .rb-shell .rb-switch button:disabled {cursor:not-allowed}
+.rb-shell .rb-switch label:has(input:focus-visible),
+.rb-shell [role=tabpanel]:focus-visible {
+  outline:var(--rb-focus-outline);
+  outline-offset:var(--elbysodic-focus-offset);
+}
 @media(pointer:coarse) {
-  .rb-shell :is(.rb-switch button,.elbysodic-composer-toggle span) {min-block-size:var(--rb-control)}
+  .rb-shell .rb-switch :is(button,label) {
+    min-inline-size:var(--rb-control);
+    min-block-size:var(--rb-control);
+  }
 }
 @media(forced-colors:active) {
-  .rb-shell .rb-switch button[aria-selected=true],
-  .rb-shell .elbysodic-composer-toggle input:checked + span {outline:2px solid Highlight;outline-offset:-3px}
+  .rb-shell .rb-switch :is(button[aria-selected=true],label:has(input:checked)) {
+    text-decoration-color:Highlight;
+    text-decoration-style:double;
+  }
 }
 @media print {
   .rb-shell .rb-switch:not([hidden]),.rb-shell .rb-cast-note:not([hidden]) {display:none}

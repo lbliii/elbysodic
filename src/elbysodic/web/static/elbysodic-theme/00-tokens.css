@@ -22,6 +22,15 @@
   --rb-control: 2.75rem;
   --rb-compact: 2.25rem;
   --rb-control-radius: var(--eb-radius-sm);
+  /* A local choice should read like metadata even when the hit area grows. */
+  --rb-quiet-type: 500 0.8125rem/1.35 var(--eb-ui-font-family);
+  --rb-quiet-target: var(--eb-control-block-size-sm);
+  --rb-quiet-inset: var(--elbysodic-space-2xs);
+  --rb-quiet-gap: var(--elbysodic-space-2xs);
+  --rb-disabled-opacity: .65;
+  --rb-focus-outline: 2px solid var(--rb-focus);
+  --rb-quiet-rule: 0.1em;
+  --rb-quiet-offset: 0.32em;
   --rb-control-type: 600 var(--eb-font-sm)/1.35 var(--eb-ui-font-family);
   --rb-control-border: color-mix(in srgb, var(--eb-text) 26%, var(--eb-border));
   --rb-on-image: #fafaff;

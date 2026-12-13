@@ -52,8 +52,8 @@
       <header class="elbysodic-post__meta">
         <div class="elbysodic-post__meta-line">
           <strong {% if live %}x-text="displayName()"{% end %}>{{ name or "New face" }}</strong>
-          {{ panel_switch("Post style preview") }}
         </div>
+        {{ panel_switch("Post style preview") }}
       </header>
       <div class="elbysodic-prose-body elbysodic-post-content" data-view-panel>
         <p {% if live %}x-text="previewBodyLead()"{% end %}>{{ name or "Your character" }} paused at the doorway. On the other side, someone was humming a tune that had been lost for years.</p>

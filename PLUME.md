@@ -61,6 +61,18 @@ timeline links to the posts in the preview. A name, portrait or cast link
 leads to a scene-scoped public profile. Its return link matches an author
 and post inside the same preview.
 
+### Control emphasis
+
+Choose emphasis from the effect of the action. Keep the character and prose
+first in a scene, even when a control is repeated on every post.
+
+| Intent | Treatment | Examples |
+| --- | --- | --- |
+| Read or change a view in place | Quiet text, underline the selected mode, keep the whole label tappable | Post and Snapshot, Write and Preview |
+| Use a nearby tool | A named icon with a visible focus ring and hover feedback | Edit, formatting |
+| Navigate or choose an identity | Linked content or a labeled picker with a chevron | Portrait, byline, character row |
+| Commit work or start the main task | Reserve the solid primary treatment for this action | Reply, Start scene, Save |
+
 ### Shared panel switch
 
 Call `panel_switch(label, first="Post", second="Snapshot")` inside one
@@ -71,11 +83,14 @@ Keep the first panel usable before enhancement. Invalid groups and missing
 JavaScript leave the switch hidden and preserve the profile links.
 
 Each group owns its selection. Arrow keys wrap, Home and End select an
-edge and Escape restores the first panel and its focus. A selected tab has
-a filled background, heavier type, a forced-colors outline and
-`aria-selected`. Hover, press, focus, disabled and reduced motion use
-shared control styles. Selection needs no request, loading or error state.
-Write and Preview share the visual treatment and keep native radio behavior.
+edge and Escape restores the first panel and its focus. The shared
+.rb-switch primitive uses quiet type with a text underline for the current
+mode and a double underline in forced colors. Hover and press change the ink.
+Keyboard focus gets a separate outline. Disabled controls stay muted. The
+minimum target grows from 32 to 44 CSS pixels on coarse pointers without
+adding a frame. Reduced motion disables transitions. A local selection
+needs no network, loading or error state. Write and Preview use the same
+primitive with checked native radios.
 The style editor previews the live character summary without invented activity.
 
 Appearance offers Light, Dark and System from the header or account menu.
