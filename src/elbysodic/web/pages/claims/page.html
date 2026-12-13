@@ -11,35 +11,24 @@
 <div class="elbysodic-stack elbysodic-stack--lg">
 
 
-  <section class="elbysodic-claims-hero" aria-labelledby="claims-heading">
-    <div>
-      <p class="elbysodic-section-kicker">Availability</p>
-      <h2 id="claims-heading">What can I claim?</h2>
-      <p class="elbysodic-copy-section">
-        Check face claims, canon characters, roles and factions before you apply.
-      </p>
-    </div>
-    <div class="elbysodic-claims-hero__metrics">
-      <span><strong>{{ directory.groups | length }}</strong> types</span>
-      <span><strong>{{ directory.claim_count }}</strong> claims</span>
-      <span><strong>{{ directory.required_count }}</strong> required</span>
-    </div>
-  </section>
-
+  <details class="rb-help">
+    <summary>What can I claim?</summary>
+    <p>Check faces, canon characters, roles and factions before you apply. {{ directory.required_count }} of {{ directory.groups | length }} claim types are required.</p>
+  </details>
   <nav class="elbysodic-claim-lenses" aria-label="Filter by claim status">
-    <a class="elbysodic-claim-lens {{ 'is-active' if not directory.status_filter else '' }}" href="/claims{{ '?q=' ~ search_query_encoded if directory.search_query else '' }}">
+    <a class="elbysodic-claim-lens {{ 'is-active' if not directory.status_filter else '' }}" {% if not directory.status_filter %}aria-current="page" {% end %}href="/claims{{ '?q=' ~ search_query_encoded if directory.search_query else '' }}">
       <span>All</span>
       <strong>{{ directory.claim_count }}</strong>
     </a>
-    <a class="elbysodic-claim-lens {{ 'is-active' if directory.status_filter == 'claimed' else '' }}" href="/claims?status=claimed{{ '&q=' ~ search_query_encoded if directory.search_query else '' }}">
+    <a class="elbysodic-claim-lens {{ 'is-active' if directory.status_filter == 'claimed' else '' }}" {% if directory.status_filter == 'claimed' %}aria-current="page" {% end %}href="/claims?status=claimed{{ '&q=' ~ search_query_encoded if directory.search_query else '' }}">
       <span>Claimed</span>
       <strong>{{ directory.claimed_count }}</strong>
     </a>
-    <a class="elbysodic-claim-lens {{ 'is-active' if directory.status_filter == 'reserved' else '' }}" href="/claims?status=reserved{{ '&q=' ~ search_query_encoded if directory.search_query else '' }}">
+    <a class="elbysodic-claim-lens {{ 'is-active' if directory.status_filter == 'reserved' else '' }}" {% if directory.status_filter == 'reserved' %}aria-current="page" {% end %}href="/claims?status=reserved{{ '&q=' ~ search_query_encoded if directory.search_query else '' }}">
       <span>Reserved</span>
       <strong>{{ directory.reserved_count }}</strong>
     </a>
-    <a class="elbysodic-claim-lens {{ 'is-active' if directory.status_filter == 'available' else '' }}" href="/claims?status=available{{ '&q=' ~ search_query_encoded if directory.search_query else '' }}">
+    <a class="elbysodic-claim-lens {{ 'is-active' if directory.status_filter == 'available' else '' }}" {% if directory.status_filter == 'available' %}aria-current="page" {% end %}href="/claims?status=available{{ '&q=' ~ search_query_encoded if directory.search_query else '' }}">
       <span>Open slots</span>
       <strong>{{ directory.available_count }}</strong>
     </a>

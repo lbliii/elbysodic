@@ -4,7 +4,7 @@
   {% from "_components/ribbon.html" import container, stack, section_header %}
   {% from "_components/ribbon.html" import surface %}
   {% from "_components/ui.html" import empty_policy_block %}
-  {% from "_components/vocabulary.html" import command_panel, metric_item %}
+  {% from "_components/vocabulary.html" import metric_item %}
 {% end %}
 
 {% def room_card(item) %}
@@ -52,7 +52,6 @@
     </div>
   </div>
   <div class="elbysodic-plotting-room-card__actions">
-    <a class="eb-btn eb-btn--primary" href="/plotting/{{ item.room.id }}">Enter room</a>
     <a class="eb-link" href="{{ item.source_href }}">Open source</a>
   </div>
 </article>
@@ -131,18 +130,6 @@
 {% end %}
 {% end %}
 
-{% def pulse_action(label, summary, href, count=none) %}
-<a class="elbysodic-plotting-pulse-action" href="{{ href }}">
-  <span>
-    <strong>{{ label }}</strong>
-    <small>{{ summary }}</small>
-  </span>
-  {% if count is not none %}
-  <b>{{ count }}</b>
-  {% end %}
-</a>
-{% end %}
-
 {% block page_root %}
 <div id="page-root">
 {% block page_root_inner %}
@@ -152,20 +139,11 @@
 {% call stack(gap="lg") %}
 
 
-  {% call surface(variant="elevated") %}
-  {% call command_panel("Plotting", "Plan a scene", "Start a private room with an interested writer to work out your next scene.", "plotting-pulse-heading", "elbysodic-plotting-pulse") %}
-    <div class="elbysodic-command-panel__metrics" aria-label="Plotting pulse">
-      {{ metric_item(desk.rooms | length, "Rooms") }}
-      {{ metric_item(desk.plot_hook_interests | length, "Plot interest") }}
-      {{ metric_item(desk.wanted_interests | length, "Wanted interest") }}
-    </div>
-    {% set interest_count = (desk.plot_hook_interests | length) + (desk.wanted_interests | length) %}
-    {% if interest_count %}
-    <div class="elbysodic-plotting-pulse__actions">
-      {{ pulse_action("Interest inbox", "See who wants to write with you.", "#interest-inbox", interest_count) }}
-    </div>
-    {% end %}
-  {% end %}
+  {% set interest_count = (desk.plot_hook_interests | length) + (desk.wanted_interests | length) %}
+  {% if interest_count %}
+  <div class="rb-summary-row">
+    {{ metric_item(interest_count, "Interest inbox", href="#interest-inbox") }}
+  </div>
   {% end %}
 
   {% set has_plotting_work = desk.rooms or desk.plot_hook_interests or desk.wanted_interests %}

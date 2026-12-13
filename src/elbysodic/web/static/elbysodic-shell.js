@@ -87,6 +87,18 @@
     section.open = true;
     section.querySelector('summary').focus();
   });
+  // Cross-page links to an advanced editor need the same disclosure as a click.
+  function revealSection() {
+    const id = location.hash.slice(1);
+    const target = id && document.getElementById(id);
+    const disclosure = target && target.closest('.rb-customize,.elbysodic-queue-history');
+    if (!disclosure || disclosure.open) return;
+    disclosure.open = true;
+    target.scrollIntoView({block:'start'});
+  }
+  window.addEventListener('hashchange', revealSection);
+  document.addEventListener('htmx:afterSettle', revealSection);
+  revealSection();
   // The controls and their two panels belong to this instance, including after an HTMX swap.
   let nextGroup = 0;
   const viewGroups = new WeakMap();
@@ -109,6 +121,9 @@
     });
     function select(index, focus = true) {
       if (!tabs[index] || tabs[index].disabled) return;
+      // The controls follow the content. Keep them under the pointer when the
+      // visible panel changes height, even in a long, scrolled scene.
+      const before = focus ? list.getBoundingClientRect().bottom : 0;
       tabs.forEach((tab, i) => {
         tab.setAttribute('aria-selected', String(i === index));
         tab.tabIndex = i === index ? 0 : -1;
@@ -116,7 +131,11 @@
       });
       if (focus) {
         tabs[index].focus({preventScroll:true});
-        tabs[index].scrollIntoView({block:'nearest'});
+        const after = list.getBoundingClientRect().bottom;
+        if (before > 0 && before <= window.innerHeight && after !== before) {
+          window.scrollBy({top:after-before, behavior:'instant'});
+        }
+        tabs[index].scrollIntoView({block:'nearest',behavior:'instant'});
       }
     }
     viewGroups.set(list, select);
@@ -126,6 +145,11 @@
     list.addEventListener('keydown', event => {
       const i = tabs.indexOf(event.target);
       if (i < 0 || event.altKey || event.ctrlKey || event.metaKey) return;
+      if (event.key === 'ArrowUp') {
+        event.preventDefault();
+        panels[i].focus();
+        return;
+      }
       const next = {Home:0, End:1, ArrowLeft:1-i, ArrowRight:1-i}[event.key];
       if (next === undefined) return;
       event.preventDefault();

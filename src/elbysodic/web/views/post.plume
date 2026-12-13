@@ -151,39 +151,9 @@ input = true
 </div>
 </div>
   <div class="elbysodic-post__body" data-view-group>
-    <header class="elbysodic-post__meta">
-      <div class="elbysodic-post__meta-line">
-        {% if post_profile_variant == "poster" %}
-        <a class="eb-link elbysodic-post__author-name" href="/characters/{{ slug }}">{{ name }}</a>
-        {% end %}
-        <time datetime="{{ created_at }}" title="{{ created_at_label }}">
-          {{ created_at_relative_label }}
-        </time>
-        <a class="eb-link" href="#{{ anchor }}" aria-label="Permalink to post {{ post_number }}">
-          #{{ post_number }}
-        </a>
-        {% if is_edited %}
-        {% if can_edit %}
-        <a class="eb-link"
-           title="View revisions edited {{ updated_at_label }}"
-           href="/boards/{{ board }}/threads/{{ thread }}/posts/{{ post_number }}/revisions">
-          edited {{ updated_at_relative_label }}
-        </a>
-        {% else %}
-        <span title="Edited {{ updated_at_label }}">edited {{ updated_at_relative_label }}</span>
-        {% end %}
-        {% end %}
-      </div>
-      <div class="elbysodic-post__meta-actions">
-        {{ switch }}
-        {% if can_edit %}
-        <a class="eb-link rb-edit-post" aria-label="Edit post {{ post_number }}" title="Edit post"
-           href="/boards/{{ board }}/threads/{{ thread }}/posts/{{ post_number }}/edit">
-          <svg class="elbysodic-icon elbysodic-icon--sm" width="20" height="20" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-write"></use></svg>
-        </a>
-        {% end %}
-      </div>
-    </header>
+    {% if post_profile_variant == "poster" %}
+    <a class="eb-link elbysodic-post__author-name" href="/characters/{{ slug }}">{{ name }}</a>
+    {% end %}
     <div class="elbysodic-prose-body elbysodic-post-content" data-view-panel>{{ rendered_body }}</div>
     <section class="rb-cast-note" data-view-panel hidden>
       <div class="rb-snapshot-actions">
@@ -219,6 +189,36 @@ input = true
       {% elif summary %}<p>{{ summary }}</p>
       {% else %}<p>{{ name }}’s latest activity is here in this scene.</p>{% end %}
     </section>
+    <footer class="elbysodic-post__meta">
+      <div class="elbysodic-post__meta-line">
+        <time datetime="{{ created_at }}" title="{{ created_at_label }}">
+          {{ created_at_relative_label }}
+        </time>
+        <a class="eb-link" href="#{{ anchor }}" aria-label="Permalink to post {{ post_number }}">
+          #{{ post_number }}
+        </a>
+        {% if is_edited %}
+        {% if can_edit %}
+        <a class="eb-link"
+           title="View revisions edited {{ updated_at_label }}"
+           href="/boards/{{ board }}/threads/{{ thread }}/posts/{{ post_number }}/revisions">
+          edited {{ updated_at_relative_label }}
+        </a>
+        {% else %}
+        <span title="Edited {{ updated_at_label }}">edited {{ updated_at_relative_label }}</span>
+        {% end %}
+        {% end %}
+      </div>
+      <div class="elbysodic-post__meta-actions">
+        {{ switch }}
+        {% if can_edit %}
+        <a class="eb-link rb-edit-post" aria-label="Edit post {{ post_number }}" title="Edit post"
+           href="/boards/{{ board }}/threads/{{ thread }}/posts/{{ post_number }}/edit">
+          <svg class="elbysodic-icon elbysodic-icon--sm" width="20" height="20" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-write"></use></svg>
+        </a>
+        {% end %}
+      </div>
+    </footer>
   </div>
 </article>
 </div>

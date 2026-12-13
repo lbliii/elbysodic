@@ -44,6 +44,12 @@ In My scenes the heading opens the roster filter. Nonzero counts jump
 to their sections, opening history where needed. Continuing a filtered
 scene carries the selected character into the composer.
 
+## Component inventory
+
+The [inventory](design/qa/plume/component-inventory.md) maps the shared views,
+template helpers and screen states to the tasks they support. Start there
+before adding a control, row, badge or disclosure.
+
 ## Post and Snapshot
 
 The author name and portrait link to the profile. Post and Snapshot change
@@ -68,7 +74,7 @@ first in a scene, even when a control is repeated on every post.
 
 | Intent | Treatment | Examples |
 | --- | --- | --- |
-| Read or change a view in place | Quiet text, underline the selected mode, keep the whole label tappable | Post and Snapshot, Write and Preview |
+| Read or change a view in place | Mark the current icon or label with a short rule, preserve the hit area | Post and Snapshot, Write and Preview |
 | Use a nearby tool | A named icon with a visible focus ring and hover feedback | Edit, formatting |
 | Navigate or choose an identity | Linked content or a labeled picker with a chevron | Portrait, byline, character row |
 | Commit work or start the main task | Reserve the solid primary treatment for this action | Reply, Start scene, Save |
@@ -82,10 +88,14 @@ control has no HTML slots. Its Plume view escapes all three strings.
 Keep the first panel usable before enhancement. Invalid groups and missing
 JavaScript leave the switch hidden and preserve the profile links.
 
-Each group owns its selection. Arrow keys wrap, Home and End select an
-edge and Escape restores the first panel and its focus. The shared
-.rb-switch primitive uses quiet type with a text underline for the current
-mode and a double underline in forced colors. Hover and press change the ink.
+Keep the name and portrait with the story. Place the timestamp, permalink,
+revision link, book and character icons and permitted edit pencil in a footer
+after both panels. The book and character icons have text names and titles.
+Left and Right wrap within the post, Home and End select an edge, Up focuses
+the displayed panel and Escape restores Post and its focus. Preserve the
+footer position when switching between unequal heights where scrolling allows.
+The selected icon has a short rule. In the composer the selected radio label
+has a text underline, doubled in forced colors. Hover and press change the ink.
 Keyboard focus gets a separate outline. Disabled controls stay muted. The
 minimum target grows from 32 to 44 CSS pixels on coarse pointers without
 adding a frame. Reduced motion disables transitions. A local selection

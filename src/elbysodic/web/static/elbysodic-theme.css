@@ -4,18 +4,18 @@
  * ./elbysodic-theme/ so theme changes stay reviewable.
  */
 
-@import url("./elbysodic-theme/00-tokens.css?v=quiet-1");
+@import url("./elbysodic-theme/00-tokens.css?v=hierarchy-1");
 @import url("./elbysodic-theme/10-chirp-primitives.css?v=reader-1");
 @import url("./elbysodic-theme/15-app-utilities.css?v=reader-1");
 @import url("./elbysodic-theme/20-shell.css?v=picker-1");
 @import url("./elbysodic-theme/30-page-patterns.css?v=reader-1");
 @import url("./elbysodic-theme/35-media-patterns.css?v=reader-1");
-@import url("./elbysodic-theme/40-pbp-components.css?v=reader-1");
+@import url("./elbysodic-theme/40-pbp-components.css?v=hierarchy-1");
 @import url("./elbysodic-theme/41-boards-places.css?v=reader-1");
 @import url("./elbysodic-theme/42-threads-queues.css?v=picker-1");
 @import url("./elbysodic-theme/43-faces-composer.css?v=reader-2");
-@import url("./elbysodic-theme/44-claims-intake.css?v=reader-1");
-@import url("./elbysodic-theme/45-posts-scenes.css?v=quiet-1");
+@import url("./elbysodic-theme/44-claims-intake.css?v=hierarchy-1");
+@import url("./elbysodic-theme/45-posts-scenes.css?v=hierarchy-1");
 @import url("./elbysodic-theme/46-world-materials.css?v=reader-1");
 @import url("./elbysodic-theme/47-network.css?v=reader-1");
 @import url("./elbysodic-theme/47-network-catalog.css?v=reader-1");
@@ -23,8 +23,8 @@
 @import url("./elbysodic-theme/49-composer.css?v=quiet-1");
 @import url("./elbysodic-theme/50-page-compositions.css?v=reader-1");
 @import url("./elbysodic-theme/51-writer.css?v=reader-1");
-@import url("./elbysodic-theme/60-studio.css?v=reader-1");
+@import url("./elbysodic-theme/60-studio.css?v=hierarchy-1");
 @import url("./elbysodic-theme/90-legacy.css?v=reader-1");
 
-@import url("./elbysodic-theme/99-ribbon.css?v=quiet-1");
-@import url("./elbysodic-theme/controls.css?v=quiet-1");
+@import url("./elbysodic-theme/99-ribbon.css?v=hierarchy-1");
+@import url("./elbysodic-theme/controls.css?v=hierarchy-1");

@@ -27,7 +27,7 @@ test("director actions survive form serialization and the guard preserves disabl
     querySelector: () => null,
     querySelectorAll: (query) => query.startsWith("form[") ? [form] : [],
   };
-  vm.runInNewContext(shell, {document, window: {addEventListener: listen}});
+  vm.runInNewContext(shell, {document, location: {hash: ""}, window: {addEventListener: listen}});
   let prevented = false;
   const event = {submitter: accept, preventDefault() { prevented = true; }};
   events.submit(event);

@@ -124,6 +124,8 @@ async def post(request: Request) -> Page | Redirect:
         return _render_intake_editor(
             request,
             error=str(exc),
+            edit_intent=intent,
+            edit_id=str(form.get("claim_type_id") or form.get("field_id") or ""),
             blueprint_yaml=blueprint_yaml,
             blueprint_preview=(
                 services.preview_program_blueprint(blueprint_yaml) if blueprint_yaml else None
@@ -136,6 +138,8 @@ def _render_intake_editor(
     request: Request,
     *,
     error: str | None = None,
+    edit_intent: str = "",
+    edit_id: str = "",
     blueprint_yaml: str = "",
     blueprint_preview: ProgramBlueprintPreview | None = None,
 ) -> Page:
@@ -151,6 +155,8 @@ def _render_intake_editor(
         blueprint_preview=blueprint_preview,
         blueprint_apply_readiness=services.program_blueprint_apply_readiness(blueprint_preview),
         error=error,
+        edit_intent=edit_intent,
+        edit_id=edit_id,
         shell_actions=_intake_shell_actions(),
     )
 

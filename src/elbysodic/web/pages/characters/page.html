@@ -1,6 +1,6 @@
 {% imports %}
+  {% from "_components/vocabulary.html" import metric_item %}
   {% from "_components/ribbon.html" import route_layout %}
-  {% from "_components/icons.html" import icon %}
   {% from "_components/ribbon.html" import badge %}
   {% from "_components/ribbon.html" import container, stack, section_header %}
   {% from "_components/ribbon.html" import surface %}
@@ -58,18 +58,9 @@
         </header>
         <p class="elbysodic-copy-summary">{{ card.character.summary }}</p>
         <div class="elbysodic-roster-card__activity" aria-label="{{ card.character.name }} activity">
-          <a class="elbysodic-roster-card__metric" href="/my/threads?character={{ card.character.slug }}">
-            <strong>{{ card.activity.needs_reply | length }}</strong>
-            <span>Needs reply</span>
-          </a>
-          <a class="elbysodic-roster-card__metric" href="/my/threads?character={{ card.character.slug }}">
-            <strong>{{ card.activity.waiting_on_others | length }}</strong>
-            <span>Waiting</span>
-          </a>
-          <a class="elbysodic-roster-card__metric" href="/characters/{{ card.character.slug }}">
-            <strong>{{ card.activity.participated | length }}</strong>
-            <span>Active</span>
-          </a>
+          {{ metric_item(card.activity.needs_reply | length, "Needs reply", href="/my/threads?character=" ~ card.character.slug ~ "#scenes-needs-reply" if card.activity.needs_reply else "") }}
+          {{ metric_item(card.activity.waiting_on_others | length, "Waiting", href="/my/threads?character=" ~ card.character.slug ~ "#scenes-waiting" if card.activity.waiting_on_others else "") }}
+          {{ metric_item(card.activity.participated | length, "Active", href="/my/threads?character=" ~ card.character.slug ~ "#scenes-all" if card.activity.participated else "") }}
         </div>
         {% if card.activity.needs_reply %}
         <p class="elbysodic-roster-card__queue">
@@ -85,16 +76,13 @@
           <a class="eb-link" href="/my/threads?character={{ card.character.slug }}">Waiting on {{ card.character.name }}</a>
           · latest in
           <a class="eb-link"
-             href="/boards/{{ card.activity.waiting_on_others[0].board.slug }}/threads/{{ card.activity.waiting_on_others[0].thread.slug }}">
+             href="/boards/{{ card.activity.waiting_on_others[0].board.slug }}/threads/{{ card.activity.waiting_on_others[0].thread.slug }}?as={{ card.character.slug }}">
             {{ card.activity.waiting_on_others[0].thread.title }}
           </a>
         </p>
         {% else %}
         <p class="elbysodic-roster-card__queue">Caught up for now.</p>
         {% end %}
-        <div class="elbysodic-roster-card__actions">
-          <a class="eb-link" href="/characters/{{ card.character.slug }}">Open profile {{ icon("arrow-right") }}</a>
-        </div>
       </div>
     </article>
     {% end %}
@@ -167,6 +155,18 @@
                x-model="tagline"
                autocomplete="off">
       </div>
+    </div>
+    <div>
+      <label class="eb-field__label" for="character-summary">Summary</label>
+      <textarea id="character-summary"
+                class="eb-field__input"
+                name="summary"
+                x-model="summary"
+                rows="4">{{ summary }}</textarea>
+    </div>
+    <details class="rb-help rb-customize" {% if error or post_style_preset or accent_source == "custom" %}open{% end %}>
+      <summary>Post style and preview</summary>
+      <div class="elbysodic-form-grid">
       <div>
         <label class="eb-field__label" for="character-accent-source">Accent source</label>
         <select id="character-accent-source"
@@ -286,14 +286,7 @@
       post_density,
       True
     ) }}
-    <div>
-      <label class="eb-field__label" for="character-summary">Summary</label>
-      <textarea id="character-summary"
-                class="eb-field__input"
-                name="summary"
-                x-model="summary"
-                rows="4">{{ summary }}</textarea>
-    </div>
+    </details>
     <label class="elbysodic-checkbox">
       <input type="checkbox" name="make_default" {{ "checked" if make_default else "" }}>
       <span>Make this my active character</span>

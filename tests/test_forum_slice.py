@@ -3225,7 +3225,8 @@ def test_studio_gateway_curation_updates_public_home_slots() -> None:
         assert "data-elbysodic-gateway-curation-list" in studio.text
         assert "data-elbysodic-gateway-curation-item" in studio.text
         assert "data-elbysodic-gateway-curation-position" in studio.text
-        assert "Board map audit and bulk repair" in studio.text
+        assert "Board map audit" in studio.text
+        assert 'aria-label="Placement for ' in studio.text
         assert "Select a board to edit its description and art." in studio.text
         assert save.status == 302
         assert _response_header(save, "location") == "/studio/structure#gateway-curation"
@@ -9618,6 +9619,22 @@ def test_studio_intake_editor_updates_claims_and_application_fields() -> None:
 
         async with TestClient(staff_app) as client:
             editor = await client.get("/studio/intake")
+            invalid_edit = await client.post(
+                "/studio/intake",
+                body=urlencode(
+                    {
+                        "intent": "claim_type",
+                        "claim_type_id": str(face_claim.id),
+                        "sort_order": "",
+                    }
+                ).encode(),
+                headers=_FORM,
+            )
+            assert 'class="rb-edit-row" open' not in editor.text
+            assert invalid_edit.text.count('class="rb-edit-row" open') == 1
+            opened = invalid_edit.text.split('class="rb-edit-row" open')[1].split("</details>")[0]
+            assert f'name="claim_type_id" value="{face_claim.id}"' in opened
+            assert "choose a claim type order" in invalid_edit.text
             create_claim_response = await client.post(
                 "/studio/intake",
                 body=urlencode(
@@ -12275,8 +12292,8 @@ def test_thread_reader_uses_editorial_poster_wrap_without_losing_post_contracts(
         assert ":where(time, .eb-link)" not in stylesheet_text
         assert "data-view-switch" in content
         assert "rb-cast-note" in content
-        assert 'data-view-tab="0">Post' in content
-        assert 'data-view-tab="1">Snapshot' in content
+        assert 'data-view-tab="0" aria-label="Post"' in content
+        assert 'data-view-tab="1" aria-label="Snapshot"' in content
         assert "Profile note" not in content
         assert ".rb-shell .elbysodic-post__meta-actions" in stylesheet_text
         assert "float: inline-start;" in stylesheet_text

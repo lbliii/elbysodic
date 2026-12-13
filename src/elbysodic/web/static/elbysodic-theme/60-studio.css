@@ -1165,43 +1165,6 @@
     min-height: 2.45rem;
 }
 
-.elbysodic-board-taxonomy-row__editor {
-    align-self: stretch;
-    background: color-mix(in srgb, var(--eb-bg-subtle) 42%, transparent);
-    border: 1px solid var(--eb-border-subtle);
-    border-radius: var(--eb-radius-sm);
-    display: grid;
-}
-
-.elbysodic-board-taxonomy-row__editor summary {
-    align-items: center;
-    color: var(--eb-text);
-    cursor: pointer;
-    display: grid;
-    gap: 0.15rem;
-    list-style: none;
-    padding: 0.65rem var(--elbysodic-space-sm);
-}
-
-.elbysodic-board-taxonomy-row__editor summary::-webkit-details-marker {
-    display: none;
-}
-
-.elbysodic-board-taxonomy-row__editor summary::marker {
-    content: "";
-}
-
-.elbysodic-board-taxonomy-row__editor summary span {
-    font-weight: 850;
-}
-
-.elbysodic-board-taxonomy-row__editor summary small {
-    color: var(--eb-text-muted);
-    font-size: var(--eb-font-xs);
-    font-weight: 800;
-    text-transform: uppercase;
-}
-
 .elbysodic-board-taxonomy-row__controls {
     border-top: 1px solid var(--eb-border-subtle);
     display: grid;

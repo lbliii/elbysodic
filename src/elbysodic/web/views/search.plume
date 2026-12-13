@@ -43,6 +43,8 @@ input = true
   <div class="elbysodic-{{ kind }}-search__control">
     <input id="{{ field_id }}" name="q" type="search" enterkeyhint="search"
            value="{{ query }}" placeholder="{{ hint }}" {% if kind == "topbar" %}autofocus{% end %}>
-    <button class="rb-primary" type="submit">Search</button>
+    <button class="rb-icon-action" type="submit" aria-label="Submit search" title="Search">
+      <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-search"></use></svg>
+    </button>
   </div>
 </form>

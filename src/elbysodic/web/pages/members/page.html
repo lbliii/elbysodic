@@ -1,6 +1,6 @@
 {% imports %}
   {% from "_components/ribbon.html" import route_layout %}
-  {% from "_components/vocabulary.html" import command_panel, metric_item %}
+  {% from "_components/vocabulary.html" import metric_item %}
 {% end %}
 
 {% block page_root %}
@@ -11,13 +11,9 @@
 <div class="elbysodic-stack elbysodic-stack--lg">
 
 
-  {% call command_panel("Directory", "Writers in " ~ viewer.community.name, "Community memberships, public faces, recent writing, and collaboration context.", "members-directory-heading", "elbysodic-member-directory-command") %}
-    <div class="elbysodic-command-panel__metrics" aria-label="Member directory totals">
-      {{ metric_item(directory.cards | length, "Writers") }}
-      {{ metric_item(viewer.community.name, "Community") }}
-    </div>
-  {% end %}
-
+  <div class="rb-summary-row">
+    {{ metric_item(directory.cards | length, "Writers") }}
+  </div>
   <div class="elbysodic-member-grid">
     {% for card in directory.cards %}
     <article class="elbysodic-member-card elbysodic-stack elbysodic-stack--sm">

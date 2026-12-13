@@ -61,25 +61,36 @@
   {% if network_mode != "home" %}
   <section class="elbysodic-network-explore-command" aria-labelledby="network-explore-heading">
     <div>
-      <p class="elbysodic-section-kicker">Explore</p>
       <h1 id="network-explore-heading">Find your next story.</h1>
       <p>Browse realms by premise, pace, open calls, and scenes in motion.</p>
     </div>
     {{ search_box("network", "/network", "Search story fit", network_search_query, "mystery, relaxed, wanted") }}
   </section>
 
+  {% if filter_groups %}
+  <details class="elbysodic-network-filter-drawer">
+    <summary>
+      <span>Browse by fit</span>
+      <em>{{ browse_facets | length + filter_groups | length }} ways</em>
+    </summary>
+    <section class="elbysodic-network-filter-panel" aria-label="Explore by discovery profile">
+      <div class="elbysodic-network-filter-drawer__chips" aria-label="Popular fits">
+        {% for facet in browse_facets %}
+        {{ explore_tag(facet.label, facet.href, facet.tone, facet.result_count) }}
+        {% end %}
+      </div>
+      {% for group in filter_groups %}
+      {{ explore_filter_group(group) }}
+      {% end %}
+    </section>
+  </details>
+  {% end %}
+
   {{ network_access_posture(viewer, account_visitor | default(none)) }}
 
   <section class="elbysodic-network-rail" aria-labelledby="explore-results-heading">
     <div class="elbysodic-network-rail__header">
       <div>
-        <p class="elbysodic-section-kicker">
-          {% if network_search_query %}
-          Search results
-          {% else %}
-          Realms
-          {% end %}
-        </p>
         <h2 id="explore-results-heading">
           {% if network_search_query %}
           Realms matching "{{ network_search_query }}"
@@ -111,25 +122,6 @@
     {% end %}
     {% end %}
   </section>
-
-  {% if filter_groups %}
-  <details class="elbysodic-network-filter-drawer">
-    <summary>
-      <span>Browse by fit</span>
-      <em>{{ browse_facets | length + filter_groups | length }} ways</em>
-    </summary>
-    <section class="elbysodic-network-filter-panel" aria-label="Explore by discovery profile">
-      <div class="elbysodic-network-filter-drawer__chips" aria-label="Popular fits">
-        {% for facet in browse_facets %}
-        {{ explore_tag(facet.label, facet.href, facet.tone, facet.result_count) }}
-        {% end %}
-      </div>
-      {% for group in filter_groups %}
-      {{ explore_filter_group(group) }}
-      {% end %}
-    </section>
-  </details>
-  {% end %}
 
   <section class="elbysodic-network-explore-lanes" aria-label="Relationship browse lanes">
     {% for lane in relationship_lanes %}

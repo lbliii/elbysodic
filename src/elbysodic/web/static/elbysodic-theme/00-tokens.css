@@ -23,6 +23,12 @@
   --rb-compact: 2.25rem;
   --rb-control-radius: var(--eb-radius-sm);
   /* A local choice should read like metadata even when the hit area grows. */
+  --rb-tool-size: 1rem;
+  --rb-mark-width: .875rem;
+  --rb-secondary-type: 550 var(--eb-font-sm)/1.35 var(--eb-ui-font-family);
+  --rb-label-type: 500 var(--eb-font-xs)/1.4 var(--eb-ui-font-family);
+  --rb-emphasis: 600;
+  --rb-marker: 2px;
   --rb-quiet-type: 500 0.8125rem/1.35 var(--eb-ui-font-family);
   --rb-quiet-target: var(--eb-control-block-size-sm);
   --rb-quiet-inset: var(--elbysodic-space-2xs);

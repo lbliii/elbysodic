@@ -1446,7 +1446,7 @@ def test_public_catalog_helpers_reject_member_network_read_models() -> None:
         search_public_catalog(wrong_cards, "wanted")
 
 
-def test_public_network_explore_keeps_filters_below_results() -> None:
+def test_public_network_explore_keeps_collapsed_filters_with_search() -> None:
     async def run() -> None:
         app = create_app(debug=False, services=create_services(path=":memory:"))
         async with TestClient(app) as client:
@@ -1457,8 +1457,11 @@ def test_public_network_explore_keeps_filters_below_results() -> None:
         assert "elbysodic-network-explore-map" not in response.text
         assert "elbysodic-network-two-up" not in response.text
         assert "Browse by fit" in response.text
-        assert response.text.index("explore-results-heading") < response.text.index(
-            "elbysodic-network-filter-drawer"
+        assert '<details class="elbysodic-network-filter-drawer">' in response.text
+        assert (
+            response.text.index("network-search")
+            < response.text.index("elbysodic-network-filter-drawer")
+            < response.text.index("explore-results-heading")
         )
 
     asyncio.run(run())

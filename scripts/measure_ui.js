@@ -13,6 +13,14 @@
     if (el.complete) check(el.naturalWidth > 0, "broken image "+key(el));
   }
   const widgets = $all('a[href],button,summary,select,input:not([type=hidden]),textarea,[role=button]').filter(visible);
+  // Record the resting state before expanding panels. A filled action is a
+  // density signal, including linked artwork, not a pass/fail threshold.
+  const actions = widgets.filter(el=>el.closest("main") && el.matches("a,button,summary"));
+  const hierarchy = {
+    actions: actions.length,
+    filled: actions.filter(el=>getComputedStyle(el).backgroundColor !== "rgba(0, 0, 0, 0)").length,
+    collapsed: $all("main details:not([open]) > summary").filter(visible).length,
+  };
   for (const el of widgets) {
     const r = rect(el), cs = getComputedStyle(el);
     if (r.width<3 || r.height<3) continue;
@@ -33,17 +41,27 @@
     const r=rect(tab), rail=rect(tab.parentElement);
     check(r.left>=rail.left-1 && r.right<=rail.right+1, "selected tab clipped");
   }
-  // The local switch is part of the byline. It must stay quiet in either state,
+  // The local switch follows the post. It must stay quiet in either state,
   // but both the native radio labels and ARIA tabs need real touch targets.
   for (const group of $all(".rb-switch").filter(visible)) {
     const items = Array.from(group.children).filter(visible);
     const selected = items.filter(el => el.matches('[aria-selected=true],label:has(:checked)'));
     check(items.length === 2 && selected.length === 1, "ambiguous mode "+key(group));
     const coarse = matchMedia("(pointer: coarse)").matches;
+    if (group.hasAttribute("data-view-switch")) {
+      const owner = group.closest("[data-view-group]");
+      const panel = owner.querySelector(":scope > [data-view-panel]:not([hidden])");
+      const footer = group.closest("footer");
+      check(footer && panel && rect(footer).top >= rect(panel).bottom - 1, "post tools precede prose");
+      check(items.every(el=>el.querySelector("svg") && el.getAttribute("aria-label") && !el.innerText.trim()),"post toggle needs named icons");
+    }
     for (const item of items) {
       const r = rect(item), style = getComputedStyle(item);
       check(r.width >= (coarse ? 44 : 32) && r.height >= (coarse ? 44 : 32), "mode target "+key(item));
-      check(style.textDecorationLine.includes("underline") === selected.includes(item), "mode indicator "+key(item));
+      const marked = item.matches("button")
+        ? parseFloat(getComputedStyle(item, "::after").borderBottomWidth) > 0
+        : style.textDecorationLine.includes("underline");
+      check(marked === selected.includes(item), "mode indicator "+key(item));
     }
     if (!matchMedia("(forced-colors: active)").matches) {
       for (const el of [group, ...items]) {
@@ -100,5 +118,5 @@
   const overflow = $all("main *").filter(e=>visible(e) && rect(e).right>innerWidth+2 && !e.closest(".rb-room-tabs,[popover]")).slice(0,4).map(key);
   return {issues:[...issues], warnings:[...warnings], overflow, heading:document.querySelector("h1")?.innerText,
     components:[...new Set($all("[class]").filter(visible).flatMap(e=>Array.from(e.classList)))].sort(),
-    controls:widgets.length, panels};
+    controls:widgets.length, hierarchy, panels};
 }

@@ -74,14 +74,6 @@
           </div>
         </div>
         <div class="elbysodic-post__body" data-view-group>
-          <header class="elbysodic-post__meta">
-            <div class="elbysodic-post__meta-line">
-              <time datetime="{{ item.created_at }}" title="{{ item.created_at_label }}">{{ item.created_at_relative_label }}</time>
-              <a class="eb-link" href="#{{ item.anchor }}" aria-label="Permalink to preview post {{ item.post_number }}">#{{ item.post_number }}</a>
-              {% if item.is_edited %}<span>edited</span>{% end %}
-            </div>
-            {{ panel_switch(item.author.name ~ ", post " ~ item.post_number) }}
-          </header>
           <div class="elbysodic-prose-body elbysodic-post-content" data-view-panel>{{ item.rendered_body }}</div>
           <section class="rb-cast-note" data-view-panel hidden>
             <ul class="rb-trait-list" aria-label="Scene setting">
@@ -101,6 +93,14 @@
               {% end %}
             </ol>
           </section>
+          <footer class="elbysodic-post__meta">
+            <div class="elbysodic-post__meta-line">
+              <time datetime="{{ item.created_at }}" title="{{ item.created_at_label }}">{{ item.created_at_relative_label }}</time>
+              <a class="eb-link" href="#{{ item.anchor }}" aria-label="Permalink to preview post {{ item.post_number }}">#{{ item.post_number }}</a>
+              {% if item.is_edited %}<span>edited</span>{% end %}
+            </div>
+            {{ panel_switch(item.author.name ~ ", post " ~ item.post_number) }}
+          </footer>
         </div>
       </article>
       {% end %}

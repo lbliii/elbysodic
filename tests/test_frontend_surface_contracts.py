@@ -29,7 +29,7 @@ SURFACE_COMPONENT_EXPECTATIONS = {
     "applications/page.html": [
         'from "_components/facets.html" import facet_pills',
         'from "_components/ui.html" import empty_policy_block, page_section',
-        'from "_components/vocabulary.html" import command_panel, metric_item',
+        'from "_components/vocabulary.html" import metric_item',
     ],
     "claims/page.html": [
         'from "_components/ui.html" import empty_policy_block',
@@ -48,7 +48,8 @@ SURFACE_COMPONENT_EXPECTATIONS = {
     ],
     "notifications/page.html": [
         'from "_components/ui.html" import empty_policy_block',
-        'from "_components/vocabulary.html" import metric_item, page_pulse',
+        'from "_components/vocabulary.html" import metric_item',
+        'class="rb-open-title"',
         "Mark all read",
     ],
     "network/page.html": [

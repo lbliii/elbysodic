@@ -2,6 +2,8 @@
 
 The first screen answers a different question for each visitor. Where would I write? Which scene needs my reply? Which request needs my decision? Compare [Explore](home-phone-light.webp), [Writer Desk](desk-phone-light.webp) and [Studio](studio-phone-light.webp) at the same width.
 
+See the [component inventory and page review](component-inventory.md) for coverage, decisions and remaining gaps.
+
 ## Structure
 
 * The realm poster and premise carry the first five seconds on Explore. A named cast member opens a profile. The scene and its writer take priority once someone starts reading. A generic dashboard of equally weighted counts would bury both.
@@ -34,7 +36,7 @@ The reference images cover selected desktop dark and phone light views and opene
 | --- | --- | --- | --- |
 | Primitive | Which mode is active? | One [appearance selector](state-appearance-choice.webp) with a named option for each mode | A symbol and check mark show selection. Escape dismisses one menu at a time. |
 | Control | Can I change this here? | The [character row](new-phone-light.webp) is a single native selector. Its portrait, summary and chevron all open the same picker. The [queue heading](queue-phone-light.webp) switches the filter and nonzero counts lead to their sections. | Keep one accessible name per control. Switching characters in the account menu changes the default character. Switching in the composer changes only this draft. |
-| Component | Who wrote this, and what can I do here? | Keep portrait, author, time, permalink and permitted edits together. [Snapshot](state-character-note.webp) shows an invitation and recent contributions. | [Post](state-reading.webp) and Snapshot sit at the end of the byline. Only the selected label is underlined. Check the hit area independently of the type size. Escape returns focus to Post. Arrow keys change only the current post. Portrait and name always open the profile. |
+| Component | Who wrote this, and what can I do here? | Lead with portrait, author and prose. Move the date, permalink and permitted edits below the text. [Snapshot](state-character-note.webp) shows an invitation and recent contributions. | [Reading](state-reading.webp) leads to a [footer](state-post-footer.webp) with named book and character icons. A short line identifies the active view. Check the hit area independently of the type size. Escape returns focus to Post. Arrow keys change only the current post. Portrait and name always open the profile. |
 | Layout | Can I still read comfortably on a narrow screen? | The portrait rail becomes a compact byline. Brackets sit outside the text. The context drawer replaces the desktop inspector. | Check [phone](thread-phone-light.webp) and [desktop](thread-desktop-dark.webp) for wrapping, focus rings, motion preferences and usable targets. |
 | View | Whose reply am I writing? | A [profile](face-phone-light.webp) leads to filtered plots or a character-specific reply. The heading and [composer](state-preview.webp) name the same character. | Formatting applies in Write. Preview preserves text. Change character and return to recover the original draft without changing the account default. |
 

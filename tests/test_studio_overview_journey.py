@@ -115,7 +115,7 @@ def test_studio_today_presents_writer_activation_as_one_queue() -> None:
         activation_cards = [card for card in queue_cards if "Writer activation" in card]
         assert len(activation_cards) == 1
         activation_card = activation_cards[0]
-        assert set(re.findall(r'href="([^"]+)"', activation_card)) == {
+        assert set(re.findall(r'<a\b[^>]*\bhref="([^"]+)"', activation_card)) == {
             f"/studio/access-requests/{access_request.id}"
         }
         assert "1 access request(s)" in activation_card

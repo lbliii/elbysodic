@@ -1,4 +1,5 @@
 {% imports %}
+  {% from "_components/icons.html" import icon %}
   {% from "_components/ribbon.html" import route_layout %}
   {% from "_components/ribbon.html" import badge %}
   {% from "_components/ribbon.html" import container, stack, cluster, section_header %}
@@ -25,7 +26,7 @@
   <div class="elbysodic-director-lane__header">
     <div>
       <p class="elbysodic-kicker">{{ kicker }}</p>
-      <h2><a class="eb-link" href="{{ href }}">{{ title }}</a></h2>
+      <h2><a class="eb-link" href="{{ href }}" title="{{ cta }}">{{ title }} {{ icon("chevron-right", size="sm") }}</a></h2>
     </div>
     <span class="elbysodic-director-lane__count">{{ count }}</span>
   </div>
@@ -37,7 +38,6 @@
     {% end %}
   </ul>
   {% end %}
-  <a class="elbysodic-director-action" href="{{ href }}">{{ cta }}</a>
 </article>
 {% end %}
 
@@ -504,7 +504,7 @@
     <div class="eb-cluster elbysodic-cluster--between">
       <div>
         <p class="elbysodic-kicker">Board placement</p>
-        <h2 id="{{ board_taxonomy_heading_id }}">Board map audit and bulk repair</h2>
+        <h2 id="{{ board_taxonomy_heading_id }}">Board map audit</h2>
         <p class="elbysodic-copy-section">
           Adjust the parent, sidebar and order for each board.
         </p>
@@ -539,10 +539,10 @@
             <span>{{ item.summary.thread_count }} threads</span>
           </div>
         </div>
-        <details class="elbysodic-board-taxonomy-row__editor">
-          <summary>
-            <span>Bulk repair placement</span>
-            <small>{{ item.sidebar_section_label }} · nav {{ item.board.navigation_order }}</small>
+        <details class="elbysodic-board-taxonomy-row__editor rb-edit-row">
+          <summary aria-label="Placement for {{ item.board.name }}, order {{ item.board.navigation_order }}">
+            <strong>Placement</strong>
+            <small>Order {{ item.board.navigation_order }}</small>
           </summary>
           <div class="elbysodic-board-taxonomy-row__controls">
             <label class="eb-field eb-field--outlined elbysodic-form-field">

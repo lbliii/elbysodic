@@ -243,33 +243,18 @@
 }
 
 .elbysodic-claim-lenses {
-    display: grid;
-    gap: var(--elbysodic-space-sm);
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
-}
-
-.elbysodic-claim-lens {
-    background: color-mix(in srgb, var(--elbysodic-state-private) 5%, var(--eb-bg-subtle));
-    border: 1px solid var(--eb-border-subtle);
-    border-radius: var(--eb-radius-sm);
-    color: var(--eb-text-muted);
     display: flex;
-    gap: var(--elbysodic-space-sm);
-    justify-content: space-between;
-    padding: var(--elbysodic-space-sm) 0.9rem;
-    text-decoration: none;
+    flex-wrap: wrap;
+    gap: var(--elbysodic-space-xs) var(--elbysodic-space);
 }
-
+.elbysodic-claim-lens {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--elbysodic-space-2xs);
+}
 .elbysodic-claim-lens strong {
-    color: var(--eb-text);
+    font-variant-numeric: tabular-nums;
 }
-
-.elbysodic-claim-lens.is-active {
-    background: color-mix(in srgb, var(--elbysodic-atmosphere-dye) 10%, var(--eb-bg-subtle));
-    border-color: color-mix(in srgb, var(--elbysodic-atmosphere-dye) 36%, var(--eb-border));
-    color: var(--eb-text);
-}
-
 
 .elbysodic-claim-group-list {
     display: grid;
@@ -421,22 +406,6 @@
     gap: var(--elbysodic-space);
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     align-items: start;
-}
-
-.elbysodic-intake-editor-card__header {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--elbysodic-space);
-    align-items: start;
-    justify-content: space-between;
-}
-
-.elbysodic-intake-editor-card__header h2 {
-    margin: 0;
-}
-
-.elbysodic-intake-editor-card--new {
-    border: 1px dashed color-mix(in srgb, var(--eb-accent) 45%, var(--eb-border));
 }
 
 @media (max-width: 44rem) {

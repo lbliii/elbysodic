@@ -660,7 +660,7 @@
 }
 
 .elbysodic-post-accent--line .elbysodic-post__meta {
-    border-bottom: 1px solid color-mix(in srgb, var(--elbysodic-character-accent) 42%, var(--eb-border-subtle));
+    border-block-start: 1px solid color-mix(in srgb, var(--elbysodic-character-accent) 42%, var(--eb-border-subtle));
 }
 
 .elbysodic-post__meta-line,
@@ -1054,7 +1054,7 @@
     font-weight: 400;
     gap: var(--elbysodic-space-xs);
     flex-wrap: wrap;
-    margin-bottom: var(--elbysodic-space-2xs);
+    margin-block: var(--elbysodic-space-xs) 0;
 }
 .rb-shell .elbysodic-post__meta-line,
 .rb-shell .elbysodic-post__meta-actions {
@@ -1070,7 +1070,7 @@
     display: inline-flex;
     align-items: center;
     min-block-size: var(--rb-quiet-target);
-    color: var(--eb-link);
+    color: var(--eb-text-muted);
 }
 .rb-shell .elbysodic-post__meta a:hover {text-decoration:underline;text-underline-offset:.2em}
 .rb-shell .rb-cast-note:not([hidden]) {
@@ -1107,7 +1107,7 @@
 }
 
 @media(max-width:48rem) {
-    .rb-shell .elbysodic-post__meta .elbysodic-post__author-name {display:none}
+    .rb-shell .elbysodic-post__body > .elbysodic-post__author-name {display:none}
     .rb-shell .elbysodic-post__body .elbysodic-post__meta {font-size:var(--eb-font-xs)}
 }
 

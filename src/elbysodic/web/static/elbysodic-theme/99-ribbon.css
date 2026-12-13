@@ -378,12 +378,12 @@ small,.eb-section-header>div,.eb-detail-header>p {color:var(--eb-text-muted)}
 .rb-workspace,.rb-content {min-width:0}
 .rb-workspace:not([data-plume=catalog],[data-plume=reader],[data-room=desk]) {max-width:76rem;margin:auto}
 .rb-room-tabs {display:flex;position:relative;align-items:center;overflow-x:auto;gap:clamp(1rem,2.45vw,2.35rem);scrollbar-width:thin;scrollbar-color:var(--eb-border) transparent;border-bottom:1px solid var(--eb-border);margin:-.7rem 0 1.55rem}
-.rb-room-tabs a {flex:none;display:flex;align-items:center;gap:.52rem;white-space:nowrap;padding:.88rem 0;border-bottom:2px solid transparent;color:var(--eb-text-muted);font-size:.91rem;font-weight:550}
+.rb-room-tabs a {flex:none;display:flex;align-items:center;gap:.52rem;white-space:nowrap;padding:var(--elbysodic-space-xs) 0;min-height:var(--rb-control);border-bottom:var(--rb-marker) solid transparent;color:var(--eb-text-muted);font-size:.91rem;font-weight:550}
 .rb-room-tabs a:focus-visible {outline-offset:-3px}
 .rb-room-tabs a:hover,.rb-room-tabs [aria-current] {color:var(--eb-text);border-color:var(--eb-link)}
 .rb-room-tabs [aria-current] svg,.rb-titlebar .rb-kicker {color:var(--eb-link)}
 .rb-titlebar,.rb-mast {display:flex;align-items:center;justify-content:space-between;gap:var(--elbysodic-space);flex-wrap:wrap}
-.rb-titlebar {margin:2rem auto 2.25rem}
+.rb-titlebar {margin:var(--elbysodic-space-md) auto var(--elbysodic-space-lg)}
 .rb-workspace:is([data-plume=account],[data-plume=studio],[data-plume=detail],[data-plume=places]) h1,.rb-titlebar h1,.rb-mast h1 {
   font:italic 400 clamp(2.8rem,4.85vw,5.2rem)/1.06 var(--rb-title);letter-spacing:-.05em;overflow-wrap:anywhere;margin:.35rem 0
 }
@@ -397,8 +397,8 @@ small,.eb-section-header>div,.eb-detail-header>p {color:var(--eb-text-muted)}
 .rb-pulse a:hover {color:var(--rb-on-image);text-decoration:underline}
 .rb-content .elbysodic-studio-attention {padding:.65rem 0;background:none;border:none;box-shadow:none}
 .rb-tasks {border-top:1px solid var(--eb-border)}
-.rb-task {display:grid;grid-template-columns:3.25rem 1fr auto;align-items:center;gap:1.35rem;padding:1.6rem 0;border-bottom:1px solid var(--eb-border)}
-.rb-task>strong {text-align:center;font:italic 400 2.45rem/1 var(--rb-title);color:var(--eb-link)}
+.rb-task {display:grid;grid-template-columns:var(--rb-control) minmax(0,1fr);align-items:start;gap:var(--elbysodic-space);padding:var(--elbysodic-space) 0;border-bottom:1px solid var(--eb-border)}
+.rb-task>strong {text-align:center;font:italic 400 var(--eb-font-2xl)/1 var(--rb-title);color:var(--eb-link)}
 .rb-task>div>span {color:var(--eb-link);letter-spacing:.11em;font-size:.71rem;text-transform:uppercase;font-weight:650}
 .rb-task h2 {font-size:1.28rem;margin:.22rem 0}
 .rb-task p,.rb-task ul {font-size:.93rem;color:var(--eb-text-muted)}
@@ -424,7 +424,6 @@ small,.eb-section-header>div,.eb-detail-header>p {color:var(--eb-text-muted)}
   .rb-mast .rb-kicker {font-size:.65rem;letter-spacing:.11em}
   .rb-pulse {gap:.4rem .9rem;font-size:.8rem}
   .rb-task {grid-template-columns:2rem minmax(0,1fr);gap:.85rem;align-items:start}
-  .rb-task .rb-secondary {grid-column:2;justify-self:start}
   .rb-task>strong {font-size:1.85rem}
 }
 @media(max-width:540px) {
@@ -434,6 +433,6 @@ small,.eb-section-header>div,.eb-detail-header>p {color:var(--eb-text-muted)}
 }
 
 .rb-jump {display:flex;gap:.6rem;flex-wrap:wrap}
-.rb-jump a {background:color-mix(in srgb,currentColor 6%,transparent);font-size:.88rem;font-weight:550;padding:.56rem .9rem;border-radius:.45rem}
+.rb-jump a {display:inline-flex;align-items:center;min-block-size:var(--rb-compact);font:var(--rb-secondary-type);padding-inline:var(--elbysodic-space-xs);color:var(--eb-link)}
 .rb-jump a:hover {background:color-mix(in srgb,currentColor 12%,transparent)}
 .rb-workspace [id] {scroll-margin-top:1rem}

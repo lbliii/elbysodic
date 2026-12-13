@@ -378,6 +378,7 @@ async def interactions(
             "appearance-choice",
             "character-note",
             "reading",
+            "post-footer",
             "finder",
             "switcher",
             "menu",
@@ -456,6 +457,11 @@ async def interactions(
         await p.locator(".rb-login [role=alert]:visible").wait_for()
         await state("error")
         await visit("/network")
+        filters = p.locator(".elbysodic-network-filter-drawer summary")
+        await filters.click()
+        await p.locator(".elbysodic-network-explore-tag:visible").first.wait_for()
+        await state("fit")
+        await filters.click()
         await submit("#network-search", "small town")
         if not await p.locator(".elbysodic-network-card").count():
             raise AssertionError("Expected a matching realm")
@@ -624,12 +630,14 @@ async def interactions(
         await p.locator("#post-1").evaluate("el=>el.scrollIntoView({block:'start'})")
         await p.mouse.move(0, 0)
         await state("reading")
+        await trigger.evaluate("el=>el.scrollIntoView({block:'center'})")
+        await state("post-footer")
         if args.touch:
             await trigger.tap()
         else:
             await trigger.press("Enter")
         await p.locator(".rb-cast-note:visible").first.wait_for()
-        await trigger.evaluate("el=>el.scrollIntoView({block:'center'})")
+        await trigger.evaluate("el=>el.scrollIntoView({block:'end'})")
         await state("character-note")
         if await p.locator(".rb-cast-note:visible .rb-beats li").count() != 2:
             raise AssertionError("Missing recent scenes")
@@ -643,6 +651,8 @@ async def interactions(
         await trigger.evaluate(
             "el => {if (el !== document.activeElement) throw Error('Tab lost focus')}"
         )
+        await trigger.press("ArrowUp")
+        await p.locator("#post-1 [data-view-panel]:focus").wait_for()
         hook = p.locator(".rb-cast-note:visible .rb-hook summary").first
         await hook.click()
         await hook.focus()
@@ -717,6 +727,13 @@ async def interactions(
         )
         await p.locator(".rb-character-traits a").first.click()
         await p.wait_for_url(BASE + REALM + "/discover?facets=*")
+        await visit(REALM + "/characters")
+        customize = p.locator(".rb-customize")
+        if not await customize.evaluate("el=>el.open"):
+            await customize.locator("summary").click()
+        await p.locator("#character-post-style-preset:visible").wait_for()
+        await state("post-style")
+        await customize.locator("summary").click()
         await visit(REALM + "/my/threads?character=rogue")
         await p.locator(".elbysodic-queue-lens summary").click()
         await p.locator('.elbysodic-queue-lens a[href$="character=all"]').wait_for()
@@ -756,7 +773,38 @@ async def interactions(
         await picker.press("Enter")
         await p.locator(".elbysodic-mention-token:visible").first.wait_for()
         await p.locator('#thread-cast-search[aria-expanded="false"]').wait_for()
+        await visit(REALM + "/notifications")
+        await p.locator(".rb-open-title").filter(has_text="Sentinel drill").first.click()
+        await p.wait_for_url(BASE + REALM + SCENE + "*")
+        await p.locator("#post-1").wait_for()
     if role == "director":
+        await visit(REALM + "/studio")
+        breakdown = p.locator(".rb-task .rb-help summary").first
+        if await breakdown.count():
+            await breakdown.click()
+            await state("breakdown")
+        await visit(REALM + "/studio/structure")
+        placement = p.locator(".elbysodic-board-taxonomy-row__editor").first
+        await placement.locator("summary").click()
+        await placement.locator("select[name=parent_board_id]:visible").wait_for()
+        await state("placement")
+        await visit(REALM + "/studio/intake")
+        for intent in (
+            "create_claim_type",
+            "claim_type",
+            "create_template_field",
+            "template_field",
+        ):
+            row = p.locator(".rb-edit-row").filter(has=p.locator(f'input[value="{intent}"]')).first
+            if await row.evaluate("el=>el.open"):
+                raise AssertionError("An intake editor opened before selection")
+            await row.locator("summary").click()
+            await row.locator("button[type=submit]:visible").wait_for()
+            await state(intent)
+            await row.locator("summary").click()
+        await visit(REALM + "/studio/intake#program-blueprint-preview")
+        await p.locator("textarea[name=blueprint_yaml]:visible").first.wait_for()
+        await state("blueprint")
         await visit(REALM + "/studio/appearance")
         if args.touch:
             await p.locator("[name=theme_light_accent]").tap()

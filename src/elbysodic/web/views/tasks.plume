@@ -22,11 +22,16 @@ input = true
   <article class="rb-task rb-task--{{ task.variant }}">
     <strong>{{ task.count }}</strong>
     <div><span>{{ task.kicker }}</span>
-      <h2><a href="{{ task.href }}">{{ task.title }}</a></h2>
+      <h2><a class="rb-task-link" href="{{ task.href }}" title="{{ task.cta }}">{{ task.title }}
+        <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-chevron-right"></use></svg>
+      </a></h2>
       <p>{{ task.summary }}</p>
-      {% if task.items %}<ul>{% for item in task.items %}<li>{{ item }}</li>{% end %}</ul>{% end %}
+      {% if task.items %}
+      <details class="rb-help"><summary aria-label="Details for {{ task.title }}">Details</summary>
+        <ul>{% for item in task.items %}<li>{{ item }}</li>{% end %}</ul>
+      </details>
+      {% end %}
     </div>
-    <a class="rb-secondary" href="{{ task.href }}">{{ task.cta }}</a>
   </article>
   {% end %}
 </section>

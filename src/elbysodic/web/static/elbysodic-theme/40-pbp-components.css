@@ -8,7 +8,9 @@
     align-items: center;
     display: grid;
     gap: var(--elbysodic-space);
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr);
+    border-block-start: 1px solid var(--eb-border-subtle);
+    padding-block: var(--elbysodic-space-sm);
 }
 
 .elbysodic-notification-card--unread {
@@ -27,7 +29,8 @@
 }
 
 .elbysodic-notification-card__action {
-    justify-self: end;
+    justify-self: start;
+    margin: 0;
 }
 
 .elbysodic-notification-command .elbysodic-command-panel__tools {
@@ -57,26 +60,28 @@
 .elbysodic-metric,
 .elbysodic-queue-metric {
     align-items: baseline;
-    background: color-mix(in srgb, var(--eb-accent) 8%, var(--eb-bg-subtle));
-    border: 1px solid var(--eb-border-subtle);
-    border-radius: var(--eb-radius-sm);
+    background: transparent;
+    border: 0;
     color: var(--eb-text-muted);
     display: inline-flex;
     gap: 0.35rem;
     min-height: 2rem;
-    padding: 0.35rem 0.55rem;
+    padding: var(--elbysodic-space-2xs) var(--elbysodic-space-xs) var(--elbysodic-space-2xs) 0;
     text-decoration: none;
 }
 
 a.elbysodic-metric {
+    color: var(--eb-link);
+    align-items: center;
+    text-decoration: underline;
+    text-underline-offset: var(--rb-quiet-offset);
     position: relative;
     z-index: 2;
 }
 
 a.elbysodic-metric:hover,
 a.elbysodic-metric:focus-visible {
-    background: color-mix(in srgb, var(--eb-accent) 14%, var(--eb-bg-subtle));
-    border-color: color-mix(in srgb, var(--eb-accent) 44%, var(--eb-border));
+    text-decoration-thickness: var(--rb-quiet-rule);
     color: var(--eb-text);
 }
 

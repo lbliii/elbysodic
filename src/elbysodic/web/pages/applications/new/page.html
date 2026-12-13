@@ -25,12 +25,14 @@
         This will be your first character in {{ viewer.community.name }}.
       </p>
       {% end %}
-      <div class="elbysodic-first-face-path" aria-label="After acceptance">
-        <p class="elbysodic-copy-meta">After approval</p>
+      <details class="rb-help">
+        <summary>After approval</summary>
+        <div class="elbysodic-first-face-path" aria-label="After acceptance">
         <a class="eb-link" href="/claims">Claims and reserves</a>
         <a class="eb-link" href="/wanted">Open calls</a>
         <a class="eb-link" href="/locations">First scene</a>
-      </div>
+        </div>
+      </details>
     </div>
     {% if onboarding.application_materials %}
     <div class="elbysodic-application-starter__materials">
@@ -41,14 +43,16 @@
     </div>
     {% end %}
     {% if onboarding.interactions %}
-    <div class="elbysodic-application-starter__materials">
-      <p class="elbysodic-copy-meta">Optional realm quizzes</p>
+    <details class="rb-help">
+      <summary>Optional realm quizzes</summary>
+      <div class="elbysodic-application-starter__materials">
       {% for item in onboarding.interactions %}
       <a class="eb-link" href="/interactions/{{ item.interaction.slug }}">
         {{ item.interaction.title }}{% if item.has_response %} · responded{% end %}
       </a>
       {% end %}
-    </div>
+      </div>
+    </details>
     {% end %}
   </section>
   {% end %}

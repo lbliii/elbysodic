@@ -2,7 +2,7 @@
   {% from "_components/ribbon.html" import route_layout %}
   {% from "_components/facets.html" import facet_pills %}
   {% from "_components/ui.html" import empty_policy_block, page_section %}
-  {% from "_components/vocabulary.html" import command_panel, metric_item %}
+  {% from "_components/vocabulary.html" import metric_item %}
 {% end %}
 
 {% def application_card(item) %}
@@ -102,20 +102,19 @@
 <div class="elbysodic-stack elbysodic-stack--lg">
 
 
-  {% call command_panel("Overview", "Application status", "Track drafts, submissions and requested changes. Approved characters appear on your roster.", "application-pipeline-heading") %}
-    {% if desk.application_materials %}
-    <div class="elbysodic-command-panel__actions">
-      <a class="elbysodic-btn" href="/world/{{ desk.application_materials[0].material.slug }}">Open guide</a>
-    </div>
-    {% end %}
-    <div class="elbysodic-command-panel__metrics" aria-label="Application pipeline totals">
+  <div class="rb-summary-row" role="group" aria-label="Application status">
+    <div class="elbysodic-command-panel__metrics">
       {{ metric_item(active_my_applications | length, "Active drafts") }}
-      {{ metric_item(desk.review_queue | length, "Review queue") }}
-      {{ metric_item(desk.application_materials | length, "Guide materials") }}
+      {% if desk.can_review %}
+      {{ metric_item(desk.review_queue | length, "Review queue", href="#review-queue") }}
+      {% end %}
     </div>
-  {% end %}
+    {% if desk.application_materials %}
+    <a class="elbysodic-btn" href="/world/{{ desk.application_materials[0].material.slug }}">Application guide</a>
+    {% end %}
+  </div>
 
-  {% call page_section("My applications", "Open a draft to keep writing or review feedback.") %}
+  {% call page_section("My applications", "Approved characters appear on your roster.") %}
     {% if active_my_applications %}
     <div class="elbysodic-interest-list">
       {% for item in active_my_applications %}
@@ -128,6 +127,7 @@
   {% end %}
 
   {% if desk.can_review %}
+  <div id="review-queue">
   {% call page_section("Review Queue", "Submitted characters that need director attention.") %}
     {% if desk.review_queue %}
     <div class="elbysodic-interest-list">
@@ -139,6 +139,7 @@
     {{ empty_policy_block("No submitted faces are waiting on review.", "When a writer submits a draft, it will appear here with claim and reserve warnings.", "Review clear") }}
     {% end %}
   {% end %}
+  </div>
   {% end %}
 
   {% call page_section("Application Materials", "Board-defined guidance for what a character submission should cover.") %}
