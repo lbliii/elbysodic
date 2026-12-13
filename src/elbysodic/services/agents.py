@@ -111,11 +111,19 @@ class BoardAgent:
     expires: int
 
     @classmethod
-    def authenticate(cls, repo: ForumRepository, header: str) -> BoardAgent:
-        match = re.fullmatch(r"(?i:Bearer) (eb_board_[A-Za-z0-9_-]{43})", header)
+    def authenticate(cls, repo: ForumRepository, header: str, issuer: str = "") -> BoardAgent:
+        match = re.fullmatch(r"(?i:Bearer) (eb_(?:board|at)_[A-Za-z0-9_-]{43})", header)
         if not match:
             raise PermissionError
-        grant = repo.active_agent_grant(_digest(match[1]), int(time.time()))
+        digest = _digest(match[1])
+        now = int(time.time())
+        grant = (
+            repo.oauth_access(digest, issuer, now)
+            if match[1].startswith("eb_at_")
+            else repo.active_agent_grant(digest, now)
+        )
+        if not grant:
+            raise PermissionError
         _check_owner(repo, grant["community_id"], grant["membership_id"], grant["user_id"])
         return cls(repo, grant["community_id"], grant["id"], grant["scope"], grant["expires"])
 
@@ -229,7 +237,7 @@ def studio_action(
         if action == "issue":
             if not 1 <= len(label.strip()) <= 60 or scope not in {"inspect", "propose"}:
                 raise ValueError("Name your key and choose its access.")
-            if len(repo.active_agent_grants(cid, mid, uid, now)) >= 5:
+            if sum(not g["oauth"] for g in repo.active_agent_grants(cid, mid, uid, now)) >= 5:
                 raise ValueError("Revoke a key before creating another.")
             secret = "eb_board_" + secrets.token_urlsafe(32)
             target = repo.create_agent_grant(

@@ -1,0 +1,58 @@
+{% imports %}
+  {% from "_components/ribbon.html" import route_layout, container, stack %}
+{% end %}
+{% block page_root %}
+<div id="page-root" hx-history="false">
+{% block page_root_inner %}
+{% block page_content %}
+{% call route_layout("account", "login", "", none) %}
+{% call container(max_width="32rem") %}
+{% call stack(gap="md") %}
+  <header class="eb-stack eb-stack--sm">
+    <p class="elbysodic-kicker">Agent access</p>
+    <h1>Connect an agent</h1>
+    <p>Signed in as <bdi>{{ panel.account }}</bdi></p>
+    <p><strong><bdi>{{ panel.client_name }}</bdi></strong> · <bdi>{{ panel.destination }}</bdi><br>Only continue if you recognize this app and its return address.</p>
+  </header>
+  <form method="post" action="/oauth/authorize" hx-boost="false" class="eb-stack eb-stack--md">
+    {{ csrf_field() }}
+    <input type="hidden" name="ticket" value="{{ panel.ticket }}">
+    {% if panel.choices %}
+    <div>
+      <label for="realm" class="eb-field__label">Realm</label>
+      <select class="eb-field__input" id="realm" name="membership" required>
+        <option value="" selected disabled>Choose a realm</option>
+        {% for choice in panel.choices %}
+        <option value="{{ choice.id }}">{{ choice.name }} · {{ choice.writer }} ({{ choice.slug }})</option>
+        {% end %}
+      </select>
+    </div>
+    {% if panel.propose %}
+    <div>
+      <label for="access" class="eb-field__label">Access</label>
+      <select class="eb-field__input" name="scope" id="access">
+        <option value="inspect">Read only</option>
+        <option value="propose">Read and propose edits</option>
+      </select>
+    </div>
+    {% else %}
+    <strong>Read only</strong>
+    {% end %}
+    <p>Shares board names, descriptions and artwork, including boards hidden from navigation. Excludes private boards and posts.</p>
+    {% if panel.propose %}<p>Proposed edits need your approval in Studio.</p>{% end %}
+    <p>Access lasts up to {{ panel.duration }}. Disconnect anytime in Studio → Boards → Agent access.</p>
+    {% else %}
+    <p>You don’t manage boards in any active realm. Ask a realm director for board management access or sign in with another account.</p>
+    {% end %}
+    <div class="eb-cluster eb-cluster--sm">
+      {% if panel.choices %}<button class="eb-btn eb-btn--primary" type="submit" name="intent" value="connect">Connect</button>{% end %}
+      <button class="eb-btn" type="submit" name="intent" value="deny" formnovalidate>Cancel</button>
+    </div>
+  </form>
+{% end %}
+{% end %}
+{% end %}
+{% endblock %}
+</div>
+{% endblock %}
+{% endblock %}

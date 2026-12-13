@@ -45,26 +45,32 @@ later support import previews, templates, exports, and hosted onboarding.
 
 ## Editing the board map with an agent
 
-Open **Studio → Boards → Agent access & proposals** as a signed-in board
-manager. Name a key for one client. Start with **Read only** to inspect the
-map, or choose **Read and propose edits** to prepare changes. The client
-can see names, descriptions and artwork on non-private boards in this
-realm, including those hidden from navigation. Use public, permanent art
-URLs without credentials.
+Copy the server address from **Studio → Boards → Agent access & proposals**.
+For production use `https://elbysodic-production.up.railway.app/mcp/admin`.
+Add it as a Streamable HTTP server in a client with OAuth dynamic registration.
+Choose OAuth, then sign in to Elbysodic with your usual password or passkey.
+Check the app name and return address before continuing.
 
-Expand **Connect an MCP client** and use the displayed Streamable HTTP
-address. Production uses `https://elbysodic-production.up.railway.app/mcp/admin`.
-Set the client's Authorization header to `Bearer <your key>` using its secret
-settings. Copy the key once and keep it out of prompts. OAuth-only clients
-cannot connect to board administration yet.
+Choose one realm. The list only includes active memberships with board
+management permission. Changing your active character or visiting another
+realm leaves the connection where you authorized it. Choose **Read only** to
+inspect the map. Choose **Read and propose edits** if your client requests
+that option and you want to review suggestions in Studio. The agent can
+see non-private board names, descriptions and artwork, even when hidden
+from navigation. Use permanent public image URLs without credentials.
+
+To disconnect, open **Agent access & proposals** in that realm and revoke
+the connection. This closes pending proposals. Clients that refresh access
+can stay connected for up to 30 days. Others need to reconnect after an
+hour. **Use a manual key instead** is available for clients that only accept
+a bearer header. Manual keys last seven days.
 
 Try “List our locations. Under the observatory, propose a telescope dome
 and a reading room. Update the observatory artwork using this image URL and
 write its alt text.” The client uses `list_boards` and `propose_board_changes`.
 Review the proposed text, artwork source and new public subzones together
 in Studio. Publish or decline within a day. If the board changed, decline
-the old proposal and request a fresh one. Keys expire in seven days.
-Revoking a key also closes its pending proposals.
+the old proposal and request a fresh one.
 
 ## Drafting with an agent
 

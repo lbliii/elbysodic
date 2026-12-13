@@ -31,7 +31,7 @@ def _page(request: Request, *, error: str = "") -> Page:
         grants=panel["grants"],
         reviews=panel["reviews"],
         notice={
-            "revoke": "Key revoked. Pending proposals from this key are closed.",
+            "revoke": "Access revoked. Pending proposals from this connection are closed.",
             "apply": "Board changes published.",
             "decline": "Proposal declined.",
         }.get(str(request.query.get("done") or ""), ""),

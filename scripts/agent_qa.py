@@ -21,6 +21,7 @@ async def check(page: Page, engine: str) -> None:
     )
     if forbidden.status != 403:
         raise AssertionError(f"Expected CSRF rejection, got {forbidden.status}")
+    await page.locator("#agent-manual summary").click()
     await page.get_by_label("Key name").fill("Atlas")
     await page.get_by_label("Access", exact=True).select_option("propose")
     async with page.expect_response(
@@ -86,7 +87,7 @@ async def check(page: Page, engine: str) -> None:
     if not (next(b["name"] for b in result if b["slug"] == parent) == "The Observatory"):
         raise AssertionError("Board name was not updated")
     await page.get_by_role("button", name="Revoke Atlas").click()
-    await page.get_by_text("Key revoked.", exact=False).wait_for()
+    await page.get_by_text("Access revoked.", exact=False).wait_for()
     await rpc("tools/list", {}, 401)
 
 

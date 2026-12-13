@@ -15,6 +15,8 @@ from chirp.middleware.protocol import AnyResponse, Next
 from elbysodic.blueprints.authoring import author, authoring_tools
 from elbysodic.services import AppServices
 from elbysodic.services.agents import BoardAgent
+from elbysodic.services.oauth import METADATA, RESOURCE
+from elbysodic.web.oauth import issuer_for
 
 _VERSIONS = ("2025-11-25", "2025-06-18", "2025-03-26")
 _LIMIT = 65536
@@ -142,19 +144,27 @@ class AuthoringEndpoint:
         except ValueError, RecursionError:
             return _error(-32700, "Invalid JSON", status=400)
         if request.path == "/mcp/admin":
+            try:
+                issuer = issuer_for(request)
+            except ValueError:
+                issuer = ""
+            headers = request.headers.get_list("authorization")
             return await asyncio.to_thread(
-                self._admin, message, request.headers.get("authorization", "")
+                self._admin, message, headers[0] if len(headers) == 1 else "", issuer
             )
         return await asyncio.to_thread(_respond, message)
 
-    def _admin(self, message: object, header: str) -> Response:
+    def _admin(self, message: object, header: str, issuer: str) -> Response:
         database = self.services._database
         try:
             context = database.repository() if database else nullcontext(self.services.repo)
             with context as repo, repo.transaction():
-                agent = BoardAgent.authenticate(repo, header)
+                agent = BoardAgent.authenticate(repo, header, issuer)
                 return _respond(message, agent)
         except LookupError, PermissionError:
-            return Response(
-                status=401, headers=(("WWW-Authenticate", 'Bearer realm="Elbysodic boards"'),)
-            )
+            challenge = 'Bearer realm="Elbysodic boards"'
+            if issuer:
+                challenge += f', resource_metadata="{issuer}{METADATA}{RESOURCE}"'
+            if header:
+                challenge += ', error="invalid_token"'
+            return Response(status=401, headers=(("WWW-Authenticate", challenge),))

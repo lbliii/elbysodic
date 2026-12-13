@@ -406,31 +406,47 @@ A successful response means the supplied content fits the draft format. Any chan
 
 ## Board agents
 
-`POST /mcp/admin` accepts a manually configured bearer key over HTTPS. This
-is a private client integration. It does not implement the
-[MCP OAuth authorization flow](https://modelcontextprotocol.io/specification/2025-11-25/basic/authorization).
-The transport enforces the public endpoint's origin, size and rate limits.
-Cookies, proposal IDs and input parameters grant no authority. A client
-must send its own key on every request.
+The HTTPS board resource `/mcp/admin` advertises
+[MCP authorization](https://modelcontextprotocol.io/specification/2025-11-25/basic/authorization)
+through a bearer challenge and protected resource metadata. The authorization
+server publishes `/.well-known/oauth-authorization-server` with
+[dynamic registration](https://www.rfc-editor.org/rfc/rfc7591.html),
+authorization, token and revocation endpoints. Production uses the Railway
+public domain or an explicit HTTPS `ELBYSODIC_OAUTH_ORIGIN`. Keep the
+issuer stable for existing clients. Local development supports loopback.
+Only the board resource is an accepted audience. The public draft endpoint
+ignores all credentials.
 
-Studio requires the issuing account's authenticated session and board
-management permission. Key creation, revocation and decisions are CSRF
-protected. Creation returns 256 random bits in a single uncached JSON
-response. SQLite stores a SHA-256 digest. Never log the Authorization header,
-the issuance response or a client's secret settings. Keys expire after seven
-days. Revocation closes pending proposals. Membership, account binding,
-active status and current role are checked again in the database transaction.
+Registration accepts public clients and HTTP Basic or form-authenticated
+confidential clients. Treat client names as unverified. Do not fetch client
+metadata or logos. Registered redirects must match exactly, use HTTPS or a
+loopback callback with an explicit port and contain no fragment. No ambient
+cookie authorizes an MCP request. Only the browser authorization page uses
+the normal account login, CSRF protection and a single-use consent ticket
+bound to the session for ten minutes. The page always asks for one eligible
+realm. The read scope is `boards:read`. If requested, `boards:propose` is
+an explicit opt-in. No OAuth scope grants publication.
+
+Following [OAuth security guidance](https://www.rfc-editor.org/rfc/rfc9700.html),
+codes require S256 PKCE and expire in two minutes. Access tokens last at most
+one hour. Refresh tokens rotate on each use within a 30-day grant. Replaying a
+valid redeemed code during its lifetime or reusing a rotated refresh token
+revokes the grant. The client can revoke via `/oauth/revoke` or the owner
+can disconnect in Studio. Both close pending reviews. Only SHA-256 digests
+of opaque credentials are stored. Keep authorization headers, callbacks and
+token responses out of logs. Studio also supports seven-day manual keys for
+older clients. Every access checks current membership, role and ownership.
 
 Read access covers non-private board metadata, including boards hidden from
 navigation. Children of private locations are excluded. Proposal access
 adds a bounded review queue. The server validates closed fields, media pairs,
 parent type and slug uniqueness. Proposals never fetch media. A proposal
-expires after 24 hours or when its key expires, whichever comes first.
+expires after 24 hours or when its grant expires, whichever comes first.
 Only its owner can apply or decline it in Studio. Approval validates the
 stored plan against a fresh board fingerprint and current policy. The
 decision, board edits, subzones and staff audit event commit together.
 Duplicate pending plans reuse a review. An accepted review cannot apply twice.
 Issued and revoked keys and review decisions are audited without the key.
 
-Run `uv run pytest tests/test_board_agents.py` for scope and isolation
+Run `uv run pytest tests/test_oauth.py tests/test_board_agents.py` for scope and isolation
 checks and `uv run python scripts/agent_qa.py` for disposable browser tests.

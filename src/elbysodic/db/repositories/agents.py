@@ -40,7 +40,7 @@ class AgentRepositoryMixin(AuditRepositoryMixin):
 
     def active_agent_grants(self, cid: int, mid: int, uid: int, now: int) -> list[sqlite3.Row]:
         return self.connection.execute(
-            """SELECT id,label,scope,expires FROM agent_grants
+            """SELECT id,label,scope,expires, EXISTS(SELECT 1 FROM oauth_tokens t WHERE t.grant_id=agent_grants.id) AS oauth FROM agent_grants
             WHERE community_id=? AND membership_id=? AND user_id=?
             AND revoked=0 AND expires>? ORDER BY id DESC""",
             (cid, mid, uid, now),

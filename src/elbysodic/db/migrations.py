@@ -9,7 +9,7 @@ from datetime import UTC, datetime
 
 from elbysodic.domain.capabilities import STAFF_CAPABILITIES
 
-CURRENT_SCHEMA_VERSION = 29
+CURRENT_SCHEMA_VERSION = 30
 BASELINE_MIGRATION_NAME = "baseline-current-schema"
 
 
@@ -1756,6 +1756,51 @@ def _tighten_canon_entry_public_visibility(connection: sqlite3.Connection) -> No
     ensure_tenant_pair_triggers(connection)
 
 
+OAUTH_SCHEMA = (
+    """CREATE TABLE IF NOT EXISTS oauth_clients (
+        id TEXT PRIMARY KEY,
+        issuer TEXT NOT NULL,
+        name TEXT NOT NULL,
+        redirects TEXT NOT NULL,
+        method TEXT NOT NULL,
+        secret_hash TEXT NOT NULL,
+        scopes TEXT NOT NULL,
+        refresh_allowed INTEGER NOT NULL,
+        created INTEGER NOT NULL
+    )""",
+    """CREATE TABLE IF NOT EXISTS oauth_requests (
+        digest TEXT PRIMARY KEY,
+        client_id TEXT NOT NULL REFERENCES oauth_clients(id) ON DELETE CASCADE,
+        user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        session_hash TEXT NOT NULL,
+        details TEXT NOT NULL,
+        expires INTEGER NOT NULL,
+        grant_id INTEGER REFERENCES agent_grants(id) ON DELETE CASCADE
+    )""",
+    "CREATE INDEX IF NOT EXISTS idx_oauth_request_expiry ON oauth_requests(expires)",
+    """CREATE TABLE IF NOT EXISTS oauth_tokens (
+        access_hash TEXT PRIMARY KEY,
+        refresh_hash TEXT UNIQUE,
+        client_id TEXT NOT NULL REFERENCES oauth_clients(id),
+        community_id INTEGER NOT NULL,
+        grant_id INTEGER NOT NULL,
+        expires INTEGER NOT NULL,
+        rotated INTEGER NOT NULL DEFAULT 0,
+        FOREIGN KEY (community_id,grant_id) REFERENCES agent_grants(community_id,id) ON DELETE CASCADE
+    )""",
+    "CREATE INDEX IF NOT EXISTS idx_oauth_grant ON oauth_tokens(grant_id)",
+    "CREATE INDEX IF NOT EXISTS idx_oauth_created ON oauth_clients(created)",
+    "CREATE INDEX IF NOT EXISTS idx_oauth_clients_tokens ON oauth_tokens(client_id)",
+    "CREATE INDEX IF NOT EXISTS idx_oauth_clients_requests ON oauth_requests(client_id)",
+    "CREATE INDEX IF NOT EXISTS idx_agent_expiry ON agent_grants(expires)",
+)
+
+
+def _add_oauth_tables(connection: sqlite3.Connection) -> None:
+    for statement in OAUTH_SCHEMA:
+        connection.execute(statement)
+
+
 AGENT_SCHEMA = (
     """CREATE TABLE IF NOT EXISTS agent_grants (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -1835,6 +1880,7 @@ MIGRATIONS: tuple[Migration, ...] = (
         _tighten_canon_entry_public_visibility,
     ),
     Migration(29, "board-agent-grants", _add_agent_tables),
+    Migration(30, "board-oauth", _add_oauth_tables),
 )
 
 

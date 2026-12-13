@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-from elbysodic.db.repositories.agents import AgentRepositoryMixin
+from elbysodic.db.repositories.oauth import OAuthRepositoryMixin
 
 
 class ForumRepository(
-    AgentRepositoryMixin,
+    OAuthRepositoryMixin,
 ):
     """Small repository layer that keeps community scope explicit."""

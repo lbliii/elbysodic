@@ -7,7 +7,12 @@ from pathlib import Path
 from threading import RLock
 from typing import Any, cast
 
-from elbysodic.db.migrations import AGENT_SCHEMA, apply_migrations, ensure_tenant_pair_triggers
+from elbysodic.db.migrations import (
+    AGENT_SCHEMA,
+    OAUTH_SCHEMA,
+    apply_migrations,
+    ensure_tenant_pair_triggers,
+)
 from elbysodic.domain.boards import DEFAULT_SIDEBAR_SECTION_CONFIGS
 
 SCHEMA = """
@@ -1114,7 +1119,7 @@ def connect(
 
 
 def create_schema(connection: sqlite3.Connection) -> None:
-    connection.executescript(SCHEMA + ";".join(AGENT_SCHEMA) + ";")
+    connection.executescript(SCHEMA + ";".join((*AGENT_SCHEMA, *OAUTH_SCHEMA)) + ";")
     _migrate_schema(connection)
     _ensure_sidebar_section_defaults(connection)
     apply_migrations(connection)

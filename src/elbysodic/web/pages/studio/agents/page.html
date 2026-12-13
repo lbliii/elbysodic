@@ -19,8 +19,14 @@
   <header class="eb-stack eb-stack--sm">
     <p class="elbysodic-kicker">{{ viewer.community.name }}</p>
     <h1>Agent access</h1>
-    <p>Share this realm’s non-private board map and artwork. Only you can publish proposals made with your keys.</p>
+    <p>Share this realm’s non-private board map and artwork. Only you can publish proposals from your agents.</p>
   </header>
+  <section class="eb-stack eb-stack--sm" aria-labelledby="agent-connect">
+    <h2 id="agent-connect">Connect an agent</h2>
+    <label class="eb-field__label" for="agent-endpoint">MCP server URL</label>
+    <input class="eb-field__input" id="agent-endpoint" value="/mcp/admin" readonly>
+    <p>Add this server in your MCP client and choose OAuth. Sign in to Elbysodic, select one realm and choose what to share.</p>
+  </section>
   {% if error %}<p role="alert" class="eb-field__error">{{ error }}</p>{% end %}
   {% if notice %}<p role="status">{{ notice }}</p>{% end %}
   <div id="agent-reveal" hidden>
@@ -67,16 +73,20 @@
     {% end %}
   </section>
   <section class="eb-stack eb-stack--md" aria-labelledby="agent-keys">
-    <h2 id="agent-keys">Your keys</h2>
+    <h2 id="agent-keys">Connections</h2>
     {% for grant in grants %}
       <form method="post" hx-boost="false" class="eb-cluster eb-cluster--sm">
         {{ csrf_field() }}
         <input type="hidden" name="target" value="{{ grant.id }}">
         <strong>{{ grant.label }}</strong>
+        <span>{% if grant.oauth %}OAuth{% else %}Manual key{% end %}</span>
         <span>{% if grant.scope == "inspect" %}Read only{% else %}Propose edits{% end %} · Expires {{ grant.expires }}</span>
         <button class="eb-btn" type="submit" name="intent" value="revoke" aria-label="Revoke {{ grant.label }}">Revoke</button>
       </form>
     {% end %}
+    <details id="agent-manual" class="rb-help">
+    <summary>Use a manual key instead</summary>
+    <p>For clients without OAuth, set the Authorization header to <code>Bearer &lt;your key&gt;</code>.</p>
     <noscript>Enable JavaScript to create a key.</noscript>
     <form id="agent-issue" data-elbysodic-submit-ready="true" method="post" hx-boost="false" class="eb-stack eb-stack--md">
       {{ csrf_field() }}
@@ -100,16 +110,8 @@
       <input type="hidden" name="intent" value="issue">
       <p id="agent-error" class="eb-field__error" role="alert"></p>
     </form>
-    <script defer src="/elbysodic-static/elbysodic-agents.js?v=1"></script>
-    <details class="rb-help">
-      <summary>Connect an MCP client</summary>
-      <div class="eb-stack eb-stack--sm">
-        <label class="eb-field__label" for="agent-endpoint">Streamable HTTP server</label>
-        <input class="eb-field__input" id="agent-endpoint" value="/mcp/admin" readonly>
-        <p>Set the Authorization header to <code>Bearer &lt;your key&gt;</code>. Clients that require OAuth cannot connect yet.</p>
-        <p>Try “Show me our locations, then propose two subzones under one of them.” Return here to review within 24 hours or before your key expires.</p>
-      </div>
     </details>
+    <script defer src="/elbysodic-static/elbysodic-agents.js?v=1"></script>
   </section>
 {% end %}
 {% end %}

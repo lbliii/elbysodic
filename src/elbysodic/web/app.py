@@ -31,6 +31,7 @@ from elbysodic.web.compositions import (
 )
 from elbysodic.web.errors import register_error_handlers
 from elbysodic.web.navigation import location_nav_tree_items, login_entry_href
+from elbysodic.web.oauth import AUTHORIZE, OAuthEndpoint
 from elbysodic.web.routes import (
     active_route_path,
     board_section_for_path,
@@ -208,6 +209,7 @@ def create_app(
     # Explicit priorities pin the resolved order regardless of registration
     # order: lower priority runs outermost.
     app.add_middleware(RequestTimingMiddleware(), priority=-30)
+    app.add_middleware(OAuthEndpoint(configured_services), priority=-29)
     app.add_middleware(AuthoringEndpoint(security.allowed_hosts, configured_services), priority=-28)
     app.add_middleware(RequestServicesCleanupMiddleware(), priority=-25)
     app.add_middleware(TenantPrefixMiddleware(), priority=-20)
@@ -287,6 +289,14 @@ class RequestServicesCleanupMiddleware:
     async def __call__(self, request: object, call_next: Any) -> object:
         try:
             response = await call_next(request)
+            if getattr(request, "path", "").rstrip("/") == AUTHORIZE:
+                return response.with_headers(
+                    {
+                        "Cache-Control": "private, no-store",
+                        "Referrer-Policy": "no-referrer",
+                        "X-Frame-Options": "DENY",
+                    }
+                )
             if getattr(request, "path", "").rstrip("/").endswith("/studio/agents"):
                 return response.with_headers({"Cache-Control": "private, no-store"})
             return response
