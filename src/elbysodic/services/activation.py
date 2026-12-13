@@ -172,10 +172,13 @@ def writer_activation(
             stage="accepted_no_scene",
             headline=f"Start with {opening.label}",
             summary=opening.summary,
-            primary_label=f"Open {opening.detail.lower()}" if opening.detail else "Open next move",
+            primary_label={"location": "Start a scene", "thread": "Join scene"}.get(
+                opening.kind,
+                f"Open {opening.detail.lower()}" if opening.detail else "Open next move",
+            ),
             primary_href=opening.href,
-            secondary_label="Open Desk",
-            secondary_href="/desk",
+            secondary_label="Explore places",
+            secondary_href="/locations",
             **counts,
         )
     return WriterActivation(
@@ -201,9 +204,31 @@ def first_playable_openings(
     openings: list[WriterActivationOpening] = []
     openings.extend(_activation_claim_openings(repo, viewer, applications))
     openings.extend(_activation_plotting_openings(plotting))
-    openings.extend(_activation_application_openings(applications))
-    openings.extend(_activation_wanted_openings(repo, viewer))
-    openings.extend(_activation_starter_thread_openings(repo, viewer))
+    if any(policies.can_story_act_as(viewer.membership, face) for face in viewer.roster):
+        openings.extend(_activation_starter_thread_openings(repo, viewer))
+        openings.extend(_activation_wanted_openings(repo, viewer))
+        for board in repo.list_boards(viewer.community.id):
+            if (
+                board.is_private
+                or board.board_kind not in {"location", "community"}
+                or not policies.can_start_thread(viewer.membership, board, viewer.role)
+            ):
+                continue
+            openings.append(
+                WriterActivationOpening(
+                    kind="location",
+                    label=board.name,
+                    href=f"/boards/{board.slug}/threads/new?open=1",
+                    summary=f"Write the opening post in {board.name}. Other members can join the scene.",
+                    detail="Start a scene",
+                )
+            )
+            if len(openings) >= limit:
+                break
+    else:
+        openings.extend(_activation_application_openings(applications))
+        openings.extend(_activation_wanted_openings(repo, viewer))
+        openings.extend(_activation_starter_thread_openings(repo, viewer))
     return openings[:limit]
 
 
@@ -443,10 +468,10 @@ def _activation_starter_thread_openings(
     }
     openings: list[WriterActivationOpening] = []
     for thread in repo.list_threads(viewer.community.id):
-        if thread.status != "open":
+        if thread.status != "open" or thread.visibility == "private" or thread.is_locked:
             continue
         board = visible_boards.get(thread.board_id)
-        if board is None:
+        if board is None or board.is_private:
             continue
         openings.append(
             WriterActivationOpening(

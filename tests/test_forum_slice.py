@@ -4326,10 +4326,9 @@ def test_studio_launch_moderates_access_requests() -> None:
         assert "Decline request" in launch.text
         assert "elbysodic-studio-actions" in launch.text
         assert "elbysodic-network-card__actions" not in launch.text
-        assert launch.text.count('class="eb-field eb-field--outlined elbysodic-form-field"') >= 4
-        assert '<input class="eb-field__input" name="scene_hub_name"' in launch.text
-        assert '<textarea class="eb-field__input" name="premise_summary"' in launch.text
-        assert '<textarea class="eb-field__input" name="application_summary"' in launch.text
+        assert 'name="scene_hub_name"' not in launch.text
+        assert 'name="premise_summary"' not in launch.text
+        assert 'name="application_summary"' not in launch.text
         assert '<input class="eb-field__input" name="email" type="email"' in launch.text
         assert reviewed.status == 200
         assert "was reviewed" in reviewed.text
@@ -5096,6 +5095,10 @@ def test_realm_launch_room_keeps_public_preview_distinct_from_incomplete_lanes()
         assert "Starter Realm" in launch.text
         assert "Public preview is live" in launch.text
         assert "Keep the story easy to enter." in launch.text
+        assert launch.text.count('class="eb-field eb-field--outlined elbysodic-form-field"') >= 4
+        assert '<input class="eb-field__input" name="scene_hub_name"' in launch.text
+        assert '<textarea class="eb-field__input" name="premise_summary"' in launch.text
+        assert '<textarea class="eb-field__input" name="application_summary"' in launch.text
         assert "Required left" in launch.text
         assert "Scene hubs" in launch.text
         assert "Director materials" in launch.text
@@ -5381,8 +5384,8 @@ def test_director_invites_writer_through_first_face_handoff() -> None:
         assert "Invite one writer into this realm." in launch.text
         assert created.status == 200
         assert "Invitation ready for new-writer@example.com" in created.text
-        assert "Delivery is copy-only for this alpha slice." in created.text
-        assert "Copy this link now; Studio stores only the token hash." in created.text
+        assert "Share the link privately." in created.text
+        assert "Copy this link now. You can only see it once." in created.text
         assert "Raw link is no longer available here." in created.text
         assert invite.status == 200
         assert "This invitation is for new-writer@example.com" in invite.text

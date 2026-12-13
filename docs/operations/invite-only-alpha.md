@@ -15,13 +15,16 @@ replica, and explicit smoke evidence before writers are invited.
 
 - Run `elbysodic bootstrap-first-realm` only after the go criteria pass.
 - Log in as the director.
-- Verify `/studio/operations` shows the expected environment, database path,
+- Use Operations on the Launch page (`/studio?inspect=1`) to verify the console shows the expected environment, database path,
   schema version, migration ledger, realm count, and launch status.
 - Confirm `/studio/launch` starts at `backstage`.
 
 ## 3. Shape The Realm
 
-- Use Realm Builder for the minimum opening packet.
+- The first director can run the realm without creating a character. From
+  Launch, give the first scene hub a name, describe the premise, and tell
+  writers what to put in an application. Creating the packet leaves the
+  realm backstage. Publish any existing drafts from Content.
 - Add or review premise, application guide, scene hub, claims posture, wanted
   hooks, and appearance.
 - Keep the launch checklist green before inviting writers.
@@ -29,7 +32,9 @@ replica, and explicit smoke evidence before writers are invited.
 ## 4. Open Invite-Only
 
 - Set launch status to `invite-only`.
-- Create one writer invitation.
+- Create a separate writer invitation for each of two writers. Returning to
+  backstage pauses pending links until invitations reopen. Revoke a link to
+  cancel it permanently.
 - Copy the link immediately; alpha delivery is copy-only.
 - If the link is lost or shared with the wrong person while it is still
   pending, use `Reissue invitation` to revoke it and create a fresh invitation
@@ -78,7 +83,26 @@ second invite.
 | Expired | No resend or recovery. Create a new invite if still wanted. | Raw token is not recoverable and the expired token is dead. | Explain that the window closed; issue a fresh invite if the director still wants that writer. |
 | Bounced or mistaken recipient | Revoke pending invite, then create a new invite for the corrected email. | Never paste stored hashes or staff notes into support replies. | Confirm only the recipient email and state; keep staff notes and access-request details inside Studio. |
 
-## 5. Smoke
+## 5. Prove the first scene
+
+Run `PYTHON_GIL=1 .venv/bin/python scripts/first_realm_qa.py` on a host
+with Playwright Chromium and WebKit installed and loopback port 8001 free.
+The check creates a disposable unseeded database, runs the production app
+over local HTTPS, and uses separate browser sessions. It accepts no hosted
+target. Set `FIRST_REALM_SCREENSHOTS` to an output directory for screenshots.
+
+- The first writer joins without a character, reads the guide, drafts a
+  character and submits it. The second supplies a name on the invitation.
+  That name creates a draft. Both writers need approval before playing.
+- The director requests a revision, then verifies the resubmitted text.
+  Writer-facing notes reach the applicant. Staff notes stay in the review room.
+- After approval the first writer follows Writer Desk into the scene hub and
+  starts a scene open to realm members. The second writer joins and replies.
+- The first writer signs back in and resumes from Home. The other writer sees
+  a waiting scene. Confirm Community and Search work for members and the guest
+  cannot read the private scene.
+
+### Hosted smoke
 
 - Run the Railway smoke checklist.
 - Confirm restart persistence for launch status, realm content, director login,

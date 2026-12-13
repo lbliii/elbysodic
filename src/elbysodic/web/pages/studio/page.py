@@ -207,7 +207,13 @@ def render_studio_room(
 ) -> Page | Redirect:
     services = get_services(request)
     studio = services.director_studio()
-    if error is None and studio.can_manage and _is_empty_configured_realm(studio):
+    if (
+        room == "overview"
+        and request.query.get("inspect") != "1"
+        and error is None
+        and studio.can_manage
+        and _is_empty_configured_realm(studio)
+    ):
         return Redirect("/studio/launch")
     cockpit_lanes = _studio_cockpit_lanes(studio)
     studio_rooms = _studio_room_cards(studio, cockpit_lanes)

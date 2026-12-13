@@ -53,7 +53,11 @@
       </p>
       {% else %}
       <p class="elbysodic-copy-helper">
-        Create your first character to start posting in {{ home_community.name }}.
+        {% if can_manage_home %}
+        <a class="eb-link" href="/studio">Open Studio</a>
+        {% else %}
+        <a class="eb-link" href="/applications/new">Create your first character</a> to start posting in {{ home_community.name }}.
+        {% end %}
       </p>
       {% end %}
       {% end %}

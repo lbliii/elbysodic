@@ -201,6 +201,20 @@
     if (menu && !menu.contains(event.target)) menu.open = false;
     const button = event.target.closest('button');
     if (!button) return;
+    if (button.matches('[data-copy-invite]')) {
+      const link = document.getElementById('invitation-link');
+      const feedback = document.getElementById('invitation-feedback');
+      if (!link || !feedback) return;
+      const fallback = () => {
+        feedback.textContent = 'Use Copy Link Address on the invitation link.';
+        link.focus();
+      };
+      if (!navigator.clipboard?.writeText) return fallback();
+      navigator.clipboard.writeText(link.href).then(() => {
+        feedback.textContent = 'Invitation link copied.';
+      }, fallback);
+      return;
+    }
     if (button.matches('[data-ribbon-theme]')) chooseTheme(button);
     if (button.matches('[data-slide],[data-step]')) {
       const root = button.closest('.rb-billboard');

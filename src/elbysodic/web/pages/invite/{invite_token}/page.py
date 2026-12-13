@@ -85,6 +85,14 @@ def _render_invite(
         page_title=f"Accept invitation · {community.name}",
         viewer=None,
         invitation=invitation,
+        premise=next(
+            (
+                item
+                for item in services.repo.list_materials(community.id, status="published")
+                if item.material_type == "premise"
+            ),
+            None,
+        ),
         community=community,
         form=form or InviteAcceptanceForm(),
         error=error,

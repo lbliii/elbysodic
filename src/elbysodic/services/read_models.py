@@ -1320,8 +1320,8 @@ class RealmLaunchReadiness:
     def hero_summary(self) -> str:
         return {
             "backstage": (
-                "Scene hubs, director materials, intake, claims, appearance, and wanted hooks "
-                "should be legible before writers arrive."
+                "Choose a meeting place, introduce the world and explain how to apply. "
+                "You decide when to open invitations."
             ),
             "invite-only": (
                 "Give invited writers a clear place to play, a face to bring, and an open call "

@@ -111,9 +111,25 @@
   </section>
   {% end %}
 
+  {% if room.application.revision_notes %}
+  <section class="eb-stack eb-stack--md">
+    {% call section_header("Revision Notes") %}
+    Changes staff are asking you to make.
+    {% end %}
+    {% call surface(variant="elevated") %}
+    <p class="elbysodic-copy-summary">{{ room.application.revision_notes }}</p>
+    {% end %}
+  </section>
+  {% end %}
+
   <section class="eb-stack eb-stack--md">
     {% call section_header("Applicant Notes") %}
-    The application notes the writer shared with staff.
+    {% if room.can_edit_application %}
+    {% for guide in guides %}
+    <a class="eb-link" href="/world/{{ guide.material.slug }}">{{ guide.material.title }}</a>
+    {% if guide.material.summary %}<p class="elbysodic-copy-section">{{ guide.material.summary }}</p>{% end %}
+    {% end %}
+    {% else %}The application notes the writer shared with staff.{% end %}
     {% end %}
     {% call surface(variant="elevated") %}
     {% if room.can_edit_application %}
@@ -122,7 +138,6 @@
           hx-boost="false"
           data-elbysodic-submit-label="Saving application...">
         {{ csrf_field() }}
-      <input type="hidden" name="_action" value="save_application">
       <label>
         <span class="eb-field__label">Application summary</span>
         <textarea class="eb-field__input"
@@ -199,7 +214,9 @@
       </fieldset>
       {% end %}
       <div class="eb-cluster elbysodic-cluster--end">
+        <input type="hidden" name="_action" value="save_application">
         <button type="submit" class="eb-btn eb-btn--secondary">Save notes</button>
+        <button type="submit" name="intent" value="submit_application" class="eb-btn eb-btn--primary">{{ "Resubmit application" if room.character_view.character.application_status == "revision_requested" else "Submit application" }}</button>
       </div>
     </form>
     {% else %}
@@ -211,17 +228,6 @@
     {% end %}
     {% end %}
   </section>
-
-  {% if room.application.revision_notes %}
-  <section class="eb-stack eb-stack--md">
-    {% call section_header("Revision Notes") %}
-    Changes staff are asking you to make.
-    {% end %}
-    {% call surface(variant="elevated") %}
-    <p class="elbysodic-copy-summary">{{ room.application.revision_notes }}</p>
-    {% end %}
-  </section>
-  {% end %}
 
   {% if room.character_view.character.application_status == "accepted" %}
   {% call surface(variant="elevated") %}

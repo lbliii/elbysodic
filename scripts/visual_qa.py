@@ -145,7 +145,7 @@ def serve(db: Path, env: dict[str, str]) -> None:
             )
         )
         cert.write_bytes(signed.public_bytes(serialization.Encoding.PEM))
-        app = create_app(debug=False, db_path=db, seed_demo=True)
+        app = create_app(debug=False, db_path=db, seed_demo=env["ELBYSODIC_DEMO_MODE"] == "1")
         pounce.run(
             app,
             host="127.0.0.1",
@@ -205,32 +205,39 @@ def demo() -> Iterator[dict[str, dict[str, str]]]:
             summary="Someone else remembers the night the perimeter failed, right down to the song on the radio.",
         )
         services.close()
-        env = {
-            **os.environ,
-            "ELBYSODIC_ENV": "production",
-            "ELBYSODIC_SECRET_KEY": secrets.token_hex(32),
-            "ELBYSODIC_ALLOWED_HOSTS": "127.0.0.1,localhost",
-            "ELBYSODIC_DEMO_MODE": "1",
-        }
-        process = multiprocessing.get_context("spawn").Process(target=serve, args=(db, env))
-        process.start()
-        try:
-            for _ in range(150):
-                if not process.is_alive():
-                    raise RuntimeError((Path(work) / "serve.log").read_text()[-1300:])
-                with socket.socket() as probe:
-                    if probe.connect_ex(("127.0.0.1", 8001)) == 0:
-                        break
-                time.sleep(0.1)
-            else:
-                raise TimeoutError("Demo startup timed out")
+        with local_server(db, seed_demo=True):
             yield routes
-        finally:
-            process.terminate()
-            process.join(timeout=15)
-            if process.is_alive():
-                process.kill()
-                process.join()
+
+
+@contextmanager
+def local_server(db: Path, *, seed_demo: bool) -> Iterator[None]:
+    env = {
+        **os.environ,
+        "ELBYSODIC_ENV": "production",
+        "ELBYSODIC_SECRET_KEY": secrets.token_hex(32),
+        "ELBYSODIC_ALLOWED_HOSTS": "127.0.0.1,localhost",
+        "ELBYSODIC_DEMO_MODE": "1" if seed_demo else "0",
+        "ELBYSODIC_AUTO_SEED_DEMO": "0",
+    }
+    process = multiprocessing.get_context("spawn").Process(target=serve, args=(db, env))
+    process.start()
+    try:
+        for _ in range(150):
+            if not process.is_alive():
+                raise RuntimeError((db.parent / "serve.log").read_text()[-1300:])
+            with socket.socket() as probe:
+                if probe.connect_ex(("127.0.0.1", 8001)) == 0:
+                    break
+            time.sleep(0.1)
+        else:
+            raise TimeoutError("Demo startup timed out")
+        yield
+    finally:
+        process.terminate()
+        process.join(timeout=15)
+        if process.is_alive():
+            process.kill()
+            process.join()
 
 
 async def login(p: Page, role: str) -> None:

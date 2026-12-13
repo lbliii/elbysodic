@@ -83,6 +83,9 @@ async def save_application(
             body=body,
             application_field_values=_application_field_values(form, room),
         )
+        # A conflict must leave the current edits available for correction.
+        if form.get("intent") == "submit_application":
+            services.submit_character_application(character_slug)
     except LookupError as exc:
         raise HTTPError(status=404, detail=str(exc)) from exc
     except PermissionError as exc:

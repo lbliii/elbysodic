@@ -24,13 +24,18 @@
   {% if not selected_character %}
   <div class="eb-stack eb-stack--md">
     <div>
-      <h2>Create a character first</h2>
+      <h2>{% if viewer.roster %}Waiting for character approval{% else %}Create a character first{% end %}</h2>
       <p class="elbysodic-copy-helper">
-        {{ viewer.community.name }} needs a roster face before you can start a scene.
+        An approved character can start a scene in {{ viewer.community.name }}.
       </p>
     </div>
     <div class="eb-cluster elbysodic-cluster--end">
-      <a class="eb-btn eb-btn--primary" href="/characters">Open roster</a>
+      {% if viewer.roster %}
+      <a class="eb-btn eb-btn--primary" href="/applications">Applications</a>
+      {% else %}
+      <a class="eb-btn eb-btn--primary" href="/applications/new">Start application</a>
+      <a class="eb-link" href="/characters">Open roster</a>
+      {% end %}
     </div>
   </div>
   {% else %}
@@ -46,7 +51,7 @@
     {% call character_picker() %}
       <label class="elbysodic-visually-hidden" for="thread-character">Post as</label>
       <select id="thread-character" name="character_id" class="eb-field__input" x-model="selectedCharacterId">
-        {{ character_options(viewer.roster, selected_character) }}
+        {{ character_options(playable, selected_character) }}
       </select>
     {% end %}
     {% if error %}

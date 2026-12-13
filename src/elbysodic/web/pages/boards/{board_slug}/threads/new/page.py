@@ -17,7 +17,9 @@ from elbysodic.web.tenant import request_scoped_path
 
 
 def get(request: Request, board_slug: str) -> Page:
-    return _render_form(request, board_slug)
+    return _render_form(
+        request, board_slug, status="open" if request.query.get("open") == "1" else "active"
+    )
 
 
 async def post(request: Request, board_slug: str) -> Page | Redirect:
@@ -102,7 +104,8 @@ def _render_form(
     viewer = services.viewer()
     board, _threads = services.board_threads(board_slug)
     mention_endpoint = request_scoped_path(request, "/mentionables/search")
-    if viewer.current_character is None:
+    playable = services.playable_roster()
+    if not playable:
         return Page.mounted(
             "boards/{board_slug}/threads/new/page.html",
             current_path=request.url,
@@ -137,8 +140,9 @@ def _render_form(
             idempotency_key=command_token or idempotency_key(),
         )
     selected_character = _select_character(
-        viewer.roster,
-        character_id or viewer.current_character.id,
+        playable,
+        character_id
+        or (viewer.current_character.id if viewer.current_character else playable[0].id),
     )
     config_id = "thread-composer-config"
     taggable = taggable_characters(
@@ -157,6 +161,7 @@ def _render_form(
         viewer=viewer,
         board=board,
         audience_locked=board.is_private,
+        playable=playable,
         selected_character=selected_character,
         selected_character_id=selected_character.id,
         error=error,
@@ -183,7 +188,7 @@ def _render_form(
         composer_config=composer_config(
             config_id=config_id,
             draft_key=f"thread:{viewer.community.id}:{board.id}",
-            roster=viewer.roster,
+            roster=playable,
             selected_character_id=selected_character.id,
             validation_failed=bool(error),
             initial_body=body,

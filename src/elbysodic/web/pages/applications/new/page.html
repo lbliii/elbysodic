@@ -39,6 +39,7 @@
       <p class="elbysodic-copy-meta">Application materials</p>
       {% for item in onboarding.application_materials %}
       <a class="eb-link" href="/world/{{ item.material.slug }}">{{ item.material.title }}</a>
+      {% if item.material.summary %}<p class="elbysodic-copy-section">{{ item.material.summary }}</p>{% end %}
       {% end %}
     </div>
     {% end %}

@@ -178,7 +178,8 @@ def writing_queue(
             {
                 "name": item.thread.title,
                 "board": item.board.name,
-                "href": thread_href(item, include_jump=item.needs_reply),
+                "href": (f"/c/{viewer.community.slug}" if home else "")
+                + thread_href(item, include_jump=item.needs_reply),
                 "face": author.name if author else "",
                 "portrait": author.avatar_url if author else None,
                 "art": backdrop,

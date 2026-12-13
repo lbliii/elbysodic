@@ -17,16 +17,15 @@ def get(request: Request) -> Page:
     tenant_slug = request_tenant_slug(request)
     services, viewer = _search_services(request)
     try:
-        search = (
-            services.community_search(tenant_slug, query)
-            if tenant_slug is not None
-            else services.global_search(query)
-        )
-        community = (
-            services.public_studio_program(tenant_slug).community
-            if tenant_slug is not None
-            else None
-        )
+        if tenant_slug is None:
+            search = services.global_search(query)
+            community = None
+        elif viewer is not None and viewer.community.slug == tenant_slug:
+            search = services.member_search(query)
+            community = viewer.community
+        else:
+            search = services.community_search(tenant_slug, query)
+            community = services.public_studio_program(tenant_slug).community
     except LookupError as exc:
         raise HTTPError(status=404, detail=str(exc)) from exc
     account_visitor = (

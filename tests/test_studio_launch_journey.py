@@ -74,8 +74,7 @@ def test_studio_launch_checklist_destinations_and_status_clarity(
                 re.DOTALL,
             )
             readiness = re.search(
-                r'<p class="elbysodic-section-kicker">Invite-only readiness</p>\s*'
-                r'<h2 id="launch-checklist-heading">(.*?)</h2>',
+                r'<h2 id="opening-status">(.*?)</h2>',
                 launch.text,
                 re.DOTALL,
             )
@@ -84,7 +83,8 @@ def test_studio_launch_checklist_destinations_and_status_clarity(
             assert readiness is not None
             readiness_copy = readiness.group(1).strip()
             assert readiness_copy == expected_readiness_copy
-            assert "Use the required lanes below to prepare an invite-only opening." in launch.text
+            assert '<h2 id="launch-checklist-heading">Opening checklist</h2>' in launch.text
+            assert "Choose an item to review it." in launch.text
 
             checklist = _LaunchChecklistParser()
             checklist.feed(launch.text)
@@ -95,7 +95,6 @@ def test_studio_launch_checklist_destinations_and_status_clarity(
                 "Application setup": "/studio/intake",
                 "Wanted ads": "/wanted",
                 "Appearance": "/studio/appearance#appearance-theme",
-                "Opening checklist": "/studio/launch#launch-checklist-heading",
             }
 
             for _label, href in checklist.items:

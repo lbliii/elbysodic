@@ -112,7 +112,11 @@ class DeskOverview:
             return "Plan your next scene"
         if self.activation.stage == "active_scene":
             return "Pick up where you left off"
-        return "Choose your next opening"
+        return (
+            "Your first scene"
+            if self.activation.primary_label in {"Start a scene", "Join scene"}
+            else "Choose your next opening"
+        )
 
     @property
     def next_queue_href(self) -> str:
@@ -291,14 +295,20 @@ def _build_lanes(
     notifications: NotificationInbox,
 ) -> list[DeskLane]:
     lanes: list[DeskLane] = []
+    if activation.stage == "accepted_no_scene":
+        first_playable_openings = [
+            item
+            for item in first_playable_openings
+            if item.href != activation.primary_href or item.kind in {"claims", "reserves"}
+        ]
     if activation.stage == "accepted_no_scene" and first_playable_openings:
         lanes.append(
             DeskLane(
                 "first-openings",
                 "First playable openings",
-                "Wanted hooks, guide material, and starter scenes that can move this face into play.",
-                activation.primary_href,
-                activation.primary_label,
+                "Other places and people to write with.",
+                "/locations",
+                "Explore places",
                 len(first_playable_openings),
                 [
                     DeskPreviewItem(

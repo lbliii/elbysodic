@@ -53,6 +53,9 @@ def _render_application_room(request: Request, character_slug: str) -> Page:
         current_path=request.url,
         viewer=services.viewer(),
         room=room,
+        guides=services.application_onboarding().application_materials
+        if room.can_edit_application
+        else [],
         accepted_next_move=(
             services.writer_activation()
             if room.character_view.is_owned_by_viewer

@@ -186,6 +186,16 @@ def _render_launch(
         viewer=services.viewer(),
         studio=studio,
         launch=studio.launch_readiness,
+        needs_scene=not any(
+            item.board.board_kind in {"location", "community"} and not item.board.is_private
+            for item in studio.board_taxonomy
+        ),
+        needs_premise=not any(
+            item.material.material_type == "premise" for item in studio.materials
+        ),
+        needs_guide=not any(
+            item.material.material_type == "application" for item in studio.materials
+        ),
         invite_path=invite_path,
         invite_email=invite_email,
         invite_error=invite_error,

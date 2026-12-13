@@ -20,7 +20,7 @@ def get(request: Request) -> Page:
         services, viewer = _network_services(request)
         network_home = services.network_home()
         continuation = None
-        if viewer and network_home.featured:
+        if viewer:
             queue = services.my_threads()
             continuation = writing_queue(
                 viewer, (queue.needs_reply + queue.waiting_on_others)[:4], home=True
@@ -35,8 +35,10 @@ def get(request: Request) -> Page:
             filter_groups=network_home.filter_groups,
             catalog=catalog_home(network_home),
             continuation=continuation,
-            preview=sample_preview() if not network_home.featured else None,
-            network_has_programs=network_home.featured is not None,
+            preview=sample_preview() if not viewer and not network_home.featured else None,
+            can_manage_active_realm=bool(viewer and services.can_manage_realm_home()),
+            network_has_programs=network_home.featured is not None
+            and (viewer is None or viewer.community.launch_status == "public-preview"),
             relationship_lanes=[],
             return_path=network_home.return_path,
             explore_programs=[],

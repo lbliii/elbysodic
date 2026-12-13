@@ -15,7 +15,7 @@
     <span class="rb-kicker">{{ viewer.community.name }}</span>
     <div class="elbysodic-stack elbysodic-stack--sm">
       <h1>Writer Desk</h1>
-      {% if not continuation %}<p class="elbysodic-copy-lead">{{ desk.hero_summary }}</p>{% end %}
+      {% if not continuation and desk.activation.stage != "accepted_no_scene" %}<p class="elbysodic-copy-lead">{{ desk.hero_summary }}</p>{% end %}
     </div>
   </section>
 
@@ -48,7 +48,7 @@
 
   {% end %}
 
-  {% if not desk.needs_first_face and not desk.lanes %}
+  {% if not desk.needs_first_face and not desk.lanes and not desk.next_action %}
   {{ empty_policy_block("No desk lanes need you right now.", "When replies, unread scenes, plotting movement, applications, or notifications need attention, they will appear here.", "Caught up") }}
   {% end %}
 

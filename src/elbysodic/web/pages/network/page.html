@@ -136,7 +136,22 @@
   {{ network_access_posture(viewer, account_visitor | default(none)) }}
   {% end %}
   {% elif network_mode == "home" %}
+  {% if viewer %}
+  <div class="eb-stack eb-stack--lg">
+    <section class="rb-intro eb-stack eb-stack--sm" aria-labelledby="active-realm">
+      <p class="elbysodic-section-kicker">Your realm</p>
+      <h1 id="active-realm">{{ viewer.community.name }}</h1>
+      <div class="elbysodic-studio-actions">
+        {% if can_manage_active_realm %}<a class="eb-btn eb-btn--primary" href="/c/{{ viewer.community.slug }}/studio">Studio</a>{% end %}
+        {% if not continuation %}<a class="eb-btn eb-btn--secondary" href="/c/{{ viewer.community.slug }}/desk">Writer Desk</a>{% end %}
+        <a class="eb-link" href="/c/{{ viewer.community.slug }}">Enter realm</a>
+      </div>
+    </section>
+    {% if continuation %}{{ continuation }}{% end %}
+  </div>
+  {% else %}
   {{ preview }}
+  {% end %}
   {% else %}
   {{ opening }}
   {% end %}

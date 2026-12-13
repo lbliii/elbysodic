@@ -22,6 +22,7 @@
     {{ csrf_field() }}
     <p class="elbysodic-section-kicker">Invite-only access</p>
     <h1>{{ community.name }}</h1>
+    {% if premise and premise.summary %}<p>{{ premise.summary }}</p>{% end %}
     <p>
       This invitation is for {{ invitation.email }}. Your login works across
       Elbysodic, but your writer name, role, and characters belong to this realm.
@@ -43,7 +44,8 @@
     </label>
     <label class="eb-field">
       <span>First character</span>
-      <input name="first_face_name" value="{{ form.first_face_name }}" placeholder="Optional">
+      <span class="elbysodic-field-hint">Your director reviews the application before you can post.</span>
+      <input name="first_face_name" value="{{ form.first_face_name }}" placeholder="Optional · starts a draft">
     </label>
     <div class="elbysodic-access-panel__actions">
       <button class="eb-btn eb-btn--primary" type="submit">Enter realm</button>

@@ -196,7 +196,7 @@ class ApplicationRepository(
         wanted_ad_interest_id: int | None = None,
         character_id: int | None = None,
         actor_membership_id: int,
-        actor_character_id: int,
+        actor_character_id: int | None,
     ) -> Notification: ...
 
 
@@ -276,7 +276,7 @@ def accept_character_application(
         application.id,
         status="accepted",
         actor_membership_id=viewer.membership.id,
-        actor_character_id=application_actor_character_id(viewer, character),
+        actor_character_id=None,
         note="Accepted for play.",
     )
     hydrate_application_claims(repo, viewer, character, application)
@@ -361,7 +361,7 @@ def request_character_application_revision(
         application.id,
         status="revision_requested",
         actor_membership_id=viewer.membership.id,
-        actor_character_id=application_actor_character_id(viewer, character),
+        actor_character_id=None,
         note=cleaned_note or "Requested revisions.",
     )
     character = repo.get_character(viewer.community.id, character.id)
@@ -664,7 +664,6 @@ def notify_application_owner(
     character: Character,
     kind: str,
 ) -> None:
-    actor_character_id = application_actor_character_id(viewer, character)
     if character.membership_id == viewer.membership.id:
         return
     repo.create_notification(
@@ -673,21 +672,8 @@ def notify_application_owner(
         kind=kind,
         character_id=character.id,
         actor_membership_id=viewer.membership.id,
-        actor_character_id=actor_character_id,
+        actor_character_id=None,
     )
-
-
-def application_actor_character_id(viewer: ForumView, target_character: Character) -> int:
-    if (
-        viewer.current_character is not None
-        and viewer.current_character.membership_id == viewer.membership.id
-    ):
-        return viewer.current_character.id
-    if viewer.roster:
-        return viewer.roster[0].id
-    if target_character.membership_id == viewer.membership.id:
-        return target_character.id
-    raise ValueError("application actor needs a character")
 
 
 def application_status_label(status: str) -> str:
