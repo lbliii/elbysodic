@@ -519,6 +519,19 @@
   register("elbysodicComposer", function (configId) {
     const config = readConfig(configId);
 
+    // Per-instance baselines distinguish our last write from another tab's changes.
+    const baselines = new Map();
+    const pending = new Map();
+    const warn = (event) => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    function track(key, state) {
+      if (state) pending.set(key, state);
+      else pending.delete(key);
+      if (pending.size) window.addEventListener?.("beforeunload", warn);
+      else window.removeEventListener?.("beforeunload", warn);
+    }
     return {
       body: config.initialBody || "",
       bodyMentionFieldId: "",
@@ -529,6 +542,8 @@
       bodyMentionResults: [],
       config: config,
       draftState: "",
+      copyNotice: "",
+      otherDraft: "",
       knownMentionables: {},
       memoryDrafts: {},
       previousCharacterId: String(config.selectedCharacterId || ""),
@@ -542,8 +557,11 @@
       },
 
       init() {
-        if (this.loadDraft(this.selectedCharacterId, true)) {
-          this.draftState = "restored";
+        if (config.validationFailed) {
+          // The server has returned the exact failed submission. Never replace it on mount.
+          this.saveDraft();
+        } else {
+          this.loadDraft(this.selectedCharacterId, true);
         }
         this.$watch("body", () => {
           if (!this.restoringDraft) {
@@ -569,6 +587,10 @@
             this.restoringDraft = false;
           });
         });
+      },
+
+      destroy() {
+        window.removeEventListener?.("beforeunload", warn);
       },
 
       character() {
@@ -624,7 +646,10 @@
       },
 
       clearDraft(characterId) {
-        delete this.memoryDrafts[this.storageKey(characterId)];
+        const key = this.storageKey(characterId);
+        track(key, "");
+        baselines.delete(key);
+        delete this.memoryDrafts[key];
         const storage = browserStorage();
         if (!storage) {
           this.draftState = "unavailable";
@@ -642,6 +667,27 @@
 
       submitDraft() {
         this.saveDraft(this.selectedCharacterId, this.submissionToken());
+      },
+
+      retryDraft(replace = false) {
+        const saved = this.saveDraft(this.selectedCharacterId, "", replace);
+        if (saved) {
+          const status = this.$root.querySelector(".elbysodic-draft-status");
+          this.$nextTick(() => status?.focus({preventScroll:true}));
+        }
+      },
+
+      async copyDraft() {
+        const snapshot = draftSnapshot(this);
+        const key = this.storageKey();
+        try {
+          await window.navigator.clipboard.writeText([snapshot.title, snapshot.body].filter(Boolean).join("\n\n"));
+          if (key === this.storageKey() && snapshotsMatch(snapshot, this) && pending.has(key)) {
+            this.copyNotice = "Copied.";
+          }
+        } catch (_error) {
+          if (key === this.storageKey()) this.copyNotice = "Select the text and copy it manually.";
+        }
       },
 
       closeBodyMention() {
@@ -744,13 +790,23 @@
       },
 
       loadDraft(characterId, preserveInitial) {
+        const key = this.storageKey(characterId);
+        this.copyNotice = "";
+        // A quota failure can leave an older, readable copy in storage.
+        if (pending.has(key)) {
+          this.applyDraftRecord(this.memoryDrafts[key]);
+          this.draftState = pending.get(key);
+          if (this.draftState === "conflict") this.saveDraft(characterId);
+          return true;
+        }
         const storage = browserStorage();
         if (!storage) {
           return this.loadMemoryDraft(characterId, preserveInitial);
         }
         let saved;
         try {
-          saved = storage.getItem(this.storageKey(characterId));
+          saved = storage.getItem(key);
+          baselines.set(key, saved);
         } catch (_error) {
           return this.loadMemoryDraft(characterId, preserveInitial);
         }
@@ -763,7 +819,7 @@
         }
         try {
           const draft = JSON.parse(saved);
-          if (!draft || typeof draft !== "object") {
+          if (!draft || typeof draft.body !== "string" || typeof draft.title !== "string") {
             throw new TypeError("invalid draft record");
           }
           this.rememberDraftRecord(characterId, draft);
@@ -772,7 +828,8 @@
           return true;
         } catch (_error) {
           try {
-            storage.removeItem(this.storageKey(characterId));
+            storage.removeItem(key);
+            baselines.set(key, null);
           } catch (_storageError) {
             return this.loadMemoryDraft(characterId, preserveInitial);
           }
@@ -785,6 +842,7 @@
       },
 
       draftStatusText() {
+        if (this.draftState === "conflict") return "Saved copy changed. Your edits are only in this tab.";
         if (this.draftState === "restored") {
           return "Draft restored";
         }
@@ -792,7 +850,7 @@
           return "Saved locally";
         }
         if (this.draftState === "unavailable") {
-          return "Draft autosave unavailable.";
+          return "Draft autosave unavailable. Keep this tab open.";
         }
         return "";
       },
@@ -801,13 +859,24 @@
         return renderPostBody(this.body, this.mentionMap());
       },
 
-      saveDraft(characterId, submissionToken) {
+      savedText() {
+        try {
+          const record = JSON.parse(this.otherDraft);
+          return [record.title, record.body].filter(Boolean).join("\n\n") || "Empty draft";
+        } catch (_error) {
+          return "No readable copy remains.";
+        }
+      },
+
+      saveDraft(characterId, submissionToken, replace = false) {
+        this.copyNotice = "";
         const key = this.storageKey(characterId);
         const storage = browserStorage();
         let storageReadable = Boolean(storage);
-        let previousRecord = this.memoryDrafts[key] || null;
+        let previous = null;
+        let previousRecord = null;
         try {
-          const previous = storage ? storage.getItem(key) : null;
+          previous = storage ? storage.getItem(key) : null;
           if (previous) {
             try {
               const parsed = JSON.parse(previous);
@@ -823,14 +892,27 @@
         this.rememberDraftRecord(characterId, record);
         if (!storage || !storageReadable) {
           this.draftState = "unavailable";
+          if (record.title || record.body || baselines.get(key)) track(key, this.draftState);
+          return false;
+        }
+        const baseline = baselines.get(key) ?? null;
+        if (previous !== baseline && !(previousRecord && snapshotsMatch(record, previousRecord))
+            && !(replace && previous === this.otherDraft)) {
+          this.draftState = "conflict";
+          this.otherDraft = previous;
+          track(key, this.draftState);
           return false;
         }
         try {
-          storage.setItem(key, JSON.stringify(record));
+          const encoded = JSON.stringify(record);
+          storage.setItem(key, encoded);
+          baselines.set(key, encoded);
+          track(key, "");
           this.draftState = "saved";
           return true;
         } catch (_error) {
           this.draftState = "unavailable";
+          if (record.title || record.body || baseline) track(key, this.draftState);
           return false;
         }
       },

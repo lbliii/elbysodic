@@ -218,7 +218,7 @@ test("storage failures leave the composer usable and report that autosave is una
   composer.selectedCharacterId = "1";
   watchers.selectedCharacterId("1", "2");
   assert.equal(composer.body, "Rogue remains private in memory");
-  assert.equal(composer.draftStatusText(), "Draft autosave unavailable.");
+  assert.equal(composer.draftStatusText(), "Draft autosave unavailable. Keep this tab open.");
 });
 
 test("body mentions apply only the latest request generation", async () => {
@@ -329,4 +329,66 @@ test("draft length follows the active character and preview returns to writing o
   watchers.selectedCharacterId("2", "1");
   assert.equal(composer.viewMode, "write");
   assert.equal(composer.wordCountLabel(), "0 words");
+});
+
+test("a readable stale copy cannot overwrite edits after a quota failure", () => {
+  const storage = createStorage();
+  const { composer, watchers } = makeComposer(loadComposer({ config: baseConfig, storage }));
+  composer.init();
+  composer.body = "Earlier draft";
+  composer.saveDraft();
+  const write = storage.setItem;
+  storage.setItem = () => { throw Error("Quota exceeded"); };
+  composer.body = "The latest paragraph";
+  watchers.body();
+  composer.selectedCharacterId = "2";
+  watchers.selectedCharacterId("2", "1");
+  assert.equal(composer.body, "");
+  composer.selectedCharacterId = "1";
+  watchers.selectedCharacterId("1", "2");
+  assert.equal(composer.body, "The latest paragraph");
+  assert.equal(composer.draftState, "unavailable");
+  storage.setItem = write;
+  composer.retryDraft();
+  assert.equal(composer.draftState, "saved");
+  const next = makeComposer(loadComposer({ config: baseConfig, storage })).composer;
+  next.init();
+  assert.equal(next.body, "The latest paragraph");
+});
+
+test("conflicting drafts require review again if the other copy has changed", () => {
+  const storage = createStorage();
+  const tab = () => makeComposer(loadComposer({ config: baseConfig, storage })).composer;
+  const a = tab(), b = tab();
+  a.init();
+  b.init();
+  a.body = "First";
+  a.saveDraft();
+  b.body = "Second";
+  b.saveDraft();
+  assert.equal(b.draftState, "conflict");
+  assert.equal(b.savedText(), "First");
+  a.body = "First revised";
+  a.saveDraft();
+  b.retryDraft(true);
+  assert.equal(b.draftState, "conflict");
+  assert.equal(b.savedText(), "First revised");
+  b.retryDraft(true);
+  assert.equal(b.draftState, "saved");
+  const c = tab();
+  c.init();
+  assert.equal(c.body, "Second");
+});
+
+test("validation errors preserve returned text and title over stale autosaves", () => {
+  const storage = createStorage();
+  const { composer } = makeComposer(loadComposer({ config: baseConfig, storage }));
+  composer.body = "Old version";
+  composer.saveDraft();
+  const config = {...baseConfig, validationFailed:true, initialTitle:"New title", initialBody:"Revised"};
+  const received = makeComposer(loadComposer({ config, storage })).composer;
+  received.init();
+  assert.equal(received.body, "Revised");
+  assert.equal(received.title, "New title");
+  assert.equal(received.savedText(), "Old version");
 });

@@ -266,6 +266,14 @@
 /* Base navigation density on available text space, including enlarged type. */
 .rb-header {container:ribbon / inline-size}
 @container ribbon (max-width:55rem) {
+  .rb-header .elbysodic-realm-switcher__panel {
+    position:fixed;
+    top:var(--rb-top);
+    left:var(--rb-pad);
+    min-inline-size:0;
+    inline-size:min(22rem,calc(100vw - 2 * var(--rb-pad)));
+    overflow-wrap:anywhere;
+  }
   .rb-header .rb-logo span,.rb-header .rb-links a:first-child,
   .rb-header .elbysodic-community-brand__name,.rb-header .elbysodic-anonymous-actions .eb-btn--secondary,
   .rb-header .elbysodic-realm-switcher__summary::after {display:none}

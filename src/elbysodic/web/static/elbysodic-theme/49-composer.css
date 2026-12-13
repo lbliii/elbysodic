@@ -667,3 +667,13 @@
 }
 .rb-picker-copy small:empty { display: none; }
 .rb-picker-caret { transform: rotate(90deg); color: var(--eb-link); }
+
+.rb-draft-feedback,.rb-draft-feedback > * {min-inline-size:0;max-inline-size:100%;overflow-wrap:anywhere}
+.rb-draft-recovery {display:flex;align-items:center;gap:var(--elbysodic-space-xs);flex-wrap:wrap}
+.rb-draft-recovery summary {color:var(--eb-link);cursor:pointer;font:var(--rb-secondary-type)}
+.rb-draft-recovery details {min-width:0}
+.rb-draft-recovery details p {white-space:pre-wrap;max-block-size:30dvh;overflow:auto}
+.rb-shell :is(.elbysodic-post-content,.elbysodic-composer-preview,.rb-reference,.rb-story-row,.rb-picker-copy) {min-inline-size:0;overflow-wrap:anywhere}
+.rb-shell .elbysodic-post-content pre {white-space:pre-wrap;overflow-wrap:anywhere;max-inline-size:100%}
+.rb-shell .elbysodic-post-content img {max-inline-size:100%;block-size:auto}
+.rb-reference [data-reference-list] button {grid-template-columns:minmax(0, min(6em,35%)) minmax(0,1fr)}

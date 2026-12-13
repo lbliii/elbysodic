@@ -229,6 +229,7 @@ def _render_thread(
             draft_key=f"reply:{viewer.community.id}:{thread_view.thread.id}",
             roster=viewer.roster,
             selected_character_id=selected_character.id,
+            validation_failed=bool(error),
             initial_body=body,
             mention_endpoint=mention_endpoint,
         ),

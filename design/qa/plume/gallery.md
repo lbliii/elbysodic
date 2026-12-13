@@ -63,3 +63,9 @@ uv run python -X gil=1 scripts/gallery_qa.py --axe "$AXE"
 ```
 
 After template changes refresh the bundle and review the generated diff. Source digests catch stale fixtures, including changes in the shared template tree. Update `catalog.js` to register examples and state labels. Keep live requests out of `specimen.js`. Run the [full page checks](README.md) for integration changes. Automated browsers do not replace physical-device or screen-reader review.
+
+## Draft recovery
+
+The shared composer feedback in replies, opening posts and edits reads the selected character’s draft state and word count. Idle, saved locally and restored use polite status text. A failed write keeps the current text in this tab, warns before leaving and reveals **Retry save** and **Copy draft**. Copy uses the clipboard only on request. A competing edit requires reviewing the stored text before explicit replacement. A change during review requires another decision. A successful retry returns focus to the status. The composer uses shared buttons and theme tokens, with no sound or vibration.
+
+Run the disposable browser check with `python scripts/draft_qa.py`. To include a virtual reader, bundle `import {virtual} from "@guidepup/virtual-screen-reader"; window.testReader=virtual` for the browser and pass the local bundle with `--reader`. The test uses the reader only on synthetic fixtures. This is a recovery aid for one browser. Clearing storage or closing a tab with unsaved changes can still lose text.

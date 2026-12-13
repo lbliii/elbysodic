@@ -185,6 +185,7 @@ def _render_form(
             draft_key=f"thread:{viewer.community.id}:{board.id}",
             roster=viewer.roster,
             selected_character_id=selected_character.id,
+            validation_failed=bool(error),
             initial_body=body,
             initial_title=title,
             mention_endpoint=mention_endpoint,

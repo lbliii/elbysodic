@@ -107,6 +107,7 @@ def _render_form(
             draft_key=f"edit-post:{viewer.community.id}:{edit_view.post.post.id}",
             roster=[edit_view.post.author],
             selected_character_id=edit_view.post.author.id,
+            validation_failed=bool(error),
             initial_body=initial_body,
             mention_endpoint=request_scoped_path(request, "/mentionables/search"),
         ),

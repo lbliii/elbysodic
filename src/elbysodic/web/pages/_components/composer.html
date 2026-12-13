@@ -9,6 +9,17 @@
 {% def draft_feedback() %}
 <div class="rb-draft-feedback">
   <span class="rb-word-count" x-cloak x-text="wordCountLabel()"></span>
-  <p class="elbysodic-draft-status" role="status" aria-live="polite" x-text="draftStatusText()"></p>
+  <p class="elbysodic-draft-status" role="status" aria-atomic="true" tabindex="-1" x-text="draftStatusText() + (copyNotice ? ' ' + copyNotice : '')"></p>
+  <div class="rb-draft-recovery" x-cloak x-show="draftState === 'unavailable' || draftState === 'conflict'">
+    <button class="eb-btn eb-btn--sm" type="button" x-show="draftState === 'unavailable'" @click="retryDraft()">Retry save</button>
+    <button class="eb-btn eb-btn--sm" type="button" @click="copyDraft()">Copy draft</button>
+    <template x-if="draftState === 'conflict'">
+      <details>
+        <summary>Review saved copy</summary>
+        <p x-text="savedText()"></p>
+        <button class="eb-btn eb-btn--sm" type="button" @click="retryDraft(true)">Replace saved copy with my edits</button>
+      </details>
+    </template>
+  </div>
 </div>
 {% end %}
