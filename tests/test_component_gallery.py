@@ -48,6 +48,8 @@ def test_demo_fragments_are_inert_and_role_specific() -> None:
     for role in ("guest", "outside"):
         assert "rb-edit-post" not in examples[role]
         assert "Thread moderation" not in examples[role]
+    assert "rb-report-post" not in examples["guest"]
+    assert "rb-report-post" in examples["outside"]
     assert "rb-edit-post" in examples["post"]
     assert "Thread moderation" in examples["moderation"]
     assert "Borrowed memories" not in examples["guest"]

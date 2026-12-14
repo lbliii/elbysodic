@@ -1084,12 +1084,12 @@
 .rb-cast-note :is(p,h3,ul) {margin:0}
 .rb-cast-note h3 {font:italic 400 1.55rem/1.25 var(--rb-title)}
 .rb-snapshot-actions h3 {margin-inline-end:auto}
-.rb-shell .elbysodic-post__meta .rb-edit-post {
+.rb-shell .elbysodic-post__meta :is(.rb-edit-post, .rb-report-post) {
     justify-content:center;
     min-inline-size:var(--rb-compact);
     border-radius:var(--rb-control-radius);
 }
-.rb-shell .elbysodic-post__meta .rb-edit-post:hover {background:var(--eb-bg-subtle)}
+.rb-shell .elbysodic-post__meta :is(.rb-edit-post, .rb-report-post):hover {background:var(--eb-bg-subtle)}
 .rb-cast-note .rb-kicker {color:var(--eb-link)}
 .rb-cast-note .eb-link {text-decoration:underline;text-underline-offset:.2em}
 .rb-trait-list {display:flex;flex-wrap:wrap;gap:var(--elbysodic-space-xs);list-style:none;padding:0}

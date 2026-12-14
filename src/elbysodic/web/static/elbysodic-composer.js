@@ -12,15 +12,68 @@
     }
   }
 
+  // Keep form values and ordered cast IDs only. Picker results, request
+  // tokens and the roster of available characters do not belong in a draft.
   function draftSnapshot(draft) {
-    return {
+    const snapshot = {
       body: typeof draft.body === "string" ? draft.body : "",
       title: typeof draft.title === "string" ? draft.title : "",
     };
+    const scene = draft.scene;
+    if (scene) {
+      snapshot.scene = {
+        status: scene.status,
+        visibility: scene.visibility,
+        posting_mode: scene.posting_mode,
+        location: scene.location,
+        timeline: scene.timeline,
+        summary: scene.summary,
+        cast: Array.isArray(scene.cast) ? scene.cast.map(item => item?.id ?? item) : [],
+        review: Boolean(scene.review),
+      };
+    }
+    return snapshot;
   }
 
   function snapshotsMatch(left, right) {
-    return left.body === right.body && left.title === right.title;
+    if (left.body !== right.body || left.title !== right.title) return false;
+    return JSON.stringify(draftSnapshot(left).scene) === JSON.stringify(draftSnapshot(right).scene);
+  }
+
+  function restoredScene(saved, config) {
+    const scene = { ...config.scene, cast: [], review: Boolean(saved?.review) };
+    const options = config.sceneOptions;
+    for (const name of ["status", "visibility", "posting_mode"]) {
+      if (options[name].includes(saved?.[name])) scene[name] = saved[name];
+      else scene.review = true;
+    }
+    for (const name of ["location", "timeline", "summary"]) {
+      if (typeof saved?.[name] === "string") scene[name] = saved[name];
+      else scene.review = true;
+    }
+    const seen = new Set();
+    if (!Array.isArray(saved?.cast)) scene.review = true;
+    else for (const id of saved.cast) {
+      const handle = options.cast[id];
+      if (!Number.isSafeInteger(id) || !handle || seen.has(id)) {
+        scene.review = true;
+        continue;
+      }
+      seen.add(id);
+      scene.cast.push({kind:"character", id, tag:"@" + handle, label:handle});
+    }
+    return scene;
+  }
+
+  function draftText(record, options) {
+    const {title, body, scene} = draftSnapshot(record);
+    const parts = [title, body];
+    if (scene) {
+      const cast = scene.cast.map(id => options?.cast[id] ? "@" + options.cast[id] : "Unavailable character");
+      parts.push([scene.status, scene.visibility, scene.posting_mode].join(" · ").replaceAll("_", " "),
+        scene.location, scene.timeline, scene.summary, cast.join(", "));
+    }
+    return parts.filter(Boolean).join("\n\n");
   }
 
   function stripDraftAcknowledgement(url) {
@@ -420,6 +473,7 @@
       requestGeneration: 0,
       results: [],
       selected: config.selected || [],
+      allowedCast: null,
 
       selectedKey(item) {
         return `${item.kind}:${item.id}`;
@@ -454,7 +508,8 @@
       remove(item) {
         const key = this.selectedKey(item);
         this.selected = this.selected.filter((selectedItem) => this.selectedKey(selectedItem) !== key);
-        this.$nextTick(() => this.$refs.search.focus());
+        const input = this.$refs.search;
+        this.$nextTick(() => input?.focus());
       },
 
       select(item) {
@@ -464,7 +519,8 @@
         this.query = "";
         this.results = [];
         this.close();
-        this.$nextTick(() => this.$refs.search.focus());
+        const input = this.$refs.search;
+        this.$nextTick(() => input?.focus());
       },
 
       async search() {
@@ -498,7 +554,7 @@
           }
           const selected = this.selectedKeys();
           this.results = (payload.items || []).filter(
-            (item) => !selected.has(this.selectedKey(item)),
+            (item) => !selected.has(this.selectedKey(item)) && (!this.allowedCast || this.allowedCast[item.id]),
           );
           this.highlightedIndex = 0;
           this.open = this.results.length > 0;
@@ -541,6 +597,8 @@
       bodyMentionRequestGeneration: 0,
       bodyMentionResults: [],
       config: config,
+      scene: config.scene ? {...config.scene, review:false} : null,
+      sceneOptions: config.sceneOptions,
       draftState: "",
       copyNotice: "",
       otherDraft: "",
@@ -561,23 +619,26 @@
           // The server has returned the exact failed submission. Never replace it on mount.
           this.saveDraft();
         } else {
+          this.resumeFace();
           this.loadDraft(this.selectedCharacterId, true);
         }
-        this.$watch("body", () => {
-          if (!this.restoringDraft) {
-            this.saveDraft();
-          }
-        });
-        this.$watch("title", () => {
-          if (!this.restoringDraft) {
-            this.saveDraft();
-          }
-        });
+        // Ignore only the values applied by a face switch. A paste or edit
+        // before Alpine's next tick must still be persisted immediately.
+        const autosave = () => {
+          if (!this.restoringDraft || !snapshotsMatch(this.restoringDraft, this)) this.saveDraft();
+        };
+        this.$watch("body", autosave);
+        this.$watch("title", autosave);
+        if (config.scene) this.$watch("scene", autosave);
         this.$watch("selectedCharacterId", (characterId, previousCharacterId) => {
           const outgoingCharacterId = previousCharacterId || this.previousCharacterId;
-          this.saveDraft(outgoingCharacterId);
-          this.restoringDraft = true;
+          // A blank, untouched opener must not displace a real draft on return.
+          if (!config.scene || this.body || this.title || baselines.get(this.storageKey(outgoingCharacterId)) ||
+              !snapshotsMatch(this, {body:"", title:"", scene:config.scene})) {
+            this.saveDraft(outgoingCharacterId);
+          }
           this.loadDraft(characterId, false);
+          this.restoringDraft = draftSnapshot(this);
           this.previousCharacterId = String(characterId || "");
           this.viewMode = "write";
           this.closeBodyMention();
@@ -591,6 +652,36 @@
 
       destroy() {
         window.removeEventListener?.("beforeunload", warn);
+      },
+
+      resumeFace() {
+        // An explicit Desk or “reply as” link owns the posting identity.
+        const params = new URLSearchParams(window.location?.search);
+        if (!config.draftOwnerId || params.has("as") || params.has("resume")) return;
+        const storage = browserStorage();
+        let newest = 0;
+        for (const face of config.characters) {
+          try {
+            const record = JSON.parse(storage?.getItem(this.storageKey(face.id)) || "null");
+            if (record?.savedAt > newest && (record.body || record.title || record.scene)) {
+              newest = record.savedAt;
+              this.selectedCharacterId = String(face.id);
+            }
+          } catch (_error) {
+            // Unreadable drafts are handled when that character is selected.
+          }
+        }
+        this.previousCharacterId = this.selectedCharacterId;
+        const label = document.querySelector?.("[data-reply-label]");
+        if (label) label.textContent = "Reply as " + this.character().name;
+      },
+
+      sceneLabel() {
+        const audience = {public_preview:"Public preview · First 4 posts", members:"Realm members", private:"Private location"};
+        const membersOnly = this.scene.status === "private" && this.scene.visibility === "public_preview";
+        return [this.character().name, membersOnly ? "Realm members" : audience[this.scene.visibility],
+          this.scene.status === "open" ? "Open to join" : "",
+          this.scene.posting_mode === "posting_order" ? "Posting order" : ""].filter(Boolean).join(" · ");
       },
 
       character() {
@@ -681,7 +772,7 @@
         const snapshot = draftSnapshot(this);
         const key = this.storageKey();
         try {
-          await window.navigator.clipboard.writeText([snapshot.title, snapshot.body].filter(Boolean).join("\n\n"));
+          await window.navigator.clipboard.writeText(draftText(snapshot, this.sceneOptions));
           if (key === this.storageKey() && snapshotsMatch(snapshot, this) && pending.has(key)) {
             this.copyNotice = "Copied.";
           }
@@ -699,9 +790,13 @@
       draftRecord(submissionToken, previousRecord) {
         const record = {
           version: this.config.draftStorageVersion || draftStorageVersion,
-          body: this.body,
-          title: this.title,
+          ...draftSnapshot(this),
         };
+        if (config.draftOwnerId) {
+          // Switching away must not promote an older draft to the newest.
+          record.savedAt = previousRecord && snapshotsMatch(record, previousRecord)
+            ? previousRecord.savedAt : Date.now();
+        }
         if (submissionToken) {
           record.submitted = {
             token: submissionToken,
@@ -717,6 +812,13 @@
         const snapshot = draftSnapshot(record);
         this.body = snapshot.body;
         this.title = snapshot.title;
+        if (config.scene) {
+          this.scene = restoredScene(record.scene, config);
+          if (this.scene.review) {
+            const setup = this.$root.querySelector(".elbysodic-scene-setup-disclosure");
+            if (setup) setup.open = true;
+          }
+        }
       },
 
       rememberDraftRecord(characterId, record) {
@@ -728,18 +830,32 @@
         if (record) {
           this.applyDraftRecord(record);
         } else if (!preserveInitial) {
-          this.body = "";
-          this.title = "";
+          this.resetDraft();
           this.rememberDraftRecord(characterId, this.draftRecord("", null));
         }
         this.draftState = "unavailable";
         return Boolean(record);
       },
 
-      initializeEmptyDraft(characterId) {
+      resetDraft() {
         this.body = "";
         this.title = "";
-        this.saveDraft(characterId);
+        if (config.scene) {
+          // A validation response contains only the submitting face's values.
+          // Never use those as a starting point for a second character.
+          this.scene = {
+            status: config.validationFailed ? "active" : config.scene.status,
+            visibility: config.sceneOptions.visibility.includes("members") ? "members" : "private",
+            posting_mode: "freeform", location: "", timeline: "", summary: "",
+            cast: [], review: false,
+          };
+        }
+      },
+
+      initializeEmptyDraft(characterId) {
+        this.resetDraft();
+        if (!config.scene) this.saveDraft(characterId);
+        else this.draftState = "";
         return false;
       },
 
@@ -806,7 +922,24 @@
         let saved;
         try {
           saved = storage.getItem(key);
+          // Only owned-face drafts can safely migrate. A post edit may have
+          // belonged to a staff member working on another author's text.
           baselines.set(key, saved);
+          if (!saved && config.draftOwnerId && /^(reply|thread):/.test(config.draftKey)) {
+            const legacy = config.draftStorageKey + ":" + characterId;
+            const old = storage.getItem(legacy);
+            if (old) {
+              saved = old;
+              try {
+                storage.setItem(key, old);
+                baselines.set(key, old);
+                storage.removeItem(legacy);
+              } catch (_writeError) {
+                // Let the writer read the original even if storage is full.
+                saved = old;
+              }
+            }
+          }
         } catch (_error) {
           return this.loadMemoryDraft(characterId, preserveInitial);
         }
@@ -844,7 +977,7 @@
       draftStatusText() {
         if (this.draftState === "conflict") return "Saved copy changed. Your edits are only in this tab.";
         if (this.draftState === "restored") {
-          return "Draft restored";
+          return this.scene?.review ? "Writing restored. Check scene setup." : "Draft restored";
         }
         if (this.draftState === "saved") {
           return "Saved locally";
@@ -862,7 +995,7 @@
       savedText() {
         try {
           const record = JSON.parse(this.otherDraft);
-          return [record.title, record.body].filter(Boolean).join("\n\n") || "Empty draft";
+          return draftText(record, this.sceneOptions) || "Empty draft";
         } catch (_error) {
           return "No readable copy remains.";
         }
@@ -892,7 +1025,7 @@
         this.rememberDraftRecord(characterId, record);
         if (!storage || !storageReadable) {
           this.draftState = "unavailable";
-          if (record.title || record.body || baselines.get(key)) track(key, this.draftState);
+          if (record.title || record.body || record.scene || baselines.get(key)) track(key, this.draftState);
           return false;
         }
         const baseline = baselines.get(key) ?? null;
@@ -912,7 +1045,7 @@
           return true;
         } catch (_error) {
           this.draftState = "unavailable";
-          if (record.title || record.body || baseline) track(key, this.draftState);
+          if (record.title || record.body || record.scene || baseline) track(key, this.draftState);
           return false;
         }
       },
@@ -920,9 +1053,8 @@
       storageKey(characterId) {
         const configuredKey =
           this.config.draftStorageKey || `${draftStoragePrefix}${this.config.draftKey}`;
-        return `${configuredKey}:${
-          characterId === undefined ? this.selectedCharacterId : characterId
-        }`;
+        const owner = this.config.draftOwnerId ? ":member:" + this.config.draftOwnerId : "";
+        return configuredKey + owner + ":" + (characterId ?? this.selectedCharacterId);
       },
 
       submissionToken() {

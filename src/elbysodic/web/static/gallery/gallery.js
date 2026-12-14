@@ -1,4 +1,4 @@
-import { sections } from './catalog.js?v=realm-1';
+import { sections } from './catalog.js?v=protect-1';
 
 const $ = (id) => document.getElementById(id);
 const sprite = '../icons/sidebar.svg#elbysodic-icon-';
@@ -97,12 +97,12 @@ function write(frame, which) {
     frame.title +
     '</title>' +
     '<meta http-equiv="Content-Security-Policy" content="connect-src &#39;none&#39;; form-action &#39;none&#39;; object-src &#39;none&#39;">' +
-    '<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="../elbysodic-theme.css?v=realm-1">' +
+    '<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="../elbysodic-theme.css?v=protect-1">' +
     '<link rel="stylesheet" href="specimen.css"></head><body class="rb-shell"><main id="example"></main><p id="status" role="status"></p>' +
-    '<script src="specimen.js?v=system-2"></script><script src="../elbysodic-shell.js?v=realm-1"></script>' +
+    '<script src="specimen.js?v=system-2"></script><script src="../elbysodic-shell.js?v=protect-1"></script>' +
     (base === 'references' ? '<script type="module" src="references.js?v=system-2"></script>' : '') +
     (base === 'composer'
-      ? '<script src="../elbysodic-composer.js?v=recovery-1"></script><script src="https://cdn.jsdelivr.net/npm/alpinejs@3.15.8/dist/cdn.min.js"></script>'
+      ? '<script src="../elbysodic-composer.js?v=drafts-3"></script><script src="https://cdn.jsdelivr.net/npm/alpinejs@3.15.8/dist/cdn.min.js"></script>'
       : '') +
     '</body></html>';
 }
@@ -308,7 +308,7 @@ document.onkeydown = (e) => {
 compact.onchange = () => menu(false);
 reduce.onchange = motion;
 motion();
-fetch('fixtures.json?v=realm-1')
+fetch('fixtures.json?v=protect-1')
   .then((r) => r.json())
   .then((data) => {
     fixtures = data;

@@ -7,9 +7,11 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
 
+from elbysodic.db.recovery_schema import RECOVERY_SCHEMA
+from elbysodic.db.report_schema import REPORT_SCHEMA
 from elbysodic.domain.capabilities import STAFF_CAPABILITIES
 
-CURRENT_SCHEMA_VERSION = 30
+CURRENT_SCHEMA_VERSION = 31
 BASELINE_MIGRATION_NAME = "baseline-current-schema"
 
 
@@ -1796,6 +1798,11 @@ OAUTH_SCHEMA = (
 )
 
 
+def _add_protection_tables(connection: sqlite3.Connection) -> None:
+    for statement in (*RECOVERY_SCHEMA, *REPORT_SCHEMA):
+        connection.execute(statement)
+
+
 def _add_oauth_tables(connection: sqlite3.Connection) -> None:
     for statement in OAUTH_SCHEMA:
         connection.execute(statement)
@@ -1881,6 +1888,7 @@ MIGRATIONS: tuple[Migration, ...] = (
     ),
     Migration(29, "board-agent-grants", _add_agent_tables),
     Migration(30, "board-oauth", _add_oauth_tables),
+    Migration(31, "account-rescue-and-realm-reports", _add_protection_tables),
 )
 
 

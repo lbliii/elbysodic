@@ -277,6 +277,7 @@
     Current staff queues and their next actions.
     {% end %}
     {% if operations %}
+    <a class="eb-link" href="/notifications/reports">Review private reports</a>
     {{ operations_desk(operations, today_queue_cards) }}
     {% else %}
     {{ empty_policy_block("No daily staff queues need attention right now.", "Check Launch for remaining setup tasks.", "Production calm") }}

@@ -16,6 +16,7 @@
   <form method="post" class="elbysodic-stack elbysodic-stack--md" hx-boost="false">
     {{ csrf_field() }}
     <input type="hidden" name="next" value="{{ next_url }}">
+    {% if recovered %}<p role="status">Password reset. Sign in, then save a new code in Identity &amp; Security.</p>{% end %}
     {% if error %}
     <p class="elbysodic-form-error" role="alert">{{ error }}</p>
     {% end %}
@@ -38,6 +39,7 @@
       </p>
       <button class="eb-btn eb-btn--primary" type="submit">Log in</button>
     </div>
+    <a class="eb-link" href="/login/recover" hx-boost="false">Forgot password?</a>
     <p id="passkey-login-error" class="elbysodic-form-error" role="alert" hidden></p>
     <button class="eb-btn" type="button" id="passkey-login" hidden>
       Sign in with a passkey

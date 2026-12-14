@@ -159,7 +159,7 @@
       <span class="elbysodic-post-list__resume-rule" aria-hidden="true"></span>
     </div>
     {% endif %}
-    {{ post_frame(item, thread_view.board, thread_view.thread) }}
+    {{ post_frame(item, thread_view.board, thread_view.thread, viewer.membership.id) }}
     {% end %}
   </div>
   {% end %}

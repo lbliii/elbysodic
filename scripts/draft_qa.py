@@ -6,7 +6,7 @@ import argparse
 import asyncio
 from pathlib import Path
 
-from playwright.async_api import Page, async_playwright
+from playwright.async_api import Page, async_playwright, expect
 from visual_qa import BASE, REALM, SCENE, demo, login
 
 
@@ -97,6 +97,68 @@ async def check(page: Page, reader: Path | None) -> None:
     await other.close()
 
 
+async def opening(page: Page) -> None:
+    url = BASE + REALM + "/boards/danger-room/threads/new"
+    errors = []
+    page.on("pageerror", lambda exc: errors.append(str(exc)))
+    await page.goto(url)
+    await page.set_viewport_size({"width": 390, "height": 844})
+    picker = page.locator("#thread-character")
+    first_face = await picker.input_value()
+    await picker.select_option(label="Storm")
+    await page.locator(".rb-picker strong").filter(has_text="Storm").first.wait_for()
+    await page.locator(".elbysodic-scene-setup-disclosure summary").click()
+    selections = {"status": "open", "visibility": "public_preview", "posting-mode": "posting_order"}
+    fields = {
+        "title": "Harbor",
+        "body": "One more bell rang.",
+        "location": "Shipyard",
+        "timeline": "At dawn",
+        "summary": "An inspector arrives.",
+    }
+    for control, choice in selections.items():
+        await page.locator("#thread-" + control).select_option(choice)
+    for control, value in fields.items():
+        await page.locator("#thread-" + control).fill(value)
+    search = page.locator("#thread-cast-search")
+    await search.fill("Charles")
+    await page.locator(".elbysodic-mention-picker__result:visible").first.click()
+    cast = page.locator('input[name="participant_ids"]')
+    await expect(cast).to_have_count(1)
+    cast_id = await cast.input_value()
+    await picker.select_option(value=first_face)
+    await expect(page.locator("#thread-body")).to_have_value("")
+    await expect(page.locator("#thread-visibility")).to_have_value("members")
+    await expect(cast).to_have_count(0)
+    await picker.select_option(label="Storm")
+    await expect(cast).to_have_value(cast_id)
+    await page.locator("#thread-location").fill("Dry dock")
+    fields["location"] = "Dry dock"
+    context = page.context
+    await page.close()
+    restored = await context.new_page()
+    restored.set_default_timeout(6500)
+    restored.on("pageerror", lambda exc: errors.append(str(exc)))
+    await restored.goto(url)
+    await expect(restored.locator(".elbysodic-scene-setup-disclosure summary")).to_contain_text(
+        "Storm · Public preview"
+    )
+    for name, value in {**fields, **selections}.items():
+        await expect(restored.locator("#thread-" + name)).to_have_value(value)
+    await expect(restored.locator('input[name="participant_ids"]')).to_have_value(cast_id)
+    if await restored.evaluate("document.documentElement.scrollWidth>innerWidth+1"):
+        raise AssertionError("Scene setup overflowed a phone screen")
+    await restored.locator(".elbysodic-scene-setup-disclosure summary").click()
+    await restored.locator(".elbysodic-mention-token button").click()
+    await expect(restored.locator('input[name="participant_ids"]')).to_have_count(0)
+    await restored.reload()
+    await expect(restored.locator("#thread-title")).to_have_value("Harbor")
+    await expect(restored.locator('input[name="participant_ids"]')).to_have_count(0)
+    if errors:
+        raise AssertionError(errors)
+    await restored.close()
+
+
 async def run(reader: Path | None) -> None:
     with demo():
         async with async_playwright() as playwright:
@@ -110,6 +172,7 @@ async def run(reader: Path | None) -> None:
                     )
                     page = await context.new_page()
                     await check(page, reader if engine.name == "chromium" else None)
+                    await opening(page)
                     print(engine.name, "OK", flush=True)
                 finally:
                     await browser.close()

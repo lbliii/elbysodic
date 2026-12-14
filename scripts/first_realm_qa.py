@@ -35,6 +35,8 @@ async def check(page: Page, step: str) -> None:
         "ready",
         "play",
         "return",
+        "reporting",
+        "moderation",
     }:
         root = Path(out)
         root.mkdir(exist_ok=True, parents=True)
@@ -107,6 +109,73 @@ async def invite(
     await submit(director, 'button[value="accept_application"]')
     await writer.goto(BASE + DESK)
     await check(writer, "ready" if not face else "joining")
+
+
+async def rescue(page: Page, username: str, password: str, destination: str) -> None:
+    await page.goto(BASE + "/identity")
+    await fields(page, current_password=password)
+    await submit(page, 'button[value="generate"]')
+    code = (await page.locator("#recovery-code").inner_text()).strip()
+    await page.context.clear_cookies()
+    await page.goto(BASE + "/login")
+    await page.locator('a[href="/login/recover"]').first.click()
+    if (out := os.getenv("FIRST_REALM_SCREENSHOTS")) and username == "north":
+        await page.locator('input[name="recovery_code"]').wait_for()
+        await page.screenshot(path=Path(out) / "recovery.png")
+    fresh = secrets.token_hex(18)
+    await fields(
+        page,
+        email=f"{username}@example.com",
+        recovery_code=code,
+        new_password=fresh,
+        confirm_password=fresh,
+    )
+    await submit(page, 'form:has(input[name="recovery_code"]) button[type="submit"]')
+    await expect(page).to_have_url(BASE + "/login")
+    await fields(page, email=f"{username}@example.com", password=fresh)
+    await submit(page, 'form:has(input[name="email"]) button[type="submit"]')
+    await page.goto(BASE + REALM + destination)
+    await check(page, "recovered-" + username)
+
+
+async def protection(d: Page, first: Page, second: Page, guest: Page, password: str) -> None:
+    await rescue(first, "north", password, SCENE)
+    await expect(first.locator("body")).to_contain_text("Iris reached for the bell.")
+    await rescue(d, "keeper", password, "/studio")
+    await first.get_by_role("link", name="Report post 2", exact=True).click()
+    await fields(first, concern="Please review the harbor exchange.")
+    await check(first, "reporting")
+    await submit(first, 'form:has(textarea[name="concern"]) button')
+    await expect(first.locator("body")).to_contain_text("Awaiting review")
+    reports_url = BASE + REALM + "/notifications/reports"
+    await expect(first).to_have_url(reports_url)
+    receipt = await first.reload()
+    if not receipt or "no-store" not in receipt.headers.get("cache-control", ""):
+        raise AssertionError("Private report receipt must not be cached")
+    for page in (guest, second):
+        await page.goto(reports_url)
+        await expect(page.locator("body")).not_to_contain_text("Please review the harbor exchange.")
+    await d.get_by_role("link", name="Review private reports").click()
+    await expect(d.locator("body")).to_contain_text("Please review the harbor exchange.")
+    await d.locator('select[name="decision"]').select_option("suspended")
+    await fields(d, note="Internal follow-up with the writer.")
+    await d.locator('input[name="confirm"]').check()
+    await check(d, "moderation")
+    await submit(d, 'form:has(input[name="case_id"]) button')
+    await expect(d.locator("body")).to_contain_text("Realm access suspended")
+    await second.goto(BASE + REALM + SCENE)
+    await expect(second.locator("body")).not_to_contain_text("Iris reached for the bell.")
+    await first.reload()
+    await expect(first.locator("body")).to_contain_text("Reviewed · action taken")
+    await expect(first.locator("body")).not_to_contain_text("Internal follow-up")
+    await d.locator('select[name="decision"]').select_option("restored")
+    await fields(d, note="Review completed.")
+    await d.locator('input[name="confirm"]').check()
+    await submit(d, 'form:has(input[name="case_id"]) button')
+    await expect(d.locator("body")).to_contain_text("Realm access restored")
+    await second.goto(BASE + REALM + SCENE)
+    await expect(second.locator("body")).to_contain_text("A second bell rang across the harbor.")
+    await check(second, "restored")
 
 
 async def journey(password: str) -> None:
@@ -212,6 +281,7 @@ async def journey(password: str) -> None:
                     "A second bell rang",
                 ):
                     await expect(guest.locator("body")).not_to_contain_text(private)
+            await protection(d, first, second, guest, password)
             if errors:
                 raise AssertionError(errors)
             print("Private realm journey complete")

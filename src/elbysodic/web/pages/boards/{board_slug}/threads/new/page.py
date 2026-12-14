@@ -148,13 +148,55 @@ def _render_form(
     taggable = taggable_characters(
         services.repo.list_community_characters(viewer.community.id), viewer.roster
     )
-    taggable_ids = {character.id for character in taggable}
-    selected_participant_ids = {
-        character_id for character_id in participant_ids or [] if character_id in taggable_ids
+    active = {
+        member.id
+        for member in services.repo.list_memberships(viewer.community.id)
+        if member.is_active
     }
+    cast_by_id = {
+        face.id: face
+        for face in taggable
+        if face.membership_id in active and face.application_status == "accepted"
+    }
+    # Keep the writer's posting order through validation and recovery.
+    selected_participant_ids = [
+        face_id for face_id in participant_ids or [] if face_id in cast_by_id
+    ]
     selected_cast = _character_mentionables(
-        [character for character in taggable if character.id in selected_participant_ids]
+        [cast_by_id[face_id] for face_id in selected_participant_ids]
     )
+    visibility_choices = (
+        ["private"]
+        if board.is_private
+        else [value for value in THREAD_VISIBILITIES if value != "private"]
+    )
+    config = composer_config(
+        config_id=config_id,
+        draft_key=f"thread:{viewer.community.id}:{board.id}",
+        roster=playable,
+        selected_character_id=selected_character.id,
+        validation_failed=bool(error),
+        initial_body=body,
+        initial_title=title,
+        mention_endpoint=mention_endpoint,
+    )
+    config["scene"] = {
+        "status": status if status in THREAD_STATUSES else "active",
+        "visibility": visibility
+        if visibility in visibility_choices
+        else ("private" if board.is_private else "members"),
+        "posting_mode": posting_mode if posting_mode in POSTING_MODES else "freeform",
+        "location": location,
+        "timeline": timeline,
+        "summary": summary,
+        "cast": [item.to_dict() for item in selected_cast],
+    }
+    config["sceneOptions"] = {
+        "status": THREAD_STATUSES,
+        "visibility": visibility_choices,
+        "posting_mode": POSTING_MODES,
+        "cast": {str(face.id): face.slug for face in cast_by_id.values()},
+    }
     return Page.mounted(
         "boards/{board_slug}/threads/new/page.html",
         current_path=request.url,
@@ -185,16 +227,7 @@ def _render_form(
             selected=selected_cast,
         ),
         body=body,
-        composer_config=composer_config(
-            config_id=config_id,
-            draft_key=f"thread:{viewer.community.id}:{board.id}",
-            roster=playable,
-            selected_character_id=selected_character.id,
-            validation_failed=bool(error),
-            initial_body=body,
-            initial_title=title,
-            mention_endpoint=mention_endpoint,
-        ),
+        composer_config=config,
         composer_config_id=config_id,
         idempotency_key=command_token or idempotency_key(),
     )

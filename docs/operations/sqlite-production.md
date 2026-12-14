@@ -4,6 +4,8 @@ Elbysodic can run a production-like Railway demo on SQLite when the deployment
 is deliberately constrained. This is the operating contract until the project
 chooses a different persistence backend.
 
+See [Protecting the writing](../protect-writing/) for recovery, moderation and local snapshot limits.
+
 ## Runtime Contract
 
 - Run exactly one web replica against the SQLite file.

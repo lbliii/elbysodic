@@ -126,7 +126,7 @@ def panel_switch(label: str, first: str = "Post", second: str = "Snapshot") -> M
     )
 
 
-def plume_post(item: PostView, board: str, thread: str) -> Markup:
+def plume_post(item: PostView, board: str, thread: str, member_id: int | None = None) -> Markup:
     """Pass through sanitized body markup while escaping each plain text field."""
     return Markup(
         _layout("post").render(
@@ -173,6 +173,7 @@ def plume_post(item: PostView, board: str, thread: str) -> Markup:
                 "created_at_relative_label": item.created_at_relative_label or "",
                 "is_edited": item.is_edited,
                 "can_edit": item.can_edit,
+                "can_report": member_id is not None and member_id != item.post.author_membership_id,
                 "updated_at_label": item.updated_at_label or "",
                 "updated_at_relative_label": item.updated_at_relative_label or "",
                 "rendered_body": item.rendered_body or "",

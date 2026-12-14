@@ -35,6 +35,7 @@ PUBLIC_PATHS = frozenset(
         "/health",
         "/integrations/chatgpt",
         "/login",
+        "/login/recover",
         "/logout",
         "/network",
         "/request-access",
@@ -304,7 +305,7 @@ def _public_request_requires_session(request: Request) -> bool:
 
     from elbysodic.web.tenant import request_tenant_slug, split_tenant_path
 
-    if request.path in {"/login", "/request-access"} or request.path.startswith(
+    if request.path in {"/login", "/login/recover", "/request-access"} or request.path.startswith(
         ("/invite/", "/login/passkeys/")
     ):
         return True

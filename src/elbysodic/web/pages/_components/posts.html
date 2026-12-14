@@ -1,3 +1,3 @@
-{% def post_frame(item, board, thread) %}
-{{ plume_post(item, board.slug, thread.slug) }}
+{% def post_frame(item, board, thread, member_id=none) %}
+{{ plume_post(item, board.slug, thread.slug, member_id) }}
 {% end %}

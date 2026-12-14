@@ -106,6 +106,7 @@ def _render_form(
             config_id=config_id,
             draft_key=f"edit-post:{viewer.community.id}:{edit_view.post.post.id}",
             roster=[edit_view.post.author],
+            editor_membership_id=viewer.membership.id,
             selected_character_id=edit_view.post.author.id,
             validation_failed=bool(error),
             initial_body=initial_body,

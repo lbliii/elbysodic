@@ -20,6 +20,51 @@
   </div>
   {% end %}
 
+  {% block protect_account %}
+  {% if protection %}
+  {% call surface(variant="elevated") %}
+  <div class="eb-stack eb-stack--sm" id="account-recovery">
+    <h2>Recovery code</h2>
+    {% if protection.can_generate %}
+    <p class="elbysodic-copy-helper">One code can restore your account across every realm if you lose your password or device. Save it offline.</p>
+    {% if protection.issued %}
+    <p>Code created {{ protection.issued }}. Replacing it invalidates the previous code.</p>
+    {% end %}
+    <form class="eb-stack eb-stack--sm" action="/login/protect" method="post" hx-boost="false">
+      {{ csrf_field() }}
+      <label class="elbysodic-form-field">
+        <span>Current password</span>
+        <input class="eb-field__input" name="current_password" type="password" autocomplete="current-password" required>
+      </label>
+      <div><button class="eb-btn eb-btn--secondary" type="submit" name="intent" value="generate">{{ "Replace code" if protection.issued else "Generate code" }}</button></div>
+    </form>
+    {% else %}
+    <p class="elbysodic-copy-helper">Recovery codes are unavailable for shared demo accounts.</p>
+    {% end %}
+  </div>
+  {% end %}
+
+  {% call surface(variant="elevated") %}
+  <div class="eb-stack eb-stack--sm">
+    <h2>Sessions</h2>
+    <ul class="eb-stack eb-stack--sm">
+      {% for browser in protection.browsers %}
+      <li>
+        <strong>{{ "This session" if browser.current else "Other session" }}</strong>
+        <p class="elbysodic-copy-helper">Started {{ browser.created }} · Last active {{ browser.seen }} UTC</p>
+      </li>
+      {% end %}
+    </ul>
+    <form action="/login/protect" method="post" hx-boost="false">
+      {{ csrf_field() }}
+      <button class="eb-btn eb-btn--secondary" type="submit" name="intent" value="signout_all">Sign out everywhere</button>
+    </form>
+    <p class="elbysodic-copy-helper">Ends all browser sessions, including this one. Drafts saved locally stay on each device.</p>
+  </div>
+  {% end %}
+  {% end %}
+  {% endblock %}
+
   {% call surface(variant="elevated") %}
   <div class="eb-stack eb-stack--md" id="passkey-settings">
     <h2>Passkeys</h2>

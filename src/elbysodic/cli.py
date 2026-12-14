@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+import os
 import signal
 import sqlite3
 import sys
+import tempfile
 from collections.abc import Iterator
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
 from pathlib import Path
 from typing import Annotated
 
@@ -18,6 +20,7 @@ from elbysodic.services import (
     create_services,
     default_database_path,
     initialize_database,
+    snapshots,
 )
 from elbysodic.web.app import create_app
 
@@ -376,26 +379,58 @@ def checkpoint_database(path: Path) -> CheckpointResult:
         connection.close()
 
 
+def _check_backup_target(source: Path, output: Path, *, overwrite: bool) -> None:
+    if output.is_symlink() or (
+        output.exists() and (not output.is_file() or output.samefile(source))
+    ):
+        raise ValueError("choose a separate regular file as the backup destination")
+    if output.exists() and not overwrite:
+        raise FileExistsError(output)
+    # Never replace an online database's journal, or put a snapshot next to a
+    # stale journal that SQLite might replay on its first open.
+    sidecars = ("-wal", "-shm", "-journal")
+    if output.name.lower().endswith(sidecars) or any(
+        os.path.lexists(f"{output}{suffix}") for suffix in sidecars
+    ):
+        raise ValueError("choose a backup destination clear of SQLite journal files")
+
+
 def backup_database(source_path: Path, backup_path: Path, *, overwrite: bool = False) -> Path:
+    """Publish a verified, single-file snapshot without unlinking the previous copy."""
+
     if str(source_path) == ":memory:":
         raise ValueError("backup requires a filesystem database path")
-    if not source_path.exists():
-        raise FileNotFoundError(source_path)
-    if backup_path.exists() and not overwrite:
-        raise FileExistsError(backup_path)
-    backup_path.parent.mkdir(parents=True, exist_ok=True)
-    if backup_path.exists():
-        backup_path.unlink()
-    source = connect_for_maintenance(source_path)
-    destination = sqlite3.connect(backup_path)
-    try:
-        source.backup(destination)
-        integrity = destination.execute("PRAGMA integrity_check").fetchone()[0]
-        if integrity != "ok":
-            raise RuntimeError(f"backup integrity check failed: {integrity}")
-    finally:
-        destination.close()
-        source.close()
+    source_path = source_path.resolve(strict=True)
+    _check_backup_target(source_path, backup_path, overwrite=overwrite)
+    backup_path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+    # Stay on the destination filesystem so publication is atomic. Private
+    # staging also contains any SQLite journals left on a failed copy.
+    with tempfile.TemporaryDirectory(dir=backup_path.parent) as work:
+        candidate = Path(work) / "snapshot.sqlite3"
+        candidate.touch(mode=0o600, exist_ok=False)
+        with (
+            closing(sqlite3.connect(f"{source_path.as_uri()}?mode=ro", uri=True)) as source,
+            closing(sqlite3.connect(candidate)) as destination,
+        ):
+            source.backup(destination)
+            if destination.execute("PRAGMA integrity_check").fetchone() != ("ok",):
+                raise RuntimeError("backup integrity check failed")
+            if destination.execute("PRAGMA foreign_key_check").fetchone() is not None:
+                raise RuntimeError("backup foreign key check failed")
+            if (
+                destination.execute("SELECT 1 FROM sqlite_schema WHERE type='table'").fetchone()
+                is None
+            ):
+                raise RuntimeError("backup contains no database tables")
+        with candidate.open("rb") as snapshot:
+            os.fsync(snapshot.fileno())
+        _check_backup_target(source_path, backup_path, overwrite=overwrite)
+        if overwrite:
+            candidate.replace(backup_path)
+        else:
+            # An overlapping run can finish after the last existence check.
+            # link(2) atomically fails if a name already exists.
+            os.link(candidate, backup_path)
     return backup_path
 
 
@@ -412,10 +447,14 @@ def _run_server(
     port: int,
     stop_on_sighup: bool,
 ) -> None:
+    snapshots.before_upgrade(db_path, backup_database)
     services = create_services(db_path, seed_demo=seed_demo)
     app = create_app(debug=debug, services=services)
     try:
-        with _sighup_as_keyboard_interrupt(enabled=stop_on_sighup):
+        with (
+            snapshots.schedule(db_path, backup_database),
+            _sighup_as_keyboard_interrupt(enabled=stop_on_sighup),
+        ):
             app.run(host=host, port=port)
     finally:
         services.close()

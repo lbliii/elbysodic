@@ -13,6 +13,8 @@ from elbysodic.db.migrations import (
     apply_migrations,
     ensure_tenant_pair_triggers,
 )
+from elbysodic.db.recovery_schema import RECOVERY_SCHEMA
+from elbysodic.db.report_schema import REPORT_SCHEMA
 from elbysodic.domain.boards import DEFAULT_SIDEBAR_SECTION_CONFIGS
 
 SCHEMA = """
@@ -1119,7 +1121,9 @@ def connect(
 
 
 def create_schema(connection: sqlite3.Connection) -> None:
-    connection.executescript(SCHEMA + ";".join((*AGENT_SCHEMA, *OAUTH_SCHEMA)) + ";")
+    connection.executescript(
+        SCHEMA + ";".join((*AGENT_SCHEMA, *OAUTH_SCHEMA, *RECOVERY_SCHEMA, *REPORT_SCHEMA)) + ";"
+    )
     _migrate_schema(connection)
     _ensure_sidebar_section_defaults(connection)
     apply_migrations(connection)

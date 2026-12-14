@@ -15,6 +15,7 @@ def composer_config(
     initial_body: str = "",
     validation_failed: bool = False,
     initial_title: str = "",
+    editor_membership_id: int | None = None,
     mention_endpoint: str = "/mentionables/search",
     mention_scope: str = "all",
 ) -> dict[str, object]:
@@ -22,7 +23,9 @@ def composer_config(
         "configId": config_id,
         "draftKey": draft_key,
         "draftStorageKey": f"elbysodic:draft:{draft_key}",
-        "draftStorageVersion": 2,
+        "draftStorageVersion": 3,
+        # An editor can be a director acting on another writer's post.
+        "draftOwnerId": editor_membership_id or (roster[0].membership_id if roster else None),
         "characters": [
             {
                 "id": character.id,

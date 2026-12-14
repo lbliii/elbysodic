@@ -4,6 +4,8 @@ This runbook is the narrow operating path for Elbysodic's first real realm:
 one director-owned realm, invite-only access, SQLite on a single Railway
 replica, and explicit smoke evidence before writers are invited.
 
+See [Protecting the writing](../protect-writing/) for recovery, moderation and local snapshot limits.
+
 ## 1. Prepare
 
 - Read `docs/operations/production-bootstrap.md`.

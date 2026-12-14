@@ -117,13 +117,13 @@
     <details class="elbysodic-management-disclosure elbysodic-action-disclosure elbysodic-scene-setup-disclosure">
       <summary>
         <span id="thread-scene-setup">Scene setup</span>
-        <small>Status, place, timeline, summary, and cast.</small>
+        <small x-text="sceneLabel()">Status, place, timeline, summary, and cast.</small>
       </summary>
       <div class="eb-stack eb-stack--md" aria-labelledby="thread-scene-setup">
       <div class="elbysodic-scene-form-grid">
       <div>
         <label class="eb-field__label" for="thread-status">Status</label>
-        <select id="thread-status" name="status" class="eb-field__input">
+        <select id="thread-status" x-model="scene.status" name="status" class="eb-field__input">
           {% for item_status in thread_statuses %}
           <option value="{{ item_status }}" {{ "selected" if item_status == status else "" }}>
             {% if item_status == "open" %}Open to join{% elif item_status == "active" %}Active{% elif item_status == "paused" %}Paused{% elif item_status == "complete" %}Complete{% elif item_status == "private" %}Private scene{% else %}Archived{% end %}
@@ -137,7 +137,7 @@
         <input type="hidden" name="visibility" value="private">
         <p class="elbysodic-copy-helper">Private scene — this location keeps every post inside the realm.</p>
         {% else %}
-        <select id="thread-visibility" name="visibility" class="eb-field__input">
+        <select id="thread-visibility" x-model="scene.visibility" name="visibility" class="eb-field__input">
           {% for item_visibility in thread_visibilities %}
           {% if item_visibility != "private" %}
           <option value="{{ item_visibility }}" {{ "selected" if item_visibility == visibility else "" }}>
@@ -151,7 +151,7 @@
       </div>
       <div>
         <label class="eb-field__label" for="thread-posting-mode">Posting mode</label>
-        <select id="thread-posting-mode" name="posting_mode" class="eb-field__input">
+        <select id="thread-posting-mode" x-model="scene.posting_mode" name="posting_mode" class="eb-field__input">
           {% for mode in posting_modes %}
           <option value="{{ mode }}" {{ "selected" if mode == posting_mode else "" }}>
             {{ "Posting order" if mode == "posting_order" else "Freeform" }}
@@ -161,7 +161,7 @@
       </div>
       <div>
         <label class="eb-field__label" for="thread-location">Location</label>
-        <input id="thread-location"
+        <input id="thread-location" x-model="scene.location"
                class="eb-field__input"
                name="location"
                value="{{ location }}"
@@ -170,7 +170,7 @@
       </div>
       <div>
         <label class="eb-field__label" for="thread-timeline">Timeline</label>
-        <input id="thread-timeline"
+        <input id="thread-timeline" x-model="scene.timeline"
                class="eb-field__input"
                name="timeline"
                value="{{ timeline }}"
@@ -180,7 +180,7 @@
       </div>
       <div>
         <label class="eb-field__label" for="thread-summary">Scene summary</label>
-        <textarea id="thread-summary"
+        <textarea id="thread-summary" x-model="scene.summary"
                   class="eb-field__input"
                   name="summary"
                   rows="3"
@@ -189,6 +189,8 @@
       {{ alpine_json_config(cast_picker_config_id, cast_picker_config) }}
       <div class="elbysodic-mention-picker"
            x-data="elbysodicMentionPicker('{{ cast_picker_config_id }}')"
+           x-modelable="selected" x-model="scene.cast"
+           x-init="allowedCast = sceneOptions.cast"
            @click.outside="close()">
         <label class="eb-field__label" for="thread-cast-search">Tag cast</label>
         <div class="elbysodic-mention-picker__control" @click="$refs.search.focus()">
@@ -242,8 +244,12 @@
       </div>
     </details>
     <div class="eb-cluster elbysodic-cluster--end">
+      <div class="eb-stack eb-stack--sm" x-show="scene.review" x-cloak>
+        <p class="elbysodic-copy-helper" role="alert">Some saved choices are unavailable. Check the cast, audience and scene setup before posting.</p>
+        <button type="button" class="eb-btn eb-btn--secondary" @click="scene.review = false">I reviewed the setup</button>
+      </div>
       {{ draft_feedback() }}
-      <button type="submit" class="eb-btn eb-btn--primary">Start scene</button>
+      <button type="submit" class="eb-btn eb-btn--primary" :disabled="scene.review">Start scene</button>
     </div>
   </form>
   {% end %}

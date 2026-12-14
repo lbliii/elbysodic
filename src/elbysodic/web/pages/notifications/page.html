@@ -11,6 +11,7 @@
 {% call route_layout("writing", "notifications", "Notifications", viewer | default(none)) %}
 <div class="elbysodic-stack elbysodic-stack--lg">
 
+  <a class="eb-link" href="/notifications/reports">Private reports</a>
   <div class="rb-summary-row" role="group" aria-label="Inbox">
     <div class="elbysodic-command-panel__metrics" aria-label="Notification totals">
       {{ metric_item(inbox.unread_count, "Unread") }}

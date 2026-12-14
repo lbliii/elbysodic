@@ -289,7 +289,13 @@ class RequestServicesCleanupMiddleware:
     async def __call__(self, request: object, call_next: Any) -> object:
         try:
             response = await call_next(request)
-            if getattr(request, "path", "").rstrip("/") == AUTHORIZE:
+            path = getattr(request, "path", "").rstrip("/")
+            if path.endswith("/notifications/reports") or path in {
+                AUTHORIZE,
+                "/identity",
+                "/login/protect",
+                "/login/recover",
+            }:
                 return response.with_headers(
                     {
                         "Cache-Control": "private, no-store",
@@ -297,7 +303,7 @@ class RequestServicesCleanupMiddleware:
                         "X-Frame-Options": "DENY",
                     }
                 )
-            if getattr(request, "path", "").rstrip("/").endswith("/studio/agents"):
+            if path.endswith("/studio/agents"):
                 return response.with_headers({"Cache-Control": "private, no-store"})
             return response
         finally:

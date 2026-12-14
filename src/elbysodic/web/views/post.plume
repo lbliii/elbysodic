@@ -104,6 +104,9 @@ input = true
 [is_edited]
 type = "bool"
 input = true
+[can_report]
+type = "bool"
+input = true
 [can_edit]
 type = "bool"
 input = true
@@ -211,6 +214,11 @@ input = true
       </div>
       <div class="elbysodic-post__meta-actions">
         {{ switch }}
+        {% if can_report %}
+        <a class="eb-link rb-report-post" aria-label="Report post {{ post_number }}" title="Report post" href="/notifications/reports?post={{ id }}" hx-boost="false">
+          <svg class="elbysodic-icon elbysodic-icon--sm" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4q3-2 7 0t7 0v10q-3 2-7 0t-7 0"/></svg>
+        </a>
+        {% end %}
         {% if can_edit %}
         <a class="eb-link rb-edit-post" aria-label="Edit post {{ post_number }}" title="Edit post"
            href="/boards/{{ board }}/threads/{{ thread }}/posts/{{ post_number }}/edit">

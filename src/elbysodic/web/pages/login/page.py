@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from chirp.contracts import FormContract, contract
 from chirp.http.request import Request
 from chirp.http.response import Response
+from chirp.middleware.sessions import get_session
 from chirp.templating.returns import Page
 
 from elbysodic.services.access import DEV_IDENTITY_COOKIE, dev_identity_cookie_value
@@ -83,6 +84,7 @@ def _render_login(
         next_url=next_url or _safe_next(str(getattr(request, "query", {}).get("next", "/"))),
         error=error,
         show_demo_login_hint=seed_passwords_enabled(),
+        recovered=bool(get_session().pop("account_recovered", False)),
         show_community_shell=False,
     )
 

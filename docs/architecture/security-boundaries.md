@@ -464,3 +464,16 @@ Issued and revoked keys and review decisions are audited without the key.
 
 Run `uv run pytest tests/test_oauth.py tests/test_board_agents.py` for scope and isolation
 checks and `uv run python scripts/agent_qa.py` for disposable browser tests.
+
+## Recovery and private review
+
+Account reset consumes the stored code digest once, revokes browser sessions,
+passkeys and agent authorizations across realms, and preserves memberships.
+Reports and decisions belong to one realm. Recheck board visibility,
+current membership, reviewer independence and capability at decision time.
+Never expose report evidence or internal notes in a reporter receipt, agent
+response or public scene. A suspension applies to one membership only.
+
+Database snapshots contain sensitive identity and moderation state. Restrict
+operator access and reconcile restored credentials and access decisions
+before reopening traffic. See [Protecting the writing](../../operations/protect-writing/).
