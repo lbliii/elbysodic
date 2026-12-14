@@ -130,6 +130,7 @@
   </section>
   {% else %}
   <div class="rb-home">
+  {% if arrival_card | default(none) %}{{ arrival_card }}{% end %}
   {{ catalog }}
   {% if continuation %}{{ continuation }}{% end %}
   </div>
@@ -147,6 +148,7 @@
         <a class="eb-link" href="/c/{{ viewer.community.slug }}">Enter realm</a>
       </div>
     </section>
+    {% if arrival_card | default(none) %}{{ arrival_card }}{% end %}
     {% if continuation %}{{ continuation }}{% end %}
   </div>
   {% else %}

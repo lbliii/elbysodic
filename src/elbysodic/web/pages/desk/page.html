@@ -15,11 +15,13 @@
     <span class="rb-kicker">{{ viewer.community.name }}</span>
     <div class="elbysodic-stack elbysodic-stack--sm">
       <h1>Writer Desk</h1>
-      {% if not continuation and desk.activation.stage != "accepted_no_scene" %}<p class="elbysodic-copy-lead">{{ desk.hero_summary }}</p>{% end %}
+      {% if not arrival_card and not continuation and desk.activation.stage != "accepted_no_scene" %}<p class="elbysodic-copy-lead">{{ desk.hero_summary }}</p>{% end %}
     </div>
   </section>
 
-  {% if continuation %}
+  {% if arrival_card %}
+  {{ arrival_card }}
+  {% elif continuation %}
   {{ continuation }}
   {% else %}
   {% call page_pulse(desk.focus_kicker, desk.focus_title, desk.current_focus_label, "desk-queue-heading", "elbysodic-page-pulse--desk") %}
@@ -69,6 +71,7 @@
   {% end %}
 
   {% if desk.lanes %}
+  {% if arrival_card %}<details class="rb-first-more"><summary>More on your desk</summary>{% end %}
   {% call page_section("Backstage") %}
     <div class="elbysodic-desk-grid elbysodic-desk-grid--lanes">
       {% for lane in desk.lanes %}
@@ -76,6 +79,7 @@
       {% end %}
     </div>
   {% end %}
+  {% if arrival_card %}</details>{% end %}
   {% end %}
 </div>
 </div>

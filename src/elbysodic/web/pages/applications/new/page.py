@@ -33,7 +33,7 @@ async def post(request: Request) -> Page | Redirect:
     summary = str(form.get("summary") or "")
     body = str(form.get("body") or "")
     onboarding = services.application_onboarding()
-    field_values: dict[int, str] = {}
+    field_values = _template_field_values(form, onboarding.template_fields)
     field_claim_checks: dict[int, ApplicationClaimCheck] = {}
     facet_slugs = _facet_slugs(form)
     if not name.strip():
@@ -47,7 +47,7 @@ async def post(request: Request) -> Page | Redirect:
             selected_facet_slugs=facet_slugs,
         )
     try:
-        field_values = _template_field_values(form, onboarding.template_fields)
+        _check_required_fields(onboarding.template_fields, field_values)
         field_claim_checks = services.application_claim_checks(field_values)
         if _has_claim_conflicts(field_claim_checks):
             return _render_new_application(
@@ -123,11 +123,18 @@ def _template_field_values(
         field = field_view.field
         value = str(getattr(form, "get", lambda _name: "")(f"application_field_{field.id}") or "")
         value = value.strip()
-        if field.is_required and not value:
-            raise ValueError(f"{field.label} is required")
         if value:
             values[field.id] = value[:5000]
     return values
+
+
+def _check_required_fields(
+    fields: list[ApplicationTemplateFieldView], values: dict[int, str]
+) -> None:
+    # Collect the entire draft before validating so later answers survive an error.
+    for item in fields:
+        if item.field.is_required and not values.get(item.field.id):
+            raise ValueError(f"{item.field.label} is required")
 
 
 def _application_body_with_template_fields(

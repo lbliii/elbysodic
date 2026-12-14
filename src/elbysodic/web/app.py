@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+from dataclasses import replace
 from pathlib import Path
 from typing import Any, cast
 
@@ -290,14 +291,37 @@ class RequestServicesCleanupMiddleware:
         try:
             response = await call_next(request)
             path = getattr(request, "path", "").rstrip("/")
-            if path.endswith(
-                ("/notifications/reports", "/notifications/drafts", "/revisions", "/edit")
-            ) or path in {
-                AUTHORIZE,
-                "/identity",
-                "/login/protect",
-                "/login/recover",
-            }:
+            if (
+                path.startswith("/invite/")
+                or "/applications/" in path
+                or path.endswith(
+                    (
+                        "/desk",
+                        "/studio/launch",
+                        "/notifications/reports",
+                        "/notifications/drafts",
+                        "/revisions",
+                        "/edit",
+                    )
+                )
+                or path
+                in {
+                    AUTHORIZE,
+                    "",
+                    "/identity",
+                    "/login/protect",
+                    "/login/recover",
+                }
+            ):
+                # Chirp appends headers. Replace the default policy on private pages.
+                response = replace(
+                    response,
+                    headers=tuple(
+                        (k, v)
+                        for k, v in response.headers
+                        if k.lower() not in {"cache-control", "referrer-policy", "x-frame-options"}
+                    ),
+                )
                 return response.with_headers(
                     {
                         "Cache-Control": "private, no-store",

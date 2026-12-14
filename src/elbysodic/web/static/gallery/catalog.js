@@ -85,7 +85,7 @@ export const sections = {
       'Writer desk',
       'Put the obligation ahead of the totals.',
       'Overview=desk|Continue=resume|Queue=queue|Choose character=filtered.open',
-      'desk.plume vocabulary.html',
+      'desk.plume first_scene.plume vocabulary.html',
       'Filter by turn on Overview. Open the character list in Queue to explore the roster.',
     ],
     [

@@ -10,6 +10,7 @@ from chirp.http.request import Request
 from chirp.templating.returns import Page
 
 from elbysodic.domain.models import CommunityAccessRequest
+from elbysodic.services.arrivals import invitation_desk
 from elbysodic.web.state import get_services
 
 
@@ -180,6 +181,10 @@ def _render_launch(
     studio = services.director_studio()
     if not studio.can_manage:
         raise HTTPError(status=403, detail="director access is required")
+    try:
+        invitations = invitation_desk(services)
+    except PermissionError as exc:
+        raise HTTPError(status=403, detail="director access is required") from exc
     return Page.mounted(
         "studio/launch/page.html",
         current_path=request.url,
@@ -202,7 +207,7 @@ def _render_launch(
         builder_message=builder_message,
         builder_error=builder_error,
         builder_form=builder_form or LaunchActionForm(),
-        invite_items=services.writer_invitations(),
+        invitations=invitations,
         access_request_items=services.writer_access_requests(),
         invite_management_message=invite_management_message,
         invite_management_error=invite_management_error,

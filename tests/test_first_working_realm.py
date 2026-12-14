@@ -1,11 +1,14 @@
 """An invite-only opening with real memberships and no seed content."""
 
+import json
 import secrets
 from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
 
+from elbysodic.services import drafts
+from elbysodic.services.first_scene import arrival
 from elbysodic.services.forum import AppServices, bootstrap_first_realm, create_services
 
 
@@ -139,7 +142,32 @@ def test_director_reviews_two_writers_and_play_continues(director: AppServices) 
         board_slug="harbor", character_id=iris.id, title="Fog", body="A bell rang.", status="open"
     )
     assert second.writer_activation().primary_href == "/boards/harbor/threads/fog"
+    step = arrival(second, second.viewer(), second.writer_activation())
+    assert step is not None
+    assert step.excerpt == "A bell rang."
+    assert step.href.endswith("/fog")
+    reply = {
+        "scope": f"reply:{scene.community_id}:{scene.id}",
+        "owner": second.viewer().membership.id,
+        "character": june.id,
+    }
+    drafts.sync(
+        second,
+        **reply,
+        action="save",
+        version=0,
+        raw=json.dumps({"title": "", "body": "Private reply."}),
+    )
+    resume = arrival(second, second.viewer(), second.writer_activation())
+    assert resume is not None
+    assert resume.label == "Resume draft"
+    assert resume.href.endswith("/fog?as=june#reply-composer")
+    assert "Private reply." not in repr(resume)
+    assert arrival(first, first.viewer(), first.writer_activation()) is None
+    drafts.sync(second, **reply, action="discard", version=1, raw="")
+    assert arrival(second, second.viewer(), second.writer_activation()) == step
     second.reply_to_thread("harbor", scene.slug, june.id, "It rang twice.")
+    assert arrival(second, second.viewer(), second.writer_activation()) is None
     assert first.my_threads().needs_reply[0].thread.id == scene.id
     assert second.my_threads().waiting_on_others[0].thread.id == scene.id
     assert first.realm_gateway()

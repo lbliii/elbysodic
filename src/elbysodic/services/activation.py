@@ -177,6 +177,8 @@ def writer_activation(
                 f"Open {opening.detail.lower()}" if opening.detail else "Open next move",
             ),
             primary_href=opening.href,
+            opening_thread_id=opening.thread_id,
+            opening_board_id=opening.board_id,
             secondary_label="Explore places",
             secondary_href="/locations",
             **counts,
@@ -217,6 +219,7 @@ def first_playable_openings(
             openings.append(
                 WriterActivationOpening(
                     kind="location",
+                    board_id=board.id,
                     label=board.name,
                     href=f"/boards/{board.slug}/threads/new?open=1",
                     summary=f"Write the opening post in {board.name}. Other members can join the scene.",
@@ -476,6 +479,7 @@ def _activation_starter_thread_openings(
         openings.append(
             WriterActivationOpening(
                 kind="thread",
+                thread_id=thread.id,
                 label=thread.title,
                 href=f"/boards/{board.slug}/threads/{thread.slug}",
                 summary=thread.summary or "Open scene ready for another face.",

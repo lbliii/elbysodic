@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import asdict
 from functools import cache
 from pathlib import Path
 from typing import Literal
@@ -9,6 +10,7 @@ from typing import Literal
 from kida import Markup
 from plume import Page
 
+from elbysodic.services.first_scene import Arrival
 from elbysodic.services.markup import rendered_excerpt
 from elbysodic.services.read_models import (
     ForumView,
@@ -31,6 +33,7 @@ def _layout(
     name: Literal[
         "home",
         "desk",
+        "first_scene",
         "scene",
         "public_character",
         "navigation",
@@ -152,6 +155,17 @@ def thread_href(item: ThreadObligationItem, *, include_jump: bool = True) -> str
     anchor = f"#{item.jump_post.anchor}" if include_jump and item.jump_post else ""
     resume = "?resume=1" if item.last_own_post else ""
     return f"/boards/{item.board.slug}/threads/{item.thread.slug}{resume}{anchor}"
+
+
+def first_scene(card: Arrival | None, *, realm: str = "") -> Markup:
+    if card is None:
+        return Markup("")
+    data = asdict(card)
+    if realm:
+        for field in ("href", "other_href"):
+            if data[field]:
+                data[field] = f"/c/{realm}" + data[field]
+    return Markup(_layout("first_scene").render({"card": data}))
 
 
 def writing_queue(

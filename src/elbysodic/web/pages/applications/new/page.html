@@ -6,7 +6,7 @@
 {% end %}
 
 {% block page_root %}
-<div id="page-root">
+<div id="page-root" hx-history="false">
 {% block page_root_inner %}
 {% block page_content %}
 {% call route_layout("detail", "applications/new", "", viewer | default(none)) %}
@@ -15,14 +15,14 @@
   {% call surface(variant="elevated") %}
   <section class="elbysodic-application-starter" aria-labelledby="application-starter-heading">
     <div>
-      <p class="elbysodic-section-kicker">{{ viewer.community.name }}</p>
+      <p class="elbysodic-section-kicker">{{ "Welcome to " if not viewer.current_character else "" }}{{ viewer.community.name }}</p>
       <h1 id="application-starter-heading">Character application</h1>
       <p class="elbysodic-copy-section">
-        Start with a name and a story idea. Save your draft now and submit it when you’re ready.
+        Start with a name and a story idea. Save a draft, then send it to your director when you’re ready.
       </p>
       {% if not viewer.current_character %}
       <p class="elbysodic-copy-meta">
-        This will be your first character in {{ viewer.community.name }}.
+        You’ve joined as {{ viewer.membership.display_name }}. This will be your first character in {{ viewer.community.name }}.
       </p>
       {% end %}
       <details class="rb-help">
@@ -174,7 +174,11 @@
     {% end %}
     {% call cluster(gap="sm") %}
       <button type="submit" class="eb-btn eb-btn--primary">Save draft</button>
-      <a class="eb-btn eb-btn--secondary" href="/applications">Back to applications</a>
+      {% if viewer.current_character %}
+      <a class="eb-link" href="/applications">Back to applications</a>
+      {% else %}
+      <a class="eb-link" href="/desk">Writer Desk</a>
+      {% end %}
     {% end %}
   </form>
   {% end %}

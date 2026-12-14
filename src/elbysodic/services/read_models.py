@@ -752,6 +752,8 @@ class WriterActivationOpening:
     href: str
     summary: str
     detail: str = ""
+    thread_id: int | None = None
+    board_id: int | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -767,6 +769,8 @@ class WriterActivation:
     accepted_face_count: int = 0
     open_application_count: int = 0
     active_scene_count: int = 0
+    opening_thread_id: int | None = None
+    opening_board_id: int | None = None
     wanted_interest_count: int = 0
     plotting_room_count: int = 0
     claim_gap_count: int = 0

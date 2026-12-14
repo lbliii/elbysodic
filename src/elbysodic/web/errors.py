@@ -71,6 +71,21 @@ def error_response(
 
 def _scenario(request: Request, status: int, detail: str) -> ErrorScenario:
     normalized = detail.lower()
+    if status in {403, 404} and request.path.startswith("/invite/"):
+        paused = "invitations are paused" in normalized
+        return ErrorScenario(
+            title="Invitations are paused." if paused else "This invitation is unavailable.",
+            summary=(
+                "The director has paused new arrivals. Try this link again when the realm reopens."
+                if paused
+                else "If you already joined, sign in to return. Otherwise, ask the director for a fresh invitation."
+            ),
+            detail="",
+            actions=(
+                ErrorAction("Log in", "/login", "primary"),
+                ErrorAction("Recover account", "/login/recover"),
+            ),
+        )
     if status == 403:
         if (
             "realm membership role" in normalized
@@ -234,7 +249,7 @@ def _page_error(status: int, scenario: ErrorScenario) -> str:
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{status_label} · Elbysodic</title>
-  <link rel="stylesheet" href="/elbysodic-static/elbysodic-theme.css?v=sidebar-cookie-1">
+  <link rel="stylesheet" href="/elbysodic-static/elbysodic-theme.css?v=arrival-1">
 </head>
 <body>
   <main class="elbysodic-error-page" aria-labelledby="elbysodic-error-heading">

@@ -44,12 +44,12 @@ input = true
     <a class="elbysodic-continue__card" href="{{ scene.href }}" data-turn="{{ 'reply' if scene.state == 'Needs reply' else 'waiting' }}{% if scene.unread %} unread{% end %}" hx-boost="false">
       {% if scene.art %}<img class="elbysodic-continue__art" src="{{ scene.art }}" alt="">{% end %}
       <span class="elbysodic-continue__status">{{ scene.state }}</span>
-      <span class="elbysodic-continue__board">{{ realm if home else scene.board }}</span>
+      <span class="elbysodic-continue__board">{{ realm if home and scenes | length > 1 else scene.board }}</span>
       <strong>{{ scene.name }}</strong>
-      {% if not home and scene.summary %}<span class="rb-line">{{ scene.summary }}</span>{% end %}
+      {% if scene.summary and (not home or scenes | length == 1) %}<span class="rb-line">{{ scene.summary }}</span>{% end %}
       <span class="elbysodic-continue__author">
         {% if scene.portrait %}<img src="{{ scene.portrait }}" alt="">{% end %}
-        {{ scene.face }} <small>{{ scene.time }}</small>
+        {% if scene.face and scenes | length == 1 %}Writing as {% end %}{{ scene.face }} <small>{{ scene.time }}</small>
       </span>
     </a>
     {% end %}

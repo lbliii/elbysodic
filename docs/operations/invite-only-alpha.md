@@ -37,7 +37,10 @@ See [Protecting the writing](../protect-writing/) for recovery, moderation and l
 - Create a separate writer invitation for each of two writers. Returning to
   backstage pauses pending links until invitations reopen. Revoke a link to
   cancel it permanently.
-- Copy the link immediately; alpha delivery is copy-only.
+- Use **Preview message** to check the realm name and instructions. **Copy invitation**
+  copies the message and the personal link. **Copy link** copies just the URL.
+  Share privately with the intended writer. No email is sent. Keep links out
+  of screenshots, support tickets and group chats.
 - If the link is lost or shared with the wrong person while it is still
   pending, use `Reissue invitation` to revoke it and create a fresh invitation
   for the same email.
@@ -103,6 +106,27 @@ target. Set `FIRST_REALM_SCREENSHOTS` to an output directory for screenshots.
 - The first writer signs back in and resumes from Home. The other writer sees
   a waiting scene. Confirm Community and Search work for members and the guest
   cannot read the private scene.
+
+### Run a small private session
+
+Before inviting anyone, agree on a private way to ask for help and identify
+an independent reviewer for reports involving the director. Keep the realm
+invite-only. Give two consenting writers a premise and one place to meet.
+Let them decide who opens the scene. Allow time for an asynchronous reply.
+
+From Studio, open **First exchanges**. Follow up on applications awaiting
+review. If a writer has posted alone, offer a connection to a partner with
+their consent. A shared scene requires posts by two different writers.
+Private boards, private scenes and withdrawn posts are excluded. The view
+shows current progress, never draft text. A missing exchange does not mean
+someone is inactive. Ask the writers directly whether they found their way
+back to the scene after a reply.
+
+With permission, record where each writer got stuck, what they expected
+and whether they needed help. Compare invitation acceptance, application
+review, first exchange and return. Leave out names, addresses, links,
+private writing and staff notes. Pause invitations if anyone sees another
+writer's private material or loses work.
 
 ### Hosted smoke
 

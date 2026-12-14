@@ -146,6 +146,10 @@ def _render_form(
             composer_config_id="thread-composer-config",
             idempotency_key=command_token or idempotency_key(),
         )
+    if request.method == "GET" and request.query.get("as"):
+        character_id = next(
+            (face.id for face in playable if face.slug == request.query.get("as")), None
+        )
     selected_character = _select_character(
         playable,
         character_id

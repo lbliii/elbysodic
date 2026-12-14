@@ -662,3 +662,52 @@
 .rb-shell .rb-agent-option:is(:hover,:focus-visible) {background:var(--eb-bg-subtle);color:var(--eb-link)}
 .rb-agent-options details[open] > summary svg {transform:rotate(90deg)}
 .rb-agent-install {padding:var(--elbysodic-space-xs) var(--elbysodic-space-xs) var(--elbysodic-space-md)}
+
+/* Keep the first action and its context together, then yield to the scene queue. */
+.rb-arrival {min-width:0;overflow-wrap:anywhere}
+.rb-home .rb-arrival {margin:var(--elbysodic-space-xl) var(--rb-pad)}
+.rb-arrival .rb-progress {
+  display:flex;flex-wrap:wrap;gap:.4rem 1.25rem;margin:0;padding:0;
+  list-style:none;border-block-end:1px solid var(--eb-border);color:var(--eb-text-muted);
+  font:var(--rb-quiet-type)
+}
+.rb-progress li {padding-block:.65rem;display:flex;gap:.4rem}
+.rb-progress [aria-current] {color:var(--eb-text);box-shadow:inset 0 -2px var(--eb-link)}
+.rb-progress span,.rb-arrival-label {color:var(--eb-link)}
+.rb-arrival-body {
+  display:flex;align-items:center;justify-content:space-between;gap:1.25rem;
+  padding:clamp(1.5rem,3.5vw,3.25rem) 0;border-block-end:1px solid var(--eb-border)
+}
+.rb-arrival-copy {display:grid;gap:.65rem;max-width:56ch;min-width:0}
+.rb-arrival-label {display:flex;align-items:center;gap:.6rem;font:var(--rb-secondary-type)}
+.rb-arrival-label img {border-radius:50%;object-fit:cover}
+.rb-arrival h2 {font:500 clamp(1.75rem,3.5vw,3rem)/1.08 var(--rb-title);letter-spacing:-.035em}
+.rb-arrival blockquote {margin:.35rem 0;padding-inline-start:1rem;border-inline-start:2px solid var(--eb-link);font:italic 1.24rem/1.45 var(--rb-title)}
+.rb-arrival-aside {font-size:var(--eb-font-sm);color:var(--eb-text-muted)}
+.rb-arrival-actions {display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1rem;font:var(--rb-secondary-type)}
+.rb-arrival-actions .eb-link {display:inline-flex;align-items:center;min-height:var(--rb-compact)}
+.rb-arrival-actions .eb-btn {min-height:var(--rb-compact)}
+.rb-queue .elbysodic-continue__cards:has(> :only-child) {display:block;max-width:40rem}
+.rb-queue .elbysodic-continue__card:only-child {aspect-ratio:auto;min-height:14rem;gap:.4rem;overflow-wrap:anywhere}
+.rb-queue .elbysodic-continue__card:only-child strong {font:500 clamp(1.6rem,3.2vw,2.45rem)/1.1 var(--rb-title)}
+.rb-queue .elbysodic-continue__card:only-child .rb-line {font:1.1rem/1.42 var(--rb-title);max-width:54ch}
+.rb-queue .elbysodic-continue__card:only-child::before {background:var(--rb-desk-shade)}
+#first-exchanges {scroll-margin-block-start:var(--rb-top)}
+#first-exchanges .elbysodic-operations-list li {overflow-wrap:anywhere}
+.rb-invitation-ready {overflow-wrap:anywhere}
+.rb-invitation-ready summary {font:var(--rb-secondary-type)}
+.rb-invitation-ready [data-invite-note] {margin-block:.6rem;max-width:56ch}
+@media(max-width:54rem){
+  .rb-arrival-body {align-items:flex-start;flex-direction:column}
+}
+@media(min-width:54rem){
+  #first-exchanges .elbysodic-operations-list li {grid-template-columns:minmax(0,1fr) minmax(0,40%)}
+}
+@media(max-width:24rem){
+  .rb-arrival .rb-progress {font:var(--rb-label-type);column-gap:.75rem}
+}
+
+.rb-shell .rb-header .rb-realm-initial {display:inline-grid;place-items:center;inline-size:1.8rem;aspect-ratio:1;border:1px solid var(--eb-border);border-radius:var(--eb-radius-sm);background:var(--eb-bg-subtle);color:var(--eb-link);font:italic 600 1.2rem/1 var(--rb-title)}
+
+.rb-first-more summary {font:var(--rb-secondary-type);color:var(--eb-text-muted);padding-block:.7rem}
+.rb-first-more[open] summary {margin-bottom:var(--elbysodic-space)}

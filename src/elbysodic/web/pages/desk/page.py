@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from chirp.http.request import Request
 from chirp.templating.returns import Page
 
+from elbysodic.services.first_scene import arrival
 from elbysodic.services.read_models import (
     ApplicationCharacterView,
     CharacterThreadActivity,
@@ -18,8 +19,8 @@ from elbysodic.services.read_models import (
     WriterActivationOpening,
 )
 from elbysodic.web.state import get_services
+from elbysodic.web.writer_views import first_scene, writing_queue
 from elbysodic.web.writer_views import thread_href as _thread_href
-from elbysodic.web.writer_views import writing_queue
 
 
 @dataclass(frozen=True, slots=True)
@@ -150,7 +151,8 @@ class DeskOverview:
 
 
 def get(request: Request) -> Page:
-    desk = get_services(request).writer_desk()
+    services = get_services(request)
+    desk = services.writer_desk()
     viewer = desk.viewer
     queue = desk.queue
     plotting = desk.plotting
@@ -167,6 +169,13 @@ def get(request: Request) -> Page:
         open_applications=open_applications,
         unread_notifications=viewer.unread_notification_count,
     )
+    step = arrival(services, viewer, activation)
+    if step:
+        first_playable_openings = [
+            item
+            for item in first_playable_openings
+            if item.kind in {"claims", "reserves"} or item.href not in {step.href, step.other_href}
+        ]
     lanes = _build_lanes(
         activation=activation,
         queue=queue,
@@ -176,6 +185,14 @@ def get(request: Request) -> Page:
         first_playable_openings=first_playable_openings,
         notifications=notifications,
     )
+    if step:
+        lanes = [
+            lane
+            for lane in lanes
+            if not (
+                lane.anchor == "casting" and lane.count == 1 and activation.has_application_work
+            )
+        ]
     overview = DeskOverview(
         activation=activation,
         queue=queue,
@@ -201,6 +218,7 @@ def get(request: Request) -> Page:
     return Page.mounted(
         "desk/page.html",
         continuation=continuation,
+        arrival_card=first_scene(step),
         current_path=request.url,
         viewer=viewer,
         desk=overview,

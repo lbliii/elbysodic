@@ -201,7 +201,8 @@
     if (menu && !menu.contains(event.target)) menu.open = false;
     const button = event.target.closest('button');
     if (!button) return;
-    if (button.matches('[data-copy-invite]')) {
+    if (button.matches('[data-copy-invite], [data-copy-message]')) {
+      const note = button.matches('[data-copy-message]') ? document.querySelector('[data-invite-note]') : null;
       const link = document.getElementById('invitation-link');
       const feedback = document.getElementById('invitation-feedback');
       if (!link || !feedback) return;
@@ -210,8 +211,8 @@
         link.focus();
       };
       if (!navigator.clipboard?.writeText) return fallback();
-      navigator.clipboard.writeText(link.href).then(() => {
-        feedback.textContent = 'Invitation link copied.';
+      navigator.clipboard.writeText(note ? note.textContent.trim() + '\n\n' + link.href : link.href).then(() => {
+        feedback.textContent = note ? 'Invitation message and link copied.' : 'Invitation link copied.';
       }, fallback);
       return;
     }

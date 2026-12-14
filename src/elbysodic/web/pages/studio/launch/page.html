@@ -5,8 +5,24 @@
   {% from "_components/ribbon.html" import surface %}
 {% end %}
 
+{% def writer_steps(items, label) %}
+<ul class="elbysodic-operations-list" aria-label="{{ label }}">
+  {% for writer in items %}
+  <li>
+    <div>
+      <strong><a class="eb-link" href="{{ writer.member_href }}">{{ writer.name }}</a></strong>
+      <span> · {{ writer.stage }}</span>
+    </div>
+    {% if writer.href %}
+    <a class="eb-link" href="{{ writer.href }}">{{ writer.action }}</a>
+    {% end %}
+  </li>
+  {% end %}
+</ul>
+{% end %}
+
 {% block page_root %}
-<div id="page-root">
+<div id="page-root" hx-history="false">
 {% block page_root_inner %}
 {% block page_content %}
 {% call route_layout("studio", "studio/launch", "", viewer | default(none)) %}
@@ -124,10 +140,10 @@
     <p class="elbysodic-section-kicker">Writer invitations</p>
     <h2 id="invite-writers-heading">Invite one writer into this realm.</h2>
     <p class="elbysodic-copy-section">
-      Invitations create a global login account if needed, then create the writer's membership inside {{ viewer.community.name }}. A character name starts a draft for your review.
+      Accepting creates a global login account if needed and the writer's membership inside {{ viewer.community.name }}. You can review a character once the writer submits it.
     </p>
     <p class="elbysodic-copy-meta">
-      Share the link privately. Reissuing an invitation replaces the previous link.
+      Share the link privately. No email is sent. Reissuing an invitation replaces the previous link.
     </p>
     {% if invite_error %}
     <p class="elbysodic-form-error" role="alert">{{ invite_error }}</p>
@@ -145,9 +161,17 @@
     <div class="elbysodic-quiet-empty" role="status">{{ access_request_message }}</div>
     {% end %}
     {% if invite_path %}
-    <div class="elbysodic-quiet-empty" role="status">
-      Invitation ready for {{ invite_email }} · <a class="eb-link" id="invitation-link" href="{{ invite_path }}">Invitation link</a>
+    <div class="elbysodic-quiet-empty rb-invitation-ready eb-stack eb-stack--sm">
+      <div>Invitation ready for {{ invite_email }} · <a class="eb-link" id="invitation-link" href="{{ invite_path }}" rel="noreferrer">Invitation link</a></div>
+      <div class="elbysodic-studio-actions">
       <button type="button" class="eb-btn eb-btn--secondary" data-copy-invite>Copy link</button>
+      <button type="button" class="eb-link" data-copy-message>Copy invitation</button>
+      </div>
+      <details>
+        <summary>Preview message</summary>
+        <p data-invite-note>You’re invited to write in {{ viewer.community.name }} on Elbysodic. Open your personal link with the email address I invited. You can bring a character idea or choose one later. After review, you can join a scene or start your own. Please keep this link private.</p>
+        <p class="elbysodic-copy-helper">Your personal invitation link follows this message.</p>
+      </details>
       <span role="status" id="invitation-feedback"></span>
       <span>Copy this link now. You can only see it once.</span>
     </div>
@@ -167,19 +191,16 @@
     {% else %}
     <p>Choose an opening after completing the checklist to invite writers.</p>
     {% end %}
-    {% if invite_items %}
+    {% if invitations.pending %}
     <ul class="elbysodic-operations-list" aria-label="Writer invitations">
-      {% for item in invite_items %}
+      {% for item in invitations.pending %}
       <li>
         <div>
           <strong>{{ item.invitation.email }}</strong>
           <span>{{ item.status_label }}{% if item.invitation.expires_at %} · expires {{ item.invitation.expires_at }}{% end %}</span>
-          {% if item.can_revoke %}
           <span>Raw link is no longer available here. Reissue it if the writer needs another copy.</span>
-          {% end %}
         </div>
         <div class="elbysodic-studio-actions">
-          {% if item.can_revoke %}
           {% if launch.is_ready and launch.launch_status != "backstage" %}
           <form method="post" action="/studio/launch" hx-boost="false">
             {{ csrf_field() }}
@@ -194,13 +215,38 @@
             <input type="hidden" name="invitation_id" value="{{ item.invitation.id }}">
             <button class="eb-btn eb-btn--danger eb-btn--outlined" type="submit">Revoke invitation</button>
           </form>
-          {% else %}
-          {{ badge(item.status_label, variant="success" if item.status_label == "Accepted" else "muted") }}
-          {% end %}
         </div>
       </li>
       {% end %}
     </ul>
+    {% end %}
+    {% if invitations.starting or invitations.writing or launch.launch_status == "invite-only" %}
+    <section id="first-exchanges" class="eb-stack eb-stack--sm" aria-labelledby="first-exchanges-heading">
+      <h3 id="first-exchanges-heading">First exchanges</h3>
+      {% if not invitations.starting and not invitations.writing %}
+      <p class="elbysodic-copy-summary">Once writers accept an invitation, you can follow them here from character review to their first shared scene.</p>
+      {% end %}
+      {% if invitations.starting %}
+      {{ writer_steps(invitations.starting, "Getting started") }}
+      {% end %}
+      {% if invitations.writing %}
+      <details>
+        <summary>Writing together · {{ invitations.writing | length }}</summary>
+        {{ writer_steps(invitations.writing, "Writing together") }}
+      </details>
+      {% end %}
+      <p class="elbysodic-copy-meta">An exchange starts when two writers post in the same scene. Private scenes and withdrawn posts stay off this list.</p>
+    </section>
+    {% end %}
+    {% if invitations.history %}
+    <details>
+      <summary>Invitation history · {{ invitations.history | length }}</summary>
+      <ul class="elbysodic-operations-list" aria-label="Invitation history">
+        {% for item in invitations.history %}
+        <li><strong>{{ item.invitation.email }}</strong><span>{{ item.status_label }}</span></li>
+        {% end %}
+      </ul>
+    </details>
     {% end %}
     {% if access_request_items %}
     <section id="access-requests" class="eb-stack eb-stack--sm" aria-labelledby="access-requests-heading">

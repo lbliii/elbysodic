@@ -93,3 +93,21 @@ Front-end onboarding PRs should include:
 Docs/test-only contract updates do not require browser screenshots when no
 markup, CSS, route, schema, auth, invite, claim, reserve, or application
 behavior changes.
+
+## Private alpha experience
+
+The invitation keeps the realm premise visible while the writer chooses a
+new account or an existing login. Supplying a first character name starts
+a draft. Approval still belongs to the realm. A spent link offers sign-in
+or a fresh invitation without carrying the old token into login.
+
+Home and Writer Desk offer one next step. A writer can finish the application,
+wait for review, respond to feedback or enter a scene as an approved character.
+A resumable first draft takes priority over a new suggestion. Only the writer
+gets that shortcut and its text stays in the composer. After posting, regular
+scene activity takes over.
+
+Directors can follow accepted invitations to the first shared scene through
+**First exchanges** in Studio. Review actions respect application permissions.
+Two characters belonging to the same writer count as one participant. See
+[Invite-only alpha](../../operations/invite-only-alpha/) for the rehearsal.

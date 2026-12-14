@@ -30,6 +30,13 @@ async def check(page: Page, step: str) -> None:
         raise AssertionError(f"Horizontal overflow at {step}")
     if (out := os.getenv("FIRST_REALM_SCREENSHOTS")) and step in {
         "setup",
+        "arrival",
+        "in-review",
+        "revision",
+        "joining",
+        "resume",
+        "first-exchanges",
+        "director-phone",
         "application",
         "review",
         "ready",
@@ -72,7 +79,24 @@ async def invite(
     await expect(director.locator("#invitation-feedback")).to_have_text("Invitation link copied.")
     if await director.evaluate("window.copied") != link:
         raise AssertionError("Invitation must copy an absolute URL")
-    await writer.goto(link)
+    await director.locator("[data-copy-message]").click()
+    message = await director.evaluate("window.copied")
+    if not message.endswith(link) or "Low Tide" not in message or "@example.com" in message:
+        raise AssertionError("Expected a private invitation message without the address")
+    opened = await writer.goto(link)
+    if (
+        not opened
+        or "no-store" not in opened.headers.get("cache-control", "")
+        or opened.headers.get("referrer-policy") != "no-referrer"
+    ):
+        raise AssertionError("Invitation page must stay private")
+    if not face:
+        await writer.get_by_text("Use your existing password", exact=True).click()
+        await expect(writer.locator('input[name="password"]')).to_have_attribute(
+            "autocomplete", "current-password"
+        )
+        await writer.get_by_text("New to Elbysodic?", exact=True).click()
+        await check(writer, "arrival")
     await expect(writer.locator("body")).to_contain_text("A port rises from the depths.")
     await fields(
         writer,
@@ -92,6 +116,26 @@ async def invite(
     await fields(writer, summary="Looking for the lighthouse", body="The tide brought a letter.")
     await submit(writer, 'button[value="submit_application"]')
     await check(writer, "submitted")
+    if not face:
+        replay = await director.request.get(link)
+        document = await replay.text()
+        if (
+            replay.status != 403
+            or "This invitation is unavailable" not in document
+            or link.split("/")[-1] in document
+        ):
+            raise AssertionError(
+                "Spent invitation must point to sign-in without passing on its token"
+            )
+    await writer.goto(BASE + "/")
+    await expect(writer.locator(".rb-arrival")).to_contain_text("is in review")
+    if not face:
+        await check(writer, "in-review")
+    await director.goto(BASE + LAUNCH)
+    await expect(director.locator("#first-exchanges")).to_contain_text("Awaiting review")
+    await expect(director.locator("#first-exchanges")).not_to_contain_text(
+        "The tide brought a letter."
+    )
     await director.goto(BASE + REALM + "/studio")
     await director.locator(
         f'a[href$="/applications/{face.lower() or "iris"}"]:visible'
@@ -103,6 +147,7 @@ async def invite(
         await check(director, "review")
         await submit(director, 'button[value="request_revision"]')
         await writer.goto(BASE + DESK)
+        await check(writer, "revision")
         await writer.locator('a[href$="/applications/iris"]:visible').first.click()
         await expect(writer.locator("body")).to_contain_text("Who sent the letter?")
         await expect(writer.locator("body")).not_to_contain_text("Private casting decision")
@@ -283,16 +328,38 @@ async def journey(password: str) -> None:
             await expect(first.locator('[name="status"]')).to_have_value("open")
             await expect(first.locator('[name="visibility"]')).to_have_value("members")
             await fields(first, title="Before dawn", body="Iris reached for the bell.")
+            await expect(first.get_by_text("Synced privately", exact=True)).to_be_visible()
+            await first.goto(BASE + "/")
+            await expect(first.locator(".rb-arrival")).not_to_contain_text("Iris reached")
+            await check(first, "resume")
+            await first.get_by_role("link", name="Resume draft").click()
+            await expect(first.locator("#thread-body")).to_have_value("Iris reached for the bell.")
+            await expect(first.locator("#thread-status")).to_have_value("open")
             await submit(first, 'form:has(input[name="title"]) button[type="submit"]')
             await check(first, "play")
             await expect(first.locator("body")).to_contain_text("Iris reached for the bell.")
             await invite(d, second, "south", password, "June")
+            await expect(second.locator(".rb-arrival")).to_contain_text(
+                "Iris reached for the bell."
+            )
             await second.locator(f'a[href$="{SCENE}"]:visible').first.click()
             await second.locator("#reply-body").fill("A second bell rang across the harbor.")
             await submit(second, 'button[aria-label="Reply to scene"]')
             await expect(second.locator("body")).to_contain_text(
                 "A second bell rang across the harbor."
             )
+            await d.goto(BASE + REALM + "/studio")
+            await d.get_by_role("link", name="First exchanges", exact=True).click()
+            await d.locator("#first-exchanges summary").click()
+            await expect(d.locator("#first-exchanges li")).to_have_count(2)
+            await expect(
+                d.locator("#first-exchanges li").filter(has_text="First exchange")
+            ).to_have_count(2)
+            await check(d, "first-exchanges")
+            await d.set_viewport_size({"width": 320, "height": 740})
+            await d.locator("#first-exchanges").scroll_into_view_if_needed()
+            await check(d, "director-phone")
+            await d.set_viewport_size({"width": 1366, "height": 900})
             await first.context.clear_cookies()
             await first.goto(BASE + "/login?next=/")
             await fields(first, email="north@example.com", password=password)

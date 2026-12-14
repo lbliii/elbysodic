@@ -7,16 +7,16 @@
 {% end %}
 
 {% block page_root %}
-<div id="page-root">
+<div id="page-root" hx-history="false">
 {% block page_root_inner %}
 {% block page_content %}
-{% call route_layout("detail", "applications/character_slug", "Application Review Room", viewer | default(none)) %}
+{% call route_layout("detail", "applications/character_slug", "Application Review Room" if room.can_review else "Application", viewer | default(none)) %}
 {% call container(max_width="72rem") %}
 {% call stack(gap="lg") %}
-
+{% set stage = room.character_view.character.application_status %}
 
   {% call surface(variant="elevated") %}
-  <article class="elbysodic-application-card">
+  <article class="elbysodic-application-card" aria-label="Application Review Room">
     <div class="elbysodic-application-card__face">
       <a class="elbysodic-application-card__avatar"
          href="/characters/{{ room.character_view.character.slug }}"
@@ -42,19 +42,59 @@
       </div>
     </div>
     <div class="elbysodic-application-card__body">
+      {% if not room.can_edit_application %}
       <p class="elbysodic-copy-summary">
         {{ room.application.summary if room.application.summary else room.character_view.character.summary }}
       </p>
+      {% end %}
       {{ facet_pills(room.character_view.facets) }}
     </div>
     <div class="elbysodic-application-card__review">
       <div class="elbysodic-application-card__badges">
         {{ badge(room.character_view.status_label, variant=room.character_view.status_variant) }}
-        {{ badge("yours", variant="success") if room.character_view.is_owned_by_viewer else "" }}
         {{ badge("director view", variant="info") if room.can_review else "" }}
       </div>
     </div>
   </article>
+  {% end %}
+
+  {% if room.character_view.is_owned_by_viewer %}
+  {% if stage == "submitted" %}
+  <section class="eb-stack eb-stack--sm" aria-label="Next steps">
+    <h2>With your director</h2>
+    <p class="elbysodic-copy-summary">You’ll see feedback or approval on your <a class="eb-link" href="/desk">Writer Desk</a>. While you wait, <a class="eb-link" href="/wanted">browse open calls</a> for a connection.</p>
+  </section>
+  {% elif stage == "revision_requested" %}
+  <section class="eb-stack eb-stack--sm">
+    <h2>Revision Notes</h2>
+    {% if last_request %}
+    <p class="elbysodic-copy-summary">{{ last_request }}</p>
+    {% end %}
+    <p class="elbysodic-copy-meta">Update your answers below, then resubmit for review.</p>
+  </section>
+  {% elif stage == "accepted" and accepted_next_move %}
+  <section class="eb-stack eb-stack--sm" aria-label="Accepted face handoff">
+    {% if room.application.revision_notes and room.application.revision_notes != last_request %}
+    <p class="elbysodic-copy-summary">{{ room.application.revision_notes }}</p>
+    {% end %}
+    <h2>{{ accepted_next_move.headline }}</h2>
+    <p class="elbysodic-copy-summary">{{ accepted_next_move.summary }}</p>
+    <div class="eb-cluster">
+      <a class="eb-btn eb-btn--primary" href="{{ accepted_next_move.primary_href }}">{{ accepted_next_move.primary_label }}</a>
+      {% if accepted_next_move.secondary_href %}
+      <a class="eb-link" href="{{ accepted_next_move.secondary_href }}">{{ accepted_next_move.secondary_label }}</a>
+      {% end %}
+    </div>
+    <details class="rb-help">
+      <summary>Other ways into the story</summary>
+      <div class="eb-cluster">
+        <a class="eb-link" href="/claims">Settle claims and reserves</a>
+        <a class="eb-link" href="/wanted">Answer open calls</a>
+        <a class="eb-link" href="/locations">Find a first scene</a>
+      </div>
+    </details>
+  </section>
+  {% end %}
   {% end %}
 
   {% if room.source_wanted_hook %}
@@ -111,25 +151,17 @@
   </section>
   {% end %}
 
-  {% if room.application.revision_notes %}
-  <section class="eb-stack eb-stack--md">
-    {% call section_header("Revision Notes") %}
-    Changes staff are asking you to make.
-    {% end %}
-    {% call surface(variant="elevated") %}
-    <p class="elbysodic-copy-summary">{{ room.application.revision_notes }}</p>
-    {% end %}
-  </section>
-  {% end %}
-
   <section class="eb-stack eb-stack--md">
     {% call section_header("Applicant Notes") %}
     {% if room.can_edit_application %}
+    {% if stage == "draft" %}
+    <p class="elbysodic-copy-helper">Save to come back later. Submit when you’re ready for your director to review {{ room.character_view.character.name }}.</p>
+    {% end %}
     {% for guide in guides %}
     <a class="eb-link" href="/world/{{ guide.material.slug }}">{{ guide.material.title }}</a>
     {% if guide.material.summary %}<p class="elbysodic-copy-section">{{ guide.material.summary }}</p>{% end %}
     {% end %}
-    {% else %}The application notes the writer shared with staff.{% end %}
+    {% elif room.can_review %}The application notes the writer shared with staff.{% end %}
     {% end %}
     {% call surface(variant="elevated") %}
     {% if room.can_edit_application %}
@@ -142,13 +174,13 @@
         <span class="eb-field__label">Application summary</span>
         <textarea class="eb-field__input"
                   name="summary"
-                  rows="3">{{ room.application.summary }}</textarea>
+                  rows="3" maxlength="5000">{{ room.application.summary }}</textarea>
       </label>
       <label>
         <span class="eb-field__label">Application notes</span>
         <textarea class="eb-field__input"
                   name="body"
-                  rows="9">{{ room.application.body }}</textarea>
+                  rows="7" maxlength="5000">{{ room.application.body }}</textarea>
       </label>
       {% if room.intake_fields %}
       <fieldset class="elbysodic-application-form__facets">
@@ -229,31 +261,6 @@
     {% end %}
   </section>
 
-  {% if room.character_view.character.application_status == "accepted" %}
-  {% call surface(variant="elevated") %}
-  <section class="elbysodic-first-face-path" aria-label="Accepted face handoff">
-    <p class="elbysodic-copy-meta">Accepted face handoff</p>
-    {% if accepted_next_move %}
-    <div>
-      <strong>{{ accepted_next_move.headline }}</strong>
-      <p class="elbysodic-copy-summary">{{ accepted_next_move.summary }}</p>
-      <a class="eb-btn eb-btn--primary" href="{{ accepted_next_move.primary_href }}">
-        {{ accepted_next_move.primary_label }}
-      </a>
-      {% if accepted_next_move.secondary_href %}
-      <a class="eb-btn eb-btn--secondary" href="{{ accepted_next_move.secondary_href }}">
-        {{ accepted_next_move.secondary_label }}
-      </a>
-      {% end %}
-    </div>
-    {% end %}
-    <a class="eb-link" href="/claims">Settle claims and reserves</a>
-    <a class="eb-link" href="/wanted">Answer open calls</a>
-    <a class="eb-link" href="/locations">Find a first scene</a>
-  </section>
-  {% end %}
-  {% end %}
-
   {% if room.can_review %}
   <section class="eb-stack eb-stack--md">
     {% call section_header("Director Review") %}
@@ -299,21 +306,21 @@
         <span class="eb-field__label">Revision note for applicant</span>
         <textarea class="eb-field__input"
                   name="revision_notes"
-                  rows="4">{{ revision_note_value }}</textarea>
-        <span class="elbysodic-field-hint">Visible to the applicant after you request revisions.</span>
+                  rows="4" maxlength="5000">{{ revision_note_value }}</textarea>
+        <span class="elbysodic-field-hint">Visible to the applicant after you request revisions. A new note is also shared on approval.</span>
       </label>
       <label>
         <span class="eb-field__label">Staff notes · staff-only</span>
         <textarea class="eb-field__input"
                   name="staff_notes"
-                  rows="5">{{ room.application.staff_notes }}</textarea>
+                  rows="5" maxlength="5000">{{ room.application.staff_notes }}</textarea>
         <span class="elbysodic-field-hint">Only staff can see these notes.</span>
       </label>
       <label>
         <span class="eb-field__label">Checklist · staff-only</span>
         <textarea class="eb-field__input"
                   name="checklist"
-                  rows="5">{{ room.application.checklist }}</textarea>
+                  rows="5" maxlength="5000">{{ room.application.checklist }}</textarea>
         <span class="elbysodic-field-hint">Only staff can see this checklist.</span>
       </label>
       <div class="eb-cluster elbysodic-cluster--end">
@@ -347,12 +354,9 @@
   </section>
   {% end %}
 
-  <section class="eb-stack eb-stack--md">
-    {% call section_header("Status History") %}
-    Review movement for this face.
-    {% end %}
-    {% call surface(variant="elevated") %}
-    {% if room.events %}
+  {% if room.events %}
+  <details class="rb-help">
+    <summary>Status History</summary>
     <ol class="elbysodic-activity-log">
       {% for event in room.events %}
       <li class="elbysodic-activity-log-item">
@@ -367,11 +371,8 @@
       </li>
       {% end %}
     </ol>
-    {% else %}
-    <p class="elbysodic-empty-state">No review movement has been recorded yet.</p>
-    {% end %}
-    {% end %}
-  </section>
+  </details>
+  {% end %}
 {% end %}
 {% end %}
 {% end %}
