@@ -7,7 +7,7 @@
 {% end %}
 
 {% block page_root %}
-<div id="page-root">
+<div id="page-root" hx-history="false" hx-boost="false">
 {% block page_root_inner %}
 {% block page_content %}
 {% call route_layout("reader", "boards/board_slug/threads/thread_slug/posts/post_id/revisions", "Post history", viewer | default(none)) %}
@@ -31,10 +31,14 @@
           · {{ history.post.created_at_label }}
         </p>
       </div>
+      {% if not history.withdrawn %}
       <a class="eb-link"
          href="/boards/{{ history.board.slug }}/threads/{{ history.thread.slug }}/posts/{{ history.post.post.post_number }}/edit">
         Edit current post
       </a>
+      {% elif not history.can_restore %}
+      <p class="elbysodic-copy-meta">Only the author can undo their own withdrawal. Staff can undo staff withdrawals.</p>
+      {% end %}
     </div>
     <div class="elbysodic-prose-body elbysodic-prose-body--compact elbysodic-post-content">
       {{ history.post.rendered_body }}
@@ -58,6 +62,20 @@
         <section>
           <h3>Before</h3>
           <pre>{{ item.revision.previous_body }}</pre>
+          {% if history.can_restore and item.revision.id not in history.notice_revision_ids and (history.withdrawn or item.revision.previous_body != history.post.post.body) %}
+          <details>
+            <summary class="eb-link">Restore this version</summary>
+            <form method="post" hx-boost="false" class="eb-stack eb-stack--sm"
+                  action="/boards/{{ history.board.slug }}/threads/{{ history.thread.slug }}/posts/{{ history.post.post.post_number }}/edit">
+              {{ csrf_field() }}
+              <input type="hidden" name="post_version" value="{{ history.post.post.id }}:{{ history.post.post.updated_at }}">
+              <input type="hidden" name="revision_id" value="{{ item.revision.id }}">
+              <p class="elbysodic-copy-helper">The current version stays in history. Readers will see the text above.</p>
+              <label><input type="checkbox" name="confirm" value="yes" required> Publish the version before revision {{ history.revisions | length - loop.index0 }}.</label>
+              <div><button class="eb-btn eb-btn--secondary" type="submit" name="intent" value="restore">Restore post</button></div>
+            </form>
+          </details>
+          {% end %}
         </section>
         <section>
           <h3>After</h3>

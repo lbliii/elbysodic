@@ -8,7 +8,7 @@ ledger.
 
 ## Current Version
 
-The checked-in schema currently creates databases at version `31`. Calling
+The checked-in schema currently creates databases at version `32`. Calling
 `create_schema()` creates or upgrades the database, ensures
 `schema_migrations` exists, records the current schema as a baseline when no
 ledger row exists, and sets SQLite `PRAGMA user_version`.
@@ -49,6 +49,10 @@ Every table carries `community_id`; fresh and upgraded schemas install matching
 indexes and tenant-pair triggers. Existing scene, post, material, and identity
 rows are not rewritten, and legacy tenant drift is diagnosed rather than
 auto-repaired.
+
+Version `32` adds editor-scoped working copies and reversible post withdrawal
+records. Prior revisions stay available. Existing browser drafts are not
+imported in bulk.
 
 Version `31` adds a single recovery code digest per account, realm-scoped
 post reports with evidence and a private decision history. Existing posts,

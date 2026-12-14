@@ -606,6 +606,7 @@ class CreatedThread:
 
 @dataclass(frozen=True, slots=True)
 class EditablePostView:
+    withdrawn: bool
     board: Board
     thread: Thread
     post: PostView
@@ -624,6 +625,9 @@ class PostRevisionHistory:
     thread: Thread
     post: PostView
     revisions: list[PostRevisionView]
+    withdrawn: bool
+    can_restore: bool
+    notice_revision_ids: set[int]
 
 
 @dataclass(frozen=True, slots=True)

@@ -12,6 +12,7 @@ from threading import Event, Thread
 
 from elbysodic.db.migrations import CURRENT_SCHEMA_VERSION
 from elbysodic.db.snapshot import snapshot_metadata
+from elbysodic.services import archives
 
 logger = logging.getLogger(__name__)
 type Backup = Callable[[Path, Path], Path]
@@ -61,6 +62,12 @@ def run_due(db: Path, backup: Backup, now: datetime) -> None:
         return
     today = now.astimezone(UTC).date()
     monday = today - timedelta(days=today.weekday())
+    # On an upgrade preserve older restore points and immediately capture the
+    # new schema, even if today's scheduled files were made before migration.
+    if os.getenv("ELB_BACKUP_PUBLIC_KEY"):
+        upgraded = directory / f"after-v{CURRENT_SCHEMA_VERSION}-{today:%Y%m%d}.sqlite3"
+        if not any(directory.glob(f"after-v{CURRENT_SCHEMA_VERSION}-*.sqlite3")):
+            _copy(db, upgraded, backup)
     for kind, date, retain in (("daily", today, 4), ("weekly", monday, 2)):
         target = directory / f"{kind}-{date:%Y%m%d}.sqlite3"
         if not target.exists():
@@ -83,7 +90,7 @@ def snapshot_summary(db: Path | None) -> str:
     ) - datetime.fromtimestamp(weekly[0].stat().st_mtime, UTC) > timedelta(days=8)
     return (
         ("Overdue · " if stale else "")
-        + f"Last daily copy {latest:%Y-%m-%d %H:%M} UTC · {len(daily)} daily and {len(weekly)} weekly · same volume"
+        + f"Last daily copy {latest:%Y-%m-%d %H:%M} UTC · {len(daily)} daily and {len(weekly)} weekly · same volume · {archives.status(directory)}"
     )
 
 
@@ -100,6 +107,18 @@ def schedule(db: Path, backup: Backup) -> Iterator[None]:
                 run_due(db, backup, datetime.now(UTC))
             except OSError, sqlite3.Error, RuntimeError, ValueError:
                 logger.exception("SQLite snapshot failed. Check volume space and integrity.")
+            else:
+                directory = snapshot_directory(db)
+                if directory:
+                    try:
+                        archives.sync(directory)
+                    except Exception as exc:
+                        # SDK exceptions can include URLs. Keep sensitive details out of logs.
+                        logger.log(
+                            logging.ERROR,
+                            "Encrypted SQLite backup failed (%s). Retrying in 30 minutes.",
+                            type(exc).__name__,
+                        )
             stop.wait(1800)
 
     worker = Thread(target=run, name="sqlite-snapshots", daemon=True)

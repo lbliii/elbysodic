@@ -135,6 +135,45 @@ class PostRepositoryMixin(ClaimRepositoryMixin):
         self._commit()
         return self.get_post_revision(community_id, _last_id(cursor))
 
+    def withdrawal_editor(self, community_id: int, post_id: int) -> int | None:
+        row = self.connection.execute(
+            """SELECT r.editor_membership_id
+               FROM post_withdrawals w JOIN post_revisions r
+                 ON (r.community_id,r.post_id,r.id)=(w.community_id,w.post_id,w.revision_id)
+               WHERE w.community_id=? AND w.post_id=? AND w.restored_by_revision_id IS NULL""",
+            (community_id, post_id),
+        ).fetchone()
+        return int(row[0]) if row else None
+
+    def restoration_ids(self, community_id: int, post_id: int) -> set[int]:
+        # The "before" value of a restoration is a notice, never a draft to publish.
+        return {
+            int(row[0])
+            for row in self.connection.execute(
+                """SELECT restored_by_revision_id FROM post_withdrawals
+               WHERE community_id=? AND post_id=? AND restored_by_revision_id IS NOT NULL""",
+                (community_id, post_id),
+            )
+        }
+
+    def record_withdrawal(self, revision: PostRevision) -> None:
+        self.connection.execute(
+            """INSERT INTO post_withdrawals(community_id,post_id,revision_id)
+               VALUES(?,?,?)""",
+            (revision.community_id, revision.post_id, revision.id),
+        )
+        self._commit()
+
+    def end_withdrawal(self, revision: PostRevision) -> None:
+        cursor = self.connection.execute(
+            """UPDATE post_withdrawals SET restored_by_revision_id=?
+               WHERE community_id=? AND post_id=? AND restored_by_revision_id IS NULL""",
+            (revision.id, revision.community_id, revision.post_id),
+        )
+        if cursor.rowcount != 1:
+            raise ValueError("This withdrawal has changed. Reload the post.")
+        self._commit()
+
     def get_post_revision(self, community_id: int, revision_id: int) -> PostRevision:
         row = self.connection.execute(
             """

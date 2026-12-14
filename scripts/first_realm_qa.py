@@ -37,6 +37,10 @@ async def check(page: Page, step: str) -> None:
         "return",
         "reporting",
         "moderation",
+        "pickup",
+        "compare",
+        "undo",
+        "returned",
     }:
         root = Path(out)
         root.mkdir(exist_ok=True, parents=True)
@@ -178,6 +182,52 @@ async def protection(d: Page, first: Page, second: Page, guest: Page, password: 
     await check(second, "restored")
 
 
+async def continuity(phone: Page, laptop: Page, reader: Page, password: str) -> None:
+    scene = BASE + REALM + SCENE
+    await phone.goto(scene)
+    await phone.locator("#reply-body").fill("Iris stood in the doorway, listening.")
+    await expect(phone.get_by_text("Synced privately", exact=True)).to_be_visible()
+    await laptop.goto(BASE + "/login?next=" + REALM + SCENE)
+    await fields(laptop, email="north@example.com", password=password)
+    await submit(laptop, 'form:has(input[name="email"]) button[type="submit"]')
+    await expect(laptop.locator("#reply-body")).to_have_value(
+        "Iris stood in the doorway, listening."
+    )
+    await laptop.locator("#reply-body").focus()
+    await check(laptop, "pickup")
+    await laptop.locator("#reply-body").fill("Iris crossed the threshold.")
+    await expect(laptop.get_by_text("Synced privately", exact=True)).to_be_visible()
+    await phone.locator("#reply-body").fill("Iris waited for the tide to turn.")
+    await phone.get_by_text("Compare drafts", exact=True).click()
+    await phone.get_by_text("Use synced draft", exact=True).scroll_into_view_if_needed()
+    await check(phone, "compare")
+    await phone.get_by_text("Use synced draft", exact=True).click()
+    await expect(phone.locator("#reply-body")).to_have_value("Iris crossed the threshold.")
+    await submit(phone, 'button[aria-label="Reply to scene"]')
+    await expect(phone.locator("#post-3")).to_contain_text("Iris crossed the threshold.")
+    await laptop.reload()
+    await expect(laptop.locator("#reply-body")).to_have_value("")
+    await phone.goto(scene + "/posts/3/edit")
+    await phone.locator("summary").filter(has_text="Withdraw post").click()
+    await phone.locator('input[name="confirm"]').check()
+    await submit(phone, 'form:has(input[value="withdraw"]) button[type="submit"]')
+    await reader.goto(scene)
+    await expect(reader.locator("#post-3")).not_to_contain_text("Iris crossed the threshold.")
+    await expect(reader.locator("#post-3")).to_contain_text("withdrawn")
+    history = await phone.goto(scene + "/posts/3/revisions")
+    if not history or "no-store" not in history.headers.get("cache-control", ""):
+        raise AssertionError("Post history must not be cached")
+    await phone.get_by_text("Restore this version", exact=True).first.click()
+    await phone.locator('input[name="confirm"]').first.check()
+    await phone.locator('button[value="restore"]').first.scroll_into_view_if_needed()
+    await check(phone, "undo")
+    await submit(phone, 'button[value="restore"]')
+    await reader.reload()
+    await expect(reader.locator("#post-3")).to_contain_text("Iris crossed the threshold.")
+    await reader.locator("#post-3").scroll_into_view_if_needed()
+    await check(reader, "returned")
+
+
 async def journey(password: str) -> None:
     async with async_playwright() as pw:
         chrome = await pw.chromium.launch()
@@ -281,6 +331,11 @@ async def journey(password: str) -> None:
                     "A second bell rang",
                 ):
                     await expect(guest.locator("body")).not_to_contain_text(private)
+            laptop = await chrome.new_page(
+                ignore_https_errors=True, viewport={"width": 1280, "height": 880}
+            )
+            laptop.set_default_timeout(8500)
+            await continuity(first, laptop, second, password)
             await protection(d, first, second, guest, password)
             if errors:
                 raise AssertionError(errors)

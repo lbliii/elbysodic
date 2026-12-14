@@ -10,6 +10,37 @@
 <div class="rb-draft-feedback">
   <span class="rb-word-count" x-cloak x-text="wordCountLabel()"></span>
   <p class="elbysodic-draft-status" role="status" aria-atomic="true" tabindex="-1" x-text="draftStatusText() + (copyNotice ? ' ' + copyNotice : '')"></p>
+  <input type="hidden" name="draft_version" value="">
+  <template x-if="staleEdit">
+    <div class="rb-draft-recovery">
+      <details>
+        <summary>Compare published post</summary>
+        <p x-text="config.initialBody"></p>
+        <button type="button" class="eb-btn eb-btn--sm" @click="confirmEdit()">Continue with my edit</button>
+      </details>
+    </div>
+  </template>
+  <template x-if="cloudState === 'offline'">
+    <button type="button" class="eb-btn eb-btn--sm" @click="resolveCloud('retry')">Retry sync</button>
+  </template>
+  <template x-if="cloudState === 'conflict' && draftState !== 'conflict'">
+    <div class="rb-draft-recovery">
+      <details>
+        <summary>Compare drafts</summary>
+        <p x-text="cloudText || 'This draft was cleared on another device.'"></p>
+        <button type="button" class="eb-btn eb-btn--sm" @click="resolveCloud('use')" x-text="cloudText ? 'Use synced draft' : 'Clear this copy'"></button>
+        <button type="button" class="eb-btn eb-btn--sm" @click="resolveCloud('keep')">Keep my edits</button>
+      </details>
+    </div>
+  </template>
+  <template x-if="cloudState === 'synced' && draftState !== 'conflict'">
+    <div class="rb-draft-recovery">
+      <details>
+        <summary>Draft options</summary>
+        <button type="button" class="eb-btn eb-btn--sm" @click="resolveCloud('discard')">Discard from all devices</button>
+      </details>
+    </div>
+  </template>
   <div class="rb-draft-recovery" x-cloak x-show="draftState === 'unavailable' || draftState === 'conflict'">
     <button class="eb-btn eb-btn--sm" type="button" x-show="draftState === 'unavailable'" @click="retryDraft()">Retry save</button>
     <button class="eb-btn eb-btn--sm" type="button" @click="copyDraft()">Copy draft</button>

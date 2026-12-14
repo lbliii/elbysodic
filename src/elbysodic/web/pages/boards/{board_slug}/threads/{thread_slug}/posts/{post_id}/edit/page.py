@@ -10,16 +10,21 @@ from chirp.http.request import Request
 from chirp.http.response import Redirect
 from chirp.templating.returns import Page
 
+from elbysodic.services import drafts
+from elbysodic.services.posting import PostConflictError
 from elbysodic.web.commands import draft_ack_path, idempotency_key
-from elbysodic.web.composer import composer_config
+from elbysodic.web.composer import composer_config, draft_endpoint
 from elbysodic.web.state import get_services
 from elbysodic.web.tenant import request_scoped_path
 
 
 @dataclass(frozen=True, slots=True)
 class PostEditForm:
-    body: str
-    draft_token: str
+    post_version: str
+    body: str = ""
+    draft_token: str = ""
+    intent: str = "edit"
+    confirm: str = ""
 
 
 def get(request: Request, board_slug: str, thread_slug: str, post_id: str) -> Page:
@@ -41,7 +46,10 @@ async def post(
     parsed_post_number = _parse_post_number(post_id)
     form = await request.form()
     body = str(form.get("body") or "")
-    draft_token = str(form.get("draft_token") or "")
+    action = str(form.get("intent") or "edit")
+    draft_token = str(form.get("draft_token") or "") if action == "edit" else ""
+    revision = str(form.get("revision_id") or "")
+    revision_id = int(revision) if len(revision) <= 18 and revision.isdecimal() else 0
 
     try:
         post_view = get_services(request).update_post(
@@ -49,6 +57,10 @@ async def post(
             thread_slug,
             parsed_post_number,
             body,
+            expected_version=str(form.get("post_version") or ""),
+            action=action,
+            revision_id=revision_id,
+            confirmed=form.get("confirm") == "yes",
         )
     except ValueError as exc:
         return _render_form(
@@ -57,7 +69,8 @@ async def post(
             thread_slug,
             post_id,
             error=str(exc),
-            body=body,
+            body=body if action == "edit" else None,
+            conflict=isinstance(exc, PostConflictError) and action == "edit",
             draft_token=draft_token,
         )
     except LookupError as exc:
@@ -65,6 +78,14 @@ async def post(
     except PermissionError as exc:
         raise HTTPError(status=403, detail=str(exc)) from exc
 
+    if action == "edit":
+        drafts.published(
+            get_services(request),
+            "edit-post",
+            post_view.id,
+            post_view.author_character_id,
+            str(form.get("draft_version") or ""),
+        )
     return Redirect(
         draft_ack_path(
             f"/boards/{board_slug}/threads/{thread_slug}#post-{post_view.post_number}",
@@ -80,6 +101,7 @@ def _render_form(
     post_id: str,
     *,
     error: str | None = None,
+    conflict: bool = False,
     body: str | None = None,
     draft_token: str | None = None,
 ) -> Page:
@@ -100,10 +122,12 @@ def _render_form(
         current_path=request.url,
         viewer=viewer,
         edit_view=edit_view,
+        conflict=conflict,
         error=error,
         body=initial_body,
         composer_config=composer_config(
             config_id=config_id,
+            draft_endpoint=draft_endpoint(request),
             draft_key=f"edit-post:{viewer.community.id}:{edit_view.post.post.id}",
             roster=[edit_view.post.author],
             editor_membership_id=viewer.membership.id,

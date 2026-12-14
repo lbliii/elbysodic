@@ -290,7 +290,9 @@ class RequestServicesCleanupMiddleware:
         try:
             response = await call_next(request)
             path = getattr(request, "path", "").rstrip("/")
-            if path.endswith("/notifications/reports") or path in {
+            if path.endswith(
+                ("/notifications/reports", "/notifications/drafts", "/revisions", "/edit")
+            ) or path in {
                 AUTHORIZE,
                 "/identity",
                 "/login/protect",

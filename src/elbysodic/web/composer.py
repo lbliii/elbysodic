@@ -2,8 +2,23 @@
 
 from __future__ import annotations
 
+from chirp.http.request import Request
+
 from elbysodic.domain import Character
 from elbysodic.services import Mentionable
+from elbysodic.web.state import get_services
+from elbysodic.web.tenant import request_scoped_path
+
+
+def personal_account(stored: str) -> bool:
+    return stored != "dev-password-hash"
+
+
+def draft_endpoint(request: Request) -> str:
+    login = get_services(request).request_login(request)
+    if not login or not personal_account(login.user.password_hash):
+        return ""
+    return request_scoped_path(request, "/notifications/drafts")
 
 
 def composer_config(
@@ -12,6 +27,7 @@ def composer_config(
     draft_key: str,
     roster: list[Character],
     selected_character_id: int,
+    draft_endpoint: str = "",
     initial_body: str = "",
     validation_failed: bool = False,
     initial_title: str = "",
@@ -22,6 +38,7 @@ def composer_config(
     return {
         "configId": config_id,
         "draftKey": draft_key,
+        "draftEndpoint": draft_endpoint,
         "draftStorageKey": f"elbysodic:draft:{draft_key}",
         "draftStorageVersion": 3,
         # An editor can be a director acting on another writer's post.

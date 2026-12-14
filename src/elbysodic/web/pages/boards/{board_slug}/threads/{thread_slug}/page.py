@@ -8,11 +8,11 @@ from chirp.http.response import Redirect
 from chirp.templating.returns import Page
 
 from elbysodic.domain import Character
-from elbysodic.services import Mentionable
+from elbysodic.services import Mentionable, drafts
 from elbysodic.services.forum import POSTING_MODES, THREAD_STATUSES, THREAD_VISIBILITIES
 from elbysodic.services.identity import reply_character
 from elbysodic.web.commands import draft_ack_path, idempotency_key
-from elbysodic.web.composer import composer_config, mention_picker_config
+from elbysodic.web.composer import composer_config, draft_endpoint, mention_picker_config
 from elbysodic.web.state import get_services
 from elbysodic.web.tenant import request_scoped_path, request_tenant_slug
 from elbysodic.web.writer_views import public_character, scene_heading
@@ -120,6 +120,13 @@ async def post(request: Request, board_slug: str, thread_slug: str) -> Page | Re
             nonlocal character_id
             character_id = _parse_character_id(raw_character_id)
             created_post = services.reply_to_thread(board_slug, thread_slug, character_id, body)
+            drafts.published(
+                services,
+                "reply",
+                created_post.thread_id,
+                character_id,
+                str(form.get("draft_version") or ""),
+            )
             return draft_ack_path(
                 f"{request.path}#post-{created_post.post_number}",
                 key,
@@ -226,6 +233,7 @@ def _render_thread(
         body=body,
         composer_config=composer_config(
             config_id=config_id,
+            draft_endpoint=draft_endpoint(request),
             draft_key=f"reply:{viewer.community.id}:{thread_view.thread.id}",
             roster=viewer.roster,
             selected_character_id=selected_character.id,

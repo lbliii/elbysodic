@@ -7,11 +7,11 @@ from chirp.http.response import Redirect
 from chirp.templating.returns import Page
 
 from elbysodic.domain import Character
-from elbysodic.services import Mentionable
+from elbysodic.services import Mentionable, drafts
 from elbysodic.services.forum import POSTING_MODES, THREAD_STATUSES, THREAD_VISIBILITIES
 from elbysodic.services.threads import taggable_characters
 from elbysodic.web.commands import draft_ack_path, idempotency_key
-from elbysodic.web.composer import composer_config, mention_picker_config
+from elbysodic.web.composer import composer_config, draft_endpoint, mention_picker_config
 from elbysodic.web.state import get_services
 from elbysodic.web.tenant import request_scoped_path
 
@@ -59,6 +59,13 @@ async def post(request: Request, board_slug: str) -> Page | Redirect:
             result_path = (
                 f"/boards/{board_slug}/threads/{created.thread.slug}"
                 f"#post-{created.post.post_number}"
+            )
+            drafts.published(
+                services,
+                "thread",
+                created.thread.board_id,
+                character_id,
+                str(form.get("draft_version") or ""),
             )
             return draft_ack_path(result_path, key)
 
@@ -172,6 +179,7 @@ def _render_form(
     )
     config = composer_config(
         config_id=config_id,
+        draft_endpoint=draft_endpoint(request),
         draft_key=f"thread:{viewer.community.id}:{board.id}",
         roster=playable,
         selected_character_id=selected_character.id,

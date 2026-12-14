@@ -477,3 +477,10 @@ response or public scene. A suspension applies to one membership only.
 Database snapshots contain sensitive identity and moderation state. Restrict
 operator access and reconcile restored credentials and access decisions
 before reopening traffic. See [Protecting the writing](../../operations/protect-writing/).
+
+Private drafts are scoped by realm, editor membership, kind, target and
+character. Authority to edit a post does not grant another writer’s draft.
+Only a personal account can sync. Recheck board and face access on every
+exchange. Publishing or discarding clears only the matching saved version.
+Withdrawal replaces the visible text while keeping private revision history.
+A restore is another revision and requires the current post version.

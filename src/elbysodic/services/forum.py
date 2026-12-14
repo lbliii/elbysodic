@@ -4051,8 +4051,30 @@ class AppServices:
             post_density=cleaned_post_density,
         )
 
-    def update_post(self, board_slug: str, thread_slug: str, post_number: int, body: str) -> Post:
-        return _update_post(self.repo, self.viewer(), board_slug, thread_slug, post_number, body)
+    def update_post(
+        self,
+        board_slug: str,
+        thread_slug: str,
+        post_number: int,
+        body: str,
+        *,
+        expected_version: str,
+        action: str = "edit",
+        revision_id: int = 0,
+        confirmed: bool = False,
+    ) -> Post:
+        return _update_post(
+            self.repo,
+            self.viewer(),
+            board_slug,
+            thread_slug,
+            post_number,
+            body,
+            expected_version=expected_version,
+            action=action,
+            revision_id=revision_id,
+            confirmed=confirmed,
+        )
 
     def update_thread_state(
         self,

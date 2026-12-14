@@ -1,0 +1,1 @@
+Personal drafts now sync across devices with conflict review. Writers can withdraw a post and restore earlier versions without losing the scene’s order. Configured deployments also verify encrypted off-volume backups.

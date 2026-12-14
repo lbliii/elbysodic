@@ -578,6 +578,9 @@
     // Per-instance baselines distinguish our last write from another tab's changes.
     const baselines = new Map();
     const pending = new Map();
+    const cloud = new Map();
+    let closed = false;
+    let composerForm;
     const warn = (event) => {
       event.preventDefault();
       event.returnValue = "";
@@ -600,6 +603,9 @@
       scene: config.scene ? {...config.scene, review:false} : null,
       sceneOptions: config.sceneOptions,
       draftState: "",
+      cloudState: "",
+      cloudText: "",
+      staleEdit: false,
       copyNotice: "",
       otherDraft: "",
       knownMentionables: {},
@@ -615,6 +621,22 @@
       },
 
       init() {
+        composerForm = this.$root;
+        composerForm?.addEventListener?.("submit", event => {
+          const slot = this.cloudFor(this.selectedCharacterId);
+          if (config.draftEndpoint && slot.busy && !this.staleEdit && this.draftState !== "conflict") {
+            // Acknowledge the exact version being published, even during autosave.
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            slot.publish = { submitter:event.submitter, snapshot:draftSnapshot(this) };
+            return;
+          }
+          if (this.staleEdit || this.cloudState === "conflict") {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            composerForm.querySelector(".elbysodic-draft-status")?.focus();
+          }
+        }, true);
         if (config.validationFailed) {
           // The server has returned the exact failed submission. Never replace it on mount.
           this.saveDraft();
@@ -624,8 +646,12 @@
         }
         // Ignore only the values applied by a face switch. A paste or edit
         // before Alpine's next tick must still be persisted immediately.
+        this.openCloud(true);
         const autosave = () => {
-          if (!this.restoringDraft || !snapshotsMatch(this.restoringDraft, this)) this.saveDraft();
+          if (!this.restoringDraft || !snapshotsMatch(this.restoringDraft, this)) {
+            this.saveDraft();
+            this.queueCloud();
+          }
         };
         this.$watch("body", autosave);
         this.$watch("title", autosave);
@@ -638,6 +664,7 @@
             this.saveDraft(outgoingCharacterId);
           }
           this.loadDraft(characterId, false);
+          this.openCloud();
           this.restoringDraft = draftSnapshot(this);
           this.previousCharacterId = String(characterId || "");
           this.viewMode = "write";
@@ -651,6 +678,8 @@
       },
 
       destroy() {
+        closed = true;
+        for (const slot of cloud.values()) clearTimeout(slot.timer);
         window.removeEventListener?.("beforeunload", warn);
       },
 
@@ -756,13 +785,226 @@
         }
       },
 
+
+      // Each face owns its own in-flight request, version fence and local edits.
+      // Late responses can update that face's metadata but never a different composer.
+      cloudFor(id) {
+        const key = this.storageKey(id);
+        if (!cloud.has(key)) cloud.set(key, {id:String(id), version:null, state:"", remote:null});
+        return cloud.get(key);
+      },
+
+      showCloud(slot, state) {
+        slot.state = state;
+        if (String(this.selectedCharacterId) !== slot.id) return;
+        this.cloudState = state;
+        this.cloudText = slot.remote ? draftText(slot.remote, this.sceneOptions) : "";
+        const field = composerForm.querySelector("[name=draft_version]");
+        if (field) field.value = state === "conflict" || state === "offline" || slot.busy
+          ? "" : String(slot.version ?? "");
+      },
+
+      finishPublish(slot) {
+        if (!slot.publish || slot.busy) return;
+        const pendingPost = slot.publish;
+        slot.publish = null;
+        if (!closed && this.storageKey(slot.id) === this.storageKey() &&
+            slot.state !== "conflict" && snapshotsMatch(pendingPost.snapshot,this)) {
+          composerForm.requestSubmit(pendingPost.submitter ?? undefined);
+        }
+      },
+
+      async exchange(slot, action, payload) {
+        const token = composerForm.querySelector("[name=_csrf_token]")?.value;
+        const response = await fetch(config.draftEndpoint, {
+          method:"POST", credentials:"same-origin", redirect:"error", cache:"no-store",
+          headers:{"X-CSRF-Token":token},
+          body:new URLSearchParams({scope:config.draftKey, owner:config.draftOwnerId,
+            character:slot.id, version:slot.version ?? 0, action, payload:JSON.stringify(payload ?? null)}),
+          signal:AbortSignal.timeout(10000),
+        });
+        if (!response.ok) throw new Error("Sync unavailable");
+        return response.json();
+      },
+
+      currentPostVersion() {
+        return composerForm.querySelector("[name=post_version]")?.value || "";
+      },
+
+      cloudSnapshot() {
+        const value = draftSnapshot(this);
+        if (config.draftKey.startsWith("edit-post:")) value.postVersion = this.currentPostVersion();
+        return value;
+      },
+
+      applyCloud(slot, value) {
+        const key = this.storageKey(slot.id);
+        if (slot.id !== String(this.selectedCharacterId)) return;
+        this.staleEdit = false;
+        if (value) {
+          this.applyDraftRecord(value);
+          this.memoCloud(slot);
+          if (this.draftState === "saved") this.draftState = "restored";
+        } else {
+          const storage = browserStorage();
+          try {
+            if (storage && storage.getItem(key) !== (baselines.get(key) ?? null)) {
+              this.saveDraft(slot.id);
+              return;
+            }
+            storage?.removeItem(key);
+          } catch (_error) {
+            this.draftState = "unavailable";
+            return;
+          }
+          baselines.set(key,null);
+          delete this.memoryDrafts[key];
+          track(key,"");
+          this.resetDraft();
+          if (config.draftKey.startsWith("edit-post:")) this.body = config.initialBody;
+          this.draftState = "";
+        }
+        this.restoringDraft = draftSnapshot(this);
+        this.$nextTick(() => { this.restoringDraft = false; });
+      },
+
+      memoCloud(slot) {
+        // Mark only the local bytes we actually synced. Leave another tab's copy alone.
+        if (slot.id !== String(this.selectedCharacterId) || !snapshotsMatch(slot.remote,this)) return;
+        slot.clean = true;
+        this.saveDraft(slot.id);
+        slot.clean = false;
+      },
+
+      async openCloud(initial = false) {
+        if (!config.draftEndpoint) return;
+        const slot = this.cloudFor(this.selectedCharacterId);
+        const key = this.storageKey();
+        if (slot.busy || slot.queued || slot.state === "conflict") {
+          this.showCloud(slot,slot.state);
+          return;
+        }
+        slot.busy = true;
+        this.showCloud(slot,"checking");
+        try {
+          const result = await this.exchange(slot,"read");
+          slot.remote = result.payload;
+          slot.version = result.version;
+          if (closed || slot.id !== String(this.selectedCharacterId)) return;
+          const local = this.memoryDrafts[key];
+          const params = new URLSearchParams(window.location.search);
+          if (initial && !local && !slot.queued && !config.validationFailed && !params.has("as")
+              && !params.has("resume") && result.recent && result.recent !== Number(slot.id)
+              && config.characters.some(face=>face.id===result.recent)) {
+            this.selectedCharacterId = String(result.recent);
+            return;
+          }
+          const current = this.cloudSnapshot();
+          const staleEdit = slot.remote && current.postVersion && slot.remote.postVersion !== current.postVersion;
+          const different = slot.remote ? !snapshotsMatch(current,slot.remote) : Boolean(slot.version);
+          const untouched = !slot.queued && !pending.has(key) && !config.validationFailed &&
+            (!local || local.synced || (!local.body && !local.title && !local.scene));
+          if (staleEdit || (different && !untouched && local?.remoteVersion !== slot.version)) {
+            slot.queued = null;
+            slot.state = "conflict";
+          } else if (untouched && (slot.remote || local?.synced)) {
+            if (!this.staleEdit || !slot.remote) this.applyCloud(slot,slot.remote);
+            slot.state = slot.remote ? "synced" : "";
+          } else if (slot.remote && !different) {
+            this.memoCloud(slot);
+            slot.state = "synced";
+          } else {
+            slot.state = "";
+            if (!this.staleEdit && local && !local.synced && local.remoteVersion === slot.version) slot.queued = current;
+          }
+        } catch (_error) {
+          slot.state = "offline";
+        } finally {
+          slot.busy = false;
+          this.showCloud(slot,slot.state);
+          if (slot.queued && !["conflict","offline"].includes(slot.state)) this.flushCloud(slot);
+          this.finishPublish(slot);
+        }
+      },
+
+      queueCloud() {
+        if (!config.draftEndpoint || this.draftState === "conflict" || this.staleEdit) return;
+        const slot = this.cloudFor(this.selectedCharacterId);
+        if (slot.state === "conflict") return;
+        slot.queued = this.cloudSnapshot();
+        clearTimeout(slot.timer);
+        if (slot.state === "offline") return;
+        this.showCloud(slot,"saving");
+        slot.timer = setTimeout(()=>this.flushCloud(slot),700);
+      },
+
+      async flushCloud(slot, discard = false) {
+        if (closed || slot.busy || slot.version === null || slot.state === "conflict") return;
+        const submitted = slot.queued;
+        if (!discard && !submitted) return;
+        slot.queued = null;
+        slot.busy = true;
+        this.showCloud(slot,"saving");
+        try {
+          const result = await this.exchange(slot,discard?"discard":"save",submitted);
+          slot.version = result.version;
+          slot.remote = result.payload;
+          if (result.conflict) {
+            slot.queued = null;
+            slot.state = "conflict";
+          } else if (discard && !slot.queued) {
+            this.applyCloud(slot,null);
+            slot.state = "";
+          } else {
+            if (!slot.queued && slot.remote) this.memoCloud(slot);
+            slot.state = "synced";
+          }
+        } catch (_error) {
+          slot.queued ||= submitted;
+          slot.state = "offline";
+        } finally {
+          slot.busy = false;
+          this.showCloud(slot,slot.state);
+          if (slot.queued && slot.state === "synced") this.flushCloud(slot);
+          this.finishPublish(slot);
+        }
+      },
+
+      resolveCloud(action) {
+        const slot = this.cloudFor(this.selectedCharacterId);
+        if (slot.busy || this.draftState === "conflict") return;
+        if (action === "retry") {
+          this.openCloud();
+          return;
+        }
+        slot.state = "";
+        slot.queued = null;
+        if (action === "discard") this.flushCloud(slot,true);
+        if (action === "keep") this.staleEdit = false;
+        if (action === "keep") {
+          this.queueCloud();
+          this.flushCloud(slot);
+        }
+        if (action === "use") {
+          this.applyCloud(slot,slot.remote);
+          this.showCloud(slot,slot.remote ? "synced" : "");
+        }
+      },
+
       submitDraft() {
+        if (config.draftEndpoint) {
+          const slot = this.cloudFor(this.selectedCharacterId);
+          clearTimeout(slot.timer);
+          slot.queued = null;
+          this.showCloud(slot,slot.state);
+        }
         this.saveDraft(this.selectedCharacterId, this.submissionToken());
       },
 
       retryDraft(replace = false) {
         const saved = this.saveDraft(this.selectedCharacterId, "", replace);
         if (saved) {
+          this.queueCloud();
           const status = this.$root.querySelector(".elbysodic-draft-status");
           this.$nextTick(() => status?.focus({preventScroll:true}));
         }
@@ -956,6 +1198,9 @@
             throw new TypeError("invalid draft record");
           }
           this.rememberDraftRecord(characterId, draft);
+          if (config.draftKey.startsWith("edit-post:") && composerForm?.querySelector && this.currentPostVersion()) {
+            this.staleEdit = draft.postVersion !== this.currentPostVersion();
+          }
           this.applyDraftRecord(draft);
           this.draftState = "restored";
           return true;
@@ -974,8 +1219,18 @@
         }
       },
 
+      confirmEdit() {
+        this.staleEdit = false;
+        this.saveDraft();
+        this.queueCloud();
+      },
+
       draftStatusText() {
+        if (this.staleEdit) return "The post changed. Compare before saving.";
         if (this.draftState === "conflict") return "Saved copy changed. Your edits are only in this tab.";
+        if (this.cloudState === "conflict") return "Drafts differ. Review both before posting.";
+        if (this.cloudState === "offline" && this.draftState !== "unavailable") return this.draftState ? "Saved locally · Sync paused" : "Sync paused";
+        if (this.cloudState === "synced" && this.draftState === "saved") return "Synced privately";
         if (this.draftState === "restored") {
           return this.scene?.review ? "Writing restored. Check scene setup." : "Draft restored";
         }
@@ -1022,6 +1277,14 @@
           storageReadable = false;
         }
         const record = this.draftRecord(submissionToken, previousRecord);
+        if (config.draftEndpoint) {
+          const slot = this.cloudFor(characterId ?? this.selectedCharacterId);
+          record.remoteVersion = slot.state === "conflict" ? previousRecord?.remoteVersion : (slot.version ?? previousRecord?.remoteVersion);
+          record.synced = Boolean(slot.clean || (previousRecord?.synced && snapshotsMatch(record, previousRecord)));
+        }
+        if (config.draftKey.startsWith("edit-post:") && composerForm?.querySelector) {
+          record.postVersion = this.staleEdit ? previousRecord?.postVersion : this.currentPostVersion();
+        }
         this.rememberDraftRecord(characterId, record);
         if (!storage || !storageReadable) {
           this.draftState = "unavailable";

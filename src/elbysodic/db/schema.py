@@ -7,6 +7,7 @@ from pathlib import Path
 from threading import RLock
 from typing import Any, cast
 
+from elbysodic.db.draft_schema import DRAFT_SCHEMA
 from elbysodic.db.migrations import (
     AGENT_SCHEMA,
     OAUTH_SCHEMA,
@@ -15,6 +16,7 @@ from elbysodic.db.migrations import (
 )
 from elbysodic.db.recovery_schema import RECOVERY_SCHEMA
 from elbysodic.db.report_schema import REPORT_SCHEMA
+from elbysodic.db.revision_schema import REVISION_SCHEMA
 from elbysodic.domain.boards import DEFAULT_SIDEBAR_SECTION_CONFIGS
 
 SCHEMA = """
@@ -1122,7 +1124,18 @@ def connect(
 
 def create_schema(connection: sqlite3.Connection) -> None:
     connection.executescript(
-        SCHEMA + ";".join((*AGENT_SCHEMA, *OAUTH_SCHEMA, *RECOVERY_SCHEMA, *REPORT_SCHEMA)) + ";"
+        SCHEMA
+        + ";".join(
+            (
+                *AGENT_SCHEMA,
+                *OAUTH_SCHEMA,
+                *RECOVERY_SCHEMA,
+                *REPORT_SCHEMA,
+                *DRAFT_SCHEMA,
+                *REVISION_SCHEMA,
+            )
+        )
+        + ";"
     )
     _migrate_schema(connection)
     _ensure_sidebar_section_defaults(connection)

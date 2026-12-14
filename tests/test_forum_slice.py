@@ -12736,7 +12736,8 @@ def test_writer_can_edit_own_post_with_safe_markup() -> None:
                     {
                         "body": (
                             '**Updated** line.\n\n> Edited safely.\n\n<script>alert("x")</script>'
-                        )
+                        ),
+                        "post_version": _input_value(edit_form.text, "post_version"),
                     }
                 ).encode(),
                 headers=_FORM,
@@ -12800,7 +12801,12 @@ def test_noop_post_edit_does_not_create_revision() -> None:
 
             edited = await client.post(
                 f"/boards/plotting/threads/open-thread-roster/posts/{post_number}/edit",
-                body=urlencode({"body": "Already polished."}).encode(),
+                body=urlencode(
+                    {
+                        "body": "Already polished.",
+                        "post_version": f"{original.id}:{original.updated_at}",
+                    }
+                ).encode(),
                 headers=_FORM,
             )
             assert edited.status == 302
@@ -12878,7 +12884,9 @@ def test_locked_threads_still_allow_editing_own_existing_post() -> None:
             response = await client.post(
                 "/boards/announcements/threads/welcome-to-the-rebuild/posts/"
                 f"{post.post_number}/edit",
-                body=urlencode({"body": "Updated staff note."}).encode(),
+                body=urlencode(
+                    {"body": "Updated staff note.", "post_version": f"{post.id}:{post.updated_at}"}
+                ).encode(),
                 headers=_FORM,
             )
             assert response.status == 302

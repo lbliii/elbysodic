@@ -114,6 +114,16 @@ class PostingRepository(NotificationRepository, Protocol):
 
     def update_post_body(self, community_id: int, post_id: int, body: str) -> Post: ...
 
+    def get_post_revision(self, community_id: int, revision_id: int) -> PostRevision: ...
+
+    def withdrawal_editor(self, community_id: int, post_id: int) -> int | None: ...
+
+    def restoration_ids(self, community_id: int, post_id: int) -> set[int]: ...
+
+    def record_withdrawal(self, revision: PostRevision) -> None: ...
+
+    def end_withdrawal(self, revision: PostRevision) -> None: ...
+
     def list_post_revisions(self, community_id: int, post_id: int) -> list[PostRevision]: ...
 
     def watch_thread(
@@ -190,6 +200,7 @@ def read_post_editor(
 ) -> EditablePostView:
     board, thread, post = editable_post(repo, viewer, board_slug, thread_slug, post_number)
     return EditablePostView(
+        withdrawn=repo.withdrawal_editor(viewer.community.id, post.id) is not None,
         board=board,
         thread=thread,
         post=post_view(
@@ -214,7 +225,11 @@ def read_post_revisions(
         post_revision_view(repo, viewer.community.id, revision)
         for revision in repo.list_post_revisions(viewer.community.id, post.id)
     ]
+    withdrawn_by = repo.withdrawal_editor(viewer.community.id, post.id)
     return PostRevisionHistory(
+        withdrawn=withdrawn_by is not None,
+        can_restore=_can_restore(viewer, post, withdrawn_by),
+        notice_revision_ids=repo.restoration_ids(viewer.community.id, post.id),
         board=board,
         thread=thread,
         post=post_view(
@@ -228,6 +243,22 @@ def read_post_revisions(
     )
 
 
+class PostConflictError(ValueError):
+    """The submitted version is no longer the current post."""
+
+
+def _can_restore(viewer: ForumView, post: Post, withdrawn_by: int | None) -> bool:
+    # Called only after the regular edit policy. An author's withdrawal
+    # remains their own decision. Staff removals require a staff decision.
+    if withdrawn_by is None:
+        return True
+    if withdrawn_by == post.author_membership_id:
+        return viewer.membership.id == withdrawn_by
+    return viewer.membership.id != post.author_membership_id and policies.can_manage_threads(
+        viewer.membership, viewer.role
+    )
+
+
 def update_post(
     repo: PostingRepository,
     viewer: ForumView,
@@ -235,22 +266,49 @@ def update_post(
     thread_slug: str,
     post_number: int,
     body: str,
+    *,
+    expected_version: str,
+    action: str = "edit",
+    revision_id: int = 0,
+    confirmed: bool = False,
 ) -> Post:
     with repo.transaction():
         _board, _thread, post = editable_post(repo, viewer, board_slug, thread_slug, post_number)
-        cleaned = body.strip()
-        if not cleaned:
-            raise ValueError("post body is required")
-        if cleaned == post.body:
+        cid = viewer.community.id
+        if expected_version != f"{post.id}:{post.updated_at}":
+            raise PostConflictError(
+                "This post changed. Review the latest version before continuing."
+            )
+        withdrawn_by = repo.withdrawal_editor(cid, post.id)
+        if action == "restore":
+            if not _can_restore(viewer, post, withdrawn_by):
+                raise PermissionError("You cannot reverse this withdrawal.")
+            if not confirmed:
+                raise ValueError("Confirm the version you want to restore.")
+            revision = repo.get_post_revision(cid, revision_id)
+            if revision.post_id != post.id or revision_id in repo.restoration_ids(cid, post.id):
+                raise LookupError("This version is unavailable.")
+            cleaned = revision.previous_body
+        elif withdrawn_by is not None:
+            raise ValueError("This post is withdrawn. Use its history to restore it.")
+        elif action == "withdraw":
+            if not confirmed:
+                raise ValueError("Confirm that you want to withdraw this post.")
+            cleaned = "This post has been withdrawn."
+        elif action == "edit":
+            cleaned = body.strip()
+            if not cleaned:
+                raise ValueError("post body is required")
+        else:
+            raise ValueError("Choose a post action.")
+        if cleaned == post.body and action == "edit":
             return post
-        repo.create_post_revision(
-            viewer.community.id,
-            post.id,
-            viewer.membership.id,
-            post.body,
-            cleaned,
-        )
-        return repo.update_post_body(viewer.community.id, post.id, cleaned)
+        change = repo.create_post_revision(cid, post.id, viewer.membership.id, post.body, cleaned)
+        if action == "withdraw":
+            repo.record_withdrawal(change)
+        elif withdrawn_by is not None:
+            repo.end_withdrawal(change)
+        return repo.update_post_body(cid, post.id, cleaned)
 
 
 def update_thread_scene(
@@ -461,7 +519,13 @@ def editable_post(
 ) -> tuple[Board, Thread, Post]:
     board, thread = visible_thread(repo, viewer, board_slug, thread_slug)
     post = repo.get_post_by_number(viewer.community.id, thread.id, post_number)
-    if not policies.can_edit_post(viewer.membership, post, viewer.role):
+    current = repo.get_membership(viewer.community.id, viewer.membership.id)
+    if (
+        current.user_id != viewer.membership.user_id
+        or current.role_id != viewer.role.id
+        or repo.get_role(viewer.community.id, current.role_id) != viewer.role
+        or not policies.can_edit_post(current, post, viewer.role)
+    ):
         raise PermissionError(f"membership {viewer.membership.id} cannot edit post {post.id}")
     return board, thread, post
 

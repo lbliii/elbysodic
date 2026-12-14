@@ -122,7 +122,8 @@ def test_scheduled_snapshots_and_pre_upgrade_restore(
     output = snapshots.snapshot_directory(source)
     assert output
     with closing(connect(source)) as db:
-        db.executescript("""DROP TABLE post_report_decisions; DROP TABLE post_reports;
+        db.executescript("""DROP TABLE writing_drafts; DROP TABLE post_withdrawals;
+          DROP TABLE post_report_decisions; DROP TABLE post_reports;
           DROP TABLE account_recovery_codes; DELETE FROM schema_migrations;
           INSERT INTO schema_migrations VALUES(30,'board-oauth','now'); PRAGMA user_version=30;""")
     snapshots.before_upgrade(source, backup_database)
@@ -130,7 +131,9 @@ def test_scheduled_snapshots_and_pre_upgrade_restore(
     with closing(connect(source)) as db:
         apply_migrations(db)
         db.commit()
-        assert db.execute("PRAGMA user_version").fetchone()[0] >= 31
+        assert db.execute("PRAGMA user_version").fetchone()[0] >= 32
+        assert db.execute("SELECT count(*) FROM writing_drafts").fetchone()[0] == 0
+        assert db.execute("SELECT count(*) FROM post_withdrawals").fetchone()[0] == 0
         assert db.execute("SELECT count(*) FROM post_reports").fetchone()[0] == 0
         assert db.execute("SELECT count(*) FROM account_recovery_codes").fetchone()[0] == 0
     with closing(sqlite3.connect(before)) as restored:
