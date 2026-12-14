@@ -259,7 +259,7 @@
           </div>
         </div>
         <div class="elbysodic-composer-preview" x-show="previewMode" x-cloak>
-          <div class="elbysodic-prose-body elbysodic-post-content" x-show="hasPreview()" x-html="renderPreview()"></div>
+          <div class="elbysodic-prose-body elbysodic-post-content" x-show="hasPreview()" x-html="previewMode ? renderPreview() : ''"></div>
           <p class="elbysodic-copy-status" x-show="!hasPreview()">Preview will appear once you write a beat.</p>
         </div>
       </section>
