@@ -44,6 +44,16 @@ def test_existing_account_chooses_password_mode_without_email_lookup() -> None:
                 body=urlencode({**form, "password": "an-existing-password"}).encode(),
                 headers=_FORM,
             )
+            spent = await client.get(returning)
+            missing = await client.get("/invite/missing-link", headers={"HX-Request": "true"})
+        assert spent.status == 403
+        assert missing.status == 404
+        for page in (spent, missing):
+            policy = {k.lower(): v for k, v in page.headers}
+            assert "no-store" in policy["cache-control"]
+            assert policy["referrer-policy"] == "no-referrer"
+            assert "This invitation is unavailable" in page.text
+            assert invitation.token not in page.text
         assert 'autocomplete="new-password"' in fresh.text
         assert 'href="?account=existing"' in fresh.text
         assert 'autocomplete="current-password"' in reuse.text

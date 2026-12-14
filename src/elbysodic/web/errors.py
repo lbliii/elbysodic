@@ -61,6 +61,15 @@ def error_response(
     detail: str = "",
     headers: tuple[tuple[str, str], ...] = (),
 ) -> Response:
+    # Exceptions can bypass the normal response middleware. A paused invite
+    # can still be valid later, so protect its URL even on an error page.
+    if request.path.startswith("/invite/"):
+        headers = (
+            *headers,
+            ("Cache-Control", "private, no-store"),
+            ("Referrer-Policy", "no-referrer"),
+            ("X-Frame-Options", "DENY"),
+        )
     scenario = _scenario(request, status, detail)
     if bool(request.htmx):
         body = _fragment_error(status, scenario)

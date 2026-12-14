@@ -121,6 +121,8 @@ async def invite(
         document = await replay.text()
         if (
             replay.status != 403
+            or "no-store" not in replay.headers.get("cache-control", "")
+            or replay.headers.get("referrer-policy") != "no-referrer"
             or "This invitation is unavailable" not in document
             or link.split("/")[-1] in document
         ):
