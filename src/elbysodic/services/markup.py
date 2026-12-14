@@ -30,7 +30,12 @@ def render_prose_body(value: str, *, mentions: list[MentionLink] | None = None) 
     blocks = _blocks(value)
     if not blocks:
         return Markup("")
-    mention_map = {mention.handle.lower(): mention for mention in mentions or []}
+    # A realm can have many faces. Avoid indexing the roster for untagged prose.
+    mention_map = (
+        {mention.handle.lower(): mention for mention in mentions}
+        if mentions and "@" in value
+        else {}
+    )
     return Markup("".join(_render_block(kind, lines, mention_map) for kind, lines in blocks))
 
 
@@ -105,6 +110,8 @@ def _render_inline_lines(lines: list[str], mentions: dict[str, MentionLink]) -> 
 
 
 def _render_inline(value: str, mentions: dict[str, MentionLink]) -> str:
+    if "[" not in value:
+        return _render_mentions(value, mentions)
     rendered = []
     last_end = 0
     for match in _LINK_RE.finditer(value):
@@ -123,6 +130,8 @@ def _render_inline(value: str, mentions: dict[str, MentionLink]) -> str:
 
 
 def _render_mentions(value: str, mentions: dict[str, MentionLink]) -> str:
+    if "@" not in value:
+        return _render_emphasis(html.escape(value, quote=True))
     rendered = []
     last_end = 0
     for match in _MENTION_RE.finditer(value):
@@ -145,6 +154,8 @@ def _render_mentions(value: str, mentions: dict[str, MentionLink]) -> str:
 
 
 def _render_emphasis(value: str) -> str:
+    if "*" not in value:
+        return value
     strong = _STRONG_RE.sub(r"<strong>\1</strong>", value)
     return _EM_RE.sub(r"<em>\1</em>", strong)
 

@@ -66,3 +66,28 @@ def test_post_markup_renders_known_mentions_as_links() -> None:
 def test_post_snippet_collapses_whitespace_and_truncates() -> None:
     assert post_snippet("Rogue\n\nanswers   late.") == "Rogue answers late."
     assert post_snippet("x" * 132, limit=10) == "xxxxxxxxx..."
+
+
+def test_plain_prose_skips_roster_lookup_but_still_escapes_each_line() -> None:
+    class UnexpectedLookup(list[MentionLink]):
+        def __iter__(self):
+            raise AssertionError("Untagged prose should not index the roster")
+
+    roster = UnexpectedLookup([MentionLink("a", "/members/a", "Alice", "writer")])
+    assert render_post_body('A & B\n> "Wait" <here>', mentions=roster) == (
+        "<p>A &amp; B</p><blockquote><p>&quot;Wait&quot; &lt;here&gt;</p></blockquote>"
+    )
+
+
+def test_inline_shortcuts_leave_other_markup_intact() -> None:
+    roster = [MentionLink("a", "/members/a", "Alice", "writer")]
+    rendered = render_post_body(
+        'A **bold** & *quiet* line\n@a says "<hi>"\n[the *path*](/path?a=1&b=2)',
+        mentions=roster,
+    )
+    assert rendered == (
+        "<p>A <strong>bold</strong> &amp; <em>quiet</em> line<br>"
+        '<a class="chirpui-mention elbysodic-mention-link" data-mention-kind="writer" '
+        'href="/members/a" title="Alice">@a</a> says &quot;&lt;hi&gt;&quot;<br>'
+        '<a class="chirpui-link" href="/path?a=1&amp;b=2">the <em>path</em></a></p>'
+    )
