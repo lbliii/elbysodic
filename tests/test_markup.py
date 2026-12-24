@@ -75,6 +75,7 @@ def test_rendered_excerpt_keeps_visible_words_and_drops_link_destinations() -> N
     assert rendered_excerpt(body) == "Under rain. She turns. We wait."
     assert rendered_excerpt(body, limit=14) == "Under rain.…"
 
+
 def test_plain_prose_skips_roster_lookup_but_still_escapes_each_line() -> None:
     class UnexpectedLookup(list[MentionLink]):
         def __iter__(self):
