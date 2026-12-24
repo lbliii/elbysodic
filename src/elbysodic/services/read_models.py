@@ -430,6 +430,18 @@ class SceneLocationLane:
 
 
 @dataclass(frozen=True, slots=True)
+class CharacterBeat:
+    excerpt: str
+    board_slug: str
+    thread_slug: str
+    title: str
+    location: str
+    post_number: int
+    posted_at: str
+    when: str
+
+
+@dataclass(frozen=True, slots=True)
 class PostView:
     post: Post
     author: Character
@@ -444,6 +456,10 @@ class PostView:
     updated_at_label: str
     updated_at_relative_label: str
     anchor: str
+    profile_traits: tuple[str, ...] = ()
+    profile_hook: tuple[str, str, str] | None = None
+    recent_scenes: tuple[CharacterBeat, ...] = ()
+    scene_posts: tuple[int, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -590,6 +606,7 @@ class CreatedThread:
 
 @dataclass(frozen=True, slots=True)
 class EditablePostView:
+    withdrawn: bool
     board: Board
     thread: Thread
     post: PostView
@@ -608,6 +625,9 @@ class PostRevisionHistory:
     thread: Thread
     post: PostView
     revisions: list[PostRevisionView]
+    withdrawn: bool
+    can_restore: bool
+    notice_revision_ids: set[int]
 
 
 @dataclass(frozen=True, slots=True)
@@ -732,6 +752,8 @@ class WriterActivationOpening:
     href: str
     summary: str
     detail: str = ""
+    thread_id: int | None = None
+    board_id: int | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -747,6 +769,8 @@ class WriterActivation:
     accepted_face_count: int = 0
     open_application_count: int = 0
     active_scene_count: int = 0
+    opening_thread_id: int | None = None
+    opening_board_id: int | None = None
     wanted_interest_count: int = 0
     plotting_room_count: int = 0
     claim_gap_count: int = 0
@@ -1304,8 +1328,8 @@ class RealmLaunchReadiness:
     def hero_summary(self) -> str:
         return {
             "backstage": (
-                "Scene hubs, director materials, intake, claims, appearance, and wanted hooks "
-                "should be legible before writers arrive."
+                "Choose a meeting place, introduce the world and explain how to apply. "
+                "You decide when to open invitations."
             ),
             "invite-only": (
                 "Give invited writers a clear place to play, a face to bring, and an open call "
@@ -1747,6 +1771,24 @@ class MyThreadsDashboard:
     participated: list[ThreadObligationItem]
     selected_character: Character | None
     roster_activity: list[CharacterThreadActivity]
+
+
+@dataclass(frozen=True, slots=True)
+class WriterDesk:
+    viewer: ForumView
+    queue: MyThreadsDashboard
+    plotting: PlottingDesk
+    notifications: NotificationInbox
+    activation: WriterActivation
+    first_playable_openings: list[WriterActivationOpening]
+    open_applications: list[ApplicationCharacterView]
+    unread_scenes: list[ThreadObligationItem]
+
+    @property
+    def continuation(self) -> list[ThreadObligationItem]:
+        if self.activation.stage != "active_scene":
+            return []
+        return (self.queue.needs_reply[:4] + self.queue.waiting_on_others[:4])[:4]
 
 
 @dataclass(frozen=True, slots=True)
@@ -2450,17 +2492,6 @@ class ScopedSearchView:
     @property
     def result_count(self) -> int:
         return sum(len(section.results) for section in self.sections)
-
-    @property
-    def scope_short_label(self) -> str:
-        if self.scope_kind == "global":
-            return "All"
-        initials = "".join(
-            part[0].upper()
-            for part in self.scope_label.replace("&", " ").split()
-            if part and part[0].isalnum()
-        )
-        return initials[:4] if initials else self.scope_label[:3].upper()
 
 
 @dataclass(frozen=True, slots=True)

@@ -204,13 +204,13 @@ def test_faceless_member_gets_first_face_continuation_without_active_face_contro
 
         assert desk.status == 200
         assert "Your story starts here" in desk.text
-        assert "First face" in desk.text
+        assert "First character" in desk.text
         assert "playing as" not in desk.text
         assert "Application Review Room" not in desk.text
 
         assert application.status == 200
-        assert "Begin a new face" in application.text
-        assert "This will become your first active face in X-Men Apocalypse" in application.text
+        assert "Start with a name and a story idea" in application.text
+        assert "This will be your first character in X-Men Apocalypse" in application.text
         assert "Claims and reserves" in application.text
         assert "Open calls" in application.text
         assert "First scene" in application.text

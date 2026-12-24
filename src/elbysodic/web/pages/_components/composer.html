@@ -1,27 +1,56 @@
 {% def composer_view_toggle(name) %}
-<div class="elbysodic-composer-toggle" role="radiogroup" aria-label="Composer view">
-  <label>
-    <input type="radio"
-           name="{{ name }}"
-           value="write"
-           x-model="viewMode">
-    <span>Write</span>
-  </label>
-  <label>
-    <input type="radio"
-           name="{{ name }}"
-           value="preview"
-           x-model="viewMode">
-    <span>Preview</span>
-  </label>
-</div>
+{{ composer_controls(true, name) }}
 {% end %}
 
 {% def composer_toolbar(field_id) %}
-<div class="elbysodic-composer-toolbar" role="toolbar" aria-label="Formatting">
-  <button type="button" class="elbysodic-composer-tool" title="Bold" aria-label="Bold" @click="applyFormat('bold', '{{ field_id }}')">B</button>
-  <button type="button" class="elbysodic-composer-tool" title="Italic" aria-label="Italic" @click="applyFormat('italic', '{{ field_id }}')">I</button>
-  <button type="button" class="elbysodic-composer-tool" title="Quote" aria-label="Quote" @click="applyFormat('quote', '{{ field_id }}')">&gt;</button>
-  <button type="button" class="elbysodic-composer-tool" title="Link" aria-label="Link" @click="applyFormat('link', '{{ field_id }}')">[]</button>
+{{ composer_controls(false, field_id) }}
+{% end %}
+
+{% def draft_feedback() %}
+<div class="rb-draft-feedback">
+  <span class="rb-word-count" x-cloak x-text="wordCountLabel()"></span>
+  <p class="elbysodic-draft-status" role="status" aria-atomic="true" tabindex="-1" x-text="draftStatusText() + (copyNotice ? ' ' + copyNotice : '')"></p>
+  <input type="hidden" name="draft_version" value="">
+  <template x-if="staleEdit">
+    <div class="rb-draft-recovery">
+      <details>
+        <summary>Compare published post</summary>
+        <p x-text="config.initialBody"></p>
+        <button type="button" class="eb-btn eb-btn--sm" @click="confirmEdit()">Continue with my edit</button>
+      </details>
+    </div>
+  </template>
+  <template x-if="cloudState === 'offline'">
+    <button type="button" class="eb-btn eb-btn--sm" @click="resolveCloud('retry')">Retry sync</button>
+  </template>
+  <template x-if="cloudState === 'conflict' && draftState !== 'conflict'">
+    <div class="rb-draft-recovery">
+      <details>
+        <summary>Compare drafts</summary>
+        <p x-text="cloudText || 'This draft was cleared on another device.'"></p>
+        <button type="button" class="eb-btn eb-btn--sm" @click="resolveCloud('use')" x-text="cloudText ? 'Use synced draft' : 'Clear this copy'"></button>
+        <button type="button" class="eb-btn eb-btn--sm" @click="resolveCloud('keep')">Keep my edits</button>
+      </details>
+    </div>
+  </template>
+  <template x-if="cloudState === 'synced' && draftState !== 'conflict'">
+    <div class="rb-draft-recovery">
+      <details>
+        <summary>Draft options</summary>
+        <button type="button" class="eb-btn eb-btn--sm" @click="resolveCloud('discard')">Discard from all devices</button>
+      </details>
+    </div>
+  </template>
+  <div class="rb-draft-recovery" x-cloak x-show="draftState === 'unavailable' || draftState === 'conflict'">
+    <button class="eb-btn eb-btn--sm" type="button" x-show="draftState === 'unavailable'" @click="retryDraft()">Retry save</button>
+    <button class="eb-btn eb-btn--sm" type="button" @click="copyDraft()">Copy draft</button>
+    <template x-if="draftState === 'conflict'">
+      <details>
+        <summary>Review saved copy</summary>
+        <p x-text="savedText()"></p>
+        <button class="eb-btn eb-btn--sm" type="button" @click="retryDraft(true)">Replace saved copy with my edits</button>
+      </details>
+    </template>
+  </div>
 </div>
 {% end %}

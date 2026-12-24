@@ -43,6 +43,58 @@ Blueprints are not only seed data. The development seed uses them first because
 that is the safest place to harden the contract, but the same shape should
 later support import previews, templates, exports, and hosted onboarding.
 
+## Editing the board map with an agent
+
+Open **Studio → Boards → Agent access & proposals**.
+
+- **Claude** opens [custom connector setup](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp) with the name and address filled in. Add the connector and choose **Connect**. If sign-in takes you away from setup, return to Studio and open Claude again.
+- **ChatGPT** offers a plugin download. On the web, open [Plugins](https://chatgpt.com/plugins), choose **Add ZIP file**, select **elbysodic.zip** and connect. [Plugin imports](https://help.openai.com/en/articles/20001256-plugins-in-chatgpt) depend on your account and workspace permissions. If Studio opens a published listing instead, install from there.
+- For another client, use **Other clients and manual setup**. Choose Streamable HTTP and OAuth with dynamic registration.
+
+Sign in to Elbysodic with your usual password or passkey.
+Check the app name and return address before continuing.
+
+Choose one realm. The list only includes active memberships with board
+management permission. Changing your active character or visiting another
+realm leaves the connection where you authorized it. Choose **Read only** to
+inspect the map. Choose **Read and propose edits** if your client requests
+that option and you want to review suggestions in Studio. The agent can
+see non-private board names, descriptions and artwork, even when hidden
+from navigation. Use permanent public image URLs without credentials.
+
+To disconnect, open **Agent access & proposals** in that realm and revoke
+the connection. This closes pending proposals. Clients that refresh access
+can stay connected for up to 30 days. Others need to reconnect after an
+hour. **Use a manual key instead** is available for clients that only accept
+a bearer header. Manual keys last seven days.
+
+Try “List our locations. Under the observatory, propose a telescope dome
+and a reading room. Update the observatory artwork using this image URL and
+write its alt text.” The client uses `list_boards` and `propose_board_changes`.
+Review the proposed text, artwork source and new public subzones together
+in Studio. Publish or decline within a day. If the board changed, decline
+the old proposal and request a fresh one.
+
+## Drafting with an agent
+
+In **Studio → Intake → Program Blueprint**, expand **Draft with an agent**. Choose **Claude** or import **elbysodic-drafts.zip** in ChatGPT Plugins. Elbysodic Drafts works only with the material you supply. It requires no Elbysodic sign-in or realm selection. For other clients, use the Streamable HTTP address under **Other clients and manual setup** with authentication disabled.
+
+Supply original fiction or public notes. Keep private scenes, login details, personal information and signed media URLs out of prompts. The tools only use the text supplied with the call. Your client or model provider can have its own retention policy.
+
+| Tool | Give it | You get |
+| --- | --- | --- |
+| `draft_character` | A slug, name, summary and optional tagline | A starter face and a portrait brief for an image tool |
+| `draft_board` | A slug, name, kind and description. Optionally pair an image URL with alt text. | A board and an establishing shot brief |
+| `draft_realm` | Realm slug and name, characters, boards, materials and optional wanted ads | Validated version 1 Program Blueprint YAML with an ordinary member role |
+
+For example, send your agent this request.
+
+> Use draft_character and draft_board to prepare an archivist and a station where the last train never arrives. Use draft_realm for Paper Town (paper-town) with those two records, a premise and a wanted ad tied to that premise. Show me the artwork briefs and give me the YAML to review.
+
+Use the name and slug of your own target realm. Paste just the YAML and select **Preview blueprint**. Check the diff and any ownership conflicts before choosing an apply mode. This is the first point where Elbysodic looks at the destination. The importing director owns new starter faces. Writers can use the character tool independently and take their draft to the character editor.
+
+The public tools draft new content. They cannot inspect or edit a live board, change permissions, create accounts or generate or upload images. Board hierarchy and advanced appearance settings remain in Studio. The complete hand-authored format follows.
+
 ## YAML Shape
 
 YAML should be the human-friendly authoring surface. JSON can use the same

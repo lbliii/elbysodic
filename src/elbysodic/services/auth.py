@@ -428,7 +428,13 @@ def create_login_session(repo: AuthRepository, email: str, password: str) -> Log
         user = repo.get_user(user.id)
         if not updated and not verify_password(password, user.password_hash):
             raise PermissionError("email or password is incorrect")
-    return _create_session_for_user(repo, user)
+    session = _create_session_for_user(repo, user)
+    # A password reset can finish during verification. In that case its sweep
+    # may predate this session, so retire it before publishing the cookie.
+    if repo.get_user(user.id).password_hash != user.password_hash:
+        repo.revoke_user_session_by_token_hash(session_token_hash(session.token))
+        raise PermissionError("email or password is incorrect")
+    return session
 
 
 def create_passkey_login_session(repo: AuthRepository, user_id: int) -> LoginSession:
@@ -531,7 +537,8 @@ def session_for_session_token(
             return None
         if expires_at <= datetime.now(UTC):
             return None
-    return repo.touch_user_session(session.id)
+    touched = repo.touch_user_session(session.id)
+    return touched if touched.revoked_at is None else None
 
 
 def _truthy_env(value: str | None) -> bool:

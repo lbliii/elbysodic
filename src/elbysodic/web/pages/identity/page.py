@@ -10,7 +10,7 @@ from chirp.http.request import Request
 from chirp.http.response import Redirect
 from chirp.templating.returns import Page
 
-from elbysodic.services import AppServices
+from elbysodic.services import AppServices, account_recovery
 from elbysodic.services.access import DEV_IDENTITY_COOKIE, dev_identity_cookie_value
 from elbysodic.services.auth import request_session_token
 from elbysodic.web.recovery import recover_next_url
@@ -33,11 +33,15 @@ def get(request: Request) -> Page:
     services = get_services(request)
     viewer = services.viewer()
     account = services.repo.get_user(viewer.membership.user_id)
+    login = services.request_login(request)
     return Page.mounted(
         "identity/page.html",
         current_path=request.url,
         viewer=viewer,
         account_email=account.email,
+        protection=account_recovery.protection(services.repo, login)
+        if login and login.user.id == account.id
+        else None,
         passkeys=services.repo.list_user_passkey_credentials(account.id),
     )
 

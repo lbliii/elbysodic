@@ -1,7 +1,8 @@
 {% imports %}
+  {% from "_components/ribbon.html" import route_layout %}
   {% from "_components/facets.html" import facet_pills %}
   {% from "_components/ui.html" import empty_policy_block, page_section %}
-  {% from "_components/vocabulary.html" import command_panel, metric_item %}
+  {% from "_components/vocabulary.html" import metric_item %}
 {% end %}
 
 {% def application_card(item) %}
@@ -47,7 +48,7 @@
     <p class="elbysodic-copy-meta">{{ item.claim_conflict_summary }} Open the review room to resolve it.</p>
     {% end %}
     <div class="elbysodic-application-card__actions">
-      <a class="elbysodic-btn" href="/applications/{{ item.character.slug }}">
+      <a class="eb-btn" href="/applications/{{ item.character.slug }}">
         {{ "Open review room" if desk.can_review else "Open application room" }}
       </a>
       {% if item.is_owned_by_viewer and item.character.application_status == "draft" %}
@@ -56,7 +57,7 @@
         <input type="hidden" name="_action" value="submit_application">
         <input type="hidden" name="character_slug" value="{{ item.character.slug }}">
         <button type="submit"
-                class="elbysodic-btn elbysodic-btn--primary"
+                class="eb-btn eb-btn--primary"
                 {{ "disabled" if item.has_claim_conflicts else "" }}>
           Submit application
         </button>
@@ -67,7 +68,7 @@
         <input type="hidden" name="_action" value="submit_application">
         <input type="hidden" name="character_slug" value="{{ item.character.slug }}">
         <button type="submit"
-                class="elbysodic-btn elbysodic-btn--primary"
+                class="eb-btn eb-btn--primary"
                 {{ "disabled" if item.has_claim_conflicts else "" }}>
           Resubmit application
         </button>
@@ -79,12 +80,12 @@
         <input type="hidden" name="_action" value="accept_application">
         <input type="hidden" name="character_slug" value="{{ item.character.slug }}">
         <button type="submit"
-                class="elbysodic-btn elbysodic-btn--primary"
+                class="eb-btn eb-btn--primary"
                 {{ "disabled" if item.has_claim_conflicts else "" }}>
           Accept
         </button>
       </form>
-      <a class="elbysodic-btn" href="/applications/{{ item.character.slug }}">
+      <a class="eb-btn" href="/applications/{{ item.character.slug }}">
         Request revisions
       </a>
       {% end %}
@@ -97,29 +98,23 @@
 <div id="page-root">
 {% block page_root_inner %}
 {% block page_content %}
+{% call route_layout("cast", "applications", "Applications", viewer | default(none)) %}
 <div class="elbysodic-stack elbysodic-stack--lg">
-  <section class="elbysodic-stack elbysodic-stack--sm">
-    <h1>Applications</h1>
-    <p class="elbysodic-copy-lead">
-      Character drafts, submissions, and review queues for {{ viewer.community.name }}.
-    </p>
-  </section>
 
-  {% call command_panel("Applications", "Active application work", "Drafts, submissions, and requested revisions stay here. Accepted faces move to the roster and profile pages.", "application-pipeline-heading") %}
-    <div class="elbysodic-command-panel__actions">
-      {% if desk.application_materials %}
-      <a class="elbysodic-btn" href="/world/{{ desk.application_materials[0].material.slug }}">Open guide</a>
-      {% end %}
-      <a class="elbysodic-btn elbysodic-btn--primary" href="/applications/new">Start application</a>
-    </div>
-    <div class="elbysodic-command-panel__metrics" aria-label="Application pipeline totals">
+
+  <div class="rb-summary-row" role="group" aria-label="Application status">
+    <div class="elbysodic-command-panel__metrics">
       {{ metric_item(active_my_applications | length, "Active drafts") }}
-      {{ metric_item(desk.review_queue | length, "Review queue") }}
-      {{ metric_item(desk.application_materials | length, "Guide materials") }}
+      {% if desk.can_review %}
+      {{ metric_item(desk.review_queue | length, "Review queue", href="#review-queue") }}
+      {% end %}
     </div>
-  {% end %}
+    {% if desk.application_materials %}
+    <a class="eb-btn" href="/world/{{ desk.application_materials[0].material.slug }}">Application guide</a>
+    {% end %}
+  </div>
 
-  {% call page_section("My Applications", "Drafts, submitted faces, and revision requests that still need movement.") %}
+  {% call page_section("My applications", "Approved characters appear on your roster.") %}
     {% if active_my_applications %}
     <div class="elbysodic-interest-list">
       {% for item in active_my_applications %}
@@ -127,11 +122,12 @@
       {% end %}
     </div>
     {% else %}
-    {{ empty_policy_block("No application drafts need work.", "Start an application when you are ready to bring in a new face. Accepted faces live in the roster.", "No active drafts", "Start application", "/applications/new") }}
+    {{ empty_policy_block("No applications in progress", "You can start with a character profile instead if you’d like to choose their artwork and post style first.", "New character", "Create a profile", "/characters#new-character") }}
     {% end %}
   {% end %}
 
   {% if desk.can_review %}
+  <div id="review-queue">
   {% call page_section("Review Queue", "Submitted characters that need director attention.") %}
     {% if desk.review_queue %}
     <div class="elbysodic-interest-list">
@@ -143,6 +139,7 @@
     {{ empty_policy_block("No submitted faces are waiting on review.", "When a writer submits a draft, it will appear here with claim and reserve warnings.", "Review clear") }}
     {% end %}
   {% end %}
+  </div>
   {% end %}
 
   {% call page_section("Application Materials", "Board-defined guidance for what a character submission should cover.") %}
@@ -163,6 +160,7 @@
     {% end %}
   {% end %}
 </div>
+{% end %}
 {% endblock %}
 </div>
 {% endblock %}

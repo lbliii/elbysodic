@@ -59,12 +59,20 @@ async def post(request: Request) -> JSONResponse:
         )
         return _rejected(_GENERIC_FAILURE)
 
-    services.repo.update_user_passkey_credential_sign_count(
-        stored.credential_id,
-        verified.new_sign_count,
-    )
     try:
-        session, identity = services.login_with_passkey(stored.user_id)
+        # Recovery removes passkeys. Serialize the final credential check and
+        # session issuance with that reset, even if verification was in flight.
+        with services.repo.transaction():
+            current = services.repo.get_user_passkey_credential(stored.credential_id)
+            if current != stored:
+                return _rejected(_GENERIC_FAILURE)
+            services.repo.update_user_passkey_credential_sign_count(
+                stored.credential_id,
+                verified.new_sign_count,
+            )
+            session, identity = services.login_with_passkey(stored.user_id)
+    except LookupError:
+        return _rejected(_GENERIC_FAILURE)
     except PermissionError as exc:
         return _rejected(str(exc))
 

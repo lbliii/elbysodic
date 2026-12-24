@@ -85,7 +85,18 @@ def _render_invite(
         page_title=f"Accept invitation · {community.name}",
         viewer=None,
         invitation=invitation,
-        community=community,
+        robots_noindex=True,
+        # This is a display preference. Never probe account existence with an invite.
+        returning=request.query.get("account") == "existing",
+        premise=next(
+            (
+                item
+                for item in services.repo.list_materials(community.id, status="published")
+                if item.material_type == "premise"
+            ),
+            None,
+        ),
+        invited_community=community,
         form=form or InviteAcceptanceForm(),
         error=error,
         show_community_shell=False,

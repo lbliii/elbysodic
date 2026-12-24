@@ -13,7 +13,8 @@ SURFACE_COMPONENT_EXPECTATIONS = {
     "login/page.html": [
         'from "_components/access.html" import product_identity',
         "product_identity()",
-        "Choose the account first",
+        "login_panel(product_identity())",
+        "sign_in(brand, caller())",
     ],
     "request-access/page.html": [
         'from "_components/access.html" import access_account_notice, product_identity',
@@ -28,7 +29,7 @@ SURFACE_COMPONENT_EXPECTATIONS = {
     "applications/page.html": [
         'from "_components/facets.html" import facet_pills',
         'from "_components/ui.html" import empty_policy_block, page_section',
-        'from "_components/vocabulary.html" import command_panel, metric_item',
+        'from "_components/vocabulary.html" import metric_item',
     ],
     "claims/page.html": [
         'from "_components/ui.html" import empty_policy_block',
@@ -38,7 +39,7 @@ SURFACE_COMPONENT_EXPECTATIONS = {
     "wanted/page.html": [
         'from "_components/ui.html" import empty_policy_block',
         'from "_components/wanted.html" import wanted_card',
-        "wanted hooks",
+        "Wanted ads",
     ],
     "wanted/{wanted_slug}/page.html": [
         'from "_components/facets.html" import facet_pills',
@@ -47,7 +48,8 @@ SURFACE_COMPONENT_EXPECTATIONS = {
     ],
     "notifications/page.html": [
         'from "_components/ui.html" import empty_policy_block',
-        'from "_components/vocabulary.html" import metric_item, page_pulse',
+        'from "_components/vocabulary.html" import metric_item',
+        'class="rb-open-title"',
         "Mark all read",
     ],
     "network/page.html": [
@@ -128,15 +130,16 @@ def test_access_and_search_surfaces_keep_labelled_controls() -> None:
             'role="status"',
             'role="alert"',
         ],
-        "network/page.html": [
+        "network/page.html": ['search_box("network", "/network", "Search story fit"'],
+        "_layout.html": ['search_box("topbar", "/search"'],
+        "search/page.html": ['search_box("scoped", search.action_href'],
+        "claims/page.html": ['search_box("claim", "/claims", "Search claims"'],
+        "../views/search.plume": [
             'role="search"',
-            'label for="network-search"',
+            'for="{{ field_id }}"',
+            'id="{{ field_id }}"',
+            'aria-label="{{ label }}"',
             'type="search"',
-        ],
-        "_layout.html": [
-            'role="search"',
-            'for="elbysodic-topbar-search-input"',
-            'aria-label="Search {{ scope_label }}"',
         ],
     }
 
@@ -146,7 +149,7 @@ def test_access_and_search_surfaces_keep_labelled_controls() -> None:
             assert snippet in text, f"{template_path} is missing {snippet!r}"
 
 
-def test_filter_navigation_uses_chirp_ui_components() -> None:
+def test_filter_navigation_uses_ribbon_components() -> None:
     shared_ui = (PAGES / "_components/ui.html").read_text(encoding="utf-8")
     board = (PAGES / "boards/{board_slug}/page.html").read_text(encoding="utf-8")
     world_material = (PAGES / "world/{material_slug}/page.html").read_text(encoding="utf-8")
@@ -154,19 +157,19 @@ def test_filter_navigation_uses_chirp_ui_components() -> None:
 
     assert "def inline_nav(" not in shared_ui
     assert "def inline_nav_link(" not in shared_ui
-    assert 'from "chirpui/filter_chips.html" import filter_group' in board
+    assert 'from "_components/ribbon.html" import filter_group' in board
     assert "def thread_filter_chip(option)" in board
     assert 'hx-disinherit="hx-select hx-target hx-swap"' in board
-    assert 'from "chirpui/chip_group.html" import chip, chip_group' in world_material
-    assert 'from "chirpui/filter_chips.html" import filter_chip, filter_group' in writer_queue
+    assert 'from "_components/ribbon.html" import chip, chip_group' in world_material
+    assert 'from "_components/ribbon.html" import filter_chip, filter_group' in writer_queue
 
 
-def test_metadata_hints_use_the_chirp_ui_tooltip() -> None:
+def test_metadata_hints_use_the_ribbon_tooltip() -> None:
     shared_ui = (PAGES / "_components/ui.html").read_text(encoding="utf-8")
     boards = (PAGES / "_components/boards.html").read_text(encoding="utf-8")
 
     for text in (shared_ui, boards):
-        assert 'from "chirpui/tooltip.html" import tooltip' in text
+        assert 'from "_components/ribbon.html" import tooltip' in text
         assert "{% call tooltip(" in text
 
     assert "{% def meta_hint(" not in shared_ui

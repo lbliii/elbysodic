@@ -1,0 +1,1 @@
+Read character traits and open plot hooks inside a scene, find plots from character profiles, and pick up replies as the intended character. Refine the appearance picker, reading controls and draft feedback across screen sizes.

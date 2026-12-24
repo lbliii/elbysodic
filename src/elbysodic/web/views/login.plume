@@ -1,0 +1,23 @@
+@plume 1
+title = "Login"
+
+@data
+[brand]
+type = "str"
+input = true
+[form]
+type = "str"
+input = true
+
+@layout
+<div class="elbysodic-stack elbysodic-stack--lg rb-login">
+  {{ brand }}
+  <div class="elbysodic-stack elbysodic-stack--sm">
+    <h1>Log In</h1>
+    <p class="elbysodic-copy-lead">
+      Sign in with your account, then choose a realm and a character to write as.
+    </p>
+  </div>
+
+  {{ form }}
+</div>

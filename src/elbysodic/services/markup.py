@@ -45,6 +45,16 @@ def render_post_body(value: str, *, mentions: list[MentionLink] | None = None) -
     return render_prose_body(value, mentions=mentions)
 
 
+def rendered_excerpt(value: object, *, limit: int = 130) -> str:
+    """Preserve paragraph and line boundaries when flattening sanitized forum prose."""
+    spaced = str(value).replace("</p>", "</p> ").replace("<br>", "<br> ")
+    plain = " ".join(Markup(spaced).striptags().split())
+    if len(plain) <= limit:
+        return plain
+    prefix = plain[: limit - 1]
+    return (prefix.rpartition(" ")[0] or prefix) + "…"
+
+
 def post_snippet(value: str, *, limit: int = 130) -> str:
     cleaned = " ".join(value.split())
     if len(cleaned) <= limit:
@@ -122,7 +132,7 @@ def _render_inline(value: str, mentions: dict[str, MentionLink]) -> str:
         else:
             label = _render_emphasis(html.escape(match.group(1), quote=True))
             rendered.append(
-                f'<a class="chirpui-link" href="{html.escape(href, quote=True)}">{label}</a>'
+                f'<a class="eb-link" href="{html.escape(href, quote=True)}">{label}</a>'
             )
         last_end = match.end()
     rendered.append(_render_mentions(value[last_end:], mentions))
@@ -142,7 +152,7 @@ def _render_mentions(value: str, mentions: dict[str, MentionLink]) -> str:
             rendered.append(_render_emphasis(html.escape(match.group(0), quote=True)))
         else:
             rendered.append(
-                '<a class="chirpui-mention elbysodic-mention-link" '
+                '<a class="eb-mention elbysodic-mention-link" '
                 f'data-mention-kind="{html.escape(mention.kind, quote=True)}" '
                 f'href="{html.escape(mention.href, quote=True)}" '
                 f'title="{html.escape(mention.label, quote=True)}">'

@@ -61,6 +61,15 @@ def error_response(
     detail: str = "",
     headers: tuple[tuple[str, str], ...] = (),
 ) -> Response:
+    # Exceptions can bypass the normal response middleware. A paused invite
+    # can still be valid later, so protect its URL even on an error page.
+    if request.path.startswith("/invite/"):
+        headers = (
+            *headers,
+            ("Cache-Control", "private, no-store"),
+            ("Referrer-Policy", "no-referrer"),
+            ("X-Frame-Options", "DENY"),
+        )
     scenario = _scenario(request, status, detail)
     if bool(request.htmx):
         body = _fragment_error(status, scenario)
@@ -71,6 +80,21 @@ def error_response(
 
 def _scenario(request: Request, status: int, detail: str) -> ErrorScenario:
     normalized = detail.lower()
+    if status in {403, 404} and request.path.startswith("/invite/"):
+        paused = "invitations are paused" in normalized
+        return ErrorScenario(
+            title="Invitations are paused." if paused else "This invitation is unavailable.",
+            summary=(
+                "The director has paused new arrivals. Try this link again when the realm reopens."
+                if paused
+                else "If you already joined, sign in to return. Otherwise, ask the director for a fresh invitation."
+            ),
+            detail="",
+            actions=(
+                ErrorAction("Log in", "/login", "primary"),
+                ErrorAction("Recover account", "/login/recover"),
+            ),
+        )
     if status == 403:
         if (
             "realm membership role" in normalized
@@ -223,7 +247,7 @@ def _page_error(status: int, scenario: ErrorScenario) -> str:
     detail_markup = f'<p class="elbysodic-copy-helper">{safe_detail}</p>' if safe_detail else ""
     actions_markup = "\n".join(
         (
-            f'<a class="chirpui-btn chirpui-btn--{escape(action.variant)}" '
+            f'<a class="eb-btn eb-btn--{escape(action.variant)}" '
             f'href="{escape(action.href, quote=True)}">{escape(action.label)}</a>'
         )
         for action in scenario.actions
@@ -234,16 +258,16 @@ def _page_error(status: int, scenario: ErrorScenario) -> str:
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{status_label} · Elbysodic</title>
-  <link rel="stylesheet" href="/elbysodic-static/elbysodic-theme.css?v=sidebar-cookie-1">
+  <link rel="stylesheet" href="/elbysodic-static/elbysodic-theme.css?v=arrival-1">
 </head>
-<body class="chirpui">
+<body>
   <main class="elbysodic-error-page" aria-labelledby="elbysodic-error-heading">
     <article class="elbysodic-recovery">
       <p class="elbysodic-section-kicker">{status_label}</p>
       <h1 id="elbysodic-error-heading">{safe_title}</h1>
       <p class="elbysodic-copy-section">{safe_summary}</p>
       {detail_markup}
-      <div class="chirpui-cluster elbysodic-error-page__actions">
+      <div class="eb-cluster elbysodic-error-page__actions">
         {actions_markup}
       </div>
     </article>
@@ -255,7 +279,7 @@ def _page_error(status: int, scenario: ErrorScenario) -> str:
 def _fragment_error(status: int, scenario: ErrorScenario) -> str:
     action = scenario.actions[0] if scenario.actions else None
     action_markup = (
-        f'<a class="chirpui-btn chirpui-btn--{escape(action.variant)}" '
+        f'<a class="eb-btn eb-btn--{escape(action.variant)}" '
         f'href="{escape(action.href, quote=True)}">{escape(action.label)}</a>'
         if action is not None
         else ""

@@ -57,7 +57,8 @@ def record_staff_audit_event(
         viewer.membership.id,
         actor_character_id=(
             viewer.current_character.id
-            if viewer.current_character is not None
+            if capability != "manage_applications"
+            and viewer.current_character is not None
             and viewer.current_character.membership_id == viewer.membership.id
             else None
         ),

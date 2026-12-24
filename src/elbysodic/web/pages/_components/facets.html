@@ -1,5 +1,5 @@
 {% imports %}
-  {% from "chirpui/facet_chip.html" import facet_chip %}
+  {% from "_components/ribbon.html" import facet_chip %}
 {% end %}
 
 {% def facet_pills(tags) %}
@@ -14,4 +14,19 @@
 
 {% def facet_filter_link(label, href, selected=false, color=none) %}
 {{ facet_chip(label, href=href, selected=selected, color=color, cls="elbysodic-facet-filter") }}
+{% end %}
+
+{% def character_traits(groups) %}
+{% if groups %}
+<nav class="rb-character-traits" aria-label="Discover plots by character trait">
+  {% for group, tags in groups.items() %}
+  <div>
+    <span>{{ group }}</span>
+    {% for tag in tags %}
+    <a href="/discover?facets={{ tag.facet.slug }}" aria-label="{{ tag.label }} · {{ group }} · Discover plots">{{ tag.label }}</a>
+    {% end %}
+  </div>
+  {% end %}
+</nav>
+{% end %}
 {% end %}

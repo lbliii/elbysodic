@@ -29,6 +29,7 @@ from elbysodic.domain.models import (
     CommunityMembership,
     Facet,
     Material,
+    Post,
     Role,
     User,
 )
@@ -6258,12 +6259,7 @@ def seed_demo_forum(repo: ForumRepository) -> DemoSeed:
         "changing around her. \"Rogue, this isn't the program we loaded. I can keep "
         "trying to stop it from up here, but tell me what you're seeing first.\""
     )
-    _ensure_post(repo, community.id, drill.id, xavier.id, drill_reply_body)
-    drill_reply = next(
-        post
-        for post in repo.list_posts(community.id, drill.id)
-        if post.author_character_id == xavier.id and post.body == drill_reply_body
-    )
+    drill_reply = _ensure_post(repo, community.id, drill.id, xavier.id, drill_reply_body)
     _ensure_notification(
         repo,
         community.id,
@@ -6336,7 +6332,7 @@ def seed_demo_forum(repo: ForumRepository) -> DemoSeed:
         kitty.id,
         "Hi, I'm Mira. I love school-life scenes, weird tech problems, and terrible timing.",
     )
-    _ensure_post(
+    ooc_mention = _ensure_post(
         repo,
         community.id,
         ooc_intro.id,
@@ -6349,11 +6345,6 @@ def seed_demo_forum(repo: ForumRepository) -> DemoSeed:
         replace_bodies=(
             "Charlie here. I am usually available for plotting in the evenings and cannot resist a complicated mentor scene.",
         ),
-    )
-    ooc_mention = next(
-        post
-        for post in repo.list_posts(community.id, ooc_intro.id)
-        if post.author_character_id == xavier.id and "@mira" in post.body
     )
     _ensure_notification(
         repo,
@@ -8537,16 +8528,20 @@ def _ensure_post(
     body: str,
     *,
     replace_bodies: tuple[str, ...] = (),
-) -> None:
+) -> Post:
     posts = repo.list_posts(community_id, thread_id)
     for post in posts:
-        if post.author_character_id == character_id and post.body in replace_bodies:
-            repo.update_post_body(community_id, post.id, body)
-            return
-    for post in posts:
+        if post.author_character_id != character_id:
+            continue
         if post.body == body:
-            return
-    repo.create_post(community_id, thread_id, character_id, body)
+            return post
+        # Demo startup must never republish a withdrawn post or undo an edit.
+        revisions = repo.list_post_revisions(community_id, post.id)
+        if any(rev.previous_body in (body, *replace_bodies) for rev in revisions):
+            return post
+        if not revisions and post.body in replace_bodies:
+            return repo.update_post_body(community_id, post.id, body)
+    return repo.create_post(community_id, thread_id, character_id, body)
 
 
 def _ensure_seed_post_revision(

@@ -1,91 +1,253 @@
 (function () {
-  const COOKIE_NAME = "elbysodic_sidebar_hidden_v2";
-  const HIDDEN_CLASS = "elbysodic-app-shell--sidebar-hidden";
-  const YEAR_SECONDS = 60 * 60 * 24 * 365;
-
-  function readCookiePreference() {
-    const match = document.cookie.match(new RegExp(`(^|; )${COOKIE_NAME}=([^;]*)`));
-    if (!match) {
-      return null;
-    }
-    return decodeURIComponent(match[2]) === "true";
+  function storageRead(key, fallback) {
+    try { return localStorage.getItem(key) || fallback; }
+    catch { return fallback; }
   }
-
-  function clearLegacyPreference() {
+  function announce(message) {
+    const status = document.getElementById('ribbon-status');
+    if (status) status.textContent = message;
+  }
+  const savedKey = 'elbysodic-saved-realms-v1';
+  const saved = new Set(storageRead(savedKey, '').split(' ').filter(Boolean));
+  function displaySaved() {
+    const section = document.querySelector('.rb-saved');
+    if (!section) return;
+    const list = section.querySelector('.rb-actions');
+    list.replaceChildren();
+    const seen = new Set();
+    document.querySelectorAll('[data-realm]').forEach((card) => {
+      const url = card.getAttribute('href');
+      if (!saved.has(url) || seen.has(url)) return;
+      seen.add(url);
+      const link = document.createElement('a');
+      link.className = 'eb-btn';
+      link.href = url;
+      link.textContent = card.dataset.realm;
+      list.append(link);
+    });
+    section.hidden = !seen.size;
+    document.querySelectorAll('[data-save]').forEach((button) => {
+      button.setAttribute('aria-pressed', String(saved.has(button.dataset.save)));
+    });
+  }
+  function centerCurrentTab() {
+    const selected = document.querySelector('.rb-room-tabs [aria-current]');
+    if (selected) {
+      const tabs = selected.parentElement;
+      tabs.scrollLeft = selected.offsetLeft - (tabs.clientWidth - selected.offsetWidth) / 2;
+    }
+  }
+  window.addEventListener('resize', centerCurrentTab);
+  function reflectTheme() {
+    const mode = document.documentElement.dataset.theme || 'dark';
+    document.querySelectorAll('[data-ribbon-theme]').forEach((button) => {
+      button.setAttribute('aria-pressed', String(button.dataset.ribbonTheme === mode));
+    });
+  }
+  function initRibbon() {
+    centerCurrentTab();
+    reflectTheme();
+    document.querySelectorAll('[data-view-group]').forEach(setupViewGroup);
+    displaySaved();
+  }
+  function chooseTheme(button) {
+    const mode = button.dataset.ribbonTheme;
+    const root = document.documentElement;
+    root.setAttribute("data-changing-palette", "");
+    root.dataset.theme = mode;
+    // Flush the new palette before restoring hover and focus transitions.
+    void root.offsetHeight;
+    root.removeAttribute("data-changing-palette");
+    reflectTheme();
+    closeAppearance(true);
     try {
-      window.localStorage.removeItem("chirpui-sidebar-collapsed");
-      window.localStorage.removeItem("elbysodic:sidebar-collapsed");
-    } catch (_error) {
-      // Best-effort cleanup only.
+      localStorage.setItem('elbysodic-theme', mode);
+      announce('Appearance set to ' + mode + '.');
+    } catch {
+      announce('Appearance set to ' + mode + ' for this page only.');
     }
   }
-
-  function writeCookiePreference(hidden) {
-    const secure = window.location.protocol === "https:" ? "; Secure" : "";
-    document.cookie = `${COOKIE_NAME}=${hidden ? "true" : "false"}; Max-Age=${YEAR_SECONDS}; Path=/; SameSite=Lax${secure}`;
+  function closeAppearance(restoreFocus, target) {
+    const picker = document.querySelector('.rb-appearance[open]');
+    if (!picker || (target && picker.contains(target))) return false;
+    picker.open = false;
+    if (restoreFocus) picker.querySelector('summary').focus();
+    return true;
   }
-
-  function setServerHiddenStyle(hidden) {
-    const serverStyle = document.getElementById("elbysodic-sidebar-cookie-state");
-    if (serverStyle) {
-      serverStyle.disabled = !hidden;
+  document.addEventListener('toggle', (event) => {
+    if (event.target.matches?.('details[name="ribbon-menu"]') && !event.target.open) {
+      const picker = event.target.querySelector('.rb-appearance');
+      if (picker) picker.open = false;
     }
+  }, true);
+  document.addEventListener('htmx:configRequest', (event) => {
+    const csrf = document.querySelector('meta[name="csrf-token"]');
+    if (csrf) event.detail.headers['X-CSRF-Token'] = csrf.content;
+  });
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest('[data-open-editor], .elbysodic-queue-focus__metrics a[href^="#"]');
+    if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const section = document.getElementById(link.hash.slice(1))?.closest('details');
+    if (!section) return;
+    section.open = true;
+    section.querySelector('summary').focus();
+  });
+  // Cross-page links to an advanced editor need the same disclosure as a click.
+  function revealSection() {
+    const id = location.hash.slice(1);
+    const target = id && document.getElementById(id);
+    const disclosure = target && target.closest('.rb-customize,.elbysodic-queue-history');
+    if (!disclosure || disclosure.open) return;
+    disclosure.open = true;
+    target.scrollIntoView({block:'start'});
   }
-
-  function readHiddenPreference() {
-    const cookieValue = readCookiePreference();
-    if (cookieValue !== null) {
-      return cookieValue;
+  window.addEventListener('hashchange', revealSection);
+  document.addEventListener('htmx:afterSettle', revealSection);
+  revealSection();
+  // The controls and their two panels belong to this instance, including after an HTMX swap.
+  let nextGroup = 0;
+  const viewGroups = new WeakMap();
+  function setupViewGroup(group) {
+    const list = group.querySelector('[data-view-switch]');
+    if (!list || viewGroups.has(list)) return;
+    const tabs = Array.from(list.querySelectorAll('[data-view-tab]'));
+    const panels = Array.from(group.querySelectorAll(':scope > [data-view-panel]'));
+    if (tabs.length !== 2 || panels.length !== tabs.length || tabs[0].disabled) return;
+    const id = 'rb-view-' + (++nextGroup);
+    list.setAttribute('role', 'tablist');
+    tabs.forEach((tab, i) => {
+      tab.id = id + '-tab-' + i;
+      panels[i].id = id + '-panel-' + i;
+      tab.setAttribute('role', 'tab');
+      tab.setAttribute('aria-controls', panels[i].id);
+      panels[i].setAttribute('role', 'tabpanel');
+      panels[i].setAttribute('aria-labelledby', tab.id);
+      panels[i].tabIndex = 0;
+    });
+    function select(index, focus = true) {
+      if (!tabs[index] || tabs[index].disabled) return;
+      // The controls follow the content. Keep them under the pointer when the
+      // visible panel changes height, even in a long, scrolled scene.
+      const before = focus ? list.getBoundingClientRect().bottom : 0;
+      tabs.forEach((tab, i) => {
+        tab.setAttribute('aria-selected', String(i === index));
+        tab.tabIndex = i === index ? 0 : -1;
+        panels[i].hidden = i !== index;
+      });
+      if (focus) {
+        tabs[index].focus({preventScroll:true});
+        const after = list.getBoundingClientRect().bottom;
+        if (before > 0 && before <= window.innerHeight && after !== before) {
+          window.scrollBy({top:after-before, behavior:'instant'});
+        }
+        tabs[index].scrollIntoView({block:'nearest',behavior:'instant'});
+      }
     }
-
-    clearLegacyPreference();
-    return false;
-  }
-
-  function setToggleControlState(control, hidden) {
-    control.setAttribute("aria-expanded", hidden ? "false" : "true");
-    const label = hidden ? "Show navigation" : "Hide navigation";
-    control.setAttribute("aria-label", label);
-    control.setAttribute("title", label);
-  }
-
-  function setSidebarState(shell, controls, hidden) {
-    document.documentElement.classList.toggle(HIDDEN_CLASS, hidden);
-    shell.classList.toggle(HIDDEN_CLASS, hidden);
-    setServerHiddenStyle(hidden);
-    controls.forEach((control) => setToggleControlState(control, hidden));
-  }
-
-  function setupSidebarToggle() {
-    const shell = document.querySelector(".chirpui-app-shell");
-    const controls = Array.from(document.querySelectorAll("[data-elbysodic-sidebar-toggle]"));
-    if (!shell || controls.length === 0) {
-      return;
-    }
-
-    function toggle() {
-      const hidden = !shell.classList.contains(HIDDEN_CLASS);
-      setSidebarState(shell, controls, hidden);
-      writeCookiePreference(hidden);
-      clearLegacyPreference();
-    }
-
-    controls.forEach((control) => {
-      if (control.dataset.elbysodicSidebarReady === "true") {
+    viewGroups.set(list, select);
+    select(0, false);
+    list.hidden = false;
+    list.addEventListener('click', event => select(tabs.indexOf(event.target.closest('button'))));
+    list.addEventListener('keydown', event => {
+      const i = tabs.indexOf(event.target);
+      if (i < 0 || event.altKey || event.ctrlKey || event.metaKey) return;
+      if (event.key === 'ArrowUp') {
+        event.preventDefault();
+        panels[i].focus();
         return;
       }
-      control.dataset.elbysodicSidebarReady = "true";
-      control.addEventListener("click", toggle);
-      control.addEventListener("keydown", (event) => {
-        if (event.key !== "Enter" && event.key !== " ") {
-          return;
-        }
-        event.preventDefault();
-        toggle();
-      });
+      const next = {Home:0, End:1, ArrowLeft:1-i, ArrowRight:1-i}[event.key];
+      if (next === undefined) return;
+      event.preventDefault();
+      select(next);
     });
-    setSidebarState(shell, controls, readHiddenPreference());
   }
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || event.defaultPrevented) return;
+    const list = event.target.closest('[data-view-group]')?.querySelector('[data-view-switch]');
+    if (list?.querySelector('[data-view-tab="1"][aria-selected=true]')) {
+      event.preventDefault();
+      viewGroups.get(list)?.(0);
+    }
+  });
+  document.addEventListener('click', event => {
+    if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+    const jump = event.target.closest('[data-view-panel] a[href^="#post-"]');
+    if (!jump) return;
+    const target = document.getElementById(jump.hash.slice(1));
+    const list = target?.querySelector('[data-view-switch]');
+    viewGroups.get(list)?.(0, false);
+  });
+  // Native details owns the open state, including rapid keyboard toggles.
+  const openMenu = () => document.querySelector('details[name="ribbon-menu"][open]');
+  // These are nonmodal. When Tab moves on, remove the panel covering the next target.
+  document.addEventListener('focusin', (event) => {
+    closeAppearance(false, event.target);
+    const menu = openMenu();
+    if (menu && !menu.contains(event.target)) menu.open = false;
+    const panel = document.querySelector('[role=dialog]:popover-open');
+    if (panel && !panel.contains(event.target)) panel.hidePopover();
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || event.defaultPrevented) return;
+    if (closeAppearance(true)) return;
+    const menu = openMenu();
+    if (!menu) return;
+    menu.open = false;
+    menu.querySelector('summary').focus();
+  });
+  document.addEventListener('click', (event) => {
+    closeAppearance(false, event.target);
+    const menu = openMenu();
+    if (menu && !menu.contains(event.target)) menu.open = false;
+    const button = event.target.closest('button');
+    if (!button) return;
+    if (button.matches('[data-copy-invite], [data-copy-message]')) {
+      const note = button.matches('[data-copy-message]') ? document.querySelector('[data-invite-note]') : null;
+      const link = document.getElementById('invitation-link');
+      const feedback = document.getElementById('invitation-feedback');
+      if (!link || !feedback) return;
+      const fallback = () => {
+        feedback.textContent = 'Use Copy Link Address on the invitation link.';
+        link.focus();
+      };
+      if (!navigator.clipboard?.writeText) return fallback();
+      navigator.clipboard.writeText(note ? note.textContent.trim() + '\n\n' + link.href : link.href).then(() => {
+        feedback.textContent = note ? 'Invitation message and link copied.' : 'Invitation link copied.';
+      }, fallback);
+      return;
+    }
+    if (button.matches('[data-ribbon-theme]')) chooseTheme(button);
+    if (button.matches('[data-slide],[data-step]')) {
+      const root = button.closest('.rb-billboard');
+      const slides = Array.from(root.querySelectorAll('[data-feature]'));
+      const current = slides.findIndex((slide) => !slide.hidden);
+      const next = button.hasAttribute('data-slide') ? Number(button.dataset.slide)
+        : (current + Number(button.dataset.step) + slides.length) % slides.length;
+      slides.forEach((slide, i) => {slide.hidden = i !== next;});
+      announce(slides[next].querySelector('h1').textContent.trim() + ', ' + (next + 1) + ' of ' + slides.length);
+      root.querySelectorAll('[data-slide]').forEach((dot,i) => dot.setAttribute('aria-pressed', String(i===next)));
+    }
+    if (button.dataset.save) {
+      const key = button.dataset.save;
+      if (saved.has(key)) saved.delete(key); else saved.add(key);
+      try {localStorage.setItem(savedKey, Array.from(saved).join(' '));}
+      catch {
+        announce(saved.has(key) ? 'Saved for this visit only.' : 'Removed for this visit only.');
+      }
+      displaySaved();
+    }
+    if (button.dataset.filter) {
+      const queue = button.closest('.rb-queue');
+      if (!queue) return;
+      queue.querySelectorAll('[data-filter]').forEach((tab) => tab.setAttribute('aria-pressed', String(tab===button)));
+      queue.querySelectorAll('[data-turn]').forEach((card) => {
+        card.hidden = button.dataset.filter !== 'all' && !card.dataset.turn.split(' ').includes(button.dataset.filter);
+      });
+      const count = queue.querySelectorAll('[data-turn]:not([hidden])').length;
+      queue.querySelector('.rb-nothing').hidden = count > 0;
+      announce(button.textContent.trim() + ', ' + count + (count === 1 ? ' scene' : ' scenes'));
+    }
+  });
 
   function submitControls(scope) {
     return Array.from(
@@ -95,12 +257,14 @@
     );
   }
 
+  const originalLabels = new WeakMap();
+
   function setButtonLabel(button, label) {
     if (!button || !label || button.dataset.elbysodicSubmitLabelApplied === "true") {
       return;
     }
     button.dataset.elbysodicSubmitLabelApplied = "true";
-    button.dataset.elbysodicSubmitOriginalLabel = button.textContent || "";
+    originalLabels.set(button, Array.from(button.childNodes));
     button.textContent = label;
   }
 
@@ -117,12 +281,17 @@
           return;
         }
 
+        form.querySelector?.("[data-submit-failure]")?.remove();
         form.dataset.elbysodicSubmitPending = "true";
         form.setAttribute("aria-busy", "true");
         const group = form.closest("[data-elbysodic-submit-group]") || form;
         const submitter = event.submitter || form.querySelector('button[type="submit"]');
         setButtonLabel(submitter, form.dataset.elbysodicSubmitLabel);
         submitControls(group).forEach((control) => {
+          // Named submit buttons carry the selected Chirp action. The browser
+          // skips disabled controls when it builds the form after this event.
+          if (control.disabled || control === event.submitter && control.name) return;
+          control.dataset.elbysodicGuardDisabled = "true";
           control.disabled = true;
           control.setAttribute("aria-disabled", "true");
         });
@@ -157,7 +326,7 @@
     if (!target) {
       return;
     }
-    const badge = target.querySelector("[class*='chirpui-badge']");
+    const badge = target.querySelector("[class*='eb-badge']");
     setText(badge || target, value);
   }
 
@@ -253,7 +422,10 @@
     if (!empty) {
       return;
     }
-    empty.hidden = gatewayItems(list).length > 0;
+    const size = gatewayItems(list).length;
+    empty.hidden = size > 0;
+    const count = list.closest("details")?.querySelector("[data-library-count]");
+    if (count) count.textContent = " · " + size + " available";
   }
 
   function setSpotlightItemState(item, selected) {
@@ -307,6 +479,7 @@
     updateGatewayCurationPositions(list);
     updateSpotlightComposer(list.closest("[data-elbysodic-spotlight-composer]"), true);
     item.focus({ preventScroll: true });
+    item.scrollIntoView({ block: "nearest" });
   }
 
   function gatewayCurationDropTarget(list, y) {
@@ -335,6 +508,8 @@
     if (!targetList || targetList === currentList) {
       return;
     }
+    const library = targetList.closest(".elbysodic-spotlight-library-section");
+    if (library) library.open = true;
     targetList.appendChild(item);
     setSpotlightItemState(item, selected);
     updateSpotlightEmpty(currentList);
@@ -347,6 +522,7 @@
     }
     updateSpotlightComposer(composer, true);
     item.focus({ preventScroll: true });
+    item.scrollIntoView({ block: "nearest" });
   }
 
   function updateSpotlightPreview(composer) {
@@ -492,19 +668,59 @@
     form.removeAttribute("aria-busy");
     const group = form.closest("[data-elbysodic-submit-group]") || form;
     submitControls(group).forEach((control) => {
+      if (control.dataset.elbysodicGuardDisabled !== "true") return;
+      delete control.dataset.elbysodicGuardDisabled;
       control.disabled = false;
       control.removeAttribute("aria-disabled");
     });
     const labelled = group.querySelectorAll("[data-elbysodic-submit-label-applied='true']");
     labelled.forEach((control) => {
-      control.textContent = control.dataset.elbysodicSubmitOriginalLabel || control.textContent;
+      const original = originalLabels.get(control);
+      if (original) control.replaceChildren(...original);
+      originalLabels.delete(control);
       delete control.dataset.elbysodicSubmitLabelApplied;
-      delete control.dataset.elbysodicSubmitOriginalLabel;
     });
   }
 
+  function setupPalette(form) {
+    if (form.dataset.paletteReady) return;
+    form.dataset.paletteReady = "true";
+    const preview = form.querySelector(".elbysodic-theme-preview");
+    const choice = form.querySelector("[data-preview-mode]");
+    const pairs = {bg:"bg",surface:"surface",text:"text",text_muted:"muted",border:"border",accent:"accent"};
+    const valid = value => /^#[0-9a-f]{6}$/i.test(value);
+    function paint() {
+      const mode = choice.value;
+      for (const [key, property] of Object.entries(pairs)) {
+        const value = fieldValue(form, "theme_" + mode + "_" + key);
+        if (valid(value)) preview.style.setProperty("--elbysodic-preview-" + property, value);
+      }
+      preview.querySelector("h3").textContent = fieldValue(form, "theme_name");
+    }
+    form.addEventListener("input", event => {
+      const field = event.target;
+      const row = field.closest(".elbysodic-theme-token-field__input");
+      if (row) {
+        const picker = row.querySelector("input[type=color]");
+        const text = row.querySelector("input[name]");
+        if (field === picker) text.value = picker.value;
+        text.setAttribute("aria-invalid", String(!valid(text.value)));
+        if (valid(text.value)) picker.value = text.value;
+        choice.value = text.name.startsWith("theme_light_") ? "light" : "dark";
+      }
+      paint();
+    });
+    choice.addEventListener("change", paint);
+    paint();
+  }
+
   function setupEnhancements() {
-    setupSidebarToggle();
+    initRibbon();
+    document.querySelectorAll("[data-authoring-url]").forEach((field) => {
+      if (field.value === "/mcp") field.value = new URL("/mcp", window.location.origin).href;
+      field.onfocus = () => field.select();
+    });
+    document.querySelectorAll("#appearance-theme form:has([data-preview-mode])").forEach(setupPalette);
     setupSubmitGuards(document);
     setupSubmitOnChange(document);
     setupDiscoveryPreview(document);
@@ -517,9 +733,22 @@
     setupEnhancements();
   }
   document.body.addEventListener("htmx:afterSettle", () => setupEnhancements());
-  document.body.addEventListener("htmx:responseError", (event) => {
-    resetSubmitGuard(event.target && event.target.closest ? event.target.closest("form") : null);
-  });
+  function finishSubmission(event) {
+    const form = (event.detail?.elt || event.target)?.closest?.("form");
+    if (form?.dataset.elbysodicSubmitPending !== "true") return;
+    resetSubmitGuard(form);
+    if (event.type === "htmx:sendAbort" || event.detail?.successful) return;
+    // A lost response does not mean the server rejected the action. Never replay it.
+    const message = document.createElement("p");
+    message.dataset.submitFailure = "";
+    message.className = "eb-field__error";
+    message.setAttribute("role", "alert");
+    message.textContent = "We couldn’t confirm that change. Check its status before trying again.";
+    form.append(message);
+  }
+  for (const name of ["afterRequest", "responseError", "sendError", "sendAbort", "timeout"]) {
+    document.body.addEventListener("htmx:" + name, finishSubmission);
+  }
   window.addEventListener("pageshow", () => {
     document
       .querySelectorAll("form[data-elbysodic-submit-pending='true']")

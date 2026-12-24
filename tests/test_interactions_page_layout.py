@@ -19,7 +19,7 @@ def test_realm_artifacts_index_keeps_heading_and_open_card() -> None:
         assert (
             'class="elbysodic-interaction-index elbysodic-stack elbysodic-stack--lg"' in page.text
         )
-        assert "Realm Artifacts</h2>" in page.text
+        assert "<h1>Realm Artifacts</h1>" in page.text
         assert "Quizzes, polls, and surveys directors can use" in page.text
         assert 'class="elbysodic-interaction-grid"' in page.text
         assert 'class="elbysodic-interaction-card"' in page.text
@@ -39,7 +39,7 @@ def test_realm_artifacts_index_keeps_empty_state() -> None:
                 page = await client.get("/interactions")
 
         assert page.status == 200
-        assert "Realm Artifacts</h2>" in page.text
+        assert "<h1>Realm Artifacts</h1>" in page.text
         assert 'class="elbysodic-interaction-empty"' in page.text
         assert "No realm artifacts are open yet." in page.text
         assert 'class="elbysodic-interaction-card"' not in page.text

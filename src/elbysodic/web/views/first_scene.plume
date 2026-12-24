@@ -1,0 +1,42 @@
+@plume 1
+title = "First scene"
+
+@data
+[types.Invitation]
+step = "int"
+eyebrow = "str"
+title = "str"
+copy = "str"
+label = "str"
+href = "str"
+aside = "str"
+alternative = "str"
+other_href = "str"
+excerpt = "str"
+portrait = "str"
+
+[card]
+type = "Invitation"
+input = true
+
+@layout
+<section class="rb-arrival" data-plume="first-scene" aria-labelledby="first-move">
+  <ol aria-label="Your path into the realm" class="rb-progress">
+    {% for step in ["Character","Review","First scene"] %}
+    <li {% if loop.index == card.step %}aria-current="step"{% end %}>{% if loop.index < card.step %}<span aria-hidden="true">✓</span>{% end %}{{ step }}</li>
+    {% end %}
+  </ol>
+  <div class="rb-arrival-body">
+    <div class="rb-arrival-copy">
+      <div class="rb-arrival-label">{% if card.portrait %}<img src="{{ card.portrait }}" alt="" width="32" height="32">{% end %}{{ card.eyebrow }}</div>
+      <h2 id="first-move">{{ card.title }}</h2>
+      <p>{{ card.copy }}</p>
+      {% if card.excerpt %}<blockquote>{{ card.excerpt }}</blockquote>{% end %}
+      {% if card.aside %}<p class="rb-arrival-aside">{{ card.aside }}</p>{% end %}
+    </div>
+    <div class="rb-arrival-actions">
+      <a class="eb-btn eb-btn--primary" href="{{ card.href }}" hx-boost="false">{{ card.label }}</a>
+      {% if card.other_href %}<a class="eb-link" href="{{ card.other_href }}">{{ card.alternative }}</a>{% end %}
+    </div>
+  </div>
+</section>

@@ -1,12 +1,3 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
-  <title id="title">Elbysodic Circle Terminals small-size mark</title>
-  <desc id="desc">A small-size optimized Elbysodic logo mark with slightly larger terminals and bars for favicon and app icon contexts.</desc>
-  <rect x="56" y="56" width="400" height="400" rx="80" fill="#071018"/>
-  <circle cx="176" cy="176" r="31" fill="#36d6ff"/>
-  <circle cx="176" cy="256" r="31" fill="#ff5ccf"/>
-  <circle cx="176" cy="336" r="31" fill="#f7c948"/>
-  <path d="M226 148h134v56H226z" fill="#f7fbff"/>
-  <path d="M226 228h108v56H226z" fill="#f7fbff"/>
-  <path d="M226 308h162v56H226z" fill="#f7fbff"/>
-  <path d="M220 116v280" stroke="#071018" stroke-width="36" stroke-linecap="square"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Elbysodic · Ribbon">
+  <path fill="#b8c2fb" fill-rule="evenodd" d="M94 4Q88 26 62 26H48C28 26 16 32 8 42C12 13 23 4 49 4ZM8 68C14 35 32 33 73 33Q70 53 46 53Q20 53 8 68ZM8 75Q23 60 48 60Q82 60 95 51C90 73 80 82 50 82Q17 82 8 96Z"/>
 </svg>

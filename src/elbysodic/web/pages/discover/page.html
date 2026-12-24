@@ -1,7 +1,8 @@
 {% imports %}
-  {% from "chirpui/badge.html" import badge %}
-  {% from "chirpui/layout.html" import container, stack, cluster, section_header %}
-  {% from "chirpui/surface.html" import surface %}
+  {% from "_components/ribbon.html" import route_layout %}
+  {% from "_components/ribbon.html" import badge %}
+  {% from "_components/ribbon.html" import container, stack, cluster, section_header %}
+  {% from "_components/ribbon.html" import surface %}
   {% from "_components/facets.html" import facet_filter_link, facet_pills %}
   {% from "_components/icons.html" import icon_counter %}
 {% end %}
@@ -10,16 +11,16 @@
 <div id="page-root">
 {% block page_root_inner %}
 {% block page_content %}
+{% call route_layout("realm", "discover", "Plot discovery", viewer | default(none)) %}
 {% call container(max_width="72rem") %}
 {% call stack(gap="lg") %}
-  {% call section_header("Plot discovery") %}
-  {% end %}
+
   {% if viewer.current_character and discovery.used_active_face_lens %}
   <p class="elbysodic-copy-meta">Prioritizing active-face matches</p>
   {% end %}
 
   {% if discovery.selected_facets %}
-  <div class="chirpui-stack chirpui-stack--sm">
+  <div class="eb-stack eb-stack--sm">
     <p class="elbysodic-copy-meta">Current lens</p>
     {{ facet_pills(discovery.selected_facets) }}
   </div>
@@ -45,7 +46,7 @@
       {% end %}
       {% end %}
       {% if discovery.selected_facets %}
-      <a class="chirpui-btn chirpui-btn--secondary" href="/discover?facets=none">Clear lens</a>
+      <a class="eb-btn eb-btn--secondary" href="/discover?facets=none">Clear lens</a>
       {% endif %}
     </nav>
   </details>
@@ -57,7 +58,7 @@
   <div class="elbysodic-discovery-grid">
     {% for result in discovery.plot_hooks %}
     {% call surface(variant="elevated") %}
-    <article class="chirpui-stack chirpui-stack--sm elbysodic-discovery-card">
+    <article class="eb-stack eb-stack--sm elbysodic-discovery-card">
       <div class="elbysodic-character-card__identity">
         <a class="elbysodic-character-avatar" href="/characters/{{ result.character.slug }}" aria-label="{{ result.character.name }}">
           {% if result.character.avatar_url %}
@@ -68,12 +69,12 @@
         </a>
         <div>
           <h2>
-            <a class="chirpui-link" href="/characters/{{ result.character.slug }}/hooks/{{ result.plot_hook.slug }}">
+            <a class="eb-link" href="/characters/{{ result.character.slug }}/hooks/{{ result.plot_hook.slug }}">
               {{ result.plot_hook.title }}
             </a>
           </h2>
           <p class="elbysodic-copy-meta">
-            plotted by <a class="chirpui-link" href="/characters/{{ result.character.slug }}">{{ result.character.name }}</a>
+            plotted by <a class="eb-link" href="/characters/{{ result.character.slug }}">{{ result.character.name }}</a>
           </p>
         </div>
       </div>
@@ -97,7 +98,7 @@
   <div class="elbysodic-discovery-grid">
     {% for result in discovery.characters %}
     {% call surface(variant="elevated") %}
-    <article class="chirpui-stack chirpui-stack--sm elbysodic-discovery-card">
+    <article class="eb-stack eb-stack--sm elbysodic-discovery-card">
       <div class="elbysodic-character-card__identity">
         <a class="elbysodic-character-avatar" href="/characters/{{ result.character.slug }}" aria-label="{{ result.character.name }}">
           {% if result.character.avatar_url %}
@@ -107,9 +108,9 @@
           {% end %}
         </a>
         <div>
-          <h2><a class="chirpui-link" href="/characters/{{ result.character.slug }}">{{ result.character.name }}</a></h2>
+          <h2><a class="eb-link" href="/characters/{{ result.character.slug }}">{{ result.character.name }}</a></h2>
           <p class="elbysodic-copy-meta">
-            writer <a class="chirpui-link" href="/members/{{ result.owner_membership.username }}">{{ result.owner_membership.username }}</a>
+            writer <a class="eb-link" href="/members/{{ result.owner_membership.username }}">{{ result.owner_membership.username }}</a>
           </p>
         </div>
       </div>
@@ -128,20 +129,20 @@
   {% call section_header("Open threads") %}
   {{ discovery.open_threads | length }} matches
   {% end %}
-  <div class="chirpui-stack chirpui-stack--md">
+  <div class="eb-stack eb-stack--md">
     {% for result in discovery.open_threads %}
     {% call surface(variant="elevated") %}
-    <article class="chirpui-stack chirpui-stack--sm elbysodic-discovery-thread">
-      <div class="chirpui-cluster elbysodic-cluster--between">
+    <article class="eb-stack eb-stack--sm elbysodic-discovery-thread">
+      <div class="eb-cluster elbysodic-cluster--between">
         <div>
           <h2>
-            <a class="chirpui-link" href="/boards/{{ result.board.slug }}/threads/{{ result.thread.slug }}">
+            <a class="eb-link" href="/boards/{{ result.board.slug }}/threads/{{ result.thread.slug }}">
               {{ result.thread.title }}
             </a>
           </h2>
           <p class="elbysodic-copy-meta">
             {{ result.board.name }} · opened by
-            <a class="chirpui-link" href="/characters/{{ result.author.slug }}">{{ result.author.name }}</a>
+            <a class="eb-link" href="/characters/{{ result.author.slug }}">{{ result.author.name }}</a>
           </p>
         </div>
         {{ icon_counter("reply", result.reply_count, "replies") }}
@@ -173,6 +174,7 @@
     {% end %}
     {% end %}
   </div>
+{% end %}
 {% end %}
 {% end %}
 {% end %}

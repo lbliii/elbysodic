@@ -1,21 +1,13 @@
 {% imports %}
+  {% from "_components/ribbon.html" import story_row %}
+  {% from "_components/ribbon.html" import route_layout %}
   {% from "_components/facets.html" import facet_pills %}
 {% end %}
 
 {% def material_card(item) %}
 <div class="elbysodic-world-guide-card-shell elbysodic-material-card-shell elbysodic-material-card-shell--{{ item.material.material_type }}">
-<article class="elbysodic-stack elbysodic-stack--sm elbysodic-material-card elbysodic-material-card--{{ item.material.material_type }}">
-  <div class="elbysodic-cluster elbysodic-cluster--between">
-    <div>
-      <h2>
-        <a class="elbysodic-world-guide-card__link" href="/world/{{ item.material.slug }}">{{ item.display_title }}</a>
-      </h2>
-    </div>
-    {% if item.material.is_featured %}
-    <span class="elbysodic-world-guide-featured">featured</span>
-    {% end %}
-  </div>
-  <p class="elbysodic-copy-summary">{{ item.rendered_summary }}</p>
+<article data-reference-card class="elbysodic-stack elbysodic-stack--sm elbysodic-material-card elbysodic-material-card--{{ item.material.material_type }}">
+  {% call story_row(item.display_title, "/world/" ~ item.material.slug, item.rendered_summary, featured=item.material.is_featured, link_cls="elbysodic-world-guide-card__link") %}{% end %}
   {{ facet_pills(item.facets) }}
 </article>
 </div>
@@ -45,36 +37,14 @@
 <div id="page-root">
 {% block page_root_inner %}
 {% block page_content %}
+{% call route_layout("realm", "world", "", viewer | default(none)) %}
 <div class="elbysodic-world-guide-index elbysodic-stack elbysodic-stack--lg">
-  <section class="elbysodic-material-studio-hero">
-    <div>
-      <p class="elbysodic-kicker">Guidebook</p>
-      <h1>World guide</h1>
-      <p class="elbysodic-copy-lead">
-        Canon, events, applications, and story lenses that make the realm playable.
-      </p>
-    </div>
-    <div class="elbysodic-material-studio-hero__pulse" aria-label="Guidebook pulse">
-      <div>
-        <span>Pillars</span>
-        <strong>{{ hub.featured | length }}</strong>
-      </div>
-      <div>
-        <span>Guides</span>
-        <strong>{{ hub.guides | length }}</strong>
-      </div>
-      <div>
-        <span>Events</span>
-        <strong>{{ hub.events | length }}</strong>
-      </div>
-    </div>
-  </section>
+  {{ guide_header(community, "Guidebook", "World guide", "Read the lore, meet the factions and catch up on current events.", {"Pillars": hub.featured | length, "Guides": hub.guides | length, "Events": hub.events | length}) }}
 
   {% if hub.events %}
-  {% set current_event = hub.events[0] %}
-  <a class="elbysodic-current-event-card elbysodic-current-event-card--{{ current_event.material.material_type }}" href="/world/{{ current_event.material.slug }}">
-    <strong>{{ current_event.display_title }}</strong>
-    <span>{{ current_event.rendered_summary }}</span>
+  <a class="elbysodic-current-event-card elbysodic-current-event-card--{{ hub.events[0].material.material_type }}" href="/world/{{ hub.events[0].material.slug }}">
+    <strong>{{ hub.events[0].display_title }}</strong>
+    <span>{{ hub.events[0].rendered_summary }}</span>
   </a>
   {% end %}
 
@@ -89,6 +59,7 @@
   {{ material_section("Applications", "Character guidance before the form.", hub.application_materials, "No application guidance is live yet.", "applications") }}
   {% end %}
 </div>
+{% end %}
 {% end %}
 {% endblock %}
 </div>

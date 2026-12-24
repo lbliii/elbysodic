@@ -2,4 +2,4 @@
 
 from chirp.pages.types import RouteMeta
 
-META = RouteMeta(title="Discovery Profile", breadcrumb_label="Discovery Profile")
+META = RouteMeta(title="Public listing", breadcrumb_label="Public listing")

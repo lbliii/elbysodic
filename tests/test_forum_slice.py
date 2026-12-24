@@ -15,7 +15,6 @@ from chirp.app import App
 from chirp.http.request import RequestUrlScope
 from chirp.http.response import Response
 from chirp.testing import TestClient
-from chirp_ui.alpine import check_alpine_runtime
 
 from elbysodic.db import ForumRepository, connect, create_schema
 from elbysodic.db.schema import SynchronizedConnection
@@ -654,10 +653,10 @@ def test_writer_queue_batch_render_preserves_lenses() -> None:
 
         assert active_face.status == 200
         assert whole_roster.status == 200
-        assert "My threads" in active_face.text
-        assert "Queue lens: active face" in active_face.text
+        assert "My scenes" in active_face.text
+        assert re.search(r"""<h2 id="queue-focus-heading">[^<]+'s replies""", active_face.text)
         assert "Needs reply" in active_face.text or "Queue clear" in active_face.text
-        assert "Queue lens: whole roster" in whole_roster.text
+        assert "Roster replies" in whole_roster.text
         assert "Waiting" in whole_roster.text or "Queue clear" in whole_roster.text
 
     asyncio.run(run())
@@ -1330,7 +1329,7 @@ def test_boosted_main_navigation_uses_chirp_shell_outlet() -> None:
             )
 
         assert response.status == 200
-        assert 'id="page-content"' in response.text
+        assert 'id="page-content"' not in response.text
         assert 'id="page-root"' in response.text
         assert "HX-Reselect" not in response.headers
 
@@ -1388,7 +1387,7 @@ def test_tenant_prefixed_boosted_main_navigation_keeps_links_in_chirp_shell_outl
             )
 
         assert response.status == 200
-        assert 'id="page-content"' in response.text
+        assert 'id="page-content"' not in response.text
         assert 'id="page-root"' in response.text
         assert 'href="/c/jurassic-park-universe/boards/paddock-twelve/threads/new"' in response.text
         assert "HX-Reselect" not in response.headers
@@ -1420,9 +1419,9 @@ def test_tenant_prefixed_identity_and_casting_routes_scope_rendered_links() -> N
         )
 
         assert application.status == 200
-        assert "Start a face" in application.text
-        assert "Create draft face" in application.text
-        assert 'data-elbysodic-submit-label="Creating draft face..."' in application.text
+        assert "Character application" in application.text
+        assert "Save draft" in application.text
+        assert 'data-elbysodic-submit-label="Saving draft…"' in application.text
         assert f'href="/c/{community_slug}/applications"' in application.text
         assert 'href="/elbysodic-static/elbysodic-theme.css' in application.text
         assert f'href="/c/{community_slug}/elbysodic-static' not in application.text
@@ -1526,8 +1525,8 @@ def test_identity_switcher_persists_dev_membership_cookie() -> None:
         assert "Director in HP Universe" in after.text
         assert "playing as Rowan Ash" in after.text
         assert '<style id="elbysodic-program-theme">' in after.text
-        assert "--chirpui-accent: #c8a6ff;" in after.text
-        assert "--chirpui-ui-font-family: Georgia, serif;" in after.text
+        assert "--eb-accent: #c8a6ff;" in after.text
+        assert "--eb-ui-font-family: Georgia, serif;" in after.text
 
     asyncio.run(run())
 
@@ -1791,7 +1790,7 @@ def test_login_route_creates_account_session_and_membership_context() -> None:
             studio = await client.get("/studio", headers={"Cookie": cookie_header})
 
         assert page.status == 200
-        assert "Invite/demo accounts use password" in page.text
+        assert "Try the demo as" in page.text
         assert "/elbysodic-static/brand/elbysodic-mark.svg" in page.text
         assert login.status == 302
         assert _response_header(login, "location") == "/studio"
@@ -1902,7 +1901,7 @@ def test_stale_dev_identity_cookie_falls_back_to_membership_for_program() -> Non
             in response.text
         )
         assert '<style id="elbysodic-program-theme">' in response.text
-        assert "--chirpui-accent: #6bbf7a;" in response.text
+        assert "--eb-accent: #6bbf7a;" in response.text
 
     asyncio.run(run())
 
@@ -1925,16 +1924,10 @@ def test_product_shell_does_not_inherit_current_program_theme() -> None:
 
         assert network.status == 200
         assert community.status == 200
-        assert "--chirpui-accent: #c8a6ff;" not in _style_block(
-            network.text, "elbysodic-program-theme"
-        )
-        assert "--chirpui-sidebar-width: 0rem;" in _style_block(
-            network.text, "elbysodic-product-shell"
-        )
-        assert "--chirpui-accent: #c8a6ff;" in _style_block(
-            community.text, "elbysodic-program-theme"
-        )
-        assert "--chirpui-sidebar-width: 0rem;" not in _style_block(
+        assert "--eb-accent: #c8a6ff;" not in _style_block(network.text, "elbysodic-program-theme")
+        assert "--eb-sidebar-width: 0rem;" in _style_block(network.text, "elbysodic-product-shell")
+        assert "--eb-accent: #c8a6ff;" in _style_block(community.text, "elbysodic-program-theme")
+        assert "--eb-sidebar-width: 0rem;" not in _style_block(
             community.text, "elbysodic-product-shell"
         )
 
@@ -1965,15 +1958,11 @@ def test_boosted_shell_navigation_carries_theme_boundary_oob() -> None:
 
         assert network.status == 200
         assert community.status == 200
-        assert "--chirpui-accent: #c8a6ff;" not in _oob_block(
-            network.text, "elbysodic-program-theme"
-        )
-        assert "--chirpui-sidebar-width: 0rem;" in _oob_block(
-            network.text, "elbysodic-product-shell"
-        )
+        assert "--eb-accent: #c8a6ff;" not in _oob_block(network.text, "elbysodic-program-theme")
+        assert "--eb-sidebar-width: 0rem;" in _oob_block(network.text, "elbysodic-product-shell")
         assert 'id="page-root" hx-boost="false"' in network.text
-        assert "--chirpui-accent: #c8a6ff;" in _oob_block(community.text, "elbysodic-program-theme")
-        assert "--chirpui-sidebar-width: 0rem;" not in _oob_block(
+        assert "--eb-accent: #c8a6ff;" in _oob_block(community.text, "elbysodic-program-theme")
+        assert "--eb-sidebar-width: 0rem;" not in _oob_block(
             community.text, "elbysodic-product-shell"
         )
 
@@ -2261,7 +2250,7 @@ def test_network_directory_lists_programs_and_realm_entry_actions() -> None:
         assert "fame" in response.text
         assert "face you want to wear next" not in response.text
         assert "elbysodic-network-card__mark" in response.text
-        assert "XMA" in response.text
+        assert 'src="/elbysodic-static/seed-media/xmen-mark.svg"' in response.text
         assert 'href="/c/jurassic-park-universe/world/paddock-twelve-incident"' not in response.text
 
     asyncio.run(run())
@@ -2353,7 +2342,7 @@ def test_original_premise_discovery_routes_support_persona_qa() -> None:
 
             assert persona.persona.default_path == "/studio/discovery"
             assert studio.status == 200
-            assert "Discovery profile" in studio.text
+            assert "Public listing" in studio.text
             assert community_name in studio.text
             assert archetype_label in studio.text
             assert realm.status == 200
@@ -2417,13 +2406,13 @@ def test_original_premise_entry_paths_support_first_face_and_wanted_browsing() -
             assert "Pitch a new face for this" in wanted_detail.text
 
             assert applications.status == 200
-            assert "Start application" in applications.text
+            assert applications.text.count(">Start application</a>") == 1
             assert "Application Guide" in applications.text
 
             assert first_face.status == 200
-            assert "Start a face" in first_face.text
-            assert "Face name" in first_face.text
-            assert f"This will become your first active face in {community.name}" in first_face.text
+            assert "Character application" in first_face.text
+            assert "Character name" in first_face.text
+            assert f"This will be your first character in {community.name}" in first_face.text
             assert "Director fields" in first_face.text
             assert fields
             assert fields[0].label in first_face.text
@@ -3228,7 +3217,7 @@ def test_studio_gateway_curation_updates_public_home_slots() -> None:
         assert "Spotlight library" in studio.text
         assert "Realm home preview" in studio.text
         assert "Add to spotlight" in studio.text
-        assert "This is the cross-realm audit view." in studio.text
+        assert "Choose what visitors see first on your realm home." in studio.text
         assert "data-elbysodic-spotlight-composer" in studio.text
         assert "data-elbysodic-spotlight-selected-list" in studio.text
         assert "data-elbysodic-spotlight-library-list" in studio.text
@@ -3236,8 +3225,9 @@ def test_studio_gateway_curation_updates_public_home_slots() -> None:
         assert "data-elbysodic-gateway-curation-list" in studio.text
         assert "data-elbysodic-gateway-curation-item" in studio.text
         assert "data-elbysodic-gateway-curation-position" in studio.text
-        assert "Board map audit and bulk repair" in studio.text
-        assert "Single-board edits belong on the board" in studio.text
+        assert "Board map audit" in studio.text
+        assert 'aria-label="Placement for ' in studio.text
+        assert "Select a board to edit its description and art." in studio.text
         assert save.status == 302
         assert _response_header(save, "location") == "/studio/structure#gateway-curation"
 
@@ -3330,13 +3320,14 @@ def test_forum_pages_render_seeded_boards_and_thread() -> None:
             assert 'href="/c/x-men-apocalypse/desk"' in index.text
             assert 'href="/c/x-men-apocalypse/characters/rogue"' in index.text
             assert "elbysodic-identity-menu" in index.text
-            assert '@click.outside="open = false"' in index.text
-            assert "elbysodic-identity-menu__hero" in index.text
+            assert index.text.count('name="ribbon-menu"') == 2
+            assert index.text.count('id="active-character"') == 1
             assert "elbysodic-identity-menu__quick-links" in index.text
             assert "elbysodic-identity-menu__notification-link" in index.text
             assert "elbysodic-identity-menu__theme-row" in index.text
             identity_panel = re.search(
-                r'<div class="elbysodic-identity-menu__panel">(?P<body>.*?)</details>',
+                r'<div class="elbysodic-identity-menu__panel">(?P<body>.*?)'
+                r"</div>\s*</div>\s*</details>",
                 index.text,
                 re.S,
             )
@@ -3345,9 +3336,10 @@ def test_forum_pages_render_seeded_boards_and_thread() -> None:
             assert "/members/" in identity_menu
             assert ">Writer</a>" in identity_menu
             assert "/notifications" in identity_menu
+            assert "rb-appearance" in identity_menu
             assert "Identity &amp; security" in identity_menu
             assert "/my/threads" not in identity_menu
-            assert ">Queue</a>" not in identity_menu
+            assert ">My scenes</a>" not in identity_menu
             assert ">Threads</a>" not in identity_menu
             assert "playing as Rogue" in index.text
             assert "Recent activity" not in index.text
@@ -3369,10 +3361,10 @@ def test_forum_pages_render_seeded_boards_and_thread() -> None:
             assert 'hx-disinherit="hx-select hx-target hx-swap"' in board.text
             assert 'hx-sync="closest nav:replace"' in board.text
             assert 'hx-swap="outerHTML show:none"' in board.text
-            assert "chirpui-breadcrumbs" in board.text
-            assert "chirpui-filter-group" in board.text
-            assert "chirpui-filter-chip" in board.text
-            assert "chirpui-facet-chip" in board.text
+            assert "eb-breadcrumbs" in board.text
+            assert "eb-filter-group" in board.text
+            assert "eb-filter-chip" in board.text
+            assert "eb-facet-chip" in board.text
             assert "First unread" in board.text
             assert "#post-" in board.text
             assert "new replies" in board.text
@@ -3380,17 +3372,14 @@ def test_forum_pages_render_seeded_boards_and_thread() -> None:
             assert "written by" in board.text
             assert "Next unread" in board.text
             assert "Magneto" in board.text
-            assert (
-                'class="chirpui-tooltip chirpui-tooltip--top '
-                'elbysodic-latest__tooltip"' in board.text
-            )
+            assert 'class="eb-tooltip eb-tooltip--top elbysodic-latest__tooltip"' in board.text
             assert 'data-tooltip="Latest details:' in board.text
 
             thread = await client.get("/boards/plotting/threads/open-thread-roster")
             assert thread.status == 200
             assert 'id="post-' in thread.text
-            assert "chirpui-thread-reader-layout" in thread.text
-            assert "chirpui-breadcrumbs" in thread.text
+            assert "eb-thread-reader-layout" in thread.text
+            assert "eb-breadcrumbs" in thread.text
             assert "Runtime" in thread.text
             assert "writers" in thread.text
             assert "min read" in thread.text
@@ -3399,7 +3388,8 @@ def test_forum_pages_render_seeded_boards_and_thread() -> None:
             assert "Magneto" in thread.text
             assert "/members/starlane" in thread.text
             assert "caught up" in thread.text
-            assert _sidebar_board_count(thread.text, "plotting") == 0
+            refreshed = await client.get("/c/x-men-apocalypse")
+            assert _sidebar_board_count(refreshed.text, "plotting") == 0
 
     asyncio.run(run())
 
@@ -3468,7 +3458,7 @@ def test_root_renders_elbysodic_network_home_not_default_community() -> None:
         assert "Choose the realm you are writing in." not in root.text
         assert "Explore Elbysodic" not in root.text
         assert 'aria-label="Community"' not in root.text
-        assert 'class="chirpui-sidebar elbysodic-sidebar"' not in root.text
+        assert 'class="eb-sidebar elbysodic-sidebar"' not in root.text
         assert 'href="/c/afterlight-accord"' in root.text
         assert 'href="/c/x-men-apocalypse/desk"' not in root.text
         assert "Afterlight Accord" in root.text
@@ -3510,7 +3500,10 @@ def test_shell_groups_community_modes_in_topbar_and_context_in_sidebar() -> None
                 'class="elbysodic-topbar-search" action="/c/x-men-apocalypse/search"' in index.text
             )
             assert "Search X-Men Apocalypse" in index.text
-            assert "XMA" in index.text
+            assert (
+                '<label for="elbysodic-topbar-search-input">Search X-Men Apocalypse</label>'
+                in index.text
+            )
             assert "Know the world" in index.text
             assert "Characters and connections wanted" in index.text
             assert "Browse all open calls" in index.text
@@ -3523,32 +3516,32 @@ def test_shell_groups_community_modes_in_topbar_and_context_in_sidebar() -> None
             assert "elbysodic-identity-menu__summary-avatar" in identity_summary.group("body")
             assert "elbysodic-identity-menu__copy" not in identity_summary.group("body")
             assert 'class="elbysodic-primary-rail"' in index.text
-            assert ">Home</a>" not in index.text
+            assert ">Home</a>" in index.text
             assert re.search(
                 r'<a class="elbysodic-primary-rail__link"\s+href="/c/x-men-apocalypse/locations"[^>]*aria-label="Locations"',
                 index.text,
             )
             assert ">Play</a>" not in index.text
-            assert 'aria-label="Wanted"' in index.text
+            assert 'aria-label="Wanted ads"' in index.text
             assert re.search(
-                r'<a class="elbysodic-topnav__link"\s+href="/network"[^>]*>Explore</a>',
+                r'<a href="/network"[^>]*>Explore</a>',
                 index.text,
             )
             topbar = re.search(
-                r'<nav class="elbysodic-topnav elbysodic-topnav--global"[^>]*>(?P<body>.*?)</nav>',
+                r'<nav class="rb-links"[^>]*>(?P<body>.*?)</nav>',
                 index.text,
                 re.S,
             )
             assert topbar is not None
-            assert 'href="/"' not in topbar.group("body")
+            assert 'href="/"' in topbar.group("body")
             assert 'href="/world"' not in topbar.group("body")
             assert 'href="/wanted"' not in topbar.group("body")
-            assert 'href="/desk"' not in topbar.group("body")
+            assert 'href="/c/x-men-apocalypse/desk"' in topbar.group("body")
             assert 'href="/studio"' not in topbar.group("body")
-            assert '<span class="chirpui-sidebar__section-title">On World Home</span>' in index.text
-            assert '<span class="chirpui-sidebar__label">Locations</span>' in index.text
-            assert '<span class="chirpui-sidebar__label">Guidebook</span>' in index.text
-            assert '<span class="chirpui-sidebar__label">Community</span>' in index.text
+            assert '<span class="eb-sidebar__section-title">On World Home</span>' in index.text
+            assert '<span class="eb-sidebar__label">Locations</span>' in index.text
+            assert '<span class="eb-sidebar__label">Guidebook</span>' in index.text
+            assert '<span class="eb-sidebar__label">Community</span>' in index.text
             assert "elbysodic-mobile-realm-nav" not in index.text
             assert 'class="elbysodic-topnav__link" href="/notifications"' not in index.text
 
@@ -3732,30 +3725,30 @@ def test_writer_desk_hub_keeps_meta_tools_reachable() -> None:
 
             assert desk.status == 200
             assert "Writer Desk" in desk.text
-            assert "Return to a scene, catch up on reading, or move a plot forward." in desk.text
+            assert 'data-plume="desk"' in desk.text
             assert "Writing as Rogue" not in desk.text
             assert "Pick up where you left off" in desk.text
-            assert "By face" in desk.text
-            assert "Everything else" in desk.text
+            assert "By character" in desk.text
+            assert "Backstage" in desk.text
             assert "elbysodic-page-pulse--desk" in desk.text
-            assert "Reply where owed" in desk.text
-            assert "Unread watched" in desk.text
+            assert 'data-filter="reply"' in desk.text
+            assert 'data-filter="unread"' in desk.text
             assert "Waiting on others" in desk.text
             assert "Desk shortcuts" not in desk.text
             assert "Check applications" not in desk.text
             assert "Accepted" not in desk.text
             assert "0 open" not in desk.text
             assert "playing as Rogue" in desk.text
-            assert "Queue" in desk.text
-            assert "Inbox" in desk.text
+            assert "My scenes" in desk.text
+            assert "Notifications" in desk.text
             assert "/my/threads" in desk.text
             assert "/notifications" in desk.text
-            assert '<span class="chirpui-sidebar__label">Queue</span>' in desk.text
-            assert '<span class="chirpui-sidebar__label">Inbox</span>' in desk.text
-            assert '<span class="chirpui-sidebar__label">Roster</span>' not in desk.text
-            assert '<span class="chirpui-sidebar__label">Plotting</span>' not in desk.text
-            assert '<span class="chirpui-sidebar__label">Applications</span>' not in desk.text
-            assert '<span class="chirpui-sidebar__label">Discovery</span>' not in desk.text
+            assert '<span class="eb-sidebar__label">My scenes</span>' in desk.text
+            assert '<span class="eb-sidebar__label">Notifications</span>' in desk.text
+            assert '<span class="eb-sidebar__label">Roster</span>' not in desk.text
+            assert '<span class="eb-sidebar__label">Plotting</span>' not in desk.text
+            assert '<span class="eb-sidebar__label">Applications</span>' not in desk.text
+            assert '<span class="eb-sidebar__label">Discovery</span>' not in desk.text
 
     asyncio.run(run())
 
@@ -3773,7 +3766,7 @@ def test_writer_hubs_give_faceless_members_a_first_face_path() -> None:
             applications = await client.get("/applications")
 
             assert realm_home.status == 200
-            assert "Start with a first face" in realm_home.text
+            assert "Create your first character" in realm_home.text
             assert "You are a member of X-Men Apocalypse" in realm_home.text
             assert "Finish a first" in realm_home.text
             assert 'href="/c/x-men-apocalypse/applications/new"' in realm_home.text
@@ -3783,26 +3776,26 @@ def test_writer_hubs_give_faceless_members_a_first_face_path() -> None:
             assert desk.status == 200
             assert "Your story starts here" in desk.text
             assert "Choose who enters the realm first." in desk.text
-            assert "No faces on your roster yet." not in desk.text
-            assert "Start first face" in desk.text
-            assert desk.text.count("Start first face") == 1
+            assert "Your roster is empty." not in desk.text
+            assert "Start application" in desk.text
+            assert desk.text.count("Start application") == 1
             assert 'href="/applications/new"' in desk.text
             assert "Your roster is caught up" not in desk.text
 
             assert threads.status == 200
             assert "Roster replies" in threads.text
-            assert "No active thread queue yet." in threads.text
-            assert "Thread history" not in threads.text
+            assert "No scenes yet." in threads.text
+            assert "Scene history" not in threads.text
 
             assert roster.status == 200
-            assert "No faces on your roster yet." in roster.text
-            assert "Add face" in roster.text
-            assert "Add character" not in roster.text
+            assert "Your roster is empty." in roster.text
+            assert "New character" in roster.text
+            assert "Save profile draft" in roster.text
 
             assert applications.status == 200
-            assert "No application drafts need work." in applications.text
-            assert "Start application" in applications.text
-            assert "Accepted faces live in the roster." in applications.text
+            assert "No applications in progress" in applications.text
+            assert applications.text.count(">Start application</a>") == 1
+            assert "Approved characters appear on your roster." in applications.text
 
     asyncio.run(run())
 
@@ -4037,15 +4030,15 @@ def test_director_studio_surfaces_community_production_work() -> None:
             assert studio.status == 200
             assert "Director Studio" in studio.text
             assert "<h1>Studio</h1>" in studio.text
-            assert "Run X-Men Apocalypse without carrying every control at once." in studio.text
+            assert "Director Studio · X-Men Apocalypse" in studio.text
             assert "Needs attention" in studio.text
             assert "Review queue" in studio.text
             assert "Active reserves" in studio.text
             assert "Hooks with movement" in studio.text
             assert "Studio rooms" not in studio.text
             assert "Today" in studio.text
-            assert "Shape" in studio.text
-            assert "Open" in studio.text
+            assert "Boards" in studio.text
+            assert "Launch" in studio.text
             assert 'href="/studio/launch"' in studio.text
             assert 'href="/studio/structure"' in studio.text
             assert 'id="chirp-shell-actions"' in studio.text
@@ -4056,7 +4049,7 @@ def test_director_studio_surfaces_community_production_work() -> None:
             assert 'id="casting-applications"' not in _page_content(studio.text)
             assert 'id="continuity-events"' not in _page_content(studio.text)
             assert structure.status == 200
-            assert "Shape" in structure.text
+            assert "Boards" in structure.text
             assert 'href="/studio/appearance"' in structure.text
             assert 'href="/studio/intake"' in structure.text
             assert 'href="/studio/content"' in structure.text
@@ -4123,7 +4116,7 @@ def test_director_studio_surfaces_community_production_work() -> None:
             launch = await staff_client.get("/studio/launch")
 
         assert launch.status == 200
-        assert "Open realm" in launch.text
+        assert "Realm launch" in launch.text
         assert "Keep the story easy to enter." in launch.text
         assert "Opening checklist" in launch.text
         assert 'class="elbysodic-launch-checklist"' in launch.text
@@ -4132,10 +4125,10 @@ def test_director_studio_surfaces_community_production_work() -> None:
         assert "Realm identity" in launch.text
         assert "Scene hubs" in launch.text
         assert "Director materials" in launch.text
-        assert "Intake and claims" in launch.text
-        assert "Wanted hooks" in launch.text
+        assert "Application setup" in launch.text
+        assert "Wanted ads" in launch.text
         assert "Appearance" in launch.text
-        assert "Discovery profile" in launch.text
+        assert "Public listing" in launch.text
         assert 'href="/studio/discovery"' in launch.text
         assert "Public preview is live" in launch.text
         assert "Open Studio" not in _page_content(launch.text)
@@ -4333,14 +4326,10 @@ def test_studio_launch_moderates_access_requests() -> None:
         assert "Decline request" in launch.text
         assert "elbysodic-studio-actions" in launch.text
         assert "elbysodic-network-card__actions" not in launch.text
-        assert (
-            launch.text.count('class="chirpui-field chirpui-field--outlined elbysodic-form-field"')
-            >= 4
-        )
-        assert '<input class="chirpui-field__input" name="scene_hub_name"' in launch.text
-        assert '<textarea class="chirpui-field__input" name="premise_summary"' in launch.text
-        assert '<textarea class="chirpui-field__input" name="application_summary"' in launch.text
-        assert '<input class="chirpui-field__input" name="email" type="email"' in launch.text
+        assert 'name="scene_hub_name"' not in launch.text
+        assert 'name="premise_summary"' not in launch.text
+        assert 'name="application_summary"' not in launch.text
+        assert '<input class="eb-field__input" name="email" type="email"' in launch.text
         assert reviewed.status == 200
         assert "was reviewed" in reviewed.text
         assert "Reviewed" in launch_after_review.text
@@ -5106,10 +5095,14 @@ def test_realm_launch_room_keeps_public_preview_distinct_from_incomplete_lanes()
         assert "Starter Realm" in launch.text
         assert "Public preview is live" in launch.text
         assert "Keep the story easy to enter." in launch.text
+        assert launch.text.count('class="eb-field eb-field--outlined elbysodic-form-field"') >= 4
+        assert '<input class="eb-field__input" name="scene_hub_name"' in launch.text
+        assert '<textarea class="eb-field__input" name="premise_summary"' in launch.text
+        assert '<textarea class="eb-field__input" name="application_summary"' in launch.text
         assert "Required left" in launch.text
         assert "Scene hubs" in launch.text
         assert "Director materials" in launch.text
-        assert "Intake and claims" in launch.text
+        assert "Application setup" in launch.text
         assert "Needed" in launch.text
         assert "Set the stage before writers arrive." not in launch.text
         assert all(program.community.id != community.id for program in public_directory.programs)
@@ -5225,7 +5218,7 @@ def test_director_can_update_discovery_profile_from_studio() -> None:
         results = services.network_explore("studio-mystery").results
 
         assert editor.status == 200
-        assert "Discovery profile" in editor.text
+        assert "Public listing" in editor.text
         assert "X-Men Apocalypse" in editor.text
         assert "data-elbysodic-discovery-preview-form" in editor.text
         assert "data-elbysodic-discovery-preview-card" in editor.text
@@ -5391,8 +5384,8 @@ def test_director_invites_writer_through_first_face_handoff() -> None:
         assert "Invite one writer into this realm." in launch.text
         assert created.status == 200
         assert "Invitation ready for new-writer@example.com" in created.text
-        assert "Delivery is copy-only for this alpha slice." in created.text
-        assert "Copy this link now; Studio stores only the token hash." in created.text
+        assert "Share the link privately." in created.text
+        assert "Copy this link now. You can only see it once." in created.text
         assert "Raw link is no longer available here." in created.text
         assert invite.status == 200
         assert "This invitation is for new-writer@example.com" in invite.text
@@ -5752,11 +5745,11 @@ def test_invited_writer_without_first_face_continues_to_application_form() -> No
         assert _response_header(accepted, "location") == "/c/x-men-apocalypse/applications/new"
         assert membership.default_character_id is None
         assert application.status == 200
-        assert "Start a face" in application.text
-        assert "Face name" in application.text
-        assert "This will become your first active face in X-Men Apocalypse" in application.text
+        assert "Character application" in application.text
+        assert "Character name" in application.text
+        assert "This will be your first character in X-Men Apocalypse" in application.text
         assert desk.status == 200
-        assert "Start with a face, then find a scene, hook, or place to begin." in desk.text
+        assert "Create a character, then find a scene or a writing partner." in desk.text
         assert "Your story starts here" in desk.text
 
     asyncio.run(run())
@@ -6171,12 +6164,12 @@ def test_director_studio_updates_sidebar_section_language() -> None:
 
             locations = await client.get("/locations")
             assert locations.status == 200
-            assert 'class="chirpui-sidebar__section-title">Realms</span>' in locations.text
+            assert 'class="eb-sidebar__section-title">Realms</span>' in locations.text
             assert re.search(
                 r'<a class="[^"]*elbysodic-sidebar-destination[^"]*"'
                 r'[^>]*href="/locations"[^>]*>\s*'
-                r'<span class="chirpui-sidebar__icon">.*?</span>\s*'
-                r'<span class="chirpui-sidebar__label">Realms</span>',
+                r'<span class="eb-sidebar__icon">.*?</span>\s*'
+                r'<span class="eb-sidebar__label">Realms</span>',
                 locations.text,
                 re.S,
             )
@@ -6678,7 +6671,7 @@ def test_board_sidebar_section_controls_direct_board_sidebar_realm() -> None:
                 r'[^>]*href="/boards/applications"[^>]*aria-current="page"',
                 board_page.text,
             )
-            assert "Shape" in board_page.text
+            assert "Boards" in board_page.text
 
     asyncio.run(run())
 
@@ -6693,21 +6686,19 @@ def test_sidebar_modes_follow_major_product_paths() -> None:
             assert "Locations" in world.text
             assert "Sublocations" in world.text
             assert "Wanted board" not in world.text
-            assert "data-elbysodic-sidebar-toggle" in world.text
-            assert "chirpui-app-shell__sidebar-resize" in world.text
+            assert 'aria-label="Open navigation"' in world.text
+            assert 'aria-label="Close navigation"' in world.text
             assert "elbysodic-sidebar-destination" in world.text
             assert 'href="/locations"' in world.text
             assert 'href="/community"' in world.text
-            assert 'class="chirpui-sidebar elbysodic-sidebar"' in world.text
-            assert "elbysodic-mobile-nav-trigger" in world.text
-            assert "elbysodic-mobile-shell-drawer" in world.text
-            assert '<h2 class="chirpui-drawer__title">Navigation</h2>' in world.text
+            assert 'class="eb-sidebar elbysodic-sidebar"' in world.text
+            assert "<strong>Navigation</strong>" in world.text
             assert "elbysodic-mobile-realm-nav" not in world.text
 
             locations = await client.get("/locations")
             assert locations.status == 200
             assert "Playable world map" in locations.text
-            assert "A place-first scan of the realm" in locations.text
+            assert "Choose a location to explore its rooms" in locations.text
             assert "Major locations" in locations.text
             assert "/boards/xavier-institute" in locations.text
             assert "Location signals are tuned to the active face." not in locations.text
@@ -6716,7 +6707,7 @@ def test_sidebar_modes_follow_major_product_paths() -> None:
 
             community = await client.get("/community")
             assert community.status == 200
-            assert "elbysodic-world-hero--poster" in community.text
+            assert 'class="rb-mast"' in community.text
             assert "/elbysodic-static/seed-media/realms/xmen-hero.jpg" in community.text
             assert 'alt="Snow-lit academy and B-24 signal lines"' in community.text
             assert "Writer room and record" in community.text
@@ -6731,41 +6722,41 @@ def test_sidebar_modes_follow_major_product_paths() -> None:
             assert "Guidebook" in guidebook.text
             assert "Start Here" in guidebook.text
             assert "World Map" not in guidebook.text
-            assert 'class="chirpui-sidebar__section-title">On World Home</span>' in guidebook.text
-            assert 'class="chirpui-sidebar__section-title">Guidebook Index</span>' in guidebook.text
-            assert 'class="chirpui-sidebar__section-title">Start Here</span>' not in guidebook.text
-            assert 'class="chirpui-sidebar__section-title">Guides</span>' in guidebook.text
-            assert 'class="chirpui-sidebar__section-title">Events</span>' in guidebook.text
-            assert '<h2 class="chirpui-drawer__title">Navigation</h2>' in guidebook.text
+            assert 'class="eb-sidebar__section-title">On World Home</span>' in guidebook.text
+            assert 'class="eb-sidebar__section-title">Guidebook Index</span>' in guidebook.text
+            assert 'class="eb-sidebar__section-title">Start Here</span>' not in guidebook.text
+            assert 'class="eb-sidebar__section-title">Guides</span>' in guidebook.text
+            assert 'class="eb-sidebar__section-title">Events</span>' in guidebook.text
+            assert "<strong>Navigation</strong>" in guidebook.text
 
             desk = await client.get("/desk")
             assert desk.status == 200
             assert "Writer Desk" in desk.text
-            assert "Queue" in desk.text
-            assert "Inbox" in desk.text
+            assert "My scenes" in desk.text
+            assert "Notifications" in desk.text
             assert "World Map" not in desk.text
-            assert 'class="chirpui-sidebar__section-title">On Your Desk</span>' in desk.text
-            assert '<span class="chirpui-sidebar__label">Queue</span>' in desk.text
-            assert '<span class="chirpui-sidebar__label">Inbox</span>' in desk.text
-            assert '<span class="chirpui-sidebar__label">Roster</span>' not in desk.text
-            assert '<span class="chirpui-sidebar__label">Plotting</span>' not in desk.text
-            assert '<span class="chirpui-sidebar__label">Applications</span>' not in desk.text
-            assert '<span class="chirpui-sidebar__label">Discovery</span>' not in desk.text
-            assert '<h2 class="chirpui-drawer__title">Navigation</h2>' in desk.text
+            assert 'class="eb-sidebar__section-title">On Your Desk</span>' in desk.text
+            assert '<span class="eb-sidebar__label">My scenes</span>' in desk.text
+            assert '<span class="eb-sidebar__label">Notifications</span>' in desk.text
+            assert '<span class="eb-sidebar__label">Roster</span>' not in desk.text
+            assert '<span class="eb-sidebar__label">Plotting</span>' not in desk.text
+            assert '<span class="eb-sidebar__label">Applications</span>' not in desk.text
+            assert '<span class="eb-sidebar__label">Discovery</span>' not in desk.text
+            assert "<strong>Navigation</strong>" in desk.text
 
             wanted = await client.get("/wanted")
             assert wanted.status == 200
             assert "Casting" in wanted.text
             assert "Wanted board" not in wanted.text
-            assert "Open Wants" in wanted.text
+            assert "Open ads" in wanted.text
             assert "World Map" not in wanted.text
-            assert 'class="chirpui-sidebar__section-title">In Wanted</span>' in wanted.text
-            assert '<span class="chirpui-sidebar__label">Casting desk</span>' in wanted.text
-            assert '<span class="chirpui-sidebar__label">Claims</span>' in wanted.text
-            assert '<span class="chirpui-sidebar__label">Applications</span>' not in wanted.text
-            assert '<span class="chirpui-sidebar__label">Plotting</span>' not in wanted.text
-            assert '<span class="chirpui-sidebar__label">Discovery</span>' not in wanted.text
-            assert '<h2 class="chirpui-drawer__title">Navigation</h2>' in wanted.text
+            assert 'class="eb-sidebar__section-title">In Wanted</span>' in wanted.text
+            assert '<span class="eb-sidebar__label">Casting desk</span>' in wanted.text
+            assert '<span class="eb-sidebar__label">Claims</span>' in wanted.text
+            assert '<span class="eb-sidebar__label">Applications</span>' not in wanted.text
+            assert '<span class="eb-sidebar__label">Plotting</span>' not in wanted.text
+            assert '<span class="eb-sidebar__label">Discovery</span>' not in wanted.text
+            assert "<strong>Navigation</strong>" in wanted.text
 
         services = create_services(path=":memory:")
         staff = resolve_seed_persona(services.repo, "xmen_staff")
@@ -6786,73 +6777,29 @@ def test_sidebar_modes_follow_major_product_paths() -> None:
         assert "Needs attention" in staff_studio.text
         assert "World Map" not in staff_studio.text
         assert 'aria-label="Studio"' in staff_studio.text
-        assert 'class="chirpui-sidebar__section-title">In Studio</span>' in staff_studio.text
-        assert 'class="chirpui-sidebar__section-title">Production</span>' not in staff_studio.text
-        assert '<span class="chirpui-sidebar__label">Today</span>' in staff_studio.text
-        assert '<span class="chirpui-sidebar__label">Shape</span>' in staff_studio.text
-        assert '<span class="chirpui-sidebar__label">Open</span>' in staff_studio.text
+        assert 'class="eb-sidebar__section-title">In Studio</span>' in staff_studio.text
+        assert 'class="eb-sidebar__section-title">Production</span>' not in staff_studio.text
+        assert '<span class="eb-sidebar__label">Today</span>' in staff_studio.text
+        assert '<span class="eb-sidebar__label">Boards</span>' in staff_studio.text
+        assert '<span class="eb-sidebar__label">Launch</span>' in staff_studio.text
         assert 'href="/studio/structure"' in staff_studio.text
         assert 'href="/studio/launch"' in staff_studio.text
 
     asyncio.run(run())
 
 
-def test_sidebar_hidden_preference_is_cookie_backed_and_server_rendered() -> None:
+def test_ribbon_map_is_available_with_a_legacy_sidebar_cookie() -> None:
     async def run() -> None:
-        app = _app()
-        async with TestClient(app) as client:
-            world = await client.get("/boards/xavier-institute")
+        async with TestClient(_app()) as client:
+            world = await client.get(
+                "/world", headers={"Cookie": "elbysodic_sidebar_hidden_v2=true"}
+            )
             assert world.status == 200
-            assert 'var cookieName = "elbysodic_sidebar_hidden_v2";' in world.text
-            assert re.search(r'href="/elbysodic-static/elbysodic-theme\.css\?v=[^"]+"', world.text)
-            assert "elbysodic-shell.js?v=sidebar-rail-toggle-2" in world.text
-            assert "elbysodic-composer.js?v=scene-context-inspector-1" in world.text
-            assert 'id="elbysodic-sidebar-cookie-state"' not in world.text
-            assert 'aria-label="Primary community rooms"' in world.text
-            assert 'aria-label="Hide navigation"' in world.text
-            assert 'aria-expanded="true"' in world.text
-
-            hidden_world = await client.get(
-                "/boards/xavier-institute",
-                headers={"Cookie": "elbysodic_sidebar_hidden_v2=true"},
-            )
-            assert hidden_world.status == 200
-            assert 'id="elbysodic-sidebar-cookie-state"' in hidden_world.text
-            assert (
-                "--chirpui-sidebar-width: var(--elbysodic-primary-rail-width)" in hidden_world.text
-            )
-            assert 'aria-label="Primary community rooms"' in hidden_world.text
-            assert 'aria-label="Show navigation"' in hidden_world.text
-            assert 'aria-expanded="false"' in hidden_world.text
-
-            stylesheet_text = await _stylesheet_text_with_imports(client)
-            assert "--elbysodic-primary-rail-width" in stylesheet_text
-            assert ".chirpui-app-shell__topbar" in stylesheet_text
-            assert "position: sticky;" in stylesheet_text
-            assert '.elbysodic-primary-rail__link[aria-current="page"]' in stylesheet_text
-            assert ".elbysodic-primary-rail__toggle" not in stylesheet_text
-            assert ".elbysodic-app-shell--sidebar-hidden .chirpui-app-shell" in stylesheet_text
-            assert ".elbysodic-app-shell--sidebar-hidden.chirpui-app-shell" in stylesheet_text
-            assert "@media (min-width: 48.001rem) and (max-width: 72rem)" in stylesheet_text
-            assert (
-                "--chirpui-sidebar-width: var(--elbysodic-primary-rail-width);" in stylesheet_text
-            )
-
-            script = await client.get("/elbysodic-static/elbysodic-shell.js")
-            assert script.status == 200
-            assert 'const COOKIE_NAME = "elbysodic_sidebar_hidden_v2";' in script.text
-            assert 'document.getElementById("elbysodic-sidebar-cookie-state")' in script.text
-            assert 'querySelectorAll("[data-elbysodic-sidebar-toggle]")' in script.text
-            assert "serverStyle.disabled = !hidden" in script.text
-            assert "document.documentElement.classList.toggle(HIDDEN_CLASS, hidden)" in script.text
-            assert 'window.localStorage.removeItem("chirpui-sidebar-collapsed")' in script.text
-            assert 'form[method="post"], form[method="POST"]' in script.text
-            assert "htmx:responseError" in script.text
-            assert "resetSubmitGuard" in script.text
-
-            composer = await client.get("/elbysodic-static/elbysodic-composer.js")
-            assert composer.status == 200
-            assert "data-elbysodic-sidebar-toggle" not in composer.text
+            assert 'popovertarget="ribbon-map"' in world.text
+            assert '<div popover id="ribbon-map" role="dialog"' in world.text
+            assert "elbysodic-app-shell--sidebar-hidden" not in world.text
+            assert "/elbysodic-static/elbysodic-theme.css?v=" in world.text
+            assert "/elbysodic-static/elbysodic-shell.js?v=" in world.text
 
     asyncio.run(run())
 
@@ -6910,7 +6857,7 @@ def test_board_pages_render_location_stage_and_place_tiles() -> None:
             assert "No direct scenes yet" in academy.text
             assert 'aria-label="Med Bay · Relevant to active face"' in academy.text
             assert (
-                'class="chirpui-tooltip chirpui-tooltip--left '
+                'class="eb-tooltip eb-tooltip--left '
                 'elbysodic-board-poster__face-signal-hint"' in academy.text
             )
             assert (
@@ -7034,7 +6981,7 @@ def test_topbar_marks_active_community_mode() -> None:
             assert wanted.status == 200
             assert re.search(
                 r'<a class="[^"]*elbysodic-primary-rail__link[^"]*"'
-                r'\s+href="/wanted"[^>]*aria-label="Wanted"[^>]*aria-current="page"',
+                r'\s+href="/wanted"[^>]*aria-label="Wanted ads"[^>]*aria-current="page"',
                 wanted.text,
             )
 
@@ -7042,11 +6989,11 @@ def test_topbar_marks_active_community_mode() -> None:
             assert claims.status == 200
             assert re.search(
                 r'<a class="[^"]*elbysodic-primary-rail__link[^"]*"'
-                r'\s+href="/wanted"[^>]*aria-label="Wanted"[^>]*aria-current="page"',
+                r'\s+href="/wanted"[^>]*aria-label="Wanted ads"[^>]*aria-current="page"',
                 claims.text,
             )
             assert re.search(
-                r'<a class="[^"]*chirpui-sidebar__link[^"]*"'
+                r'<a class="[^"]*eb-sidebar__link[^"]*"'
                 r'\s+href="/claims"[^>]*aria-current="page"',
                 claims.text,
             )
@@ -7381,7 +7328,7 @@ def test_boosted_thread_navigation_updates_contextual_sidebar_oob() -> None:
         assert "Moonlight skirmish" not in thread_sidebar
         assert "No other soft beats queued in this lane." in thread_sidebar
         assert "Fastball special practice" not in thread_sidebar
-        thread_primary_content = _page_content(thread_page.text).split(
+        thread_primary_content = thread_page.text.split(
             '<div id="elbysodic-shell-sidebar-content"',
             maxsplit=1,
         )[0]
@@ -7514,10 +7461,9 @@ def test_scene_context_shell_preserves_reader_landmarks_and_controls() -> None:
         assert 'href="/boards/danger-room"' in html
         assert "Next unread" in html
         assert 'for="reply-character"' in html
-        assert "elbysodic-scene-composer-face-select" in html
-        assert re.search(r'<span>Reply as</span>\s*<select[^>]+id="reply-character"', html)
-        assert "Drafts autosave locally in this community." in html
-        assert "Write Rogue's reply..." in html
+        assert html.count('id="reply-character"') == 1
+        assert 'class="elbysodic-visually-hidden" for="reply-character">Reply as</label>' in html
+        assert 'placeholder="Write a reply…"' in html
         assert "elbysodic-scene-composer-tools" in html
         assert html.index('id="reply-composer"') < html.index("After this scene")
         assert 'name="intent" value="mark_caught_up"' in html
@@ -7532,7 +7478,7 @@ def test_scene_context_shell_preserves_reader_landmarks_and_controls() -> None:
         assert "grid-template-rows: auto minmax(0, 1fr);" in stylesheet_text
         assert "max-height: none;" in stylesheet_text
         assert ".elbysodic-thread-context-sidebar .elbysodic-scene-lane-row" in stylesheet_text
-        assert "padding: 0.48rem 0.5rem;" in stylesheet_text
+        assert "padding: 0.48rem var(--elbysodic-space-xs);" in stylesheet_text
         assert ".elbysodic-scene-lane__path-chip:hover" in stylesheet_text
         assert "text-decoration: none;" in stylesheet_text
         assert "position: fixed;" in stylesheet_text
@@ -7637,7 +7583,7 @@ def test_thread_page_renders_member_scoped_scene_writer_activity_drawer() -> Non
         assert "New replies" in content or "Caught up" in content
         assert "Needs reply" in content
         assert "Waiting" in content
-        assert "Open Desk queue" in content
+        assert "My scenes" in content
         assert "/my/threads" in content
         assert "Other Realm Obligation" not in content
         assert "This other realm reply should stay out of this scene drawer." not in content
@@ -7972,7 +7918,7 @@ def test_discovery_defaults_to_active_face_lens_and_filters_facets() -> None:
             discover = await client.get("/discover")
             assert discover.status == 200
             assert "Plot discovery" in discover.text
-            assert "chirpui-facet-chip" in discover.text
+            assert "eb-facet-chip" in discover.text
             assert "Prioritizing active-face matches" in discover.text
             assert "Mutant" in discover.text
             assert "X-Men" in discover.text
@@ -8010,8 +7956,8 @@ def test_world_materials_render_pillars_events_and_application_guides() -> None:
             event = await client.get("/world/b-24-winter")
             assert event.status == 200
             assert "elbysodic-material-hero--event" in event.text
-            assert "chirpui-detail-header" in event.text
-            assert "chirpui-chip-group" in event.text
+            assert "eb-detail-header" in event.text
+            assert "eb-chip-group" in event.text
             assert "elbysodic-material-detail-shell--event" in event.text
             assert "Iceman is infected with B-24" in event.text
             assert "Evil Lab" in event.text
@@ -8252,18 +8198,20 @@ def test_applications_desk_tracks_character_statuses() -> None:
             applications = await client.get("/applications")
             assert applications.status == 200
             assert "Applications" in applications.text
-            assert "Active application work" in applications.text
-            assert "No application drafts need work." in applications.text
+            assert "Application status" in applications.text
+            assert "No applications in progress" in applications.text
             assert 'href="/applications/rogue"' not in applications.text
-            assert '<span class="chirpui-badge__text">Accepted</span>' not in applications.text
+            assert '<span class="eb-badge__text">Accepted</span>' not in applications.text
             assert "Application Guide" in applications.text
             assert 'href="/world/application-guide"' in applications.text
 
             roster = await client.get("/characters")
             assert roster.status == 200
             assert "Accepted" in roster.text
-            assert "Start a draft application" in roster.text
-            assert 'href="/applications"' not in _page_content(roster.text)
+            assert "Saving this profile also starts a draft application" in roster.text
+            tabs, body = _page_content(roster.text).split('<div class="rb-content">', 1)
+            assert 'href="/applications"' in tabs
+            assert 'href="/applications"' not in body
 
             response = await client.post(
                 "/characters",
@@ -8524,16 +8472,18 @@ def test_wanted_ads_render_board_detail_and_character_hub() -> None:
             assert "Human UN liaison for B-24 talks" in wanted.text
             assert 'href="/wanted/brotherhood-rival-for-rogue"' in wanted.text
             assert "Open casting desk" not in _page_content(wanted.text)
-            assert 'href="/casting"' not in _page_content(wanted.text)
+            tabs, body = _page_content(wanted.text).split('<div class="rb-content">', 1)
+            assert 'href="/casting"' in tabs
+            assert 'href="/casting"' not in body
             assert "elbysodic-thread-signal" not in wanted.text
             assert "United Nations" in wanted.text
 
             detail = await client.get("/wanted/brotherhood-rival-for-rogue")
             assert detail.status == 200
-            assert "chirpui-detail-header" in detail.text
+            assert "eb-detail-header" in detail.text
             assert "elbysodic-wanted-detail__signal" in detail.text
-            assert "chirpui-facet-chip" in detail.text
-            assert "chirpui-scope-switcher" not in detail.text
+            assert "eb-facet-chip" in detail.text
+            assert "eb-scope-switcher" not in detail.text
             assert "Rogue needs someone who remembers" in detail.text
             assert 'href="/characters/rogue"' in detail.text
             assert 'href="/world/factions"' in detail.text
@@ -8659,11 +8609,11 @@ def test_wanted_ads_render_board_detail_and_character_hub() -> None:
                 assert casting.status == 200
                 assert "Casting desk" in casting.text
                 assert "elbysodic-casting-desk-hero__identity" in casting.text
-                assert "Active face casting" in casting.text
-                assert "Wanted handoffs" in casting.text
+                assert "Casting for " in casting.text
+                assert "Wanted ad activity" in casting.text
                 assert "Community reserves" in casting.text
                 assert "Human UN liaison for B-24 talks" in casting.text
-                assert "Active face reserves" in casting.text
+                assert "Character reserves" in casting.text
                 assert "Browse wanted" not in _page_content(casting.text)
                 assert "Open face" not in _page_content(casting.text)
 
@@ -8761,6 +8711,11 @@ def test_public_wanted_routes_hide_non_open_hooks() -> None:
         async with TestClient(app) as client:
             public_board = await client.get("/c/x-men-apocalypse/wanted")
             public_detail = await client.get("/c/x-men-apocalypse/wanted/human-un-liaison-for-b24")
+            card = await client.get(
+                "/c/x-men-apocalypse/wanted/human-un-liaison-for-b24?view=reference"
+            )
+            assert card.status == 404
+            assert "Human UN liaison for B-24 talks" not in card.text
 
         assert public_board.status == 200
         assert "Human UN liaison for B-24 talks" not in public_board.text
@@ -8795,12 +8750,12 @@ def test_handoff_desks_collapse_empty_work_sections() -> None:
             plotting = await client.get("/plotting")
 
         assert casting.status == 200
-        assert "No casting handoffs need work right now." in _page_content(casting.text)
+        assert "No casting activity yet." in _page_content(casting.text)
         assert "No raised hands yet." not in _page_content(casting.text)
         assert "No active reserves right now." not in _page_content(casting.text)
 
         assert plotting.status == 200
-        assert "No plotting handoffs need work right now." in _page_content(plotting.text)
+        assert "No new requests to plot." in _page_content(plotting.text)
         assert "Nothing is at the planning table yet." not in _page_content(plotting.text)
         assert "Nothing is waiting for a room." not in _page_content(plotting.text)
         services.close()
@@ -8869,9 +8824,9 @@ def test_application_start_form_creates_draft_face_and_review_room() -> None:
         facets = services.repo.list_character_facets(community.id, character.id)
 
         assert form.status == 200
-        assert "Begin a new face" in form.text
+        assert "Start with a name and a story idea" in form.text
         assert "Application Guide" in form.text
-        assert "After this face is accepted" in form.text
+        assert "After approval" in form.text
         assert "Claims and reserves" in form.text
         assert 'href="/claims"' in form.text
         assert "Open calls" in form.text
@@ -8999,7 +8954,7 @@ def test_application_start_form_creates_draft_face_and_review_room() -> None:
             status=None,
         )
         assert review_room.status == 200
-        assert "Intake Fields" in review_room.text
+        assert "Application fields" in review_room.text
         assert accept_response.status == 302
         assert {claim.label for claim in accepted_claims} == {
             "Sophie Turner",
@@ -9166,7 +9121,7 @@ def test_application_review_flags_mapped_claim_conflicts_before_accept() -> None
         assert "Please revise the mapped claim details" in review_room.text
         assert "Review claims" in review_room.text
         assert (
-            '<button type="submit"\n                class="chirpui-btn chirpui-btn--primary"\n                disabled>'
+            '<button type="submit"\n                class="eb-btn eb-btn--primary"\n                disabled>'
             in review_room.text
         )
         assert "Held by" in review_room.text
@@ -9304,7 +9259,7 @@ def test_direct_application_path_switches_to_realm_form() -> None:
         assert _response_header(response, "location") == "/c/hp-universe/applications/new"
         assert form.status == 200
         assert '<span class="elbysodic-community-brand__name">HP Universe</span>' in form.text
-        assert "Begin a new face" in form.text
+        assert "Start with a name and a story idea" in form.text
 
     asyncio.run(run())
 
@@ -9321,7 +9276,7 @@ def test_claims_directory_renders_seeded_claims_and_studio_summary() -> None:
             studio = await client.get("/studio/content")
 
         assert claims.status == 200
-        assert "What is claimed, reserved, and open." in claims.text
+        assert "What can I claim?" in claims.text
         assert "Claimed" in claims.text
         assert "Reserved" in claims.text
         assert "Open slots" in claims.text
@@ -9331,7 +9286,7 @@ def test_claims_directory_renders_seeded_claims_and_studio_summary() -> None:
         assert "Brotherhood" in claims.text
         assert "Collected by Face claim on the application template." in claims.text
         assert open_claims.status == 200
-        assert "What is claimed, reserved, and open." in open_claims.text
+        assert "What can I claim?" in open_claims.text
         assert "X-Men" in open_claims.text
         assert "Magneto visual reference" not in open_claims.text
         assert "No available claims match this type yet." in open_claims.text
@@ -9346,7 +9301,7 @@ def test_claims_directory_renders_seeded_claims_and_studio_summary() -> None:
         assert 'value="not-a-real-claim"' in no_results.text
         assert 'No claims match "not-a-real-claim" in this type.' in no_results.text
         assert studio.status == 200
-        assert "Intake tables" in studio.text
+        assert "Claim tables" in studio.text
         assert 'href="/claims"' in studio.text
 
     asyncio.run(run())
@@ -9672,6 +9627,22 @@ def test_studio_intake_editor_updates_claims_and_application_fields() -> None:
 
         async with TestClient(staff_app) as client:
             editor = await client.get("/studio/intake")
+            invalid_edit = await client.post(
+                "/studio/intake",
+                body=urlencode(
+                    {
+                        "intent": "claim_type",
+                        "claim_type_id": str(face_claim.id),
+                        "sort_order": "",
+                    }
+                ).encode(),
+                headers=_FORM,
+            )
+            assert 'class="rb-edit-row" open' not in editor.text
+            assert invalid_edit.text.count('class="rb-edit-row" open') == 1
+            opened = invalid_edit.text.split('class="rb-edit-row" open')[1].split("</details>")[0]
+            assert f'name="claim_type_id" value="{face_claim.id}"' in opened
+            assert "choose a claim type order" in invalid_edit.text
             create_claim_response = await client.post(
                 "/studio/intake",
                 body=urlencode(
@@ -11284,7 +11255,7 @@ def test_thread_watch_toggle_controls_thread_notifications() -> None:
         async with TestClient(app) as client:
             thread = await client.get("/boards/plotting/threads/open-thread-roster")
             assert thread.status == 200
-            assert "chirpui-thread-reader-layout" in thread.text
+            assert "eb-thread-reader-layout" in thread.text
             assert "Watch thread" in thread.text
 
             watched = await client.post(
@@ -11932,11 +11903,11 @@ def test_my_threads_tracks_obligations_after_threads_are_read() -> None:
 
             dashboard = await client.get("/my/threads?character=all")
             assert dashboard.status == 200
-            assert "My threads" in dashboard.text
+            assert "My scenes" in dashboard.text
             assert "Needs reply" in dashboard.text
             assert "Waiting on others" in dashboard.text
             assert "Started by me" in dashboard.text
-            assert "All participated" in dashboard.text
+            assert "All scenes" in dashboard.text
             assert "Open thread roster" in dashboard.text
             assert "Obligation Face" in dashboard.text
             assert "elbysodic-thread-card__poster" in dashboard.text
@@ -11960,16 +11931,16 @@ def test_my_threads_defaults_to_current_face_lens() -> None:
             whole_roster = await client.get("/my/threads?character=all")
 
         assert dashboard.status == 200
-        assert "My threads" in dashboard.text
-        assert "Active face first" in dashboard.text
-        assert "Queue lens: active face" in dashboard.text
+        assert "My scenes" in dashboard.text
+        assert "Rogue's replies" in dashboard.text
+        assert "Showing Rogue" not in dashboard.text
         assert "Rogue's writing lane" not in dashboard.text
         assert 'href="/my/threads?character=all"' in dashboard.text
         assert "Open thread roster" in dashboard.text
         assert "Welcome to the rebuild" not in dashboard.text
         assert whole_roster.status == 200
-        assert "My threads" in whole_roster.text
-        assert "Queue lens: whole roster" in whole_roster.text
+        assert "My scenes" in whole_roster.text
+        assert "Roster replies" in whole_roster.text
 
     asyncio.run(run())
 
@@ -11987,7 +11958,7 @@ def test_locked_seed_thread_suppresses_reply_composer() -> None:
             assert thread.status == 200
             assert "locked" in thread.text
             assert "Thread locked" in thread.text
-            assert "Post reply" not in thread.text
+            assert 'aria-label="Reply to scene"' not in thread.text
 
             response = await client.post(
                 "/boards/announcements/threads/welcome-to-the-rebuild",
@@ -12072,13 +12043,13 @@ def test_character_activity_center_tracks_identity_specific_threads() -> None:
             profile = await client.get("/characters/rogue")
             assert profile.status == 200
             assert "Write as Rogue" in profile.text
-            assert "active-face defaults on" in profile.text
+            assert "Current character" in profile.text
             assert "Reply as Rogue" in profile.text
             assert "Find play for Rogue" not in _page_content(profile.text)
             assert "Casting as Rogue" not in _page_content(profile.text)
             assert "Browse wanted" not in _page_content(profile.text)
             assert "Scenes" in profile.text
-            assert "Open filtered queue" in profile.text
+            assert "View character scenes" in profile.text
             assert "Open thread roster" in profile.text
             assert "Sentinel drill after midnight" in profile.text
             assert "needs reply" in profile.text
@@ -12086,8 +12057,10 @@ def test_character_activity_center_tracks_identity_specific_threads() -> None:
 
             filtered = await client.get("/my/threads?character=rogue")
             assert filtered.status == 200
-            assert "Character threads" in filtered.text
-            assert "Rogue · 2" in filtered.text
+            assert "My scenes" in filtered.text
+            assert "Rogue's replies" in filtered.text
+            assert 'href="#scenes-needs-reply" aria-label="2 Needs reply"' in filtered.text
+            assert "Rogue · 2" not in filtered.text
             assert "Open thread roster" in filtered.text
             assert "Sentinel drill after midnight" in filtered.text
             assert "Welcome to the rebuild" not in filtered.text
@@ -12143,7 +12116,7 @@ def test_character_roster_create_validation_error_rerenders_form_block() -> None
                 headers=_FORM,
             )
             assert plain.status == 200
-            assert "chirpui-field__error" in plain.text
+            assert "eb-field__error" in plain.text
             assert "A face with no name." in plain.text
             assert "Your roster" in plain.text
 
@@ -12154,7 +12127,7 @@ def test_character_roster_create_validation_error_rerenders_form_block() -> None
             )
             assert htmx.status == 422
             assert 'id="new-character"' in htmx.text
-            assert "chirpui-field__error" in htmx.text
+            assert "eb-field__error" in htmx.text
             assert "A face with no name." in htmx.text
             assert "<html" not in htmx.text.lower()
 
@@ -12168,8 +12141,8 @@ def test_character_profile_can_set_current_face() -> None:
         async with TestClient(app) as client:
             pending_profile = await client.get("/characters/storm")
             assert pending_profile.status == 200
-            assert "set current for discovery" in pending_profile.text
-            assert "Make Storm current" in pending_profile.text
+            assert "Current character" not in _page_content(pending_profile.text)
+            assert pending_profile.text.count("Make Storm current") == 1
 
             response = await client.post(
                 "/characters/storm",
@@ -12181,7 +12154,7 @@ def test_character_profile_can_set_current_face() -> None:
 
             profile = await client.get("/characters/storm")
             assert "current" in profile.text
-            assert "active-face defaults on" in profile.text
+            assert "Current character" in profile.text
             assert "Find play for Storm" not in _page_content(profile.text)
 
             index = await client.get("/c/x-men-apocalypse")
@@ -12309,7 +12282,7 @@ def test_thread_reader_uses_editorial_poster_wrap_without_losing_post_contracts(
         assert "<time datetime=" in content
         assert 'aria-label="Permalink to post 1"' in content
         assert 'href="/boards/danger-room/threads/moonlight-skirmish/posts/3/edit"' in content
-        assert 'writer <a class="chirpui-link" href="/members/' in content
+        assert 'writer <a class="eb-link" href="/members/' in content
         assert 'style="--elbysodic-character-accent:' in content
         assert ".elbysodic-post-list--editorial-wrap .elbysodic-post__poster" in stylesheet_text
         assert (
@@ -12317,19 +12290,20 @@ def test_thread_reader_uses_editorial_poster_wrap_without_losing_post_contracts(
             in stylesheet_text
         )
         assert "outline-color: transparent;" in stylesheet_text
-        assert ".elbysodic-post-list--editorial-wrap > .chirpui-surface:hover" in stylesheet_text
+        assert ".elbysodic-post-list--editorial-wrap > .eb-surface:hover" in stylesheet_text
         assert "inline-size: min(100%, 54rem);" in stylesheet_text
         assert "justify-self: center;" in stylesheet_text
         assert "@media (min-width: 64rem)" in stylesheet_text
         assert ".elbysodic-scene-composer-tools" in stylesheet_text
         assert "min-height: 8.5rem;" in stylesheet_text
         assert ".elbysodic-post__author-name" in stylesheet_text
-        assert ":where(time, .chirpui-link)" in stylesheet_text
-        assert (
-            ".elbysodic-post-list--editorial-wrap .elbysodic-post__meta-actions" in stylesheet_text
-        )
-        assert "opacity: 0;" in stylesheet_text
-        assert "pointer-events: none;" in stylesheet_text
+        assert ":where(time, .eb-link)" not in stylesheet_text
+        assert "data-view-switch" in content
+        assert "rb-cast-note" in content
+        assert 'data-view-tab="0" aria-label="Post"' in content
+        assert 'data-view-tab="1" aria-label="Snapshot"' in content
+        assert "Profile note" not in content
+        assert ".rb-shell .elbysodic-post__meta-actions" in stylesheet_text
         assert "float: inline-start;" in stylesheet_text
         assert "float: inline-end;" in stylesheet_text
         assert "aspect-ratio: var(--elbysodic-ratio-poster);" in stylesheet_text
@@ -12499,7 +12473,7 @@ def test_director_studio_updates_default_theme_tokens() -> None:
         assert tokens["typography"]["display"] == "serif"
         assert tokens["dark"]["accent"] == "#d98aa0"
         assert index.status == 200
-        assert "--chirpui-accent: #d98aa0;" in index.text
+        assert "--eb-accent: #d98aa0;" in index.text
         assert "--elbysodic-program-density: dramatic;" in index.text
 
     asyncio.run(run())
@@ -12762,7 +12736,8 @@ def test_writer_can_edit_own_post_with_safe_markup() -> None:
                     {
                         "body": (
                             '**Updated** line.\n\n> Edited safely.\n\n<script>alert("x")</script>'
-                        )
+                        ),
+                        "post_version": _input_value(edit_form.text, "post_version"),
                     }
                 ).encode(),
                 headers=_FORM,
@@ -12826,7 +12801,12 @@ def test_noop_post_edit_does_not_create_revision() -> None:
 
             edited = await client.post(
                 f"/boards/plotting/threads/open-thread-roster/posts/{post_number}/edit",
-                body=urlencode({"body": "Already polished."}).encode(),
+                body=urlencode(
+                    {
+                        "body": "Already polished.",
+                        "post_version": f"{original.id}:{original.updated_at}",
+                    }
+                ).encode(),
                 headers=_FORM,
             )
             assert edited.status == 302
@@ -12904,7 +12884,9 @@ def test_locked_threads_still_allow_editing_own_existing_post() -> None:
             response = await client.post(
                 "/boards/announcements/threads/welcome-to-the-rebuild/posts/"
                 f"{post.post_number}/edit",
-                body=urlencode({"body": "Updated staff note."}).encode(),
+                body=urlencode(
+                    {"body": "Updated staff note.", "post_version": f"{post.id}:{post.updated_at}"}
+                ).encode(),
                 headers=_FORM,
             )
             assert response.status == 302
@@ -13010,7 +12992,7 @@ def test_staff_can_pin_and_lock_threads() -> None:
             )
             assert "pinned" not in writer_page.text
             assert "locked" not in writer_page.text
-            assert "Post reply" in writer_page.text
+            assert 'aria-label="Reply to scene"' in writer_page.text
 
     asyncio.run(run())
 
@@ -13147,7 +13129,8 @@ def test_start_thread_creates_opening_post_as_selected_character() -> None:
             assert "Start scene" in form.text
             assert "elbysodicComposer" in form.text
             assert "thread-composer-config" in form.text
-            assert "Post as" in form.text
+            assert form.text.count('id="thread-character"') == 1
+            assert 'for="thread-character">Post as</label>' in form.text
             assert "Scene summary" in form.text
             assert "Tag cast" in form.text
             assert "elbysodicMentionPicker" in form.text
@@ -13218,7 +13201,7 @@ def test_start_thread_creates_opening_post_as_selected_character() -> None:
             assert "Metal and Memory" in thread.text
             assert "Magneto sets the simulation to unfair." in thread.text
             assert "Magneto" in thread.text
-            assert "Post reply" in thread.text
+            assert 'aria-label="Reply to scene"' in thread.text
             assert "elbysodic-scene-composer-tools" in thread.text
             assert "open to join" in thread.text
             assert "Sublevel 3" in thread.text
@@ -14273,15 +14256,14 @@ def test_app_contract_check_passes() -> None:
     _app().check()
 
 
-def test_chirp_ui_alpine_runtime_is_loaded_for_interactive_layouts() -> None:
+def test_chirp_alpine_runtime_is_loaded_for_interactive_layouts() -> None:
     async def run() -> None:
         app = _app()
         async with TestClient(app) as client:
             response = await client.get("/characters/storm")
             assert response.status == 200
-            check = check_alpine_runtime(response.text)
-            assert check.ok
-            assert check.script_loaded
+            assert "alpine" in response.text.lower()
+            assert "chirpui-alpine.js" not in response.text
 
     asyncio.run(run())
 
@@ -14356,3 +14338,46 @@ def _moderation_reader_identity(repo: ForumRepository, community: Community) -> 
         make_default=True,
     )
     return f"elbysodic_dev_identity={community.id}:{user.id}:{membership.id}"
+
+
+def test_references_are_bounded_projections_of_permitted_pages() -> None:
+    async def run() -> None:
+        base = "/c/x-men-apocalypse"
+        services = _seeded_services()
+        services.create_plot_hook(
+            "rogue",
+            title="Borrowed memories",
+            hook_type="scene",
+            summary="A new opening.",
+            body="Long form description.",
+            facet_slugs=[],
+        )
+        async with TestClient(create_app(debug=False, services=services)) as client:
+            for path in (
+                "/characters/rogue",
+                "/boards/danger-room",
+                "/characters/rogue/hooks/borrowed-memories",
+                "/world/premise",
+                "/wanted/brotherhood-rival-for-rogue",
+            ):
+                response = await client.get(base + path + "?view=reference")
+                assert response.status == 200, path
+                assert "no-store" in str(response.headers).lower()
+                card = json.loads(response.text)
+                assert set(card) == {
+                    "title",
+                    "kind",
+                    "subtitle",
+                    "image",
+                    "summary",
+                    "traits",
+                    "note",
+                }
+                assert card["title"]
+                assert len(card["summary"]) <= 440
+                assert len(card["traits"]) <= 5
+            private = await client.get(base + "/boards/staff-room?view=reference")
+            assert private.status != 200
+            assert "Staff Room" not in private.text
+
+    asyncio.run(run())

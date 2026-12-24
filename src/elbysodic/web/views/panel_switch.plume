@@ -1,0 +1,23 @@
+@plume 1
+title = "Panel switch"
+
+@data
+[label]
+type = "str"
+input = true
+[first]
+type = "str"
+input = true
+[second]
+type = "str"
+input = true
+
+@layout
+<div class="rb-switch" data-view-switch aria-label="{{ label }}" hidden>
+  <button type="button" data-view-tab="0" aria-label="{{ first }}" title="{{ first }}">
+    <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-guidebook"></use></svg>
+  </button>
+  <button type="button" data-view-tab="1" aria-label="{{ second }}" title="{{ second }}">
+    <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-face"></use></svg>
+  </button>
+</div>

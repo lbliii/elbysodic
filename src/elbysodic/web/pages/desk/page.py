@@ -7,9 +7,9 @@ from dataclasses import dataclass
 from chirp.http.request import Request
 from chirp.templating.returns import Page
 
+from elbysodic.services.first_scene import arrival
 from elbysodic.services.read_models import (
     ApplicationCharacterView,
-    ApplicationsDesk,
     CharacterThreadActivity,
     MyThreadsDashboard,
     NotificationInbox,
@@ -19,6 +19,8 @@ from elbysodic.services.read_models import (
     WriterActivationOpening,
 )
 from elbysodic.web.state import get_services
+from elbysodic.web.writer_views import first_scene, writing_queue
+from elbysodic.web.writer_views import thread_href as _thread_href
 
 
 @dataclass(frozen=True, slots=True)
@@ -56,7 +58,7 @@ class DeskOverview:
     queue: MyThreadsDashboard
     roster_count: int
     unread_notifications: int
-    unread_watched_count: int
+    unread_scenes_count: int
     plotting_room_count: int
     application_count: int
     lanes: list[DeskLane]
@@ -88,49 +90,46 @@ class DeskOverview:
     @property
     def hero_summary(self) -> str:
         if self.needs_first_face:
-            return "Start with a face, then find a scene, hook, or place to begin."
+            return "Create a character, then find a scene or a writing partner."
         if self.activation.has_application_work:
-            return "Continue the application, check its status, and prepare the next move."
+            return "Review your draft, check its status or read feedback."
         if self.activation.stage == "active_scene":
             return "Return to a scene, catch up on reading, or move a plot forward."
         if self.activation.stage in {"plotting", "wanted_interest"}:
-            return "Follow the handoff, catch up on reading, or find another opening."
-        return "Find a playable move through claims, wanted hooks, and starter scenes."
+            return "Check your plotting rooms or find an open role."
+        return "Browse wanted ads or find a scene to join."
 
     @property
     def focus_kicker(self) -> str:
-        return "First face" if self.needs_first_face else "Up next"
+        return "First character" if self.needs_first_face else "Up next"
 
     @property
     def focus_title(self) -> str:
         if self.needs_first_face:
             return "Your story starts here"
         if self.activation.has_application_work:
-            return "Move a face toward play"
+            return "Your application"
         if self.activation.stage in {"plotting", "wanted_interest"}:
-            return "Turn a handoff into a scene"
+            return "Plan your next scene"
         if self.activation.stage == "active_scene":
             return "Pick up where you left off"
-        return "Choose your next opening"
+        return (
+            "Your first scene"
+            if self.activation.primary_label in {"Start a scene", "Join scene"}
+            else "Choose your next opening"
+        )
 
     @property
     def next_queue_href(self) -> str:
-        if self.queue.needs_reply:
-            item = self.queue.needs_reply[0]
-            anchor = f"#{item.jump_post.anchor}" if item.jump_post else ""
-            return f"/boards/{item.board.slug}/threads/{item.thread.slug}{anchor}"
-        if self.queue.waiting_on_others:
-            item = self.queue.waiting_on_others[0]
-            return f"/boards/{item.board.slug}/threads/{item.thread.slug}"
-        return "/my/threads"
+        return _next_queue_href(self.queue)
 
     @property
     def next_queue_label(self) -> str:
         if self.queue.needs_reply:
-            return "Open next reply"
+            return "Continue scene"
         if self.queue.waiting_on_others:
-            return "Check waiting scene"
-        return "Open queue"
+            return "Read latest scene"
+        return "My scenes"
 
     @property
     def current_focus_label(self) -> str:
@@ -153,46 +152,53 @@ class DeskOverview:
 
 def get(request: Request) -> Page:
     services = get_services(request)
-    viewer = services.viewer()
-    queue = services.my_threads()
-    plotting = services.plotting_desk()
-    applications = services.applications_desk()
-    notifications = services.notifications(limit=5)
-    unread_watched = _unread_watched_threads(queue)
-    open_applications = _open_application_items(applications)
-    activation = services.writer_activation(
-        queue=queue,
-        applications=applications,
-        plotting=plotting,
-    )
-    first_playable_openings = services.first_playable_openings(
-        applications=applications,
-        plotting=plotting,
-        limit=4,
-    )
+    desk = services.writer_desk()
+    viewer = desk.viewer
+    queue = desk.queue
+    plotting = desk.plotting
+    notifications = desk.notifications
+    unread_scenes = desk.unread_scenes
+    open_applications = desk.open_applications
+    activation = desk.activation
+    first_playable_openings = desk.first_playable_openings
     actions = _build_actions(
         activation=activation,
         queue=queue,
-        unread_watched=unread_watched,
+        unread_scenes=unread_scenes,
         plotting=plotting,
         open_applications=open_applications,
         unread_notifications=viewer.unread_notification_count,
     )
+    step = arrival(services, viewer, activation)
+    if step:
+        first_playable_openings = [
+            item
+            for item in first_playable_openings
+            if item.kind in {"claims", "reserves"} or item.href not in {step.href, step.other_href}
+        ]
     lanes = _build_lanes(
         activation=activation,
         queue=queue,
-        unread_watched=unread_watched,
+        unread_scenes=unread_scenes,
         plotting=plotting,
         open_applications=open_applications,
         first_playable_openings=first_playable_openings,
         notifications=notifications,
     )
+    if step:
+        lanes = [
+            lane
+            for lane in lanes
+            if not (
+                lane.anchor == "casting" and lane.count == 1 and activation.has_application_work
+            )
+        ]
     overview = DeskOverview(
         activation=activation,
         queue=queue,
         roster_count=len(viewer.roster),
         unread_notifications=viewer.unread_notification_count,
-        unread_watched_count=len(unread_watched),
+        unread_scenes_count=len(unread_scenes),
         plotting_room_count=len(plotting.rooms),
         application_count=len(open_applications),
         lanes=lanes,
@@ -202,14 +208,17 @@ def get(request: Request) -> Page:
         has_attention_counts=any(
             (
                 len(queue.needs_reply),
-                len(unread_watched),
+                len(unread_scenes),
                 len(queue.waiting_on_others),
                 viewer.unread_notification_count,
             )
         ),
     )
+    continuation = writing_queue(viewer, desk.continuation)
     return Page.mounted(
         "desk/page.html",
+        continuation=continuation,
+        arrival_card=first_scene(step),
         current_path=request.url,
         viewer=viewer,
         desk=overview,
@@ -220,7 +229,7 @@ def _build_actions(
     *,
     activation: WriterActivation,
     queue: MyThreadsDashboard,
-    unread_watched: list[ThreadObligationItem],
+    unread_scenes: list[ThreadObligationItem],
     plotting: PlottingDesk,
     open_applications: list[ApplicationCharacterView],
     unread_notifications: int,
@@ -244,13 +253,13 @@ def _build_actions(
                 len(queue.needs_reply),
             )
         )
-    if unread_watched:
+    if unread_scenes:
         actions.append(
             DeskAction(
-                _thread_href(unread_watched[0]),
+                _thread_href(unread_scenes[0]),
                 "Read latest",
-                "Catch up on watched scenes with fresh posts.",
-                len(unread_watched),
+                "Read new posts from your scenes.",
+                len(unread_scenes),
             )
         )
     if plotting.rooms:
@@ -297,21 +306,27 @@ def _build_lanes(
     *,
     activation: WriterActivation,
     queue: MyThreadsDashboard,
-    unread_watched: list[ThreadObligationItem],
+    unread_scenes: list[ThreadObligationItem],
     plotting: PlottingDesk,
     open_applications: list[ApplicationCharacterView],
     first_playable_openings: list[WriterActivationOpening],
     notifications: NotificationInbox,
 ) -> list[DeskLane]:
     lanes: list[DeskLane] = []
+    if activation.stage == "accepted_no_scene":
+        first_playable_openings = [
+            item
+            for item in first_playable_openings
+            if item.href != activation.primary_href or item.kind in {"claims", "reserves"}
+        ]
     if activation.stage == "accepted_no_scene" and first_playable_openings:
         lanes.append(
             DeskLane(
                 "first-openings",
                 "First playable openings",
-                "Wanted hooks, guide material, and starter scenes that can move this face into play.",
-                activation.primary_href,
-                activation.primary_label,
+                "Other places and people to write with.",
+                "/locations",
+                "Explore places",
                 len(first_playable_openings),
                 [
                     DeskPreviewItem(
@@ -333,22 +348,22 @@ def _build_lanes(
                 "Needs reply",
                 "Scenes where another writer has the last beat.",
                 "/my/threads",
-                "Open queue",
+                "My scenes",
                 len(queue.needs_reply),
                 _thread_preview_items(queue.needs_reply[:3], "Needs reply"),
                 "",
             )
         )
-    if unread_watched:
+    if unread_scenes:
         lanes.append(
             DeskLane(
                 "scenes",
-                "Unread watched",
-                "Threads you are watching with fresh posts to read.",
+                "Unread scenes",
+                "Catch up on scenes where someone else has the next turn.",
                 "/my/threads",
                 "Read scenes",
-                len(unread_watched),
-                _thread_preview_items(unread_watched[:3], "Unread"),
+                len(unread_scenes),
+                _thread_preview_items(unread_scenes[:3], "Unread"),
                 "",
             )
         )
@@ -457,14 +472,6 @@ def _build_lanes(
     return lanes
 
 
-def _open_application_items(applications: ApplicationsDesk) -> list[ApplicationCharacterView]:
-    return [
-        item
-        for item in applications.my_applications
-        if item.character.application_status in {"draft", "submitted", "revision_requested"}
-    ]
-
-
 def _actionable_roster_activity(queue: MyThreadsDashboard) -> list[CharacterThreadActivity]:
     activity = [
         activity
@@ -498,18 +505,9 @@ def _thread_preview_items(
     return previews
 
 
-def _unread_watched_threads(queue: MyThreadsDashboard) -> list[ThreadObligationItem]:
-    return [item for item in queue.participated if item.is_unread and not item.needs_reply]
-
-
 def _next_queue_href(queue: MyThreadsDashboard) -> str:
     if queue.needs_reply:
         return _thread_href(queue.needs_reply[0])
     if queue.waiting_on_others:
         return _thread_href(queue.waiting_on_others[0], include_jump=False)
     return "/my/threads"
-
-
-def _thread_href(item: ThreadObligationItem, *, include_jump: bool = True) -> str:
-    anchor = f"#{item.jump_post.anchor}" if include_jump and item.jump_post else ""
-    return f"/boards/{item.board.slug}/threads/{item.thread.slug}{anchor}"

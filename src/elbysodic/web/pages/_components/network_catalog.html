@@ -1,6 +1,6 @@
 {% imports %}
-  {% from "chirpui/badge.html" import badge %}
-  {% from "chirpui/tooltip.html" import tooltip %}
+  {% from "_components/ribbon.html" import badge %}
+  {% from "_components/ribbon.html" import tooltip %}
   {% from "_components/icons.html" import icon %}
 {% end %}
 
@@ -27,7 +27,7 @@ A realm ready for scenes, casting, and writer movement.
 {% end %}
 {% end %}
 
-{% def program_card(program, viewer=none, preview=false) %}
+{% def program_card(program, viewer=none, preview=false, summary=none) %}
 <article class="elbysodic-network-card{{ " elbysodic-network-card--no-hero" if not program.community.world_hero_image_url else "" }}"
          style="--elbysodic-network-accent: {{ program.theme_preview.accent }}; --elbysodic-network-surface: {{ program.theme_preview.surface }}; --elbysodic-network-text: {{ program.theme_preview.text }}; --elbysodic-network-display-font: {{ program.theme_preview.display_font }};"
          {% if preview %}data-elbysodic-discovery-preview-card{% end %}>
@@ -42,7 +42,7 @@ A realm ready for scenes, casting, and writer movement.
     {% else %}
     <span class="elbysodic-network-card__poster-fallback" aria-hidden="true">{{ program.monogram }}</span>
     {% end %}
-    <em class="elbysodic-network-card__mark" aria-hidden="true">{{ program.monogram }}</em>
+    <em class="elbysodic-network-card__mark" aria-hidden="true">{% if program.community.community_mark_url %}<img src="{{ program.community.community_mark_url }}" alt="">{% else %}{{ program.monogram }}{% end %}</em>
   </a>
   <div class="elbysodic-network-card__main">
     <header class="elbysodic-network-card__header">
@@ -64,7 +64,7 @@ A realm ready for scenes, casting, and writer movement.
       </div>
       {% end %}
     </header>
-    <p class="elbysodic-copy-summary" {% if preview %}data-elbysodic-preview-summary{% end %}>{{ program_summary(program) }}</p>
+    <p class="elbysodic-copy-summary" {% if preview %}data-elbysodic-preview-summary{% end %}>{{ summary if summary is not none else program_summary(program) }}</p>
     {% if program.current_event %}
     <a class="elbysodic-network-card__lead-action" href="{{ program.current_event_href }}">Read chapter <span aria-hidden="true">{{ icon("arrow-right", size="sm") }}</span></a>
     {% elif program.premise %}

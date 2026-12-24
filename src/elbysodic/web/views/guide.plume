@@ -1,0 +1,38 @@
+@plume 1
+title = "Guide"
+
+@data
+[types.Stat]
+label = "str"
+value = "int"
+[alt]
+type = "str"
+input = true
+[image]
+type = "str"
+input = true
+[eyebrow]
+type = "str"
+input = true
+[title]
+type = "str"
+input = true
+[summary]
+type = "str"
+input = true
+[stats]
+type = "list[Stat]"
+input = true
+
+@layout
+<header class="rb-mast">
+  {% if image %}<img src="{{ image }}" alt="{{ alt }}">{% end %}
+  <div>
+    <span class="rb-kicker">{{ eyebrow }}</span>
+    <h1>{{ title }}</h1>
+    <p>{{ summary }}</p>
+    <div class="rb-pulse" aria-label="{{ eyebrow }} pulse">
+      {% for stat in stats %}<span>{{ stat.label }} <b>{{ stat.value }}</b></span>{% end %}
+    </div>
+  </div>
+</header>

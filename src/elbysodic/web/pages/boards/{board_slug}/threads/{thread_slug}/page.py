@@ -8,12 +8,14 @@ from chirp.http.response import Redirect
 from chirp.templating.returns import Page
 
 from elbysodic.domain import Character
-from elbysodic.services import Mentionable
+from elbysodic.services import Mentionable, drafts
 from elbysodic.services.forum import POSTING_MODES, THREAD_STATUSES, THREAD_VISIBILITIES
+from elbysodic.services.identity import reply_character
 from elbysodic.web.commands import draft_ack_path, idempotency_key
-from elbysodic.web.composer import composer_config, mention_picker_config
+from elbysodic.web.composer import composer_config, draft_endpoint, mention_picker_config
 from elbysodic.web.state import get_services
 from elbysodic.web.tenant import request_scoped_path, request_tenant_slug
+from elbysodic.web.writer_views import public_character, scene_heading
 
 
 def get(request: Request, board_slug: str, thread_slug: str) -> Page:
@@ -118,6 +120,13 @@ async def post(request: Request, board_slug: str, thread_slug: str) -> Page | Re
             nonlocal character_id
             character_id = _parse_character_id(raw_character_id)
             created_post = services.reply_to_thread(board_slug, thread_slug, character_id, body)
+            drafts.published(
+                services,
+                "reply",
+                created_post.thread_id,
+                character_id,
+                str(form.get("draft_version") or ""),
+            )
             return draft_ack_path(
                 f"{request.path}#post-{created_post.post_number}",
                 key,
@@ -157,6 +166,7 @@ def _render_thread(
         return _render_public_thread(request, tenant_slug, board_slug, thread_slug)
     scene_context = services.read_scene_context(board_slug, thread_slug)
     thread_view = scene_context.thread_view
+    # Marking the scene read invalidates sidebar counts.
     viewer = services.viewer()
     selected_cast = _character_mentionables(
         [
@@ -172,11 +182,22 @@ def _render_thread(
         scope="cast",
         selected=selected_cast,
     )
-    if viewer.current_character is None:
+    if request.method == "GET" and thread_view.can_reply and request.query.get("as"):
+        selected_character_id = next(
+            (c.id for c in viewer.roster if c.slug == request.query.get("as")), None
+        )
+    selected_character = reply_character(
+        viewer,
+        thread_view,
+        resume=request.method == "GET" and request.query.get("resume") == "1",
+        submitted_id=selected_character_id,
+    )
+    if selected_character is None:
         return Page.mounted(
             "boards/{board_slug}/threads/{thread_slug}/page.html",
             current_path=request.url,
             viewer=viewer,
+            heading=scene_heading(thread_view, has_face=False),
             selected_character=None,
             scene_context=scene_context,
             thread_view=thread_view,
@@ -195,15 +216,12 @@ def _render_thread(
             cast_picker_config_id="scene-cast-picker-config",
             cast_picker_config=cast_picker_config,
         )
-    selected_character = _select_character(
-        viewer.roster,
-        selected_character_id or viewer.current_character.id,
-    )
     config_id = "reply-composer-config"
     return Page.mounted(
         "boards/{board_slug}/threads/{thread_slug}/page.html",
         current_path=request.url,
         viewer=viewer,
+        heading=scene_heading(thread_view, has_face=True, reply_name=selected_character.name),
         selected_character=selected_character,
         scene_context=scene_context,
         thread_view=thread_view,
@@ -215,9 +233,11 @@ def _render_thread(
         body=body,
         composer_config=composer_config(
             config_id=config_id,
+            draft_endpoint=draft_endpoint(request),
             draft_key=f"reply:{viewer.community.id}:{thread_view.thread.id}",
             roster=viewer.roster,
             selected_character_id=selected_character.id,
+            validation_failed=bool(error),
             initial_body=body,
             mention_endpoint=mention_endpoint,
         ),
@@ -242,10 +262,34 @@ def _render_public_thread(
         preview = services.public_scene_preview(community_slug, board_slug, thread_slug)
     except LookupError as exc:
         raise HTTPError(status=404, detail=str(exc)) from exc
+    scene_path = f"/boards/{preview.board_slug}/threads/{preview.thread_slug}"
+    profile = None
+    return_post = None
+    title = preview.thread_title
+    if slug := request.query.get("profile"):
+        # No roster lookup. Only the faces already visible in this public scene qualify.
+        faces = {face.slug: face for face in preview.cast}
+        faces.update({item.author.slug: item.author for item in preview.posts})
+        face = faces.get(slug)
+        if face is None:
+            raise HTTPError(status=404, detail="Character not in this preview")
+        title = face.name
+        profile = public_character(preview, face, scene_path)
+        return_post = next(
+            (
+                item
+                for item in preview.posts
+                if item.anchor == request.query.get("from") and item.author.slug == slug
+            ),
+            None,
+        )
     return Page.mounted(
         "boards/{board_slug}/threads/{thread_slug}/_public_page.html",
         current_path=request.url,
-        page_title=f"{preview.thread_title} · {preview.community.name}",
+        scene_path=scene_path,
+        profile=profile,
+        return_post=return_post,
+        page_title=f"{title} · {preview.community.name}",
         viewer=None,
         account_visitor=services.account_visitor(
             request,
@@ -312,15 +356,6 @@ def _pinned_state(intent: str) -> bool | None:
             return False
         case _:
             return None
-
-
-def _select_character(roster: list[Character], character_id: int) -> Character:
-    for character in roster:
-        if character.id == character_id:
-            return character
-    for character in roster:
-        return character
-    raise LookupError("membership does not have a character roster")
 
 
 def _character_mentionables(characters: list[Character]) -> list[Mentionable]:

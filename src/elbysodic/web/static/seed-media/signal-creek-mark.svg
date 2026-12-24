@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title desc">
-  <title id="title">Signal Creek mark</title><desc id="desc">A mountain radio mast sends three signal arcs into the night.</desc>
-  <path d="M22 101 55 62l17 18 19-31 27 52H22Z" fill="none" stroke="#8fcfc4" stroke-width="5" stroke-linejoin="round"/><path d="m69 95-5-37h18l-5 37m-11-17h14M67 70h11m-5-15V36m-22 8a32 32 0 0 1 45 0m-55-10a46 46 0 0 1 65 0" fill="none" stroke="#e5ad70" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 28 28" role="img" aria-labelledby="title">
+  <title id="title">Signal Creek mark</title>
+  <path d="M7 21l5-13 5 13M9 18h6M7 4q-4 4 0 8m10-8q4 4 0 8M4 2q-6 6 0 12m16-12q6 6 0 12" stroke="#9fd8c1" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
 </svg>

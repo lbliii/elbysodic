@@ -1,7 +1,6 @@
 /* Small, app-owned utilities with stable semantic jobs.
  *
- * Keep these independent of Chirp-UI's compatibility utility classes so
- * framework upgrades cannot remove accessibility or hierarchy behavior.
+ * Used across the application shell and Plume views.
  */
 
 .elbysodic-visually-hidden {
@@ -17,7 +16,7 @@
 }
 
 .elbysodic-text-muted {
-    color: var(--chirpui-text-muted);
+    color: var(--eb-text-muted);
 }
 
 /* Faces & Threads: one optical grid for chrome, story objects, and actions. */

@@ -1,26 +1,15 @@
+{% imports %}
+  {% from "_components/ribbon.html" import route_layout %}
+{% end %}
 {% def scoped_search_form(search) %}
-<form class="elbysodic-scoped-search"
-      action="{{ search.action_href }}"
-      method="get"
-      role="search"
-      aria-label="Search {{ search.scope_label }}">
-  <label for="scoped-search-input">Search {{ search.scope_label }}</label>
-  <div class="elbysodic-scoped-search__control">
-    <span aria-hidden="true" title="{{ search.scope_label }}">{{ search.scope_short_label }}</span>
-    <input id="scoped-search-input"
-           name="q"
-           type="search"
-           value="{{ search.query }}"
-           placeholder="{{ "premise, pace, hooks" if search.scope_kind == "global" else "places, scenes, faces, hooks" }}">
-    <button type="submit">Search</button>
-  </div>
-</form>
+{{ search_box("scoped", search.action_href, "Search " ~ search.scope_label, search.query, "Premise, pace, hooks" if search.scope_kind == "global" else "Places, scenes, faces, hooks") }}
 {% end %}
 
 {% block page_root %}
 <div id="page-root">
 {% block page_root_inner %}
 {% block page_content %}
+{% call route_layout("detail", "search", "", viewer | default(none)) %}
 <div class="elbysodic-stack elbysodic-stack--lg">
 <section class="elbysodic-search-hero" aria-labelledby="search-heading">
   <div>
@@ -87,6 +76,7 @@
 </section>
 {% end %}
 </div>
+{% end %}
 {% endblock %}
 </div>
 {% endblock %}

@@ -553,19 +553,12 @@ def network_empty_state(*, query: str = "") -> NetworkEmptyState:
         return NetworkEmptyState(
             kicker="No search match",
             title="No public realms match that search yet.",
-            summary=(
-                "The request completed, but no public-ready realm currently matches that "
-                "premise, pace, hook, roster, or chapter signal."
-            ),
+            summary="Try a different setting, character or writing pace.",
         )
     return NetworkEmptyState(
-        kicker="No public-ready realms",
-        title="No public-ready realms are open yet.",
-        summary=(
-            "The request completed, but this database has no realm that is both public-preview "
-            "and ready for catalog discovery. Directors can confirm realm count, public-ready "
-            "count, seed posture, and database path from Studio Operations."
-        ),
+        kicker="Explore realms",
+        title="The first realms are opening soon.",
+        summary="Public worlds will appear here when their directors open the doors.",
     )
 
 
@@ -970,9 +963,9 @@ def network_theme_preview(theme: object | None) -> StudioNetworkThemePreview:
     variables = dict(getattr(theme, "dark_variables", ()) or ())
     base_variables = dict(getattr(theme, "base_variables", ()) or ())
     return StudioNetworkThemePreview(
-        accent=variables.get("--chirpui-accent", "var(--chirpui-accent)"),
-        surface=variables.get("--chirpui-surface", "var(--chirpui-surface)"),
-        text=variables.get("--chirpui-text", "var(--chirpui-text)"),
+        accent=variables.get("--eb-accent", "var(--eb-accent)"),
+        surface=variables.get("--eb-surface", "var(--eb-surface)"),
+        text=variables.get("--eb-text", "var(--eb-text)"),
         display_font=base_variables.get(
             "--elbysodic-display-font-family",
             "var(--elbysodic-display-font-family)",

@@ -1,0 +1,85 @@
+{% imports %}
+  {% from "_components/ribbon.html" import route_layout, container, stack, surface %}
+{% end %}
+{% block page_root %}
+<div id="page-root" hx-history="false" hx-boost="false">
+{% block page_root_inner %}
+{% block page_content %}
+{% call route_layout("writing","notifications/reports","Report a post" if source else "Private reports",viewer) %}
+{% call container(max_width="44rem") %}
+{% call stack(gap="lg") %}
+{% if error %}<p role="alert" class="elbysodic-form-error">{{ error }}</p>{% end %}
+{% if source %}
+  {% call surface(variant="elevated") %}
+  <form method="post" hx-boost="false" action="/notifications/reports" class="eb-stack eb-stack--md">
+    {{ csrf_field() }}
+    <input type="hidden" name="post_id" value="{{ post_id }}">
+    <a class="eb-link" href="{{ source.href }}">{{ source.title }} · {{ source.author }} · #{{ source.number }}</a>
+    <details><summary>Read the post</summary><p class="elbysodic-copy-section">{{ source.body }}</p></details>
+    <label class="elbysodic-form-field"><span>What happened?</span>
+      <textarea class="eb-field__input" name="concern" maxlength="3000" required rows="5">{{ form.concern }}</textarea>
+    </label>
+    <p class="elbysodic-copy-helper">A copy of the post goes to eligible reviewers in {{ viewer.community.name }}. The author cannot see this report. We leave your name off the report, but details you include may identify you.</p>
+    <div class="eb-cluster"><button type="submit" class="eb-btn eb-btn--primary">Send report</button><a class="eb-link" href="{{ source.href }}">Cancel</a></div>
+  </form>
+  {% end %}
+{% else %}
+  {% if box.staff %}
+  <h2>Review queue</h2>
+  {% for ticket in box.review %}
+    {% call surface(variant="elevated") %}
+    <article class="eb-stack eb-stack--sm">
+      <p class="elbysodic-section-kicker">{{ ticket.label }} · Case {{ ticket.id }}</p>
+      <h3><a class="eb-link" href="{{ ticket.source.href }}">{{ ticket.source.title }} · {{ ticket.source.author }} · #{{ ticket.source.number }}</a></h3>
+      <p>{{ ticket.concern }}</p>
+      <details><summary>Post when reported</summary><p>{{ ticket.source.body }}</p></details>
+      {% for decision in ticket.history %}
+      <p class="elbysodic-copy-meta">{{ decision.reviewer }} · {{ decision.decision }} · {{ decision.created_at }}</p>
+      <p>{{ decision.staff_note }}</p>
+      {% end %}
+      {% if ticket.state == "open" or ticket.access_action %}
+      <form method="post" hx-boost="false" action="/notifications/reports" class="eb-stack eb-stack--sm">
+        {{ csrf_field() }}
+        <input type="hidden" name="case_id" value="{{ ticket.id }}">
+        <label class="elbysodic-form-field"><span>Decision</span>
+          <select class="eb-field__input" name="decision" required>
+            <option value="">Choose a decision</option>
+            {% if ticket.state == "open" %}
+            <option value="resolved">Resolve after taking action</option>
+            <option value="dismissed">Close without action</option>
+            {% end %}
+            {% if ticket.access_action == "suspended" %}<option value="suspended">Suspend this writer from the realm</option>{% end %}
+            {% if ticket.access_action == "restored" %}<option value="restored">Restore realm access</option>{% end %}
+          </select>
+        </label>
+        <label class="elbysodic-form-field"><span>Private staff note</span>
+          <textarea class="eb-field__input" rows="3" name="note" maxlength="2000" required>{% if form.case_id == ticket.id ~ "" %}{{ form.note }}{% end %}</textarea>
+        </label>
+        {% if ticket.access_action %}
+        <label><input type="checkbox" name="confirm" value="yes"> Confirm this change affects the writer behind {{ ticket.source.author }} and all their characters in {{ viewer.community.name }}.</label>
+        <p class="elbysodic-copy-helper">Only needed for access changes. Existing posts stay in place.</p>
+        {% end %}
+        <div><button type="submit" class="eb-btn eb-btn--secondary">Record decision</button></div>
+      </form>
+      {% end %}
+    </article>
+    {% end %}
+  {% else %}<p>No reports need your review.</p>{% end %}
+  {% end %}
+  <h2>Your reports</h2>
+  {% for receipt in box.mine %}
+    {% call surface(variant="elevated") %}
+    <p class="elbysodic-section-kicker">{{ receipt.label }} · Case {{ receipt.id }}</p>
+    {% if receipt.source.href %}<a class="eb-link" href="{{ receipt.source.href }}">{{ receipt.source.title }} · Post {{ receipt.source.number }}</a>{% else %}{{ receipt.source.title }}{% end %}
+    <p>{{ receipt.concern }}</p>
+    {% end %}
+  {% else %}<p>You haven’t reported a post here.</p>{% end %}
+  <a class="eb-link" href="/notifications">Notifications</a>
+{% end %}
+{% end %}
+{% end %}
+{% end %}
+{% end %}
+</div>
+{% endblock %}
+{% endblock %}

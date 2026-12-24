@@ -1,4 +1,6 @@
 {% imports %}
+  {% from "_components/character_picker.html" import character_identity, identity_label %}
+  {% from "_components/ribbon.html" import route_layout %}
   {% from "_components/ui.html" import empty_policy_block, page_section %}
   {% from "_components/vocabulary.html" import metric_item %}
   {% from "_components/wanted.html" import thread_signal %}
@@ -9,21 +11,12 @@
 {% end %}
 
 {% def reserve_card(item) %}
-<div class="chirpui-surface chirpui-surface--elevated">
+<div class="eb-surface eb-surface--elevated">
 <article class="elbysodic-interest-card elbysodic-interest-card--reserve">
-  <a class="elbysodic-character-chip" href="/characters/{{ item.character.slug }}">
-    <span class="elbysodic-character-avatar" aria-hidden="true">
-      {% if item.character.avatar_url %}
-      <img src="{{ item.character.avatar_url }}" alt="">
-      {% else %}
-      {{ item.character.name[:1] }}
-      {% end %}
-    </span>
-    <span>{{ item.character.name }}</span>
-  </a>
+  {{ character_identity(item.character) }}
   <div>
     {% if item.wanted_ad %}
-    <h3><a class="chirpui-link" href="/wanted/{{ item.wanted_ad.slug }}">{{ item.reserve.title }}</a></h3>
+    <h3><a class="eb-link" href="/wanted/{{ item.wanted_ad.slug }}">{{ item.reserve.title }}</a></h3>
     {% else %}
     <h3>{{ item.reserve.title }}</h3>
     {% end %}
@@ -43,14 +36,12 @@
 <div id="page-root">
 {% block page_root_inner %}
 {% block page_content %}
-<div class="chirpui-container" style="--chirpui-container-max: 72rem">
+{% call route_layout("cast", "casting", "Casting desk", viewer | default(none)) %}
+<div class="eb-container" style="--eb-container-max: 72rem">
 <div class="elbysodic-stack elbysodic-stack--lg">
-  <header class="elbysodic-page-section__header">
-    <h2>Casting desk</h2>
-    <p>Interest, active reserves, and wanted handoffs across {{ viewer.community.name }}.</p>
-  </header>
 
-  <div class="chirpui-surface chirpui-surface--elevated">
+
+  <div class="eb-surface eb-surface--elevated">
   <article class="elbysodic-stack elbysodic-stack--md elbysodic-casting-desk-hero">
     <div class="elbysodic-cluster elbysodic-cluster--between">
       <div class="elbysodic-casting-desk-hero__identity">
@@ -58,16 +49,16 @@
         <div>
           <h2>
             {% if desk.active_face %}
-            Active face casting
+            Casting for {{ desk.active_face.name }}
             {% else %}
-            No face selected
+            No character selected
             {% end %}
           </h2>
           <p class="elbysodic-copy-section">
             {% if desk.active_face %}
-            Casting views prioritize the face you are wearing now.
+            Your character’s reservations appear first.
             {% else %}
-            Choose a face to personalize casting filters and claims.
+            Choose a character to see their reservations.
             {% end %}
           </p>
         </div>
@@ -75,7 +66,7 @@
     </div>
     <div class="elbysodic-cluster elbysodic-cluster--sm">
       {% if desk.active_face %}
-      {{ metric_item(desk.active_face_reserves | length, "Active face reserves") }}
+      {{ metric_item(desk.active_face_reserves | length, "Character reserves") }}
       {% end %}
       {{ metric_item(desk.my_reserves | length, "My active reserves") }}
       {{ metric_item(desk.wanted_with_interest | length, "Hooks with interest") }}
@@ -86,12 +77,12 @@
 
   {% set has_handoffs = desk.active_face_reserves or desk.wanted_with_interest or desk.active_reserves %}
   {% if not has_handoffs %}
-  {{ empty_policy_block("No casting handoffs need work right now.", "Interest, active face reserves, and wanted reserves will appear here when they need movement.", "Casting clear") }}
+  {{ empty_policy_block("No casting activity yet.", "When a writer responds to an ad or reserves a role, you’ll see it here.", "Casting clear") }}
   {% else %}
 
   {% if desk.active_face %}
   {% if desk.active_face_reserves %}
-  {% call page_section("Active face reserves", "Hooks and claims attached to the active face.") %}
+  {% call page_section("Character reserves", "Wanted ads and claims held for this character.") %}
     <div class="elbysodic-interest-list">
       {% for item in desk.active_face_reserves %}
       {{ reserve_card(item) }}
@@ -102,17 +93,17 @@
   {% end %}
 
   {% if desk.wanted_with_interest %}
-  {% call page_section("Wanted handoffs", "Hooks with raised hands, plotting movement, or created reserves.") %}
+  {% call page_section("Wanted ad activity", "Responses, plotting rooms and reservations for each ad.") %}
     <div class="elbysodic-interest-list">
       {% for item in desk.wanted_with_interest %}
-      <div class="chirpui-surface chirpui-surface--elevated">
+      <div class="eb-surface eb-surface--elevated">
       <article class="elbysodic-stack elbysodic-stack--md elbysodic-casting-thread-card">
         <div class="elbysodic-cluster elbysodic-cluster--between">
           <div class="elbysodic-wanted-card__heading">
             {{ thread_signal() }}
             <div>
               <h2>
-                <a class="chirpui-link" href="/wanted/{{ item.wanted_ad.wanted_ad.slug }}">
+                <a class="eb-link" href="/wanted/{{ item.wanted_ad.wanted_ad.slug }}">
                   {{ item.wanted_ad.wanted_ad.title }}
                 </a>
               </h2>
@@ -134,22 +125,11 @@
           <div class="elbysodic-character-chip-row">
             {% for interest in item.interests %}
             {% if interest.character %}
-            <a class="elbysodic-character-chip" href="/characters/{{ interest.character.slug }}">
-              <span class="elbysodic-character-avatar" aria-hidden="true">
-                {% if interest.character.avatar_url %}
-                <img src="{{ interest.character.avatar_url }}" alt="">
-                {% else %}
-                {{ interest.character.name[:1] }}
-                {% end %}
-              </span>
-              <span>{{ interest.character.name }}</span>
-              {{ casting_label(interest.interest.status, interest.interest.status == "reserved") }}
-            </a>
+            {{ character_identity(interest.character) }}
             {% else %}
-            <span class="elbysodic-character-chip">
-              <span>{{ interest.interest.prospective_character_name }}</span>
+            {% call identity_label(interest.interest.prospective_character_name) %}
               {{ casting_label(interest.interest.status, interest.interest.status == "reserved") }}
-            </span>
+            {% end %}
             {% end %}
             {% end %}
           </div>
@@ -160,16 +140,7 @@
           <p class="elbysodic-section-kicker">Reserves created</p>
           <div class="elbysodic-character-chip-row">
             {% for reserve in item.reserves %}
-            <a class="elbysodic-character-chip" href="/characters/{{ reserve.character.slug }}">
-              <span class="elbysodic-character-avatar" aria-hidden="true">
-                {% if reserve.character.avatar_url %}
-                <img src="{{ reserve.character.avatar_url }}" alt="">
-                {% else %}
-                {{ reserve.character.name[:1] }}
-                {% end %}
-              </span>
-              <span>{{ reserve.character.name }}</span>
-            </a>
+            {{ character_identity(reserve.character) }}
             {% end %}
           </div>
         </div>
@@ -182,7 +153,7 @@
   {% end %}
 
   {% if desk.active_reserves %}
-  {% call page_section("Community reserves", "Current holds across every face in the realm.") %}
+  {% call page_section("Community reserves", "Roles currently held across the realm.") %}
     <div class="elbysodic-interest-list">
       {% for item in desk.active_reserves %}
       {{ reserve_card(item) }}
@@ -193,6 +164,7 @@
   {% end %}
   </div>
   </div>
+{% end %}
 {% end %}
 {% endblock %}
 </div>

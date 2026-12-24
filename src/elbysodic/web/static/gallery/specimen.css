@@ -1,0 +1,254 @@
+[x-cloak],
+[hidden] {
+  display: none !important;
+}
+[data-still] *,
+[data-still] *::before,
+[data-still] *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+body.rb-shell {
+  min-height: 0;
+  margin: 0;
+}
+#example {
+  display: flow-root;
+  margin: auto;
+  max-width: 66rem;
+  padding: clamp(1.15rem, 4vw, 3rem);
+  overflow-wrap: anywhere;
+}
+#example:has(.rb-feature),
+#example:has(.rb-header),
+#example:has(.rb-mast) {
+  padding: 0;
+}
+#example:has(.rb-login),
+#example:has(.elbysodic-wanted-card-shell),
+#example:has(.elbysodic-roster-card),
+#example:has(.elbysodic-network-card),
+#example:has(.elbysodic-board-poster),
+#example:has(.rb-queue),
+#example:has(.elbysodic-theme-token-field) {
+  max-width: 30rem;
+}
+#example:has(.eb-field),
+#example:has(.elbysodic-scoped-search),
+#example:has(.rb-edit-row),
+#example:has(.elbysodic-composer) {
+  max-width: 46rem;
+}
+#example:has(> .rb-appearance) {
+  display: flex;
+  justify-content: center;
+  padding-block: 2rem 14rem;
+}
+#example:has(.rb-cast),
+#example:has(.rb-dialog) {
+  min-height: 28rem;
+}
+#example:has(.rb-header) {
+  min-height: 21rem;
+}
+#example .rb-header {
+  position: relative;
+}
+#example:has(.eb-tooltip:only-child) {
+  padding-block: 5rem;
+  text-align: center;
+}
+#example .elbysodic-composer {
+  position: static;
+}
+#example.picker .elbysodic-composer > :not(.rb-picker) {
+  display: none;
+}
+#example .eb-surface {
+  min-width: 0;
+}
+#example > .rb-role {
+  min-height: 8rem;
+}
+#example > .elbysodic-scene-grounding {
+  max-height: none;
+  position: static;
+}
+#example > .elbysodic-post-list {
+  margin: 0;
+}
+#example > .rb-edit-row {
+  border-block: 1px solid var(--eb-border);
+}
+#status:not(:empty) {
+  font: var(--rb-quiet-type);
+  padding: 1rem;
+  text-align: center;
+  color: var(--eb-link);
+}
+#example .tokens {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
+}
+.tokens figure {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  min-width: 0;
+}
+.tokens i {
+  width: 2.25rem;
+  height: 2.25rem;
+  flex: none;
+  border-radius: var(--eb-radius-sm);
+  outline: 1px solid var(--eb-border);
+}
+.tokens small,
+.tokens strong {
+  display: block;
+  font: var(--rb-quiet-type);
+}
+.tokens small {
+  font: var(--rb-label-type);
+  color: var(--eb-text-muted);
+  margin-top: 0.2rem;
+}
+#example .symbols {
+  display: grid;
+  gap: 1.6rem 0.45rem;
+  grid-template-columns: repeat(auto-fit, minmax(6rem, 1fr));
+  text-align: center;
+}
+.symbols figcaption {
+  font: var(--rb-label-type);
+  color: var(--eb-text-muted);
+  margin-top: 0.4rem;
+}
+#example [role='alert'] {
+  color: var(--eb-danger, var(--eb-text));
+}
+#example .motion {
+  height: 0.35rem;
+  background: var(--eb-border);
+  border-radius: 1em;
+  overflow: hidden;
+}
+.motion span {
+  display: block;
+  width: 35%;
+  height: 100%;
+  background: var(--eb-link);
+}
+.motion.play span {
+  transform: translateX(185%);
+}
+#example .eb-field__input[aria-invalid='true'] {
+  border-color: var(--eb-danger, var(--eb-text));
+}
+#example .examples {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+}
+#example .results:not(:empty) {
+  margin-top: 1rem;
+}
+#example .rb-feature {
+  margin: 0;
+}
+#example .rb-dialog {
+  max-height: 90dvh;
+  overflow: auto;
+}
+#example .rb-role img {
+  max-height: 100%;
+}
+#example .elbysodic-character-grid {
+  grid-template-columns: 1fr;
+}
+#example .elbysodic-post-list {
+  margin-inline: auto;
+}
+#example:has(.elbysodic-post-list) {
+  padding-block: 1.2rem;
+}
+#example:has(.rb-queue:not([data-plume])) {
+  max-width: 34rem;
+}
+#example:has(.rb-queue[data-plume]) {
+  max-width: 80rem;
+}
+#example:has(.eb-avatar-stack:only-child) {
+  padding-block: 4rem;
+}
+#example:has(.elbysodic-profile-hero) {
+  padding: 1.25rem;
+}
+#example .elbysodic-post__body {
+  min-width: 0;
+}
+#example .elbysodic-composer {
+  bottom: auto;
+}
+#example > .eb-stack {
+  min-width: 0;
+}
+#example .eb-field__input {
+  max-width: 100%;
+}
+#example #reply-composer button:disabled {
+  cursor: default;
+}
+#example:has(.rb-login) {
+  max-width: 34rem;
+}
+#example .rb-appearance__panel {
+  inset-inline: auto;
+  left: 50%;
+  transform: translateX(-50%);
+}
+#example .eb-stack > .rb-kicker {
+  color: var(--eb-link);
+}
+#example .gallery-panel {
+  inset: 0;
+  width: min(94%, 30rem);
+  max-height: 88dvh;
+  overflow: auto;
+  background: var(--eb-bg);
+  color: var(--eb-text);
+  margin: auto;
+  padding: 1rem;
+  border: 1px solid var(--eb-border);
+  border-radius: var(--eb-radius-sm);
+}
+#example .gallery-panel::backdrop {
+  background: var(--rb-backdrop);
+}
+#example .gallery-panel > button {
+  float: right;
+  padding: 0.55rem;
+  color: var(--eb-link);
+}
+#example
+  .elbysodic-scene-grounding__section--operations:has(.elbysodic-scene-grounding__operations:empty) {
+  display: none;
+}
+#example .eb-field__input[aria-invalid='true'] {
+  border-color: color-mix(in srgb, var(--eb-danger) 55%, var(--eb-text));
+}
+#example [role='alert'] {
+  color: color-mix(in srgb, var(--eb-danger) 50%, var(--eb-text));
+}
+#example[data-demo='login'] {
+  pointer-events: none;
+}
+#example .elbysodic-post-list .elbysodic-management-disclosure {
+  margin-top: 1rem;
+}
+#example .rb-edit-row .eb-btn {
+  margin-block: 0.3rem;
+}

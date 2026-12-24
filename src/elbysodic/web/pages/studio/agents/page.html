@@ -1,0 +1,136 @@
+{% imports %}
+  {% from "_components/agent_providers.html" import agent_providers %}
+  {% from "_components/ribbon.html" import route_layout, container, stack, surface %}
+{% end %}
+
+{% block page_root %}
+<div id="page-root" hx-history="false">
+{% block page_root_inner %}
+{% block page_content %}
+{% call route_layout("studio", "studio/structure", "", viewer | default(none)) %}
+{% call container(max_width="48rem") %}
+{% call stack(gap="lg") %}
+  <nav class="elbysodic-place-path" aria-label="Studio path">
+    <a href="/studio">Studio</a>
+    <span aria-hidden="true">/</span>
+    <a href="/studio/structure">Board map</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">Agents</span>
+  </nav>
+  <header class="eb-stack eb-stack--sm">
+    <p class="elbysodic-kicker">{{ viewer.community.name }}</p>
+    <h1>Agent access</h1>
+    <p>Share this realm’s non-private board map and artwork. Only you can publish proposals from your agents.</p>
+  </header>
+  <section class="eb-stack eb-stack--sm" aria-labelledby="agent-connect">
+    <h2 id="agent-connect">Connect an agent</h2>
+    {% if providers.claude %}
+    <p>Sign in to Elbysodic from your assistant and choose one realm. Read-only access is the default.</p>
+    {{ agent_providers(providers) }}
+    <p class="elbysodic-copy-helper" id="agent-return" role="status" hidden></p>
+    {% end %}
+    <details class="rb-help" id="agent-custom">
+      <summary>Other clients and manual setup</summary>
+      <div class="eb-stack eb-stack--sm">
+        <label class="eb-field__label" for="agent-endpoint">MCP server URL</label>
+        <input class="eb-field__input" id="agent-endpoint" value="{{ providers.endpoint }}" readonly>
+        <p>Use Streamable HTTP with OAuth. If Claude asked you to sign in first, reopen the Claude link after signing in.</p>
+      </div>
+    </details>
+  </section>
+  {% if error %}<p role="alert" class="eb-field__error">{{ error }}</p>{% end %}
+  {% if notice %}<p role="status">{{ notice }}</p>{% end %}
+  <div id="agent-reveal" hidden>
+    {% call surface(variant="elevated") %}
+    <div class="eb-stack eb-stack--sm">
+      <h2>Save your key now</h2>
+      <p>This is the only time you’ll see it. Store it in your MCP client’s secret settings. Never paste it into chat.</p>
+      <label class="eb-field__label" for="agent-key">Bearer token</label>
+      <input class="eb-field__input" id="agent-key" autocomplete="off" spellcheck="false" readonly>
+      <a class="eb-link" href="/studio/agents" hx-boost="false">Done</a>
+    </div>
+    {% end %}
+  </div>
+  <section class="eb-stack eb-stack--md" aria-labelledby="review-title">
+    <h2 id="review-title">Proposals</h2>
+    {% if not reviews %}<p>Nothing waiting for review.</p>{% end %}
+    {% for review in reviews %}
+      {% call surface(variant="elevated") %}
+      <article id="proposal-{{ review.id }}" class="eb-stack eb-stack--md">
+        <p class="elbysodic-kicker">{{ review.label }} · Expires {{ review.expires }}</p>
+        <h3><a class="eb-link" href="/studio/boards/{{ review.board }}">{{ review.name }}</a> · {{ review.board }}</h3>
+        {% for change in review.changes %}
+          <div class="eb-stack eb-stack--sm">
+            <strong>{{ change.label }}</strong>
+            <p>Current · <bdi>{{ change.before or "None" }}</bdi></p>
+            <p>Proposed · <bdi>{{ change.after }}</bdi></p>
+          </div>
+        {% end %}
+        {% for child in review.children %}
+          <div>
+            <strong>New public subzone · <bdi>{{ child.name }}</bdi></strong>
+            <p>/boards/{{ child.slug }}</p>
+            <p><bdi>{{ child.description }}</bdi></p>
+          </div>
+        {% end %}
+        <form method="post" hx-boost="false" class="eb-cluster eb-cluster--sm">
+          {{ csrf_field() }}
+          <input type="hidden" name="target" value="{{ review.id }}">
+          <button class="eb-btn eb-btn--primary" type="submit" name="intent" value="apply">Publish changes</button>
+          <button class="eb-btn" type="submit" name="intent" value="decline">Decline</button>
+        </form>
+      </article>
+      {% end %}
+    {% end %}
+  </section>
+  <section class="eb-stack eb-stack--md" aria-labelledby="agent-keys">
+    <h2 id="agent-keys">Connections</h2>
+    <div class="eb-stack eb-stack--sm" id="agent-connections" data-owner="{{ viewer.membership.id }}">
+    {% if not grants %}<p>No agents connected to this realm.</p>{% end %}
+    {% for grant in grants %}
+      <form method="post" hx-boost="false" class="eb-cluster eb-cluster--sm"{% if grant.oauth %} data-grant="{{ grant.id }}"{% end %}>
+        {{ csrf_field() }}
+        <input type="hidden" name="target" value="{{ grant.id }}">
+        <strong>{{ grant.label }}</strong>
+        <span>{% if grant.oauth %}OAuth{% else %}Manual key{% end %}</span>
+        <span>{% if grant.scope == "inspect" %}Read only{% else %}Propose edits{% end %} · Expires {{ grant.expires }}</span>
+        <button class="eb-btn" type="submit" name="intent" value="revoke" aria-label="Revoke {{ grant.label }}">Revoke</button>
+      </form>
+    {% end %}
+    </div>
+    <details id="agent-manual" class="rb-help">
+    <summary>Use a manual key instead</summary>
+    <p>For clients without OAuth, set the Authorization header to <code>Bearer &lt;your key&gt;</code>.</p>
+    <noscript>Enable JavaScript to create a key.</noscript>
+    <form id="agent-issue" data-elbysodic-submit-ready="true" method="post" hx-boost="false" class="eb-stack eb-stack--md">
+      {{ csrf_field() }}
+      <div class="elbysodic-form-grid">
+        <div>
+          <label class="eb-field__label" for="agent-name">Key name</label>
+          <input class="eb-field__input" id="agent-name" name="label" maxlength="60" required placeholder="World editor">
+        </div>
+        <div>
+          <label class="eb-field__label" for="agent-scope">Access</label>
+          <select class="eb-field__input" id="agent-scope" name="scope">
+            <option value="inspect">Read only</option>
+            <option value="propose">Read and propose edits</option>
+          </select>
+        </div>
+      </div>
+      <div class="eb-cluster eb-cluster--sm">
+        <button class="eb-btn eb-btn--primary" type="submit" disabled>Create key</button>
+        <span>Valid for seven days</span>
+      </div>
+      <input type="hidden" name="intent" value="issue">
+      <p id="agent-error" class="eb-field__error" role="alert"></p>
+    </form>
+    </details>
+    <script defer src="/elbysodic-static/elbysodic-agents.js?v=providers-1"></script>
+  </section>
+{% end %}
+{% end %}
+{% end %}
+{% end %}
+{% endblock %}
+</div>
+{% endblock %}

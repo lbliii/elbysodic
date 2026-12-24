@@ -1,4 +1,6 @@
 {% imports %}
+  {% from "_components/ribbon.html" import route_layout %}
+  {% from "_components/icons.html" import icon %}
   {% from "_components/thread_summary.html" import thread_card %}
   {% from "_components/vocabulary.html" import metric_item %}
 {% end %}
@@ -11,8 +13,9 @@
 <div id="page-root">
 {% block page_root_inner %}
 {% block page_content %}
+{% call route_layout("detail", "members/username", "", viewer | default(none)) %}
 <div class="elbysodic-stack elbysodic-stack--lg">
-  <a href="/members">← Members</a>
+  <a href="/members">{{ icon("arrow-left") }} Members</a>
 
   <article class="elbysodic-member-profile-hero">
     <div class="elbysodic-member-profile-hero__identity">
@@ -25,7 +28,7 @@
       </div>
       <div>
         <div class="elbysodic-cluster">
-          <h2>{{ profile.membership.display_name }}</h2>
+          <h1>{{ profile.membership.display_name }}</h1>
           {% if profile.is_current_member %}
           <span class="elbysodic-reader-chip elbysodic-reader-chip--strong">you</span>
           {% end %}
@@ -186,6 +189,7 @@
     {% end %}
   </div>
 </div>
+{% end %}
 {% endblock %}
 </div>
 {% endblock %}

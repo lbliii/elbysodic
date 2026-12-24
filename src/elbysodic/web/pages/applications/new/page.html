@@ -1,88 +1,91 @@
 {% imports %}
-  {% from "chirpui/badge.html" import badge %}
-  {% from "chirpui/layout.html" import cluster, container, stack, section_header %}
-  {% from "chirpui/surface.html" import surface %}
+  {% from "_components/ribbon.html" import route_layout %}
+  {% from "_components/ribbon.html" import badge %}
+  {% from "_components/ribbon.html" import cluster, container, stack %}
+  {% from "_components/ribbon.html" import surface %}
 {% end %}
 
 {% block page_root %}
-<div id="page-root">
+<div id="page-root" hx-history="false">
 {% block page_root_inner %}
 {% block page_content %}
+{% call route_layout("detail", "applications/new", "", viewer | default(none)) %}
 {% call container(max_width="68rem") %}
 {% call stack(gap="lg") %}
-  {% call section_header("Start a face") %}
-  Begin a character concept for {{ viewer.community.name }}.
-  {% end %}
-
   {% call surface(variant="elevated") %}
   <section class="elbysodic-application-starter" aria-labelledby="application-starter-heading">
     <div>
-      <p class="elbysodic-section-kicker">Casting</p>
-      <h1 id="application-starter-heading">Begin a new face</h1>
+      <p class="elbysodic-section-kicker">{{ "Welcome to " if not viewer.current_character else "" }}{{ viewer.community.name }}</p>
+      <h1 id="application-starter-heading">Character application</h1>
       <p class="elbysodic-copy-section">
-        Start with a concise concept. The full application can grow from there.
+        Start with a name and a story idea. Save a draft, then send it to your director when you’re ready.
       </p>
       {% if not viewer.current_character %}
       <p class="elbysodic-copy-meta">
-        This will become your first active face in {{ viewer.community.name }} after the draft is created.
+        You’ve joined as {{ viewer.membership.display_name }}. This will be your first character in {{ viewer.community.name }}.
       </p>
       {% end %}
-      <div class="elbysodic-first-face-path" aria-label="After acceptance">
-        <p class="elbysodic-copy-meta">After this face is accepted</p>
-        <a class="chirpui-link" href="/claims">Claims and reserves</a>
-        <a class="chirpui-link" href="/wanted">Open calls</a>
-        <a class="chirpui-link" href="/locations">First scene</a>
-      </div>
+      <details class="rb-help">
+        <summary>After approval</summary>
+        <div class="elbysodic-first-face-path" aria-label="After acceptance">
+        <a class="eb-link" href="/claims">Claims and reserves</a>
+        <a class="eb-link" href="/wanted">Open calls</a>
+        <a class="eb-link" href="/locations">First scene</a>
+        </div>
+      </details>
     </div>
     {% if onboarding.application_materials %}
     <div class="elbysodic-application-starter__materials">
       <p class="elbysodic-copy-meta">Application materials</p>
       {% for item in onboarding.application_materials %}
-      <a class="chirpui-link" href="/world/{{ item.material.slug }}">{{ item.material.title }}</a>
+      <a class="eb-link" href="/world/{{ item.material.slug }}">{{ item.material.title }}</a>
+      {% if item.material.summary %}<p class="elbysodic-copy-section">{{ item.material.summary }}</p>{% end %}
       {% end %}
     </div>
     {% end %}
     {% if onboarding.interactions %}
-    <div class="elbysodic-application-starter__materials">
-      <p class="elbysodic-copy-meta">Optional realm quizzes</p>
+    <details class="rb-help">
+      <summary>Optional realm quizzes</summary>
+      <div class="elbysodic-application-starter__materials">
       {% for item in onboarding.interactions %}
-      <a class="chirpui-link" href="/interactions/{{ item.interaction.slug }}">
+      <a class="eb-link" href="/interactions/{{ item.interaction.slug }}">
         {{ item.interaction.title }}{% if item.has_response %} · responded{% end %}
       </a>
       {% end %}
-    </div>
+      </div>
+    </details>
     {% end %}
   </section>
   {% end %}
 
   {% call surface(variant="elevated") %}
-  <form class="chirpui-stack chirpui-stack--md elbysodic-application-form"
+  <form class="eb-stack eb-stack--md elbysodic-application-form"
         method="post"
         hx-boost="false"
-        data-elbysodic-submit-label="Creating draft face...">
+        data-elbysodic-submit-label="Saving draft…">
         {{ csrf_field() }}
     {% if error %}
-    <p class="chirpui-field__error">{{ error }}</p>
+    <p class="eb-field__error" role="alert">{{ error }}</p>
     {% end %}
     <label>
-      <span class="chirpui-field__label">Face name</span>
-      <input class="chirpui-field__input"
+      <span class="eb-field__label">Character name</span>
+      <input class="eb-field__input"
              name="name"
              value="{{ name }}"
              required
              maxlength="80">
     </label>
     <label>
-      <span class="chirpui-field__label">Concept summary</span>
-      <textarea class="chirpui-field__input"
+      <span class="eb-field__label">Concept summary</span>
+      <textarea class="eb-field__input"
                 name="summary"
                 rows="4"
                 maxlength="5000"
                 placeholder="A sentence or two directors and writers can scan.">{{ summary }}</textarea>
     </label>
     <label>
-      <span class="chirpui-field__label">Application notes</span>
-      <textarea class="chirpui-field__input"
+      <span class="eb-field__label">Application notes</span>
+      <textarea class="eb-field__input"
                 name="body"
                 rows="8"
                 maxlength="5000"
@@ -90,20 +93,20 @@
     </label>
     {% if onboarding.template_fields %}
     <fieldset class="elbysodic-application-form__facets">
-      <legend class="chirpui-field__label">Director fields</legend>
+      <legend class="eb-field__label">Director fields</legend>
       <div class="elbysodic-claim-field-grid">
         {% for field_view in onboarding.template_fields %}
         {% set field_name = "application_field_" ~ field_view.field.id %}
         {% set claim_check = field_claim_checks.get(field_view.field.id) %}
         <label>
-          <span class="chirpui-field__label">
+          <span class="eb-field__label">
             {{ field_view.field.label }}{% if field_view.field.is_required %} <small>required</small>{% end %}
             {% if claim_check %}
             {{ badge(claim_check.label, variant=claim_check.variant) }}
             {% end %}
           </span>
           {% if field_view.field.field_type == "select" and field_view.options %}
-          <select class="chirpui-field__input"
+          <select class="eb-field__input"
                   name="{{ field_name }}"
                   {{ "required" if field_view.field.is_required else "" }}>
             <option value="">Choose one</option>
@@ -112,14 +115,14 @@
             {% end %}
           </select>
           {% elif field_view.field.field_type == "textarea" %}
-          <textarea class="chirpui-field__input"
+          <textarea class="eb-field__input"
                     name="{{ field_name }}"
                     rows="4"
                     maxlength="5000"
                     placeholder="{{ field_view.field.placeholder }}"
                     {{ "required" if field_view.field.is_required else "" }}>{{ field_values.get(field_view.field.id, "") }}</textarea>
           {% else %}
-          <input class="chirpui-field__input"
+          <input class="eb-field__input"
                  name="{{ field_name }}"
                  value="{{ field_values.get(field_view.field.id, "") }}"
                  maxlength="5000"
@@ -133,7 +136,7 @@
           <span class="elbysodic-field-hint">
             {% if claim_check.claim.character %}
             Held by
-            <a class="chirpui-link" href="/characters/{{ claim_check.claim.character.slug }}">
+            <a class="eb-link" href="/characters/{{ claim_check.claim.character.slug }}">
               {{ claim_check.claim.character.name }}
             </a>
             {% else %}
@@ -144,7 +147,7 @@
           {% if claim_check and claim_check.status == "conflict" %}
           <span class="elbysodic-field-hint">
             Exclusive claim conflict: choose a different value or expect staff to
-            request revisions before this face can be accepted.
+            request revisions before this character can be accepted.
           </span>
           {% end %}
         </label>
@@ -154,7 +157,7 @@
     {% end %}
     {% if onboarding.facets %}
     <fieldset class="elbysodic-application-form__facets">
-      <legend class="chirpui-field__label">World lenses</legend>
+      <legend class="eb-field__label">World lenses</legend>
       <div class="elbysodic-facet-choice-grid">
         {% for tag in onboarding.facets %}
         <label class="elbysodic-facet-choice">
@@ -170,11 +173,16 @@
     </fieldset>
     {% end %}
     {% call cluster(gap="sm") %}
-      <button type="submit" class="chirpui-btn chirpui-btn--primary">Create draft face</button>
-      <a class="chirpui-btn chirpui-btn--secondary" href="/applications">Back to Applications</a>
+      <button type="submit" class="eb-btn eb-btn--primary">Save draft</button>
+      {% if viewer.current_character %}
+      <a class="eb-link" href="/applications">Back to applications</a>
+      {% else %}
+      <a class="eb-link" href="/desk">Writer Desk</a>
+      {% end %}
     {% end %}
   </form>
   {% end %}
+{% end %}
 {% end %}
 {% end %}
 {% end %}

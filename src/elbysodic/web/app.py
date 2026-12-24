@@ -3,22 +3,36 @@
 from __future__ import annotations
 
 import os
-import re
+from dataclasses import replace
 from pathlib import Path
 from typing import Any, cast
 
 from chirp.app import App
 from chirp.config import AppConfig
-from chirp.ext.chirp_ui import use_chirp_ui
 from chirp.health import HealthCheck
 from chirp.middleware.auth_rate_limit import AuthRateLimitConfig, AuthRateLimitMiddleware
 from chirp.middleware.security_headers import SecurityHeadersConfig
 from chirp.middleware.stack import secure_stack
 from chirp.middleware.static import StaticFiles
+from chirp.templating.fragment_target_registry import PageShellContract, PageShellTarget
 
 from elbysodic.services import AppServices, create_services
+from elbysodic.web.authoring import AuthoringEndpoint
+from elbysodic.web.compositions import (
+    composer_controls,
+    guide_header,
+    panel_switch,
+    place_header,
+    plume_post,
+    search_box,
+    sign_in,
+    studio_header,
+    studio_tasks,
+    workspace,
+)
 from elbysodic.web.errors import register_error_handlers
 from elbysodic.web.navigation import location_nav_tree_items, login_entry_href
+from elbysodic.web.oauth import AUTHORIZE, OAuthEndpoint
 from elbysodic.web.routes import (
     active_route_path,
     board_section_for_path,
@@ -35,7 +49,6 @@ from elbysodic.web.security import (
     request_auth_config,
     resolve_web_security_config,
 )
-from elbysodic.web.shell import sidebar_is_hidden
 from elbysodic.web.state import (
     close_request_services,
     configure_services,
@@ -48,6 +61,7 @@ from elbysodic.web.worker_draining import (
     reset_worker_draining,
     wrap_worker_draining,
 )
+from elbysodic.web.writer_views import realm_opening, ribbon_navigation
 
 PAGES_DIR = Path(__file__).parent / "pages"
 STATIC_DIR = Path(__file__).parent / "static"
@@ -73,6 +87,10 @@ def create_app(
         allowed_hosts=security.allowed_hosts,
         strict_transport_security=security.strict_transport_security,
         htmx=True,
+        alpine=True,
+        csp_nonce_enabled=True,
+        # Keep the existing SSE attributes and event contract during the Plume migration.
+        htmx_version="2.0.10",
         # Injects the nonced window.chirp.passkeys JS bridge (CSP-safe, no CDN)
         # used by the login and identity-settings passkey ceremonies.
         passkeys=True,
@@ -117,7 +135,47 @@ def create_app(
         ),
         web_security_config=security,
     )
-    use_chirp_ui(app)
+    app.template_global()(studio_header)
+    app.template_global()(studio_tasks)
+    app.template_global()(search_box)
+    app.template_global()(sign_in)
+    app.template_global()(composer_controls)
+    app.template_global()(panel_switch)
+    app.template_global()(plume_post)
+    app.template_global()(place_header)
+    app.template_global()(guide_header)
+    app.template_global()(workspace)
+    app.template_global()(realm_opening)
+    app.template_global()(ribbon_navigation)
+    app.register_oob_region(
+        "title_oob", target_id="eb-document-title", swap="true", wrap=False, optional=True
+    )
+    app.register_page_shell_contract(
+        PageShellContract(
+            name="ribbon",
+            description="Elbysodic reader and form navigation",
+            targets=tuple(
+                PageShellTarget(
+                    target_id=target,
+                    fragment_block=block,
+                    description=f"Ribbon {scope}",
+                    scope_name=scope,
+                    triggers_shell_update=scope != "content",
+                )
+                for target, block, scope in (
+                    ("main", "page_root", "shell"),
+                    ("page-root", "page_root_inner", "page"),
+                    ("page-content-inner", "page_content", "content"),
+                )
+            ),
+        )
+    )
+    app.register_layout_preset(
+        "ribbon", target="body", swap_scope_name="shell", outlet_target_id="main"
+    )
+    app.register_swap_scope("shell", "main")
+    app.register_swap_scope("page", "page-root")
+    app.register_swap_scope("content", "page-content-inner")
     app.provide(AppServices, get_services)
     app.register_oob_region(
         "program_theme_oob",
@@ -143,17 +201,17 @@ def create_app(
     app.template_global()(location_nav_tree_items)
     app.template_global()(login_entry_href)
     app.template_global()(dev_tools_enabled)
-    app.template_global()(sidebar_is_hidden)
     app.template_global()(active_route_path)
     app.template_global()(board_section_for_path)
     app.template_global()(primary_nav_items)
     app.template_global()(shell_navigation)
     app.template_global()(shell_route_state)
-    app.template_global()(community_initials)
     # Every environment runs the same middleware chain (dev/prod parity).
     # Explicit priorities pin the resolved order regardless of registration
     # order: lower priority runs outermost.
     app.add_middleware(RequestTimingMiddleware(), priority=-30)
+    app.add_middleware(OAuthEndpoint(configured_services), priority=-29)
+    app.add_middleware(AuthoringEndpoint(security.allowed_hosts, configured_services), priority=-28)
     app.add_middleware(RequestServicesCleanupMiddleware(), priority=-25)
     app.add_middleware(TenantPrefixMiddleware(), priority=-20)
     app.add_middleware(
@@ -226,18 +284,53 @@ def _chirp_log_level() -> str:
     return configured if configured in _CHIRP_LOG_LEVELS else "info"
 
 
-def community_initials(name: object) -> str:
-    words = [word for word in re.split(r"[^A-Za-z0-9]+", str(name)) if word]
-    if not words:
-        return ""
-    return "".join(word[0] for word in words[:3]).upper()
-
-
 class RequestServicesCleanupMiddleware:
     """Close request-scoped service repositories after each response."""
 
     async def __call__(self, request: object, call_next: Any) -> object:
         try:
-            return await call_next(request)
+            response = await call_next(request)
+            path = getattr(request, "path", "").rstrip("/")
+            if (
+                path.startswith("/invite/")
+                or "/applications/" in path
+                or path.endswith(
+                    (
+                        "/desk",
+                        "/studio/launch",
+                        "/notifications/reports",
+                        "/notifications/drafts",
+                        "/revisions",
+                        "/edit",
+                    )
+                )
+                or path
+                in {
+                    AUTHORIZE,
+                    "",
+                    "/identity",
+                    "/login/protect",
+                    "/login/recover",
+                }
+            ):
+                # Chirp appends headers. Replace the default policy on private pages.
+                response = replace(
+                    response,
+                    headers=tuple(
+                        (k, v)
+                        for k, v in response.headers
+                        if k.lower() not in {"cache-control", "referrer-policy", "x-frame-options"}
+                    ),
+                )
+                return response.with_headers(
+                    {
+                        "Cache-Control": "private, no-store",
+                        "Referrer-Policy": "no-referrer",
+                        "X-Frame-Options": "DENY",
+                    }
+                )
+            if path.endswith("/studio/agents"):
+                return response.with_headers({"Cache-Control": "private, no-store"})
+            return response
         finally:
             close_request_services(request)

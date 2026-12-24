@@ -1,36 +1,23 @@
 {% imports %}
-  {% from "chirpui/badge.html" import badge %}
-  {% from "chirpui/surface.html" import surface %}
+  {% from "_components/ribbon.html" import story_row %}
+  {% from "_components/ribbon.html" import surface %}
   {% from "./facets.html" import facet_pills %}
 {% end %}
 
 {% def plot_hook_card(item) %}
 {% call surface(variant="elevated") %}
-<article class="chirpui-stack chirpui-stack--sm elbysodic-plot-hook-card">
-  <div class="chirpui-cluster elbysodic-cluster--between">
-    <div>
-      <p class="elbysodic-wanted-card__type">{{ item.hook_type_label }}</p>
-      <h2>
-        <a class="chirpui-link" href="/characters/{{ item.character.slug }}/hooks/{{ item.plot_hook.slug }}">
-          {{ item.plot_hook.title }}
-        </a>
-      </h2>
-    </div>
-    {{ badge(item.plot_hook.status, variant="success" if item.plot_hook.status == "open" else "muted") }}
-  </div>
-  {% if item.plot_hook.summary %}
-  <p class="elbysodic-copy-summary">{{ item.plot_hook.summary }}</p>
-  {% end %}
+<article data-reference-card class="eb-stack eb-stack--sm elbysodic-plot-hook-card">
+  {% call story_row(item.plot_hook.title, "/characters/" ~ item.character.slug ~ "/hooks/" ~ item.plot_hook.slug, item.plot_hook.summary, status=item.plot_hook.status, eyebrow=item.hook_type_label) %}{% end %}
   <div class="elbysodic-wanted-card__meta">
     <span>
       plotted by
-      <a class="chirpui-link" href="/characters/{{ item.character.slug }}">
+      <a class="eb-link" href="/characters/{{ item.character.slug }}">
         {{ item.character.name }}
       </a>
     </span>
     {% if item.related_material %}
     <span>
-      <a class="chirpui-link" href="/world/{{ item.related_material.slug }}">
+      <a class="eb-link" href="/world/{{ item.related_material.slug }}">
         {{ item.related_material.title }}
       </a>
     </span>

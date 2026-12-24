@@ -1,0 +1,53 @@
+@plume 1
+title = "Workspace"
+
+@data
+[types.Destination]
+title = "str"
+href = "str"
+icon = "str"
+current = "bool"
+[section]
+type = "str"
+input = true
+[room]
+type = "str"
+input = true
+[title]
+type = "str"
+input = true
+[realm]
+type = "str"
+input = true
+[destinations]
+type = "list[Destination]"
+input = true
+[content]
+type = "str"
+input = true
+
+@layout
+<div class="rb-workspace" data-plume="{{ section }}" data-room="{{ room }}">
+  {% if destinations %}
+  <nav class="rb-room-tabs" aria-label="{{ section }} sections">
+    {% for destination in destinations %}
+    <a href="{{ destination.href }}" {% if destination.current %}aria-current="page"{% end %}>
+      <svg class="elbysodic-icon" width="20" height="20" aria-hidden="true" viewBox="0 0 24 24"><use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-{{ destination.icon }}"></use></svg>
+      {{ destination.title }}
+    </a>
+    {% end %}
+  </nav>
+  {% end %}
+  {% if title %}
+  <header class="rb-titlebar">
+    <div>
+      {% if realm %}<span class="rb-kicker">{{ realm }}</span>{% end %}
+      <h1>{{ title }}</h1>
+    </div>
+    {% if room == "characters" %}<a class="eb-btn eb-btn--primary" href="#new-character">New character <svg class="elbysodic-icon" width="20" height="20" aria-hidden="true" viewBox="0 0 24 24"><use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-add"></use></svg></a>{% end %}
+    {% if room == "members" %}<a class="eb-btn eb-btn--glass" href="/discover">Find plot hooks</a>{% end %}
+    {% if room == "applications" %}<a class="eb-btn eb-btn--primary" href="/applications/new">Start application</a>{% end %}
+  </header>
+  {% end %}
+  <div class="rb-content">{{ content }}</div>
+</div>

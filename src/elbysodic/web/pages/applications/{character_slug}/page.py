@@ -48,11 +48,25 @@ def _render_application_room(request: Request, character_slug: str) -> Page:
         raise HTTPError(status=403, detail=str(exc)) from exc
     except LookupError:
         return recover_missing_route(request, kind="application", slug=character_slug)
+    # Feedback sent with a revision is immutable in history. Do not present
+    # the same request as a new welcome after an applicant has addressed it.
+    last_request = next(
+        (
+            entry.event.note
+            for entry in room.events
+            if entry.event.to_status == "revision_requested"
+        ),
+        "",
+    )
     return Page.mounted(
         APPLICATION_ROOM_TEMPLATE,
+        last_request=last_request,
         current_path=request.url,
         viewer=services.viewer(),
         room=room,
+        guides=services.application_onboarding().application_materials
+        if room.can_edit_application
+        else [],
         accepted_next_move=(
             services.writer_activation()
             if room.character_view.is_owned_by_viewer

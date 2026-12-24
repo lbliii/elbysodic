@@ -1,0 +1,58 @@
+@plume 1
+title = "Continue writing"
+
+@data
+[types.Scene]
+name = "str"
+board = "str"
+face = "str"
+portrait = "str?"
+art = "str?"
+href = "str"
+state = "str"
+time = "str"
+summary = "str"
+unread = "bool"
+count = "int"
+
+[scenes]
+type = "list[Scene]"
+input = true
+[home]
+type = "bool"
+input = true
+[realm]
+type = "str"
+input = true
+
+@layout
+<section class="elbysodic-page-pulse--desk elbysodic-continue rb-queue" data-plume="{{ 'continue' if home else 'desk' }}" aria-labelledby="desk-queue-heading">
+  <div class="rb-shelfhead">
+    <h2 id="desk-queue-heading">{{ "Continue writing" if home else "Pick up where you left off" }}</h2>
+    {% if home %}<a href="/desk">Writer Desk <svg class="elbysodic-icon" width="20" height="20" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-chevron-right"></use></svg></a>{% else %}<a href="/my/threads?character=all">All scenes <svg class="elbysodic-icon" width="20" height="20" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-chevron-right"></use></svg></a>{% end %}
+  </div>
+  {% if not home %}
+  <nav aria-label="Filter scenes" class="rb-filters">
+    <button aria-pressed="true" data-filter="all">All</button>
+    <button aria-pressed="false" data-filter="reply">Needs reply</button>
+    <button aria-pressed="false" data-filter="waiting">Waiting</button>
+    <button aria-pressed="false" data-filter="unread">Unread</button>
+  </nav>
+  {% end %}
+  <div class="elbysodic-continue__cards">
+    {% for scene in scenes %}
+    <a class="elbysodic-continue__card" href="{{ scene.href }}" data-turn="{{ 'reply' if scene.state == 'Needs reply' else 'waiting' }}{% if scene.unread %} unread{% end %}" hx-boost="false">
+      {% if scene.art %}<img class="elbysodic-continue__art" src="{{ scene.art }}" alt="">{% end %}
+      <span class="elbysodic-continue__status">{{ scene.state }}</span>
+      <span class="elbysodic-continue__board">{{ realm if home and scenes | length > 1 else scene.board }}</span>
+      <strong>{{ scene.name }}</strong>
+      {% if scene.summary and (not home or scenes | length == 1) %}<span class="rb-line">{{ scene.summary }}</span>{% end %}
+      <span class="elbysodic-continue__author">
+        {% if scene.portrait %}<img src="{{ scene.portrait }}" alt="">{% end %}
+        {% if scene.face and scenes | length == 1 %}Writing as {% end %}{{ scene.face }} <small>{{ scene.time }}</small>
+      </span>
+    </a>
+    {% end %}
+  </div>
+  <p class="rb-nothing" hidden role="status">No scenes in this view.</p>
+</section>

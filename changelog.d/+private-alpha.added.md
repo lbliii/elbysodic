@@ -1,0 +1,1 @@
+Invited writers can follow their character through review, resume an unfinished opening and find a first scene from Home or Writer Desk. Directors can preview a private invitation and see who has found a writing partner in Studio.

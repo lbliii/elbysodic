@@ -29,17 +29,18 @@ def _set_production_env(monkeypatch) -> None:
 def test_director_opening_templates_and_docs_use_realm_studio_language() -> None:
     launch = (_PAGES / "studio/launch/page.html").read_text(encoding="utf-8")
     studio = (_PAGES / "studio/page.html").read_text(encoding="utf-8")
+    studio += (_PAGES.parent / "views/studio.plume").read_text(encoding="utf-8")
     doc = _DOC.read_text(encoding="utf-8")
 
     for snippet in [
-        "Open realm",
+        "Realm launch",
         "Opening checklist",
         "Opening packet",
         "Writer invitations",
         "Create invitation",
         "Access requests",
-        "Discovery profile",
-        "Edit discovery profile",
+        "Public listing",
+        "Edit public listing",
     ]:
         assert snippet in launch
     for snippet in ["Director Studio", "Needs attention", "Open hooks", "Today"]:
@@ -68,7 +69,7 @@ def test_director_launch_room_renders_opening_contract() -> None:
             )
 
         assert launch.status == 200
-        assert "Open realm" in launch.text
+        assert "Realm launch" in launch.text
         assert "Launch readiness" in launch.text
         assert "<strong>Public preview</strong>" in launch.text
         assert "Keep the story easy to enter." in launch.text
@@ -83,11 +84,11 @@ def test_director_launch_room_renders_opening_contract() -> None:
         assert "Scene hub" in launch.text
         assert "Application guide" in launch.text
         assert "Directors shape each realm\u2019s opening." in launch.text
-        assert "Studio Intake supports reviewed Program Blueprint preview and apply" in launch.text
+        assert "In Application setup, you can preview a Program Blueprint" in launch.text
         assert "Blueprint Apply remain future work" not in launch.text
         assert "Writer invitations" in launch.text
-        assert "Discovery profile" in launch.text
-        assert "Edit discovery profile" in launch.text
+        assert "Public listing" in launch.text
+        assert "Edit public listing" in launch.text
         assert "Create invitation" in launch.text
         assert "global login account if needed" in launch.text
         assert "writer's membership inside X-Men Apocalypse" in launch.text

@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from chirp.contracts import FormContract, contract
 from chirp.http.request import Request
 from chirp.http.response import Response
+from chirp.middleware.sessions import get_session
 from chirp.templating.returns import Page
 
 from elbysodic.services.access import DEV_IDENTITY_COOKIE, dev_identity_cookie_value
@@ -68,15 +69,22 @@ def _render_login(
     next_url: str | None = None,
     error: str | None = None,
 ) -> Page:
-    services = get_services()
+    viewer = None
+    if not get_web_security_config().production:
+        try:
+            viewer = get_services().viewer()
+        except PermissionError:
+            # A fresh development database has no demo identity.
+            viewer = None
     return Page.mounted(
         "login/page.html",
         current_path=request.url,
-        viewer=None if get_web_security_config().production else services.viewer(),
+        viewer=viewer,
         email=email,
         next_url=next_url or _safe_next(str(getattr(request, "query", {}).get("next", "/"))),
         error=error,
         show_demo_login_hint=seed_passwords_enabled(),
+        recovered=bool(get_session().pop("account_recovered", False)),
         show_community_shell=False,
     )
 

@@ -1,21 +1,18 @@
 {% imports %}
+  {% from "_components/ribbon.html" import route_layout %}
   {% from "_components/ui.html" import empty_policy_block %}
-  {% from "_components/vocabulary.html" import metric_item, page_pulse %}
+  {% from "_components/vocabulary.html" import metric_item %}
 {% end %}
 
 {% block page_root %}
 <div id="page-root">
 {% block page_root_inner %}
 {% block page_content %}
+{% call route_layout("writing", "notifications", "Notifications", viewer | default(none)) %}
 <div class="elbysodic-stack elbysodic-stack--lg">
-  <section class="elbysodic-stack elbysodic-stack--sm">
-    <h1>Notifications</h1>
-    <p class="elbysodic-copy-lead">
-      Watched threads and direct mentions for {{ viewer.community.name }}.
-    </p>
-  </section>
 
-  {% call page_pulse("Signals", "What changed while you were writing", "Mentions, watched thread replies, applications, and plotting movement land here.", "notification-signals-heading", "elbysodic-notification-command") %}
+  <a class="eb-link" href="/notifications/reports">Private reports</a>
+  <div class="rb-summary-row" role="group" aria-label="Inbox">
     <div class="elbysodic-command-panel__metrics" aria-label="Notification totals">
       {{ metric_item(inbox.unread_count, "Unread") }}
       {{ metric_item(inbox.items | length, "Recent") }}
@@ -24,10 +21,10 @@
     <form method="post" hx-boost="false">
       {{ csrf_field() }}
       <input type="hidden" name="_action" value="mark_all_read">
-      <button type="submit" class="elbysodic-btn">Mark all read</button>
+      <button type="submit" class="eb-btn">Mark all read</button>
     </form>
     {% end %}
-  {% end %}
+  </div>
 
   <div class="elbysodic-stack elbysodic-stack--sm">
     {% if inbox.items %}
@@ -40,19 +37,18 @@
           <span class="elbysodic-reader-chip elbysodic-reader-chip--strong">new</span>
           {% end %}
         </div>
-        <h2>{{ item.title }}</h2>
+        <form method="post" hx-boost="false" class="elbysodic-notification-card__action">
+          {{ csrf_field() }}
+          <input type="hidden" name="_action" value="open">
+          <input type="hidden" name="notification_id" value="{{ item.notification.id }}">
+          <h2><button type="submit" class="rb-open-title" aria-label="Open {{ item.title }} · {{ item.label }}">{{ item.title }}</button></h2>
+        </form>
         <p class="elbysodic-copy-meta">
           {{ item.actor.name if item.actor else item.actor_membership.display_name }} · writer <a href="/members/{{ item.actor_membership.username }}">{{ item.actor_membership.username }}</a>
           · {{ item.created_at_label }}
         </p>
         <p class="elbysodic-copy-summary">{{ item.snippet }}</p>
       </div>
-      <form method="post" hx-boost="false" class="elbysodic-notification-card__action">
-        {{ csrf_field() }}
-        <input type="hidden" name="_action" value="open">
-        <input type="hidden" name="notification_id" value="{{ item.notification.id }}">
-        <button type="submit" class="elbysodic-btn elbysodic-btn--primary">Open</button>
-      </form>
     </article>
     {% end %}
     {% else %}
@@ -60,6 +56,7 @@
     {% end %}
   </div>
 </div>
+{% end %}
 {% endblock %}
 </div>
 {% endblock %}

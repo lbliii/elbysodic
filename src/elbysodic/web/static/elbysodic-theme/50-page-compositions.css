@@ -16,99 +16,6 @@
     gap: clamp(2.4rem, 6vw, 5.5rem);
 }
 
-.elbysodic-realm-gateway-hero {
-    align-items: center;
-    background: transparent;
-    border: 0;
-    border-radius: 0;
-    gap: clamp(2rem, 5vw, 5.5rem);
-    grid-template-columns: minmax(0, 0.82fr) minmax(20rem, 1.18fr);
-    min-block-size: min(72vh, 44rem);
-    overflow: visible;
-    padding: clamp(1.25rem, 5vw, 4.5rem) 0 clamp(0.5rem, 2vw, 1.5rem);
-}
-
-.elbysodic-realm-gateway-hero__copy {
-    align-content: center;
-    gap: clamp(1rem, 2.4vw, 1.7rem);
-}
-
-.elbysodic-realm-gateway-hero h1 {
-    font-size: clamp(3.25rem, 4.5vw, 4.25rem);
-    line-height: 0.82;
-    max-inline-size: 100%;
-    overflow-wrap: anywhere;
-    text-wrap: balance;
-}
-
-.elbysodic-realm-gateway-hero .elbysodic-copy-lead {
-    font-size: clamp(1.05rem, 1.7vw, 1.35rem);
-    max-inline-size: 34rem;
-}
-
-.elbysodic-realm-gateway-hero__context {
-    color: var(--chirpui-text-muted);
-    display: grid;
-    font-size: var(--chirpui-font-sm);
-    gap: 0.35rem;
-    line-height: 1.45;
-    max-inline-size: 34rem;
-}
-
-.elbysodic-realm-gateway-hero__context p {
-    margin: 0;
-}
-
-.elbysodic-realm-gateway-hero__context .elbysodic-realm-gateway-first-face {
-    background: transparent;
-    border: 0;
-    border-block-start: 1px solid var(--chirpui-border-subtle);
-    border-radius: 0;
-    color: var(--chirpui-text);
-    display: block;
-    margin-block-start: 0.35rem;
-    padding: 0.75rem 0 0;
-}
-
-.elbysodic-realm-gateway-hero__media {
-    border: 0;
-    border-radius: 0;
-    grid-template-rows: minmax(25rem, 1fr) auto;
-    min-block-size: min(66vh, 39rem);
-    transform: translateX(clamp(0rem, 2vw, 2rem));
-}
-
-.elbysodic-realm-gateway-hero__media figcaption {
-    backdrop-filter: blur(12px);
-    background: color-mix(in srgb, #081018 72%, transparent);
-}
-
-.elbysodic-realm-gateway-story-frame {
-    border-block: 1px solid var(--chirpui-border-subtle);
-    gap: 0;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    padding-block: 1.1rem;
-}
-
-.elbysodic-realm-gateway-story-frame div {
-    background: transparent;
-    border: 0;
-    border-inline-start: 1px solid var(--chirpui-border-subtle);
-    border-radius: 0;
-    gap: 0.35rem;
-    padding: 0.15rem clamp(0.75rem, 2vw, 1.4rem);
-}
-
-.elbysodic-realm-gateway-story-frame div:first-child {
-    border-inline-start: 0;
-    padding-inline-start: 0;
-}
-
-.elbysodic-realm-gateway-story-frame dd {
-    color: var(--chirpui-text);
-    line-height: 1.45;
-}
-
 .elbysodic-realm-gateway__director-tools {
     display: flex;
     justify-content: end;
@@ -117,10 +24,10 @@
 
 .elbysodic-realm-continuation,
 .elbysodic-realm-account-status {
-    background: color-mix(in srgb, var(--chirpui-accent) 8%, var(--chirpui-surface));
+    background: color-mix(in srgb, var(--eb-accent) 8%, var(--eb-surface));
     border: 0;
     border-radius: 0;
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--chirpui-accent) 18%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--eb-accent) 18%, transparent);
     padding: clamp(1.25rem, 3vw, 2.2rem);
 }
 
@@ -153,7 +60,7 @@
 
 .elbysodic-realm-stage {
     align-items: start;
-    gap: 1.5rem;
+    gap: var(--elbysodic-space-lg);
     grid-template-columns: 1fr;
     position: sticky;
     top: 6rem;
@@ -167,11 +74,11 @@
 }
 
 .elbysodic-realm-stage__beats {
-    gap: 1.25rem;
+    gap: var(--elbysodic-space-md);
 }
 
 .elbysodic-realm-stage__beat {
-    border-block-start: 1px solid var(--chirpui-border-subtle);
+    border-block-start: 1px solid var(--eb-border-subtle);
     gap: 0.45rem;
     padding-block-start: 0.85rem;
 }
@@ -184,7 +91,7 @@
 }
 
 .elbysodic-realm-gateway-section {
-    gap: 1.25rem;
+    gap: var(--elbysodic-space-md);
 }
 
 .elbysodic-realm-gateway-section .elbysodic-home-section-header {
@@ -210,10 +117,10 @@
 .elbysodic-realm-wanted-card {
     background: transparent;
     border: 0;
-    border-block-start: 1px solid var(--chirpui-border-subtle);
+    border-block-start: 1px solid var(--eb-border-subtle);
     border-radius: 0;
     box-shadow: none;
-    padding: 1rem 0 0;
+    padding: var(--elbysodic-space) 0 0;
 }
 
 .elbysodic-realm-hub-card:hover,
@@ -223,7 +130,7 @@
 .elbysodic-realm-wanted-card:hover,
 .elbysodic-realm-wanted-card:focus-visible {
     background: transparent;
-    border-block-start-color: var(--chirpui-accent);
+    border-block-start-color: var(--eb-accent);
     transform: none;
 }
 
@@ -239,18 +146,18 @@
 }
 
 .elbysodic-realm-scene-row {
-    border-block-start: 1px solid var(--chirpui-border-subtle);
-    padding: 1rem 0;
+    border-block-start: 1px solid var(--eb-border-subtle);
+    padding: var(--elbysodic-space) 0;
 }
 
 .elbysodic-realm-scene-row + .elbysodic-realm-scene-row {
-    border-block-start: 1px solid var(--chirpui-border-subtle);
+    border-block-start: 1px solid var(--eb-border-subtle);
 }
 
 .elbysodic-realm-entry-row {
     background: transparent;
     border: 0;
-    border-block-start: 1px solid var(--chirpui-border-subtle);
+    border-block-start: 1px solid var(--eb-border-subtle);
     border-radius: 0;
     padding: 0.9rem 0;
 }
@@ -268,14 +175,14 @@
 }
 
 .elbysodic-desk-hero .elbysodic-copy-lead {
-    color: var(--chirpui-text-muted);
+    color: var(--eb-text-muted);
     font-size: clamp(0.95rem, 1.3vw, 1.1rem);
     max-inline-size: 40rem;
 }
 
 .elbysodic-desk-page .elbysodic-page-pulse {
     align-items: start;
-    background: color-mix(in srgb, var(--chirpui-accent) 8%, var(--chirpui-surface));
+    background: color-mix(in srgb, var(--eb-accent) 8%, var(--eb-surface));
     gap: clamp(1rem, 2vw, 1.75rem);
     grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
     padding: clamp(1.25rem, 2.25vw, 1.75rem);
@@ -307,28 +214,28 @@
 .elbysodic-desk-page .elbysodic-command-action {
     background: transparent;
     border: 0;
-    border-block-start: 1px solid color-mix(in srgb, var(--chirpui-accent) 26%, var(--chirpui-border));
+    border-block-start: 1px solid color-mix(in srgb, var(--eb-accent) 26%, var(--eb-border));
     border-radius: 0;
     min-height: 0;
-    padding: 0.75rem 0;
+    padding: var(--elbysodic-space-sm) 0;
 }
 
 .elbysodic-desk-page .elbysodic-command-action--next {
-    background: color-mix(in srgb, var(--chirpui-accent) 12%, var(--chirpui-surface));
-    border: 1px solid color-mix(in srgb, var(--chirpui-accent) 54%, var(--chirpui-border));
-    border-radius: var(--chirpui-radius-sm);
+    background: color-mix(in srgb, var(--eb-accent) 12%, var(--eb-surface));
+    border: 1px solid color-mix(in srgb, var(--eb-accent) 54%, var(--eb-border));
+    border-radius: var(--eb-radius-sm);
     min-height: 0;
     padding: 0.9rem;
 }
 
 .elbysodic-desk-page .elbysodic-command-action--next strong {
-    font-size: var(--chirpui-font-lg);
+    font-size: var(--eb-font-lg);
 }
 
 .elbysodic-desk-page .elbysodic-command-action:hover,
 .elbysodic-desk-page .elbysodic-command-action:focus-visible {
-    border-block-start-color: var(--chirpui-accent);
-    color: var(--chirpui-link-hover);
+    border-block-start-color: var(--eb-accent);
+    color: var(--eb-link-hover);
 }
 
 .elbysodic-desk-page .elbysodic-page-section__header {
@@ -346,7 +253,7 @@
 .elbysodic-desk-page .elbysodic-desk-face-lane {
     background: transparent;
     border: 0;
-    border-block-start: 1px solid var(--chirpui-border-subtle);
+    border-block-start: 1px solid var(--eb-border-subtle);
     border-radius: 0;
     padding: 0.8rem 0;
 }
@@ -356,29 +263,12 @@
 }
 
 @media (max-width: 64rem) {
-    .elbysodic-realm-gateway-hero {
-        grid-template-columns: minmax(0, 0.9fr) minmax(18rem, 1.1fr);
-    }
-
     .elbysodic-realm-gateway__story-field {
         grid-template-columns: 1fr;
     }
 
     .elbysodic-realm-stage {
         position: static;
-    }
-}
-
-@media (max-width: 72rem) {
-    .elbysodic-realm-gateway-hero {
-        grid-template-columns: minmax(0, 1fr);
-        min-block-size: 0;
-    }
-
-    .elbysodic-realm-gateway-hero__media {
-        grid-template-rows: minmax(clamp(12rem, 32vw, 18rem), 1fr) auto;
-        min-block-size: 0;
-        transform: none;
     }
 }
 
@@ -391,38 +281,7 @@
 @media (max-width: 48rem) {
     .elbysodic-editorial-page,
     .elbysodic-realm-gateway {
-        gap: 2.75rem;
-    }
-
-    .elbysodic-realm-gateway-hero {
-        gap: 1.75rem;
-        grid-template-columns: 1fr;
-        padding-block-start: 1.5rem;
-    }
-
-    .elbysodic-realm-gateway-hero h1 {
-        font-size: clamp(2.75rem, 12vw, 3.75rem);
-        max-inline-size: 100%;
-    }
-
-    .elbysodic-realm-gateway-hero__media {
-        grid-template-rows: minmax(15rem, 65vw) auto;
-        min-block-size: 0;
-        transform: none;
-    }
-
-    .elbysodic-realm-gateway-story-frame {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .elbysodic-realm-gateway-story-frame div:nth-child(3) {
-        border-inline-start: 0;
-    }
-
-    .elbysodic-realm-gateway-story-frame div:nth-child(n + 3) {
-        border-block-start: 1px solid var(--chirpui-border-subtle);
-        margin-block-start: 0.8rem;
-        padding-block-start: 0.8rem;
+        gap: var(--elbysodic-space-2xl);
     }
 
     .elbysodic-realm-gateway__story-shelves,

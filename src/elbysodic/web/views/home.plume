@@ -1,0 +1,86 @@
+@plume 1
+title = "Explore realms"
+
+@data
+[types.Realm]
+name = "str"
+url = "str"
+image = "str?"
+alt = "str"
+monogram = "str"
+wanted = "int"
+faces = "int"
+accent = "str"
+traits = "list[str]"
+pitch = "str"
+
+[types.Shelf]
+title = "str"
+url = "str"
+realms = "list[Realm]"
+
+[showcases]
+type = "list[Realm]"
+input = true
+[shelves]
+type = "list[Shelf]"
+input = true
+
+@layout
+<div class="rb-billboard" data-plume="home" aria-label="Featured realms">
+{% for featured in showcases %}
+<section class="rb-feature" data-feature {% if not loop.first %}hidden{% end %}>
+  {% if featured.image %}<img class="rb-art" src="{{ featured.image }}" alt="{{ featured.alt }}" {% if loop.first %}fetchpriority="high"{% else %}loading="lazy"{% end %}>{% end %}
+  <div class="rb-intro">
+    <span class="rb-kicker">Featured realm</span>
+    <h1>{{ featured.name }}</h1>
+    <div class="rb-traits">{% for trait in featured.traits %}<span>{{ trait }}</span>{% end %}</div>
+    {% if featured.pitch %}<p>{{ featured.pitch }}</p>{% end %}
+    <div class="rb-actions">
+      <a href="{{ featured.url }}" class="eb-btn eb-btn--primary">Enter realm <svg class="elbysodic-icon" width="20" height="20" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-arrow-right"></use></svg></a>
+      {% if featured.wanted %}<a class="eb-btn eb-btn--glass" href="{{ featured.url }}/wanted">Open calls <small>{{ featured.wanted }}</small></a>{% end %}
+      <button type="button" class="eb-btn eb-btn--glass" data-save="{{ featured.url }}" aria-label="Save {{ featured.name }} on this device" aria-pressed="false"><svg class="elbysodic-icon" width="20" height="20" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-bookmark"></use></svg></button>
+    </div>
+  </div>
+</section>
+{% end %}
+{% if showcases | length > 1 %}
+<nav class="rb-pager" aria-label="Choose featured realm">
+  <button aria-label="Previous realm" data-step="-1"><svg class="elbysodic-icon" width="20" height="20" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-chevron-left"></use></svg></button>
+  {% for item in showcases %}<button aria-label="Show {{ item.name }}" data-slide="{{ loop.index0 }}" aria-pressed="{{ 'true' if loop.first else 'false' }}"></button>{% end %}
+  <button aria-label="Next realm" data-step="1"><svg class="elbysodic-icon" width="20" height="20" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-chevron-right"></use></svg></button>
+</nav>
+{% end %}
+</div>
+<div class="elbysodic-network-home-stack rb-shelves">
+  <section class="rb-saved" hidden><h2>Saved on this device</h2><div class="rb-actions"></div></section>
+  {% for shelf in shelves %}
+  {% set ranked = loop.first %}
+  <section class="elbysodic-network-home-slice" aria-label="{{ shelf.title }}">
+    <div class="elbysodic-network-home-slice__header">
+      <h2>{{ shelf.title }}</h2>
+      <a href="{{ shelf.url }}">View all</a>
+    </div>
+    <div class="elbysodic-network-home-rail{% if ranked %} elbysodic-network-home-rail--portrait{% end %}">
+      {% for realm in shelf.realms %}
+      <article class="elbysodic-network-home-tile elbysodic-network-home-tile--{{ 'portrait' if ranked else 'landscape' }}"
+               style="--elbysodic-network-accent: {{ realm.accent }}">
+        <a data-realm="{{ realm.name }}" href="{{ realm.url }}" aria-label="Preview {{ realm.name }}">
+          {% if realm.image %}
+          <img src="{{ realm.image }}" alt="{{ realm.alt }}" loading="lazy">
+          {% else %}
+          <span class="elbysodic-network-home-tile__fallback" aria-hidden="true">{{ realm.monogram }}</span>
+          {% end %}
+          {% if ranked %}<span class="elbysodic-network-home-tile__rank" aria-label="Rank {{ loop.index }}">{{ "%02d" % loop.index }}</span>{% end %}
+          <span class="elbysodic-network-home-tile__shade" aria-hidden="true"></span>
+          <span class="elbysodic-network-home-tile__copy">
+            <strong>{{ realm.name }}</strong>
+            {% if ranked %}<span>{{ realm.wanted }} wanted · {{ realm.faces }} faces</span>{% end %}
+          </span>
+        </a>
+      </article>
+      {% end %}
+    </div>
+  </section>
+  {% end %}
+</div>

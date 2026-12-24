@@ -14,6 +14,7 @@ from chirp.pages.shell_actions import ShellAction, ShellActions, ShellActionZone
 from chirp.templating.returns import Page
 
 from elbysodic.blueprints import BlueprintApplyMode, ProgramBlueprintPreview
+from elbysodic.web.agent_connections import provider_links
 from elbysodic.web.state import get_services
 
 
@@ -124,6 +125,8 @@ async def post(request: Request) -> Page | Redirect:
         return _render_intake_editor(
             request,
             error=str(exc),
+            edit_intent=intent,
+            edit_id=str(form.get("claim_type_id") or form.get("field_id") or ""),
             blueprint_yaml=blueprint_yaml,
             blueprint_preview=(
                 services.preview_program_blueprint(blueprint_yaml) if blueprint_yaml else None
@@ -136,6 +139,8 @@ def _render_intake_editor(
     request: Request,
     *,
     error: str | None = None,
+    edit_intent: str = "",
+    edit_id: str = "",
     blueprint_yaml: str = "",
     blueprint_preview: ProgramBlueprintPreview | None = None,
 ) -> Page:
@@ -143,6 +148,7 @@ def _render_intake_editor(
     return Page.mounted(
         "studio/intake/page.html",
         current_path=request.url,
+        providers=provider_links(request, drafts=True),
         viewer=services.viewer(),
         studio=services.director_studio(),
         directory=services.claims_directory(),
@@ -151,6 +157,8 @@ def _render_intake_editor(
         blueprint_preview=blueprint_preview,
         blueprint_apply_readiness=services.program_blueprint_apply_readiness(blueprint_preview),
         error=error,
+        edit_intent=edit_intent,
+        edit_id=edit_id,
         shell_actions=_intake_shell_actions(),
     )
 

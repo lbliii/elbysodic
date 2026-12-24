@@ -20,7 +20,7 @@ from elbysodic.domain.models import (
     Material,
     Role,
 )
-from elbysodic.services import policies
+from elbysodic.services import policies, snapshots
 from elbysodic.services.auth import seed_passwords_enabled
 from elbysodic.services.network import is_public_network_ready_from_batches
 from elbysodic.services.read_models import (
@@ -175,6 +175,7 @@ class OperationsInspection:
     public_ready_realm_count: int
     database_parent_path: str
     database_parent_present: bool
+    snapshot_summary: str
     database_file_present: bool
     volume_mount_path: str
     volume_mount_present: bool
@@ -683,6 +684,7 @@ def operations_inspection(
         database_parent_present=(
             bool(database_file_path is not None and database_file_path.parent.exists())
         ),
+        snapshot_summary=snapshots.snapshot_summary(database_file_path),
         database_file_present=bool(database_file_path is not None and database_file_path.exists()),
         volume_mount_path=volume_mount_path or "not configured",
         volume_mount_present=bool(volume_mount_path and Path(volume_mount_path).exists()),

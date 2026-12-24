@@ -1,7 +1,7 @@
 # Elbysodic
 
-Elbysodic is a roleplay-native play-by-post community platform built on Chirp
-and Chirp-UI. It starts with the familiar forum loop of boards, threads, posts,
+Elbysodic is a roleplay-native play-by-post community platform built on Plume,
+Kida, Chirp and Pounce. It starts with the familiar forum loop of boards, threads, posts,
 and long-form replies, then makes the surrounding PBP studio work native:
 characters, rosters, facets, world materials, wanted hooks, casting needs,
 applications, queues, notifications, and continuity.
@@ -159,12 +159,15 @@ Important invariants:
 
 ## Local Dependency Layout
 
-The package declares normal published dependencies:
+This branch uses the published Chirp stack and the published `plume-pages`
+0.1.0 release from PyPI, pinned in both the project and lockfile. Use
+`uv sync --locked --group dev`; no Git checkout of the Plume repository is
+needed. The verified renderer uses Kida 0.15.
+See [the Plume rollout](PLUME.md) for the local preview and release checks.
 
 ```toml
-bengal-chirp[auth,config,forms,passkeys,sessions,ui]>=0.10.0
+bengal-chirp[auth,config,forms,passkeys,sessions]>=0.10.0
 bengal-pounce>=0.9.1,<0.10.0
-chirp-ui>=0.11.0
 ```
 
 For local development, you can keep editable sibling checkout overrides in an
@@ -173,7 +176,6 @@ ignored `uv.toml`:
 ```toml
 [tool.uv.sources]
 bengal-chirp = { path = "../python/b-stack/chirp", editable = true }
-chirp-ui = { path = "../python/chirp-ui", editable = true }
 kida-templates = { path = "../python/b-stack/kida", editable = true }
 bengal-pounce = { path = "../python/b-stack/pounce", editable = true }
 ```
@@ -331,8 +333,7 @@ registry so Railway can build the app. Local-only uv config belongs in ignored
 `uv.toml`, and committed lockfile updates should be regenerated without local
 editable path sources.
 
-The checked-in lockfile tracks Chirp 0.10, Chirp-UI 0.11, Kida 0.11, and
-Pounce 0.9.1. The strict app check treats warnings as failures. When moving
+The strict app check treats warnings as failures. When moving
 templates inside a folder, prefer Kida's `./` relative imports for sibling
 `_components` references so local component groups stay refactor-safe.
 

@@ -45,7 +45,8 @@ def test_composer_config_names_a_tenant_object_key_and_versioned_storage_base() 
 
     assert config["draftKey"] == "reply:7:11"
     assert config["draftStorageKey"] == "elbysodic:draft:reply:7:11"
-    assert config["draftStorageVersion"] == 2
+    assert config["draftStorageVersion"] == 3
+    assert config["draftOwnerId"] == 3
     assert config["selectedCharacterId"] == 1
     characters = config["characters"]
     assert isinstance(characters, list)

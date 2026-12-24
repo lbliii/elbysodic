@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import json
+
 from elbysodic.db.repositories.base import TenantBoundaryError, _last_id, _utc_now
 from elbysodic.db.repositories.rows import (
     _character_plot_hook_from_row,
@@ -177,6 +179,28 @@ class PlotHookRepositoryMixin(WantedRepositoryMixin):
         if row is None:
             raise LookupError(f"character plot hook not found in community {community_id}: {slug}")
         return _character_plot_hook_from_row(row)
+
+    def scene_hook_previews(
+        self, community_id: int, character_ids: list[int]
+    ) -> dict[int, tuple[str, str, str]]:
+        """Only the latest open invitation per scene author, in a single tenant query."""
+        if not character_ids:
+            return {}
+        rows = self.connection.execute(
+            """
+            SELECT character_id, slug, title, summary FROM (
+                SELECT character_id, slug, title, summary,
+                    row_number() OVER (
+                        PARTITION BY character_id ORDER BY updated_at DESC, title, id
+                    ) AS position
+                FROM character_plot_hooks
+                WHERE community_id = ? AND status = 'open'
+                    AND character_id IN (SELECT value FROM json_each(?))
+            ) WHERE position = 1
+            """,
+            (community_id, json.dumps(character_ids)),
+        )
+        return {row["character_id"]: (row["slug"], row["title"], row["summary"]) for row in rows}
 
     def list_character_plot_hooks(
         self,

@@ -28,7 +28,6 @@ class ClaimsActionForm:
     status: str = ""
     character_id: str = ""
     notes: str = ""
-    q: str = ""
 
 
 def get(request: Request) -> Page:

@@ -4,6 +4,10 @@ import importlib.util
 import re
 from pathlib import Path
 
+import pytest
+
+from elbysodic.services.themes import _contrast_ratio, _mode_variables
+
 SCRIPT_PATH = Path(__file__).resolve().parents[1] / "scripts/check_theme_css.py"
 SPEC = importlib.util.spec_from_file_location("check_theme_css", SCRIPT_PATH)
 assert SPEC is not None
@@ -42,7 +46,7 @@ def test_app_owned_accessibility_utilities_preserve_behavior() -> None:
     ):
         assert declaration in css
     assert ".elbysodic-text-muted" in css
-    assert "color: var(--chirpui-text-muted);" in css
+    assert "color: var(--eb-text-muted);" in css
 
 
 def test_cluster_alignment_modifiers_have_owned_layout_rules() -> None:
@@ -88,3 +92,48 @@ def test_director_hero_stacks_before_shell_columns_cramp_it() -> None:
         tablet_rules.group("body"),
         re.DOTALL,
     )
+
+
+def test_only_theme_tokens_define_literal_palette_colors() -> None:
+    literal = re.compile(r"#[a-f0-9]{3,8}\b|rgba?\(\s*\d", re.I)
+    for path in check_theme_css.THEME_DIR.glob("*.css"):
+        if path.name != "00-tokens.css":
+            assert not literal.search(path.read_text()), path.name
+
+
+@pytest.mark.parametrize(
+    ("accent", "text", "bg", "surface"),
+    [
+        ("#eeccff", "#131622", "#ffffff", "#ededf0"),
+        ("#123344", "#f4f8ff", "#0a0c11", "#1a2333"),
+        ("#952277", "#131622", "#ffffff", "#ededf0"),
+    ],
+)
+def test_realm_accent_preserves_brand_and_keeps_links_readable(
+    accent: str, text: str, bg: str, surface: str
+) -> None:
+    variables = dict(
+        _mode_variables({"accent": accent, "text": text, "bg": bg, "surface": surface})
+    )
+    assert variables["--eb-accent"] == accent
+    assert _contrast_ratio(variables["--eb-on-accent"], accent) >= 4.5
+    for key in ("--eb-link", "--eb-link-hover", "--eb-link-visited"):
+        assert min(_contrast_ratio(variables[key], fill) for fill in (bg, surface)) >= 4.5
+        if accent == "#952277":
+            assert variables[key] == accent
+
+
+def test_realm_state_labels_remain_readable_on_tinted_surfaces() -> None:
+    mode = {
+        "text": "#202227",
+        "text_muted": "#aaaaaa",
+        "success": "#88ddaa",
+        "warning": "#eecc66",
+        "error": "#ff8888",
+        "bg": "#ffffff",
+        "surface": "#eeeeee",
+    }
+    variables = dict(_mode_variables(mode))
+    for key in ("--eb-text-muted", "--eb-warning", "--eb-success", "--eb-error"):
+        assert _contrast_ratio(variables[key], "#eeeeee") >= 5.5
+    assert mode["text_muted"] == "#aaaaaa"

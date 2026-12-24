@@ -1,0 +1,85 @@
+@plume 1
+title = "Realm"
+
+@data
+[types.Role]
+name = "str"
+image = "str?"
+summary = "str"
+href = "str"
+[types.Action]
+label = "str"
+href = "str"
+[types.Realm]
+title = "str"
+lead = "str"
+fit = "str"
+chapter = "str"
+intro = "str"
+expectation = "str"
+opening = "str"
+image = "str?"
+alt = "str"
+initials = "str"
+mark = "str?"
+focus = "str"
+places = "str"
+cast = "str"
+wanted = "str"
+
+[realm]
+type = "Realm"
+input = true
+[roles]
+type = "list[Role]"
+input = true
+[actions]
+type = "list[Action]"
+input = true
+
+@layout
+<section class="rb-feature rb-realm elbysodic-realm-gateway-hero--ribbon" aria-labelledby="realm-gateway-title" data-plume="realm">
+  <div class="rb-intro">
+    <div class="rb-kicker">{% if realm.mark %}<img class="rb-seal" src="{{ realm.mark }}" alt="">{% end %}{{ realm.fit }}</div>
+    <h1 id="realm-gateway-title">{{ realm.title }}</h1>
+    <p>{{ realm.lead }}</p>
+    <div class="rb-actions">
+      {% for action in actions %}
+      <a class="{{ 'eb-btn eb-btn--primary' if loop.first else 'eb-btn eb-btn--glass' }}" href="{{ action.href }}" hx-boost="false">{{ action.label }}</a>
+      {% end %}
+      <button class="eb-btn eb-btn--glass" type="button" aria-haspopup="dialog" popovertarget="realm-about">About</button>
+    </div>
+  </div>
+  {% if realm.image %}
+  <img class="rb-art elbysodic-realm-gateway-hero__media--ribbon" data-focus="{{ realm.focus }}" src="{{ realm.image }}" alt="{{ realm.alt }}" fetchpriority="high">
+  {% else %}
+  <span class="elbysodic-realm-gateway-hero__fallback" aria-hidden="true">{{ realm.initials }}</span>
+  {% end %}
+  <div role="dialog" class="rb-dialog" id="realm-about" popover aria-label="Realm at a glance">
+    <button popovertarget="realm-about" autofocus aria-label="Close"><svg class="elbysodic-icon" width="20" height="20" aria-hidden="true" viewBox="0 0 24 24"><use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-close"></use></svg></button>
+    <span class="rb-kicker">{{ realm.title }}</span>
+    <h2>{{ realm.chapter }}</h2><p>{{ realm.intro }}</p>
+    <p>{{ realm.expectation }}</p><p>{{ realm.opening }}</p>
+    <dl><dt>Places</dt><dd>{{ realm.places }}</dd><dt>Cast</dt><dd>{{ realm.cast }}</dd><dt>Wanted</dt><dd>{{ realm.wanted }}</dd></dl>
+  </div>
+</section>
+{% if roles %}
+<section class="rb-ensemble" aria-labelledby="realm-cast-heading">
+  <div class="rb-shelfhead"><h2 id="realm-cast-heading">Meet the cast</h2></div>
+  <div class="rb-cast">
+    {% for role in roles %}
+    <button class="rb-role" aria-haspopup="dialog" popovertarget="cast-{{ loop.index }}" type="button">
+      {% if role.image %}<img src="{{ role.image }}" alt="">{% end %}
+      <strong>{{ role.name }}</strong>
+    </button>
+    <div role="dialog" class="rb-dialog" id="cast-{{ loop.index }}" popover aria-label="{{ role.name }}">
+      <button popovertarget="cast-{{ loop.index }}" autofocus aria-label="Close"><svg class="elbysodic-icon" width="20" height="20" aria-hidden="true" viewBox="0 0 24 24"><use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-close"></use></svg></button>
+      {% if role.image %}<img class="rb-headshot" src="{{ role.image }}" alt="" loading="lazy">{% end %}
+      <span class="rb-kicker">{{ realm.title }}</span>
+      <h2>{{ role.name }}</h2><p>{{ role.summary }}</p>
+      {% if role.href %}<a class="eb-btn eb-btn--primary" href="{{ role.href }}">View profile</a>{% end %}
+    </div>
+    {% end %}
+  </div>
+</section>
+{% end %}

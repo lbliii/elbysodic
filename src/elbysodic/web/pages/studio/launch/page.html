@@ -1,30 +1,45 @@
 {% imports %}
-  {% from "chirpui/badge.html" import badge %}
-  {% from "chirpui/layout.html" import container, stack, section_header %}
-  {% from "chirpui/surface.html" import surface %}
+  {% from "_components/ribbon.html" import route_layout %}
+  {% from "_components/ribbon.html" import badge %}
+  {% from "_components/ribbon.html" import container, stack %}
+  {% from "_components/ribbon.html" import surface %}
+{% end %}
+
+{% def writer_steps(items, label) %}
+<ul class="elbysodic-operations-list" aria-label="{{ label }}">
+  {% for writer in items %}
+  <li>
+    <div>
+      <strong><a class="eb-link" href="{{ writer.member_href }}">{{ writer.name }}</a></strong>
+      <span> · {{ writer.stage }}</span>
+    </div>
+    {% if writer.href %}
+    <a class="eb-link" href="{{ writer.href }}">{{ writer.action }}</a>
+    {% end %}
+  </li>
+  {% end %}
+</ul>
 {% end %}
 
 {% block page_root %}
-<div id="page-root">
+<div id="page-root" hx-history="false">
 {% block page_root_inner %}
 {% block page_content %}
+{% call route_layout("studio", "studio/launch", "", viewer | default(none)) %}
 {% call container(max_width="72rem") %}
 {% call stack(gap="lg") %}
-  {% call section_header("Open realm") %}
-  Director prep for opening {{ viewer.community.name }}.
-  {% end %}
-
   {% call surface(variant="elevated") %}
   <section class="elbysodic-director-hero" aria-labelledby="launch-heading">
     <div>
-      <p class="elbysodic-section-kicker">{{ launch.hero_kicker }}</p>
+      <p class="elbysodic-section-kicker">Realm launch · {{ launch.hero_kicker }}</p>
       <h1 id="launch-heading">{{ launch.hero_heading }}</h1>
       <p>{{ launch.hero_summary }}</p>
+      <a class="eb-link" href="/studio?inspect=1">Operations</a>
     </div>
-    <aside class="elbysodic-director-hero__signals" aria-label="Launch readiness">
+    <div role="group" class="elbysodic-director-hero__signals" aria-label="Launch readiness">
       <div class="elbysodic-director-signal">
-        <span>Ready lanes</span>
-        <strong>{{ launch.completed_count }}</strong>
+        <span>Ready</span>
+        <strong>{{ launch.completed_required_count }} of {{ launch.required_count }}</strong>
       </div>
       <div class="elbysodic-director-signal">
         <span>Required left</span>
@@ -34,130 +49,101 @@
         <span>Current status</span>
         <strong>{{ viewer.community.launch_status_label }}</strong>
       </div>
-    </aside>
+    </div>
     {% if launch_status_error %}
     <p class="elbysodic-form-error" role="alert">{{ launch_status_error }}</p>
     {% end %}
     {% if launch_status_message %}
     <div class="elbysodic-quiet-empty" role="status">{{ launch_status_message }}</div>
     {% end %}
-    <form class="chirpui-stack chirpui-stack--sm" method="post" action="/studio/launch" hx-boost="false">
-      {{ csrf_field() }}
-      <input type="hidden" name="intent" value="launch_status">
-      <label class="chirpui-field chirpui-field--outlined elbysodic-form-field">
-        <span class="chirpui-field__label">Opening</span>
-        <select class="chirpui-field__input" name="launch_status">
-          <option value="backstage" {{ "selected" if viewer.community.launch_status == "backstage" else "" }}>Backstage</option>
-          <option value="invite-only" {{ "selected" if viewer.community.launch_status == "invite-only" else "" }}>Invite-only</option>
-          <option value="public-preview" {{ "selected" if viewer.community.launch_status == "public-preview" else "" }}>Public preview</option>
-        </select>
-      </label>
-      <div class="elbysodic-studio-actions">
-        <button class="chirpui-btn chirpui-btn--secondary" type="submit">Save opening</button>
-      </div>
-    </form>
-  </section>
-  {% end %}
-
-  {% call surface(variant="elevated") %}
-  <section class="elbysodic-operations-panel" aria-labelledby="launch-checklist-heading">
-    <div class="elbysodic-director-lane__header">
-      <div>
-        <p class="elbysodic-section-kicker">Invite-only readiness</p>
-        <h2 id="launch-checklist-heading">{{ launch.status_label }}</h2>
-      </div>
-      {{ badge(launch.completed_required_count ~ "/" ~ launch.required_count ~ " required", variant="success" if launch.is_ready else "warning") }}
-    </div>
-    <p class="elbysodic-copy-section">Use the required lanes below to prepare an invite-only opening. Your current status is shown above.</p>
-    <ul class="elbysodic-launch-checklist" aria-label="Opening checklist lanes">
-      {% for item in launch.items %}
-      <li class="elbysodic-launch-checklist__item{% if item.is_complete %} elbysodic-launch-checklist__item--ready{% elif item.is_required %} elbysodic-launch-checklist__item--needed{% else %} elbysodic-launch-checklist__item--optional{% end %}">
-        <span class="elbysodic-launch-checklist__marker" aria-hidden="true"></span>
-        <div class="elbysodic-launch-checklist__copy">
-          <strong>{{ item.label }}</strong>
-          <span>{{ item.summary }}</span>
-        </div>
-        <div class="elbysodic-launch-checklist__actions">
-          {{ badge(item.status_label, variant=item.status_variant) }}
-          <a class="chirpui-btn chirpui-btn--secondary" href="{{ item.href }}">{{ item.cta }}</a>
-        </div>
-      </li>
-      {% end %}
-    </ul>
-  </section>
-  {% end %}
-
-  {% call surface(variant="elevated") %}
-  <section class="elbysodic-operations-panel" aria-labelledby="open-discovery-heading">
-    <div class="elbysodic-director-lane__header">
-      <div>
-        <p class="elbysodic-section-kicker">Public presence</p>
-        <h2 id="open-discovery-heading">Discovery profile</h2>
-      </div>
-    </div>
-    <p class="elbysodic-copy-section">
-      Network listing, premise fit, pace expectations, and roster posture for writers finding this realm.
-    </p>
-    <div class="elbysodic-studio-actions">
-      <a class="chirpui-btn chirpui-btn--secondary" href="/studio/discovery">Edit discovery profile</a>
-    </div>
-  </section>
-  {% end %}
-
-  {% call surface(variant="elevated") %}
-  <section class="elbysodic-operations-panel" aria-labelledby="builder-heading">
-    <p class="elbysodic-section-kicker">Opening packet</p>
-    <h2 id="builder-heading">Create the minimum opening packet.</h2>
-    {% if builder_error %}
-    <p class="elbysodic-form-error" role="alert">{{ builder_error }}</p>
-    {% end %}
     {% if builder_message %}
     <div class="elbysodic-quiet-empty" role="status">{{ builder_message }}</div>
     {% end %}
-    <form class="chirpui-stack chirpui-stack--sm" method="post" action="/studio/launch" hx-boost="false">
+  </section>
+  {% end %}
+  {% if needs_scene or needs_premise or needs_guide %}
+  {% call surface(variant="elevated") %}
+  <section class="elbysodic-operations-panel" aria-labelledby="builder-heading">
+    <p class="elbysodic-section-kicker">Opening packet</p>
+    <h2 id="builder-heading">Where does the story begin?</h2>
+    {% if builder_error %}
+    <p class="elbysodic-form-error" role="alert">{{ builder_error }}</p>
+    {% end %}
+    <form class="eb-stack eb-stack--sm" method="post" action="/studio/launch" hx-boost="false">
       {{ csrf_field() }}
       <input type="hidden" name="intent" value="apply_builder">
-      <label class="chirpui-field chirpui-field--outlined elbysodic-form-field">
-        <span class="chirpui-field__label">Scene hub</span>
-        <input class="chirpui-field__input" name="scene_hub_name" value="{{ builder_form.scene_hub_name or 'Opening Scenes' }}" required>
+      {% if needs_scene %}
+      <label class="eb-field eb-field--outlined elbysodic-form-field">
+        <span class="eb-field__label">Scene hub</span>
+        <input class="eb-field__input" name="scene_hub_name" value="{{ builder_form.scene_hub_name or 'Opening Scenes' }}" required>
       </label>
-      <label class="chirpui-field chirpui-field--outlined elbysodic-form-field">
-        <span class="chirpui-field__label">Premise</span>
-        <textarea class="chirpui-field__input" name="premise_summary" rows="3">{{ builder_form.premise_summary }}</textarea>
+      {% end %}
+      {% if needs_premise %}
+      <label class="eb-field eb-field--outlined elbysodic-form-field">
+        <span class="eb-field__label">Premise</span>
+        <textarea class="eb-field__input" name="premise_summary" placeholder="What draws everyone here, and what just changed?" rows="3" required>{{ builder_form.premise_summary }}</textarea>
       </label>
-      <label class="chirpui-field chirpui-field--outlined elbysodic-form-field">
-        <span class="chirpui-field__label">Application guide</span>
-        <textarea class="chirpui-field__input" name="application_summary" rows="3">{{ builder_form.application_summary }}</textarea>
+      {% end %}
+      {% if needs_guide %}
+      <label class="eb-field eb-field--outlined elbysodic-form-field">
+        <span class="eb-field__label">Application guide</span>
+        <textarea class="eb-field__input" name="application_summary" placeholder="Give your character a reason to stay and someone to find." rows="3" required>{{ builder_form.application_summary }}</textarea>
       </label>
+      {% end %}
       <div class="elbysodic-studio-actions">
-        <button class="chirpui-btn chirpui-btn--primary" type="submit">Create opening packet</button>
+        <button class="eb-btn eb-btn--primary" type="submit">Create opening packet</button>
       </div>
     </form>
   </section>
   {% end %}
 
+  {% else %}
+  <div class="elbysodic-studio-actions">
+    <span class="elbysodic-copy-meta">Opening packet</span>
+    <a class="eb-link" href="/studio/structure#world-structure">Scene hubs</a>
+    {% for item in studio.materials %}
+    {% if item.material.material_type in ("premise", "application") %}
+    <a class="eb-link" href="/world/{{ item.material.slug }}">{{ "Premise" if item.material.material_type == "premise" else "Application guide" }}{% if item.material.status != "published" %} · {{ item.material.status }}{% end %}</a>
+    {% end %}
+    {% end %}
+  </div>
+  {% end %}
   {% call surface(variant="elevated") %}
-  <section class="elbysodic-operations-panel" aria-labelledby="launch-boundary-heading">
-    <p class="elbysodic-section-kicker">Opening boundary</p>
-    <h2 id="launch-boundary-heading">Directors shape each realm’s opening.</h2>
-    <p class="elbysodic-copy-section">
-      Directors choose whether a realm stays backstage, opens by invitation, or enters public preview. Public self-serve realm creation, billing, and custom domains remain future work. Studio Intake supports reviewed Program Blueprint preview and apply for this realm.
-    </p>
-    <div class="elbysodic-studio-actions">
-      <a class="chirpui-btn chirpui-btn--secondary" href="/studio/intake#program-blueprint-preview">Preview blueprint</a>
-    </div>
+  <section class="elbysodic-operations-panel" aria-labelledby="opening-status">
+    <h2 id="opening-status">{{ launch.status_label }}</h2>
+    {% if launch.is_ready or launch.launch_status != "backstage" %}
+    <p>Invite-only keeps this realm out of Explore. Backstage pauses outstanding invitations.</p>
+    <form class="eb-stack eb-stack--sm" method="post" action="/studio/launch" hx-boost="false">
+      {{ csrf_field() }}
+      <input type="hidden" name="intent" value="launch_status">
+      <label class="eb-field eb-field--outlined elbysodic-form-field">
+        <span class="eb-field__label">Opening</span>
+        <select class="eb-field__input" name="launch_status">
+          <option value="backstage" {{ "selected" if viewer.community.launch_status == "backstage" else "" }}>Backstage</option>
+          <option value="invite-only" {{ "selected" if viewer.community.launch_status == "invite-only" else "" }}>Invite-only</option>
+          {% if launch.is_ready or launch.launch_status == "public-preview" %}
+          <option value="public-preview" {{ "selected" if viewer.community.launch_status == "public-preview" else "" }}>Public preview</option>
+          {% end %}
+        </select>
+      </label>
+      <div class="elbysodic-studio-actions">
+        <button class="eb-btn eb-btn--secondary" type="submit">Save opening</button>
+      </div>
+    </form>
+    {% else %}
+    <p>Finish the required items to choose how writers enter.</p>
+    {% end %}
   </section>
   {% end %}
-
   {% call surface(variant="elevated") %}
   <section class="elbysodic-operations-panel" aria-labelledby="invite-writers-heading">
     <p class="elbysodic-section-kicker">Writer invitations</p>
     <h2 id="invite-writers-heading">Invite one writer into this realm.</h2>
     <p class="elbysodic-copy-section">
-      Invitations create a global login account if needed, then create the writer's membership inside {{ viewer.community.name }}. The acceptance form can also create their first face.
+      Accepting creates a global login account if needed and the writer's membership inside {{ viewer.community.name }}. You can review a character once the writer submits it.
     </p>
     <p class="elbysodic-copy-meta">
-      Delivery is copy-only for this alpha slice. Copy the link when it is created; if a writer loses it, revoke the pending invite and create a fresh one.
+      Share the link privately. No email is sent. Reissuing an invitation replaces the previous link.
     </p>
     {% if invite_error %}
     <p class="elbysodic-form-error" role="alert">{{ invite_error }}</p>
@@ -175,63 +161,101 @@
     <div class="elbysodic-quiet-empty" role="status">{{ access_request_message }}</div>
     {% end %}
     {% if invite_path %}
-    <div class="elbysodic-quiet-empty" role="status">
-      Invitation ready for {{ invite_email }}: <a class="chirpui-link" href="{{ invite_path }}">{{ invite_path }}</a>
-      <span>Copy this link now; Studio stores only the token hash.</span>
+    <div class="elbysodic-quiet-empty rb-invitation-ready eb-stack eb-stack--sm">
+      <div>Invitation ready for {{ invite_email }} · <a class="eb-link" id="invitation-link" href="{{ invite_path }}" rel="noreferrer">Invitation link</a></div>
+      <div class="elbysodic-studio-actions">
+      <button type="button" class="eb-btn eb-btn--secondary" data-copy-invite>Copy link</button>
+      <button type="button" class="eb-link" data-copy-message>Copy invitation</button>
+      </div>
+      <details>
+        <summary>Preview message</summary>
+        <p data-invite-note>You’re invited to write in {{ viewer.community.name }} on Elbysodic. Open your personal link with the email address I invited. You can bring a character idea or choose one later. After review, you can join a scene or start your own. Please keep this link private.</p>
+        <p class="elbysodic-copy-helper">Your personal invitation link follows this message.</p>
+      </details>
+      <span role="status" id="invitation-feedback"></span>
+      <span>Copy this link now. You can only see it once.</span>
     </div>
     {% end %}
-    <form class="chirpui-stack chirpui-stack--sm" method="post" action="/studio/launch" hx-boost="false">
+    {% if launch.is_ready and launch.launch_status != "backstage" %}
+    <form class="eb-stack eb-stack--sm" method="post" action="/studio/launch" hx-boost="false">
       {{ csrf_field() }}
       <input type="hidden" name="intent" value="create_invite">
-      <label class="chirpui-field chirpui-field--outlined elbysodic-form-field">
-        <span class="chirpui-field__label">Writer email</span>
-        <input class="chirpui-field__input" name="email" type="email" value="{{ invite_email if invite_error else '' }}" autocomplete="email" required>
+      <label class="eb-field eb-field--outlined elbysodic-form-field">
+        <span class="eb-field__label">Writer email</span>
+        <input class="eb-field__input" name="email" type="email" value="{{ invite_email if invite_error else '' }}" autocomplete="email" required>
       </label>
       <div class="elbysodic-studio-actions">
-        <button class="chirpui-btn chirpui-btn--primary" type="submit">Create invitation</button>
+        <button class="eb-btn eb-btn--primary" type="submit">Create invitation</button>
       </div>
     </form>
-    {% if invite_items %}
+    {% else %}
+    <p>Choose an opening after completing the checklist to invite writers.</p>
+    {% end %}
+    {% if invitations.pending %}
     <ul class="elbysodic-operations-list" aria-label="Writer invitations">
-      {% for item in invite_items %}
+      {% for item in invitations.pending %}
       <li>
         <div>
           <strong>{{ item.invitation.email }}</strong>
           <span>{{ item.status_label }}{% if item.invitation.expires_at %} · expires {{ item.invitation.expires_at }}{% end %}</span>
-          {% if item.can_revoke %}
-          <span>Raw link is no longer available here. Revoke this pending invitation and create a fresh one if the writer loses it.</span>
-          {% end %}
+          <span>Raw link is no longer available here. Reissue it if the writer needs another copy.</span>
         </div>
         <div class="elbysodic-studio-actions">
-          {% if item.can_revoke %}
+          {% if launch.is_ready and launch.launch_status != "backstage" %}
           <form method="post" action="/studio/launch" hx-boost="false">
             {{ csrf_field() }}
             <input type="hidden" name="intent" value="reissue_invite">
             <input type="hidden" name="invitation_id" value="{{ item.invitation.id }}">
-            <button class="chirpui-btn chirpui-btn--primary" type="submit">Reissue invitation</button>
+            <button class="eb-btn eb-btn--primary" type="submit">Reissue invitation</button>
           </form>
+          {% end %}
           <form method="post" action="/studio/launch" hx-boost="false">
             {{ csrf_field() }}
             <input type="hidden" name="intent" value="revoke_invite">
             <input type="hidden" name="invitation_id" value="{{ item.invitation.id }}">
-            <button class="chirpui-btn chirpui-btn--danger chirpui-btn--outlined" type="submit">Revoke invitation</button>
+            <button class="eb-btn eb-btn--danger eb-btn--outlined" type="submit">Revoke invitation</button>
           </form>
-          {% else %}
-          {{ badge(item.status_label, variant="success" if item.status_label == "Accepted" else "muted") }}
-          {% end %}
         </div>
       </li>
       {% end %}
     </ul>
     {% end %}
+    {% if invitations.starting or invitations.writing or launch.launch_status == "invite-only" %}
+    <section id="first-exchanges" class="eb-stack eb-stack--sm" aria-labelledby="first-exchanges-heading">
+      <h3 id="first-exchanges-heading">First exchanges</h3>
+      {% if not invitations.starting and not invitations.writing %}
+      <p class="elbysodic-copy-summary">Once writers accept an invitation, you can follow them here from character review to their first shared scene.</p>
+      {% end %}
+      {% if invitations.starting %}
+      {{ writer_steps(invitations.starting, "Getting started") }}
+      {% end %}
+      {% if invitations.writing %}
+      <details>
+        <summary>Writing together · {{ invitations.writing | length }}</summary>
+        {{ writer_steps(invitations.writing, "Writing together") }}
+      </details>
+      {% end %}
+      <p class="elbysodic-copy-meta">An exchange starts when two writers post in the same scene. Private scenes and withdrawn posts stay off this list.</p>
+    </section>
+    {% end %}
+    {% if invitations.history %}
+    <details>
+      <summary>Invitation history · {{ invitations.history | length }}</summary>
+      <ul class="elbysodic-operations-list" aria-label="Invitation history">
+        {% for item in invitations.history %}
+        <li><strong>{{ item.invitation.email }}</strong><span>{{ item.status_label }}</span></li>
+        {% end %}
+      </ul>
+    </details>
+    {% end %}
     {% if access_request_items %}
-    <section id="access-requests" class="chirpui-stack chirpui-stack--sm" aria-labelledby="access-requests-heading">
+    <section id="access-requests" class="eb-stack eb-stack--sm" aria-labelledby="access-requests-heading">
       <h3 id="access-requests-heading">Access requests</h3>
       <ul class="elbysodic-operations-list" aria-label="Access requests">
         {% for item in access_request_items %}
         <li>
           <div>
-            <strong><a class="chirpui-link" href="/studio/access-requests/{{ item.request.id }}">{{ item.display_label }}</a></strong>
+            <strong><a class="eb-link" href="/studio/access-requests/{{ item.request.id }}">{{ item.display_label }}</a></strong>
             <span>{{ item.status_label }} · {{ item.account_link_label }}</span>
             <span>{{ item.contact_label }}</span>
             {% if item.request.face_concept %}
@@ -256,7 +280,7 @@
               {{ csrf_field() }}
               <input type="hidden" name="intent" value="review_access_request">
               <input type="hidden" name="access_request_id" value="{{ item.request.id }}">
-              <button class="chirpui-btn chirpui-btn--secondary" type="submit">Mark reviewed</button>
+              <button class="eb-btn eb-btn--secondary" type="submit">Mark reviewed</button>
             </form>
             {% end %}
             {% if item.request.status in ("pending", "reviewed") %}
@@ -264,26 +288,26 @@
               {{ csrf_field() }}
               <input type="hidden" name="intent" value="invite_access_request">
               <input type="hidden" name="access_request_id" value="{{ item.request.id }}">
-              <button class="chirpui-btn chirpui-btn--primary" type="submit">Create invitation</button>
+              <button class="eb-btn eb-btn--primary" type="submit">Create invitation</button>
             </form>
             <form method="post" action="/studio/launch" hx-boost="false">
               {{ csrf_field() }}
               <input type="hidden" name="intent" value="decline_access_request">
               <input type="hidden" name="access_request_id" value="{{ item.request.id }}">
-              <button class="chirpui-btn chirpui-btn--danger chirpui-btn--outlined" type="submit">Decline request</button>
+              <button class="eb-btn eb-btn--danger eb-btn--outlined" type="submit">Decline request</button>
             </form>
             <form method="post" action="/studio/launch" hx-boost="false">
               {{ csrf_field() }}
               <input type="hidden" name="intent" value="expire_access_request">
               <input type="hidden" name="access_request_id" value="{{ item.request.id }}">
-              <button class="chirpui-btn chirpui-btn--secondary" type="submit">Expire request</button>
+              <button class="eb-btn eb-btn--secondary" type="submit">Expire request</button>
             </form>
             {% elif item.request.status in ("accepted", "declined", "withdrawn", "expired") %}
             <form method="post" action="/studio/launch" hx-boost="false">
               {{ csrf_field() }}
               <input type="hidden" name="intent" value="archive_access_request">
               <input type="hidden" name="access_request_id" value="{{ item.request.id }}">
-              <button class="chirpui-btn chirpui-btn--secondary" type="submit">Archive request</button>
+              <button class="eb-btn eb-btn--secondary" type="submit">Archive request</button>
             </form>
             {% else %}
             {{ badge(item.status_label, variant="success" if item.request.status == "invited" else "muted") }}
@@ -296,6 +320,71 @@
     {% end %}
   </section>
   {% end %}
+  <details{% if not launch.is_ready %} open{% end %}>
+    <summary>Opening checklist · {{ launch.completed_required_count }}/{{ launch.required_count }}</summary>
+  {% call surface(variant="elevated") %}
+  <section class="elbysodic-operations-panel" aria-labelledby="launch-checklist-heading">
+    <div class="elbysodic-director-lane__header">
+      <div>
+        <p class="elbysodic-section-kicker">Invite-only readiness</p>
+        <h2 id="launch-checklist-heading">Opening checklist</h2>
+      </div>
+      {{ badge(launch.completed_required_count ~ "/" ~ launch.required_count ~ " required", variant="success" if launch.is_ready else "warning") }}
+    </div>
+    <p class="elbysodic-copy-section">Choose an item to review it.</p>
+    <ul class="elbysodic-launch-checklist" aria-label="Opening checklist lanes">
+      {% for item in launch.items %}
+      <li class="elbysodic-launch-checklist__item{% if item.is_complete %} elbysodic-launch-checklist__item--ready{% elif item.is_required %} elbysodic-launch-checklist__item--needed{% else %} elbysodic-launch-checklist__item--optional{% end %}">
+        <span class="elbysodic-launch-checklist__marker" aria-hidden="true"></span>
+        <div class="elbysodic-launch-checklist__copy">
+          <strong>{{ item.label }}</strong>
+          <span>{{ item.summary }}</span>
+        </div>
+        <div class="elbysodic-launch-checklist__actions">
+          {{ badge(item.status_label, variant=item.status_variant) }}
+          <a class="eb-btn eb-btn--secondary" href="{{ item.href }}">{{ item.cta }}</a>
+        </div>
+      </li>
+      {% end %}
+    </ul>
+  </section>
+  {% end %}
+
+  </details>
+  <details>
+    <summary>Public listing and blueprints</summary>
+  {% call surface(variant="elevated") %}
+  <section class="elbysodic-operations-panel" aria-labelledby="open-discovery-heading">
+    <div class="elbysodic-director-lane__header">
+      <div>
+        <p class="elbysodic-section-kicker">Public presence</p>
+        <h2 id="open-discovery-heading">Public listing</h2>
+      </div>
+    </div>
+    <p class="elbysodic-copy-section">
+      Choose the premise, posting pace and open roles writers see in Explore.
+    </p>
+    <div class="elbysodic-studio-actions">
+      <a class="eb-btn eb-btn--secondary" href="/studio/discovery">Edit public listing</a>
+    </div>
+  </section>
+  {% end %}
+
+  {% call surface(variant="elevated") %}
+  <section class="elbysodic-operations-panel" aria-labelledby="launch-boundary-heading">
+    <p class="elbysodic-section-kicker">Opening boundary</p>
+    <h2 id="launch-boundary-heading">Directors shape each realm’s opening.</h2>
+    <p class="elbysodic-copy-section">
+      Directors choose whether a realm stays backstage, opens by invitation, or enters public preview. Public self-serve realm creation, billing, and custom domains remain future work. In Application setup, you can preview a Program Blueprint and apply it to this realm.
+    </p>
+    <div class="elbysodic-studio-actions">
+      <a class="eb-btn eb-btn--secondary" href="/studio/intake#program-blueprint-preview">Preview blueprint</a>
+    </div>
+  </section>
+  {% end %}
+
+  </details>
+{% end %}
 {% end %}
 {% end %}
 {% end %}

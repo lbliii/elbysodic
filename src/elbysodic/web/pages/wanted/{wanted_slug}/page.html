@@ -1,8 +1,11 @@
 {% imports %}
-  {% from "chirpui/badge.html" import badge %}
-  {% from "chirpui/detail_header.html" import detail_header %}
-  {% from "chirpui/layout.html" import container, stack, section_header %}
-  {% from "chirpui/surface.html" import surface %}
+  {% from "_components/character_picker.html" import character_identity %}
+  {% from "_components/ribbon.html" import route_layout %}
+  {% from "_components/icons.html" import icon %}
+  {% from "_components/ribbon.html" import badge %}
+  {% from "_components/ribbon.html" import detail_header %}
+  {% from "_components/ribbon.html" import container, stack, section_header %}
+  {% from "_components/ribbon.html" import surface %}
   {% from "_components/facets.html" import facet_pills %}
   {% from "_components/wanted.html" import thread_signal, wanted_card %}
 {% end %}
@@ -11,12 +14,13 @@
 <div id="page-root">
 {% block page_root_inner %}
 {% block page_content %}
+{% call route_layout("detail", "wanted/wanted_slug", "", viewer | default(none)) %}
 {% call container(max_width="72rem") %}
 {% call stack(gap="lg") %}
-  <a class="chirpui-link" href="/wanted">← Wanted</a>
+  <a class="eb-link" href="/wanted">{{ icon("arrow-left") }} Wanted</a>
 
   {% call surface(variant="elevated") %}
-  <article class="chirpui-stack chirpui-stack--md elbysodic-wanted-detail">
+  <article class="eb-stack eb-stack--md elbysodic-wanted-detail">
     <div class="elbysodic-wanted-detail__signal">
       {{ thread_signal() }}
     </div>
@@ -30,13 +34,13 @@
           wanted by
           {% if wanted.creator_character %}
           {% if viewer %}
-          <a class="chirpui-link" href="/characters/{{ wanted.creator_character.slug }}">{{ wanted.creator_character.name }}</a>
+          <a class="eb-link" href="/characters/{{ wanted.creator_character.slug }}">{{ wanted.creator_character.name }}</a>
           {% else %}
           {{ wanted.creator_character.name }}
           {% end %}
           {% else %}
           {% if viewer %}
-          <a class="chirpui-link" href="/members/{{ wanted.creator_membership.username }}">{{ wanted.creator_membership.username }}</a>
+          <a class="eb-link" href="/members/{{ wanted.creator_membership.username }}">{{ wanted.creator_membership.username }}</a>
           {% else %}
           {{ wanted.creator_membership.display_name or wanted.creator_membership.username }}
           {% end %}
@@ -45,7 +49,7 @@
         {% if wanted.related_material %}
         <span>
           tied to
-          <a class="chirpui-link" href="/world/{{ wanted.related_material.slug }}">{{ wanted.related_material.title }}</a>
+          <a class="eb-link" href="/world/{{ wanted.related_material.slug }}">{{ wanted.related_material.title }}</a>
         </span>
         {% end %}
       {% end %}
@@ -56,29 +60,7 @@
       <p class="elbysodic-copy-meta">Related characters</p>
       <div class="elbysodic-character-chip-row">
         {% for character in wanted.related_characters %}
-        {% if viewer %}
-        <a class="elbysodic-character-chip" href="/characters/{{ character.slug }}">
-          <span class="elbysodic-character-avatar" aria-hidden="true">
-            {% if character.avatar_url %}
-            <img src="{{ character.avatar_url }}" alt="">
-            {% else %}
-            {{ character.name[:1] }}
-            {% end %}
-          </span>
-          <span>{{ character.name }}</span>
-        </a>
-        {% else %}
-        <span class="elbysodic-character-chip">
-          <span class="elbysodic-character-avatar" aria-hidden="true">
-            {% if character.avatar_url %}
-            <img src="{{ character.avatar_url }}" alt="">
-            {% else %}
-            {{ character.name[:1] }}
-            {% end %}
-          </span>
-          <span>{{ character.name }}</span>
-        </span>
-        {% end %}
+        {{ character_identity(character, linked=viewer) }}
         {% end %}
       </div>
     </div>
@@ -157,10 +139,10 @@
             data-elbysodic-target-object="wanted_ad"
             data-elbysodic-stale-behavior="service-validates-current-face-and-open-hook"
             data-elbysodic-idempotency="service-duplicate-policy"
-            class="chirpui-cluster elbysodic-cluster--end">
+            class="eb-cluster elbysodic-cluster--end">
         {{ csrf_field() }}
         <input type="hidden" name="_action" value="express_interest">
-        <button type="submit" class="chirpui-btn chirpui-btn--primary">
+        <button type="submit" class="eb-btn eb-btn--primary">
           Raise interest as {{ viewer.current_character.name }}
         </button>
       </form>
@@ -170,14 +152,14 @@
       <p class="elbysodic-copy-status">This hook is {{ wanted.wanted_ad.status }}.</p>
       {% elif not viewer %}
       {% if account_visitor | default(none) %}
-      <div class="chirpui-cluster elbysodic-cluster--end">
-        <a class="chirpui-btn chirpui-btn--primary" href="{{ request_access_href }}" hx-boost="false">Request access to raise interest</a>
-        <a class="chirpui-btn chirpui-btn--secondary" href="/network" data-elbysodic-global-link>Browse your realms</a>
+      <div class="eb-cluster elbysodic-cluster--end">
+        <a class="eb-btn eb-btn--primary" href="{{ request_access_href }}" hx-boost="false">Request access to raise interest</a>
+        <a class="eb-btn eb-btn--secondary" href="/network" data-elbysodic-global-link>Browse your realms</a>
       </div>
       {% else %}
-      <div class="chirpui-cluster elbysodic-cluster--end">
-        <a class="chirpui-btn chirpui-btn--primary" href="{{ login_entry_href(current_path or "/") }}" hx-boost="false">Log in to raise interest</a>
-        <a class="chirpui-btn chirpui-btn--secondary" href="{{ request_access_href }}" hx-boost="false">Request access</a>
+      <div class="eb-cluster elbysodic-cluster--end">
+        <a class="eb-btn eb-btn--primary" href="{{ login_entry_href(current_path or "/") }}" hx-boost="false">Log in to raise interest</a>
+        <a class="eb-btn eb-btn--secondary" href="{{ request_access_href }}" hx-boost="false">Request access</a>
       </div>
       {% end %}
       {% end %}
@@ -195,28 +177,28 @@
               data-elbysodic-target-object="wanted_ad"
               data-elbysodic-stale-behavior="service-validates-membership-and-open-hook"
               data-elbysodic-idempotency="service-duplicate-policy"
-              class="chirpui-stack chirpui-stack--sm"
+              class="eb-stack eb-stack--sm"
               aria-labelledby="prospective-interest">
         {{ csrf_field() }}
           <input type="hidden" name="_action" value="express_prospective_interest">
           <div>
-            <label class="chirpui-field__label" for="prospective-character-name">Face concept</label>
+            <label class="eb-field__label" for="prospective-character-name">Face concept</label>
             <input id="prospective-character-name"
-                   class="chirpui-field__input"
+                   class="eb-field__input"
                    name="prospective_character_name"
                    placeholder="A face I would create"
                    autocomplete="off"
                    required>
           </div>
           <div>
-            <label class="chirpui-field__label" for="prospective-note">Pitch</label>
+            <label class="eb-field__label" for="prospective-note">Pitch</label>
             <textarea id="prospective-note"
-                      class="chirpui-field__input"
+                      class="eb-field__input"
                       name="note"
                       rows="3"></textarea>
           </div>
-          <div class="chirpui-cluster elbysodic-cluster--end">
-            <button type="submit" class="chirpui-btn chirpui-btn--secondary">
+          <div class="eb-cluster elbysodic-cluster--end">
+            <button type="submit" class="eb-btn eb-btn--secondary">
               Send concept
             </button>
           </div>
@@ -238,12 +220,12 @@
             data-elbysodic-target-object="wanted_ad"
             data-elbysodic-stale-behavior="service-validates-staff-and-hook-community"
             data-elbysodic-idempotency="last-write-wins"
-            class="chirpui-stack chirpui-stack--sm"
+            class="eb-stack eb-stack--sm"
             aria-labelledby="wanted-lifecycle">
         {{ csrf_field() }}
         <input type="hidden" name="_action" value="update_lifecycle_status">
-        <label class="chirpui-field__label" for="wanted-status">Lifecycle status</label>
-        <select id="wanted-status" class="chirpui-field__input" name="status">
+        <label class="eb-field__label" for="wanted-status">Lifecycle status</label>
+        <select id="wanted-status" class="eb-field__input" name="status">
           <option value="open" {{ "selected" if wanted.wanted_ad.status == "open" else "" }}>Open</option>
           <option value="reserved" {{ "selected" if wanted.wanted_ad.status == "reserved" else "" }}>Reserved</option>
           <option value="filled" {{ "selected" if wanted.wanted_ad.status == "filled" else "" }}>Filled</option>
@@ -252,8 +234,8 @@
         <p class="elbysodic-copy-helper">
           Archived hooks disappear from ordinary wanted browsing, but directors can still inspect them here.
         </p>
-        <div class="chirpui-cluster elbysodic-cluster--end">
-          <button type="submit" class="chirpui-btn chirpui-btn--secondary">Save lifecycle</button>
+        <div class="eb-cluster elbysodic-cluster--end">
+          <button type="submit" class="eb-btn eb-btn--secondary">Save lifecycle</button>
         </div>
       </form>
     </details>
@@ -274,21 +256,12 @@
         {% for item in wanted.interests %}
         <article class="elbysodic-interest-card elbysodic-interest-card--{{ item.interest.status }}">
           {% if item.character %}
-          <a class="elbysodic-character-chip" href="/characters/{{ item.character.slug }}">
-            <span class="elbysodic-character-avatar" aria-hidden="true">
-              {% if item.character.avatar_url %}
-              <img src="{{ item.character.avatar_url }}" alt="">
-              {% else %}
-              {{ item.character.name[:1] }}
-              {% end %}
-            </span>
-            <span>{{ item.character.name }}</span>
-          </a>
+          {{ character_identity(item.character) }}
           {% else %}
           <div>
             <h3>{{ item.interest.prospective_character_name }}</h3>
             <p class="elbysodic-copy-meta">
-              proposed by <a class="chirpui-link" href="/members/{{ item.membership.username }}">{{ item.membership.username }}</a>
+              proposed by <a class="eb-link" href="/members/{{ item.membership.username }}">{{ item.membership.username }}</a>
             </p>
           </div>
           {% end %}
@@ -300,14 +273,14 @@
           <p class="elbysodic-copy-summary">{{ item.interest.note }}</p>
           {% end %}
           {% if item.primary_action_label %}
-          <div class="chirpui-cluster elbysodic-cluster--end">
-            <a class="chirpui-btn chirpui-btn--primary" href="{{ item.primary_action_href }}">{{ item.primary_action_label }}</a>
+          <div class="eb-cluster elbysodic-cluster--end">
+            <a class="eb-btn eb-btn--primary" href="{{ item.primary_action_href }}">{{ item.primary_action_label }}</a>
             {% if item.secondary_action_label %}
-            <a class="chirpui-link" href="{{ item.secondary_action_href }}">{{ item.secondary_action_label }}</a>
+            <a class="eb-link" href="{{ item.secondary_action_href }}">{{ item.secondary_action_label }}</a>
             {% end %}
           </div>
           {% elif wanted.can_manage and wanted.wanted_ad.status == "open" and item.interest.status == "interested" %}
-          <div class="chirpui-cluster elbysodic-cluster--end">
+          <div class="eb-cluster elbysodic-cluster--end">
             <form method="post"
                   hx-boost="false"
                   data-elbysodic-submit-label="Starting room..."
@@ -319,7 +292,7 @@
         {{ csrf_field() }}
               <input type="hidden" name="_action" value="start_plotting_room">
               <input type="hidden" name="interest_id" value="{{ item.interest.id }}">
-              <button type="submit" class="chirpui-btn chirpui-btn--primary">
+              <button type="submit" class="eb-btn eb-btn--primary">
                 Start plotting room
               </button>
             </form>
@@ -334,7 +307,7 @@
         {{ csrf_field() }}
               <input type="hidden" name="_action" value="reserve_interest">
               <input type="hidden" name="interest_id" value="{{ item.interest.id }}">
-              <button type="submit" class="chirpui-btn chirpui-btn--secondary">
+              <button type="submit" class="eb-btn eb-btn--secondary">
                 Reserve for {{ item.display_name }}
               </button>
             </form>
@@ -350,11 +323,11 @@
                 data-elbysodic-target-object="wanted_interest"
                 data-elbysodic-stale-behavior="service-validates-interest-and-character"
                 data-elbysodic-idempotency="service-duplicate-policy"
-                class="chirpui-cluster elbysodic-cluster--end">
+                class="eb-cluster elbysodic-cluster--end">
         {{ csrf_field() }}
             <input type="hidden" name="_action" value="create_reserve">
             <input type="hidden" name="interest_id" value="{{ item.interest.id }}">
-            <button type="submit" class="chirpui-btn chirpui-btn--secondary">
+            <button type="submit" class="eb-btn eb-btn--secondary">
               Create reserve
             </button>
           </form>
@@ -375,16 +348,7 @@
       <div class="elbysodic-lifecycle-list">
         {% for item in wanted.reserves %}
         <article class="elbysodic-interest-card elbysodic-interest-card--reserved">
-          <a class="elbysodic-character-chip" href="/characters/{{ item.character.slug }}">
-            <span class="elbysodic-character-avatar" aria-hidden="true">
-              {% if item.character.avatar_url %}
-              <img src="{{ item.character.avatar_url }}" alt="">
-              {% else %}
-              {{ item.character.name[:1] }}
-              {% end %}
-            </span>
-            <span>{{ item.character.name }}</span>
-          </a>
+          {{ character_identity(item.character) }}
           <div class="elbysodic-interest-card__meta">
             {{ badge(item.reserve.status, variant="success") }}
             <span>{{ item.created_at_label }}</span>
@@ -410,6 +374,7 @@
     {% end %}
   </div>
   {% end %}
+{% end %}
 {% end %}
 {% end %}
 {% end %}

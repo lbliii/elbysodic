@@ -12,9 +12,11 @@ from dataclasses import dataclass
 from chirp.contracts import FormContract, contract
 from chirp.errors import HTTPError
 from chirp.http.request import Request
+from chirp.http.response import JSONResponse
 from chirp.templating.returns import Page
 
 from elbysodic.services.plot_hooks import PLOT_HOOK_STATUSES, PLOT_HOOK_TYPES
+from elbysodic.web.reference import reference_response
 from elbysodic.web.state import get_services
 
 HOOK_TEMPLATE = "characters/{character_slug}/hooks/{hook_slug}/page.html"
@@ -32,8 +34,8 @@ class PlotHookActionForm:
     facets: str = ""
 
 
-def get(request: Request, character_slug: str, hook_slug: str) -> Page:
-    return _render_hook(request, character_slug, hook_slug)
+def get(request: Request, character_slug: str, hook_slug: str) -> Page | JSONResponse:
+    return reference_response(request, _render_hook(request, character_slug, hook_slug))
 
 
 @contract(form=FormContract(PlotHookActionForm, HOOK_TEMPLATE))

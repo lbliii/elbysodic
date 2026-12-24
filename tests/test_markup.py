@@ -16,7 +16,7 @@ def test_post_markup_renders_small_safe_dialect() -> None:
     assert "<strong>Rogue</strong>" in rendered
     assert "<blockquote><p>Keep moving.<br><em>Now.</em></p></blockquote>" in rendered
     assert 'href="/boards/plotting"' in rendered
-    assert '<a class="chirpui-link" href="javascript:alert(1)"' not in rendered
+    assert '<a class="eb-link" href="javascript:alert(1)"' not in rendered
     assert "[bad](javascript:alert(1))" in rendered
 
 
@@ -68,6 +68,14 @@ def test_post_snippet_collapses_whitespace_and_truncates() -> None:
     assert post_snippet("x" * 132, limit=10) == "xxxxxxxxx..."
 
 
+def test_rendered_excerpt_keeps_visible_words_and_drops_link_destinations() -> None:
+    from elbysodic.services.markup import rendered_excerpt
+
+    body = render_post_body("Under **rain**.\n\n[She turns](https://example.org).\nWe wait.")
+    assert rendered_excerpt(body) == "Under rain. She turns. We wait."
+    assert rendered_excerpt(body, limit=14) == "Under rain.…"
+
+
 def test_plain_prose_skips_roster_lookup_but_still_escapes_each_line() -> None:
     class UnexpectedLookup(list[MentionLink]):
         def __iter__(self):
@@ -87,7 +95,7 @@ def test_inline_shortcuts_leave_other_markup_intact() -> None:
     )
     assert rendered == (
         "<p>A <strong>bold</strong> &amp; <em>quiet</em> line<br>"
-        '<a class="chirpui-mention elbysodic-mention-link" data-mention-kind="writer" '
+        '<a class="eb-mention elbysodic-mention-link" data-mention-kind="writer" '
         'href="/members/a" title="Alice">@a</a> says &quot;&lt;hi&gt;&quot;<br>'
-        '<a class="chirpui-link" href="/path?a=1&amp;b=2">the <em>path</em></a></p>'
+        '<a class="eb-link" href="/path?a=1&amp;b=2">the <em>path</em></a></p>'
     )

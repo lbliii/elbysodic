@@ -7,17 +7,19 @@ from chirp.http.response import Redirect
 from chirp.templating.returns import Page
 
 from elbysodic.domain import Character
-from elbysodic.services import Mentionable
+from elbysodic.services import Mentionable, drafts
 from elbysodic.services.forum import POSTING_MODES, THREAD_STATUSES, THREAD_VISIBILITIES
 from elbysodic.services.threads import taggable_characters
 from elbysodic.web.commands import draft_ack_path, idempotency_key
-from elbysodic.web.composer import composer_config, mention_picker_config
+from elbysodic.web.composer import composer_config, draft_endpoint, mention_picker_config
 from elbysodic.web.state import get_services
 from elbysodic.web.tenant import request_scoped_path
 
 
 def get(request: Request, board_slug: str) -> Page:
-    return _render_form(request, board_slug)
+    return _render_form(
+        request, board_slug, status="open" if request.query.get("open") == "1" else "active"
+    )
 
 
 async def post(request: Request, board_slug: str) -> Page | Redirect:
@@ -57,6 +59,13 @@ async def post(request: Request, board_slug: str) -> Page | Redirect:
             result_path = (
                 f"/boards/{board_slug}/threads/{created.thread.slug}"
                 f"#post-{created.post.post_number}"
+            )
+            drafts.published(
+                services,
+                "thread",
+                created.thread.board_id,
+                character_id,
+                str(form.get("draft_version") or ""),
             )
             return draft_ack_path(result_path, key)
 
@@ -102,7 +111,8 @@ def _render_form(
     viewer = services.viewer()
     board, _threads = services.board_threads(board_slug)
     mention_endpoint = request_scoped_path(request, "/mentionables/search")
-    if viewer.current_character is None:
+    playable = services.playable_roster()
+    if not playable:
         return Page.mounted(
             "boards/{board_slug}/threads/new/page.html",
             current_path=request.url,
@@ -136,27 +146,76 @@ def _render_form(
             composer_config_id="thread-composer-config",
             idempotency_key=command_token or idempotency_key(),
         )
+    if request.method == "GET" and request.query.get("as"):
+        character_id = next(
+            (face.id for face in playable if face.slug == request.query.get("as")), None
+        )
     selected_character = _select_character(
-        viewer.roster,
-        character_id or viewer.current_character.id,
+        playable,
+        character_id
+        or (viewer.current_character.id if viewer.current_character else playable[0].id),
     )
     config_id = "thread-composer-config"
     taggable = taggable_characters(
         services.repo.list_community_characters(viewer.community.id), viewer.roster
     )
-    taggable_ids = {character.id for character in taggable}
-    selected_participant_ids = {
-        character_id for character_id in participant_ids or [] if character_id in taggable_ids
+    active = {
+        member.id
+        for member in services.repo.list_memberships(viewer.community.id)
+        if member.is_active
     }
+    cast_by_id = {
+        face.id: face
+        for face in taggable
+        if face.membership_id in active and face.application_status == "accepted"
+    }
+    # Keep the writer's posting order through validation and recovery.
+    selected_participant_ids = [
+        face_id for face_id in participant_ids or [] if face_id in cast_by_id
+    ]
     selected_cast = _character_mentionables(
-        [character for character in taggable if character.id in selected_participant_ids]
+        [cast_by_id[face_id] for face_id in selected_participant_ids]
     )
+    visibility_choices = (
+        ["private"]
+        if board.is_private
+        else [value for value in THREAD_VISIBILITIES if value != "private"]
+    )
+    config = composer_config(
+        config_id=config_id,
+        draft_endpoint=draft_endpoint(request),
+        draft_key=f"thread:{viewer.community.id}:{board.id}",
+        roster=playable,
+        selected_character_id=selected_character.id,
+        validation_failed=bool(error),
+        initial_body=body,
+        initial_title=title,
+        mention_endpoint=mention_endpoint,
+    )
+    config["scene"] = {
+        "status": status if status in THREAD_STATUSES else "active",
+        "visibility": visibility
+        if visibility in visibility_choices
+        else ("private" if board.is_private else "members"),
+        "posting_mode": posting_mode if posting_mode in POSTING_MODES else "freeform",
+        "location": location,
+        "timeline": timeline,
+        "summary": summary,
+        "cast": [item.to_dict() for item in selected_cast],
+    }
+    config["sceneOptions"] = {
+        "status": THREAD_STATUSES,
+        "visibility": visibility_choices,
+        "posting_mode": POSTING_MODES,
+        "cast": {str(face.id): face.slug for face in cast_by_id.values()},
+    }
     return Page.mounted(
         "boards/{board_slug}/threads/new/page.html",
         current_path=request.url,
         viewer=viewer,
         board=board,
         audience_locked=board.is_private,
+        playable=playable,
         selected_character=selected_character,
         selected_character_id=selected_character.id,
         error=error,
@@ -180,15 +239,7 @@ def _render_form(
             selected=selected_cast,
         ),
         body=body,
-        composer_config=composer_config(
-            config_id=config_id,
-            draft_key=f"thread:{viewer.community.id}:{board.id}",
-            roster=viewer.roster,
-            selected_character_id=selected_character.id,
-            initial_body=body,
-            initial_title=title,
-            mention_endpoint=mention_endpoint,
-        ),
+        composer_config=config,
         composer_config_id=config_id,
         idempotency_key=command_token or idempotency_key(),
     )

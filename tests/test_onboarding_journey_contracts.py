@@ -114,15 +114,15 @@ def test_onboarding_journey_templates_and_docs_name_first_face_path() -> None:
     for snippet in [
         "Accept invitation",
         "writer identity you will use here",
-        "writer name, role, and faces belong to this realm",
-        "First face",
+        "writer name, role, and characters belong to this realm",
+        "First character",
         "Enter realm",
     ]:
         assert snippet in invite
     for snippet in [
-        "Start a face",
-        "Begin a new face",
-        "first active face",
+        "Character application",
+        "Start with a name and a story idea",
+        "first character",
         "Claims and reserves",
         "Open calls",
         "First scene",
@@ -160,10 +160,10 @@ def test_invited_writer_page_explains_local_membership_and_first_face() -> None:
         assert "Accept invitation" in response.text
         assert "X-Men Apocalypse" in response.text
         assert "This invitation is for journey-invite@example.com" in response.text
-        assert "writer name, role, and faces belong to this realm" in response.text
+        assert "writer name, role, and characters belong to this realm" in response.text
         assert "Writer username" in response.text
         assert "Display name" in response.text
-        assert "First face" in response.text
+        assert "First character" in response.text
         assert "Enter realm" in response.text
         assert "Staff notes" not in response.text
         assert "Application Review Room" not in response.text
@@ -304,10 +304,11 @@ def test_harbor_writer_desk_prioritizes_a_seeded_scene_reply() -> None:
 
         assert desk.status == 200
         assert "Pick up where you left off" in desk.text
-        assert "Return to a scene, catch up on reading, or move a plot forward." in desk.text
-        assert "Breakfast Before The Vote needs a reply" in desk.text
-        assert desk.text.count("Reply where owed") == 1
-        assert "Unread watched" in desk.text
+        assert 'data-plume="desk"' in desk.text
+        assert "Breakfast Before The Vote" in desk.text
+        assert 'data-turn="reply' in desk.text
+        assert desk.text.count('data-filter="reply"') == 1
+        assert 'data-filter="unread"' in desk.text
         assert "The Ledger Page Under Table Six" in desk.text
         services.close()
 
@@ -338,11 +339,11 @@ def test_faceless_member_application_starter_points_to_next_pbp_actions() -> Non
             )
 
         assert response.status == 200
-        assert "Start a face" in response.text
-        assert "Begin a new face" in response.text
-        assert "This will become your first active face in X-Men Apocalypse" in response.text
+        assert "Character application" in response.text
+        assert "Start with a name and a story idea" in response.text
+        assert "This will be your first character in X-Men Apocalypse" in response.text
         assert "Application materials" in response.text
-        assert "Face name" in response.text
+        assert "Character name" in response.text
         assert "Application notes" in response.text
         assert "Claims and reserves" in response.text
         assert "Open calls" in response.text
@@ -419,19 +420,16 @@ def test_no_face_and_application_states_keep_next_move_visible_without_staff_lea
 
         assert no_face_desk.status == 200
         assert "Your story starts here" in no_face_desk.text
-        assert "Start with a face, then find a scene, hook, or place to begin." in no_face_desk.text
-        assert "No faces on your roster yet." not in no_face_desk.text
-        assert "Start first face" in no_face_desk.text
-        assert no_face_desk.text.count("Start first face") == 1
+        assert "Create a character, then find a scene or a writing partner." in no_face_desk.text
+        assert "Your roster is empty." not in no_face_desk.text
+        assert "Start application" in no_face_desk.text
+        assert no_face_desk.text.count("Start application") == 1
         assert "playing as" not in no_face_desk.text
         assert "Application Review Room" not in no_face_desk.text
 
         assert draft_desk.status == 200
-        assert "Move a face toward play" in draft_desk.text
-        assert (
-            "Continue the application, check its status, and prepare the next move."
-            in draft_desk.text
-        )
+        assert "Your application" in draft_desk.text
+        assert "Review your draft, check its status or read feedback." in draft_desk.text
         assert "Finish Next Move Draft" in draft_desk.text
         assert "Continue application" in draft_desk.text
         assert "Application Review Room" not in draft_desk.text
@@ -443,7 +441,7 @@ def test_no_face_and_application_states_keep_next_move_visible_without_staff_lea
         assert "Staff notes" not in draft_room.text
 
         assert submitted_desk.status == 200
-        assert "Move a face toward play" in submitted_desk.text
+        assert "Your application" in submitted_desk.text
         assert "Next Move Submitted is in review" in submitted_desk.text
         assert "Watch the application room for director notes or approval." in submitted_desk.text
         assert "Open application" in submitted_desk.text
@@ -458,7 +456,7 @@ def test_no_face_and_application_states_keep_next_move_visible_without_staff_lea
         assert "Private submitted staff read." not in submitted_applications.text
 
         assert revision_desk.status == 200
-        assert "Move a face toward play" in revision_desk.text
+        assert "Your application" in revision_desk.text
         assert "Next Move Revision needs revision" in revision_desk.text
         assert "Revise application" in revision_desk.text
         assert "Private revision staff read." not in revision_desk.text
@@ -655,7 +653,7 @@ def test_seeded_xmen_application_shows_review_history_without_leaking_staff_note
         }
         assert [event.to_status for event in events] == ["submitted", "revision_requested"]
         assert applicant_room.status == 200
-        assert "Intake Fields" in applicant_room.text
+        assert "Application fields" in applicant_room.text
         assert "Status History" in applicant_room.text
         assert "Director Review" not in applicant_room.text
         assert "Keep the moving map as evidence" not in applicant_room.text

@@ -72,8 +72,8 @@ function makeComposer(loaded, token = "") {
   const watchers = {};
   composer.$nextTick = (callback) => callback();
   composer.$root = {
-    querySelector() {
-      return token ? { value: token } : null;
+    querySelector(selector) {
+      return token && selector.includes("draft_token") ? { value: token } : null;
     },
   };
   composer.$watch = (name, callback) => {
@@ -218,7 +218,7 @@ test("storage failures leave the composer usable and report that autosave is una
   composer.selectedCharacterId = "1";
   watchers.selectedCharacterId("1", "2");
   assert.equal(composer.body, "Rogue remains private in memory");
-  assert.equal(composer.draftStatusText(), "Draft autosave unavailable.");
+  assert.equal(composer.draftStatusText(), "Draft autosave unavailable. Keep this tab open.");
 });
 
 test("body mentions apply only the latest request generation", async () => {
@@ -316,4 +316,225 @@ test("closing the standalone picker invalidates a pending response", async () =>
   assert.equal(picker.open, false);
   assert.equal(picker.results.length, 0);
   assert.equal(picker.loading, false);
+});
+
+test("draft length follows the active character and preview returns to writing on a switch", () => {
+  const loaded = loadComposer({ config: baseConfig });
+  const { composer, watchers } = makeComposer(loaded);
+  composer.init();
+  composer.body = "A sound.   Then silence.";
+  assert.equal(composer.wordCountLabel(), "4 words");
+  composer.viewMode = "preview";
+  composer.selectedCharacterId = "2";
+  watchers.selectedCharacterId("2", "1");
+  assert.equal(composer.viewMode, "write");
+  assert.equal(composer.wordCountLabel(), "0 words");
+});
+
+test("a readable stale copy cannot overwrite edits after a quota failure", () => {
+  const storage = createStorage();
+  const { composer, watchers } = makeComposer(loadComposer({ config: baseConfig, storage }));
+  composer.init();
+  composer.body = "Earlier draft";
+  composer.saveDraft();
+  const write = storage.setItem;
+  storage.setItem = () => { throw Error("Quota exceeded"); };
+  composer.body = "The latest paragraph";
+  watchers.body();
+  composer.selectedCharacterId = "2";
+  watchers.selectedCharacterId("2", "1");
+  assert.equal(composer.body, "");
+  composer.selectedCharacterId = "1";
+  watchers.selectedCharacterId("1", "2");
+  assert.equal(composer.body, "The latest paragraph");
+  assert.equal(composer.draftState, "unavailable");
+  storage.setItem = write;
+  composer.retryDraft();
+  assert.equal(composer.draftState, "saved");
+  const next = makeComposer(loadComposer({ config: baseConfig, storage })).composer;
+  next.init();
+  assert.equal(next.body, "The latest paragraph");
+});
+
+test("conflicting drafts require review again if the other copy has changed", () => {
+  const storage = createStorage();
+  const tab = () => makeComposer(loadComposer({ config: baseConfig, storage })).composer;
+  const a = tab(), b = tab();
+  a.init();
+  b.init();
+  a.body = "First";
+  a.saveDraft();
+  b.body = "Second";
+  b.saveDraft();
+  assert.equal(b.draftState, "conflict");
+  assert.equal(b.savedText(), "First");
+  a.body = "First revised";
+  a.saveDraft();
+  b.retryDraft(true);
+  assert.equal(b.draftState, "conflict");
+  assert.equal(b.savedText(), "First revised");
+  b.retryDraft(true);
+  assert.equal(b.draftState, "saved");
+  const c = tab();
+  c.init();
+  assert.equal(c.body, "Second");
+});
+
+test("validation errors preserve returned text and title over stale autosaves", () => {
+  const storage = createStorage();
+  const { composer } = makeComposer(loadComposer({ config: baseConfig, storage }));
+  composer.body = "Old version";
+  composer.saveDraft();
+  const config = {...baseConfig, validationFailed:true, initialTitle:"New title", initialBody:"Revised"};
+  const received = makeComposer(loadComposer({ config, storage })).composer;
+  received.init();
+  assert.equal(received.body, "Revised");
+  assert.equal(received.title, "New title");
+  assert.equal(received.savedText(), "Old version");
+});
+
+const sceneConfig = {
+  ...baseConfig,
+  draftKey: "thread:7:19",
+  draftStorageKey: "elbysodic:draft:thread:7:19",
+  draftOwnerId: 42,
+  draftStorageVersion: 3,
+  scene: {
+    status:"active", visibility:"members", posting_mode:"freeform",
+    location:"", timeline:"", summary:"", cast:[],
+  },
+  sceneOptions: {
+    status:["open", "active"], visibility:["members", "public_preview"],
+    posting_mode:["posting_order", "freeform"], cast:{"8":"iris", "9":"june"},
+  },
+};
+
+function opening(storage, config = sceneConfig) {
+  const {composer} = makeComposer(loadComposer({config, storage}), "opening-receipt");
+  composer.init();
+  return composer;
+}
+
+test("only the editing membership in the same realm can reopen a face's complete scene", () => {
+  const storage = createStorage();
+  const first = opening(storage);
+  first.selectedCharacterId = "2";
+  first.body = "At dawn.";
+  first.scene = {
+    status:"open", visibility:"public_preview", posting_mode:"posting_order",
+    location:"Port", timeline:"Now", summary:"The ship returns.",
+    cast:[{id:9, avatar_url:"private"}, {id:8}],
+  };
+  first.saveDraft();
+  const encoded = storage.getItem(first.storageKey());
+  assert.equal(encoded.includes("avatar_url"), false);
+  assert.deepEqual(JSON.parse(encoded).scene.cast, [9, 8]);
+  const restored = opening(storage);
+  assert.equal(restored.selectedCharacterId, "2");
+  assert.equal(restored.body, first.body);
+  assert.equal(restored.scene.timeline, "Now");
+  assert.equal(restored.scene.summary, "The ship returns.");
+  assert.equal(restored.scene.cast[0].tag, "@june");
+  assert.equal(restored.scene.cast[1].tag, "@iris");
+  assert.equal(restored.scene.review, false);
+  for (const config of [
+    {...sceneConfig, draftOwnerId: 43},
+    {...sceneConfig, draftStorageKey:"elbysodic:draft:thread:8:19"},
+  ]) {
+    const other = opening(storage, config);
+    assert.equal(other.body, "");
+    assert.equal(other.scene.cast.length, 0);
+    assert.equal(other.scene.visibility, "members");
+  }
+});
+
+test("a changed audience or unavailable cast requires review without losing prose", () => {
+  const storage = createStorage();
+  const first = opening(storage);
+  first.body = "A private scene";
+  first.scene.visibility = "public_preview";
+  first.scene.cast = [{id:8}, {id:9}];
+  first.saveDraft();
+  const config = {...sceneConfig, scene:{...sceneConfig.scene,visibility:"private"},
+    sceneOptions:{...sceneConfig.sceneOptions,visibility:["private"],cast:{"9":"june"}}};
+  const corrected = opening(storage,config);
+  assert.equal(corrected.scene.review,true);
+  assert.equal(corrected.body,"A private scene");
+  assert.equal(corrected.scene.visibility,"private");
+  assert.equal(corrected.scene.cast.length,1);
+  assert.equal(corrected.scene.cast[0].id,9);
+  corrected.saveDraft();
+  assert.equal(opening(storage,config).scene.review,true);
+  corrected.scene.review = false;
+  corrected.saveDraft();
+  assert.equal(opening(storage,config).scene.review,false);
+});
+
+test("cross-tab conflict and redirect cleanup compare setup and cast even when prose matches", () => {
+  const storage = createStorage();
+  const first = opening(storage);
+  first.body = "Opening post";
+  first.saveDraft();
+  const second = opening(storage);
+  first.scene.location = "Dock";
+  first.saveDraft();
+  second.scene.visibility = "public_preview";
+  assert.equal(second.saveDraft(),false);
+  assert.equal(second.draftState,"conflict");
+  assert.match(second.savedText(),/Dock/);
+  second.retryDraft(true);
+  second.submitDraft();
+  second.scene.cast = [{id:8}];
+  second.saveDraft();
+  const ack = () => loadComposer({storage,config:sceneConfig,href:"https://realm.test/latest?draft_ack=opening-receipt"});
+  ack();
+  const newer = opening(storage);
+  assert.equal(newer.scene.cast[0].id,8);
+  assert.equal(newer.scene.visibility,"public_preview");
+  newer.submitDraft();
+  ack();
+  assert.equal(storage.values.size,0);
+});
+
+test("legacy scene text is recoverable while ambiguous old post edits stay unassigned", () => {
+  const storage = createStorage();
+  const old = JSON.stringify({version:2,body:"Text only",title:"A ship"});
+  storage.setItem(sceneConfig.draftStorageKey+":1", old);
+  const migrated = opening(storage);
+  assert.equal(migrated.body,"Text only");
+  assert.equal(migrated.scene.review,true);
+  const config = {...baseConfig, draftOwnerId:42,draftKey:"edit-post:7:19",draftStorageKey:"elbysodic:draft:edit-post:7:19"};
+  storage.setItem(config.draftStorageKey+":1",old);
+  assert.equal(opening(storage,config).body,"");
+});
+
+test("a returned validation error never seeds private scene choices onto another face", () => {
+  const storage = createStorage();
+  const config = {...sceneConfig, validationFailed:true, initialBody:"Unsubmitted", scene:{
+    ...sceneConfig.scene, status:"open", visibility:"public_preview", location:"Private dock",
+    cast:[{id:9,tag:"@june"}], summary:"Private hook",
+  }};
+  const {composer, watchers} = makeComposer(loadComposer({config, storage}));
+  composer.init();
+  composer.selectedCharacterId = "2";
+  watchers.selectedCharacterId("2", "1");
+  assert.equal(composer.body,"");
+  assert.equal(composer.scene.status,"active");
+  assert.equal(composer.scene.visibility,"members");
+  assert.equal(composer.scene.location,"");
+  assert.equal(composer.scene.summary,"");
+  assert.equal(composer.scene.cast.length,0);
+});
+
+test("staff and writer post edits stay separate when editing the same author's post", () => {
+  const storage = createStorage();
+  const config = {...baseConfig, draftOwnerId:42, draftKey:"edit-post:7:19",draftStorageKey:"elbysodic:draft:edit-post:7:19"};
+  const staff = opening(storage,config);
+  staff.body = "Staff working copy";
+  staff.saveDraft();
+  const writer = opening(storage,{...config,draftOwnerId:44});
+  assert.equal(writer.body,"");
+  writer.body = "Writer working copy";
+  writer.saveDraft();
+  assert.equal(opening(storage,config).body,"Staff working copy");
 });

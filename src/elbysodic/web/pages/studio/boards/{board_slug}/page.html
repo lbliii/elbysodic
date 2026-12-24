@@ -1,7 +1,8 @@
 {% imports %}
-  {% from "chirpui/badge.html" import badge %}
-  {% from "chirpui/layout.html" import container, stack, cluster, section_header %}
-  {% from "chirpui/surface.html" import surface %}
+  {% from "_components/ribbon.html" import route_layout %}
+  {% from "_components/ribbon.html" import badge %}
+  {% from "_components/ribbon.html" import container, stack, cluster, section_header %}
+  {% from "_components/ribbon.html" import surface %}
   {% from "_components/boards.html" import board_media_classes, board_media_image, board_stat_row %}
 {% end %}
 
@@ -9,6 +10,7 @@
 <div id="page-root">
 {% block page_root_inner %}
 {% block page_content %}
+{% call route_layout("studio", "studio/structure", "", viewer | default(none)) %}
 {% call container(max_width="76rem") %}
 {% call stack(gap="lg") %}
   <div class="elbysodic-place-toolbar">
@@ -19,8 +21,8 @@
       <span class="elbysodic-place-path__separator" aria-hidden="true">/</span>
       <span aria-current="page">{{ editor.board.name }}</span>
     </nav>
-    <div class="chirpui-cluster chirpui-cluster--sm">
-      <a class="chirpui-btn chirpui-btn--secondary" href="/boards/{{ editor.board.slug }}">View board</a>
+    <div class="eb-cluster eb-cluster--sm">
+      <a class="eb-btn eb-btn--secondary" href="/boards/{{ editor.board.slug }}">View board</a>
     </div>
   </div>
 
@@ -30,7 +32,7 @@
       <h1>Edit {{ editor.board.name }}</h1>
       <p class="elbysodic-copy-lead">{{ editor.guidance }}</p>
     </div>
-    <aside class="elbysodic-director-hero__signals" aria-label="Board production state">
+    <div role="group" class="elbysodic-director-hero__signals" aria-label="Board production state">
       <div class="elbysodic-director-signal">
         <span>Kind</span>
         <strong>{{ editor.kind_label }}</strong>
@@ -43,11 +45,11 @@
         <span>Sidebar</span>
         <strong>{{ editor.sidebar_section_label }}</strong>
       </div>
-    </aside>
+    </div>
   </section>
 
   {% if not editor.can_manage %}
-  <aside class="elbysodic-notice elbysodic-notice--staff" aria-label="Staff preview">
+  <div role="group" class="elbysodic-notice elbysodic-notice--staff" aria-label="Staff preview">
     <span class="elbysodic-notice__mark" aria-hidden="true">i</span>
     <span class="elbysodic-notice__label">Staff preview</span>
     <span class="elbysodic-notice__body">
@@ -56,14 +58,14 @@
         Board editor is visible as a preview, but only staff memberships can manage board production.
       </span>
     </span>
-  </aside>
+  </div>
   {% else %}
   <section class="elbysodic-board-editor-layout">
     {% call surface(variant="elevated") %}
-    <form method="post" hx-boost="false" class="chirpui-stack chirpui-stack--md elbysodic-board-editor-form">
+    <form method="post" hx-boost="false" class="eb-stack eb-stack--md elbysodic-board-editor-form">
         {{ csrf_field() }}
       {% if error %}
-      <p class="chirpui-field__error">{{ error }}</p>
+      <p class="eb-field__error" role="alert">{{ error }}</p>
       {% end %}
       <div>
         <p class="elbysodic-kicker">Identity</p>
@@ -71,16 +73,16 @@
       </div>
       <div class="elbysodic-form-grid">
         <div>
-          <label class="chirpui-field__label" for="board-name">Name</label>
+          <label class="eb-field__label" for="board-name">Name</label>
           <input id="board-name"
-                 class="chirpui-field__input"
+                 class="eb-field__input"
                  name="name"
                  value="{{ values.name }}"
                  required>
         </div>
         <div>
-          <label class="chirpui-field__label" for="board-kind">Kind</label>
-          <select id="board-kind" class="chirpui-field__input" name="board_kind">
+          <label class="eb-field__label" for="board-kind">Kind</label>
+          <select id="board-kind" class="eb-field__input" name="board_kind">
             {% for value, label in board_kind_labels.items() %}
             <option value="{{ value }}" {{ "selected" if value == values.board_kind else "" }}>
               {{ label }}
@@ -89,8 +91,8 @@
           </select>
         </div>
         <div>
-          <label class="chirpui-field__label" for="board-parent">Parent location</label>
-          <select id="board-parent" class="chirpui-field__input" name="parent_board_id">
+          <label class="eb-field__label" for="board-parent">Parent location</label>
+          <select id="board-parent" class="eb-field__input" name="parent_board_id">
             <option value="">None</option>
             {% for option in editor.parent_options %}
             <option value="{{ option.id }}" {{ "selected" if option.id == values.parent_board_id else "" }}>
@@ -102,16 +104,16 @@
       </div>
 
       <div>
-        <label class="chirpui-field__label" for="board-tagline">Tagline</label>
+        <label class="eb-field__label" for="board-tagline">Tagline</label>
         <input id="board-tagline"
-               class="chirpui-field__input"
+               class="eb-field__input"
                name="tagline"
                value="{{ values.tagline }}">
       </div>
       <div>
-        <label class="chirpui-field__label" for="board-description">Description</label>
+        <label class="eb-field__label" for="board-description">Description</label>
         <textarea id="board-description"
-                  class="chirpui-field__input"
+                  class="eb-field__input"
                   name="description"
                   rows="4">{{ values.description }}</textarea>
       </div>
@@ -122,24 +124,24 @@
       </div>
       <div class="elbysodic-form-grid">
         <div>
-          <label class="chirpui-field__label" for="board-image-url">Image URL</label>
+          <label class="eb-field__label" for="board-image-url">Image URL</label>
           <input id="board-image-url"
-                 class="chirpui-field__input"
+                 class="eb-field__input"
                  name="image_url"
                  value="{{ values.image_url }}">
         </div>
         <div>
-          <label class="chirpui-field__label" for="board-image-alt">Image alt text</label>
+          <label class="eb-field__label" for="board-image-alt">Image alt text</label>
           <input id="board-image-alt"
-                 class="chirpui-field__input"
+                 class="eb-field__input"
                  name="image_alt"
                  value="{{ values.image_alt }}">
         </div>
       </div>
       <div class="elbysodic-form-grid">
         <div>
-          <label class="chirpui-field__label" for="board-image-treatment">Image treatment</label>
-          <select id="board-image-treatment" class="chirpui-field__input" name="image_treatment">
+          <label class="eb-field__label" for="board-image-treatment">Image treatment</label>
+          <select id="board-image-treatment" class="eb-field__input" name="image_treatment">
             {% for value, label in image_treatment_labels.items() %}
             <option value="{{ value }}" {{ "selected" if value == values.image_treatment else "" }}>
               {{ label }}
@@ -148,8 +150,8 @@
           </select>
         </div>
         <div>
-          <label class="chirpui-field__label" for="board-image-focal-point">Image focal point</label>
-          <select id="board-image-focal-point" class="chirpui-field__input" name="image_focal_point">
+          <label class="eb-field__label" for="board-image-focal-point">Image focal point</label>
+          <select id="board-image-focal-point" class="eb-field__input" name="image_focal_point">
             {% for value, label in image_focal_point_labels.items() %}
             <option value="{{ value }}" {{ "selected" if value == values.image_focal_point else "" }}>
               {{ label }}
@@ -158,8 +160,8 @@
           </select>
         </div>
         <div>
-          <label class="chirpui-field__label" for="board-image-overlay">Overlay strength</label>
-          <select id="board-image-overlay" class="chirpui-field__input" name="image_overlay">
+          <label class="eb-field__label" for="board-image-overlay">Overlay strength</label>
+          <select id="board-image-overlay" class="eb-field__input" name="image_overlay">
             {% for value, label in image_overlay_labels.items() %}
             <option value="{{ value }}" {{ "selected" if value == values.image_overlay else "" }}>
               {{ label }}
@@ -175,9 +177,9 @@
       </div>
       <div class="elbysodic-form-grid">
         <div>
-          <label class="chirpui-field__label" for="board-sort-order">Board sort order</label>
+          <label class="eb-field__label" for="board-sort-order">Board sort order</label>
           <input id="board-sort-order"
-                 class="chirpui-field__input"
+                 class="eb-field__input"
                  type="number"
                  name="sort_order"
                  value="{{ values.sort_order }}"
@@ -185,9 +187,9 @@
                  step="1">
         </div>
         <div>
-          <label class="chirpui-field__label" for="board-navigation-order">Navigation order</label>
+          <label class="eb-field__label" for="board-navigation-order">Navigation order</label>
           <input id="board-navigation-order"
-                 class="chirpui-field__input"
+                 class="eb-field__input"
                  type="number"
                  name="navigation_order"
                  value="{{ values.navigation_order }}"
@@ -195,8 +197,8 @@
                  step="1">
         </div>
         <div>
-          <label class="chirpui-field__label" for="board-sidebar-section">Sidebar placement</label>
-          <select id="board-sidebar-section" class="chirpui-field__input" name="sidebar_section">
+          <label class="eb-field__label" for="board-sidebar-section">Sidebar placement</label>
+          <select id="board-sidebar-section" class="eb-field__input" name="sidebar_section">
             {% for value, label in sidebar_section_labels.items() %}
             <option value="{{ value }}" {{ "selected" if value == values.sidebar_section else "" }}>
               {{ label }}
@@ -219,15 +221,15 @@
           <span>Staff/private board</span>
         </label>
       </div>
-      <div class="chirpui-cluster elbysodic-cluster--end">
-        <button type="submit" class="chirpui-btn chirpui-btn--primary">Save board</button>
+      <div class="eb-cluster elbysodic-cluster--end">
+        <button type="submit" class="eb-btn eb-btn--primary">Save board</button>
       </div>
     </form>
     {% end %}
 
-    <aside class="chirpui-stack chirpui-stack--md">
+    <div class="eb-stack eb-stack--md">
       {% call surface(variant="elevated") %}
-      <section class="chirpui-stack chirpui-stack--sm">
+      <section class="eb-stack eb-stack--sm">
         <p class="elbysodic-kicker">Preview</p>
         <h2>Board surface</h2>
         <div class="elbysodic-board-editor-preview-stage {{ board_media_classes(editor.board) }}">
@@ -244,7 +246,7 @@
       {% end %}
 
       {% call surface(variant="elevated") %}
-      <section class="chirpui-stack chirpui-stack--sm">
+      <section class="eb-stack eb-stack--sm">
         <p class="elbysodic-kicker">Navigation</p>
         <h2>Composer effect</h2>
         <dl class="elbysodic-board-editor-facts">
@@ -280,9 +282,10 @@
         </p>
       </section>
       {% end %}
-    </aside>
+    </div>
   </section>
   {% end %}
+{% end %}
 {% end %}
 {% end %}
 {% end %}

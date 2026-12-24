@@ -1,8 +1,12 @@
 {% imports %}
-  {% from "chirpui/breadcrumbs.html" import breadcrumbs %}
-  {% from "chirpui/layout.html" import container, stack, cluster, section_header %}
-  {% from "chirpui/surface.html" import surface %}
-  {% from "chirpui/thread_reader_layout.html" import thread_reader_layout %}
+  {% from "_components/ribbon.html" import scene_guide %}
+  {% from "_components/character_picker.html" import character_picker, character_options %}
+  {% from "_components/composer.html" import draft_feedback %}
+  {% from "_components/ribbon.html" import route_layout %}
+  {% from "_components/ribbon.html" import breadcrumbs %}
+  {% from "_components/ribbon.html" import container, stack, cluster, section_header %}
+  {% from "_components/ribbon.html" import surface %}
+  {% from "_components/ribbon.html" import thread_reader_layout %}
   {% from "_components/boards.html" import board_media_classes, board_media_image %}
   {% from "_components/composer.html" import composer_toolbar, composer_view_toggle %}
   {% from "_components/facets.html" import facet_pills %}
@@ -14,7 +18,7 @@
 
 {% def thread_nav_link(item, label) %}
 {% if item %}
-<a class="chirpui-btn chirpui-btn--secondary"
+<a class="eb-btn eb-btn--secondary"
    href="/boards/{{ item.board.slug }}/threads/{{ item.thread.slug }}{{ "#" ~ item.jump_post.anchor if item.jump_post else "" }}">
   <span class="elbysodic-thread-nav__label">{{ label }}</span>
   <span class="elbysodic-thread-nav__title">{{ item.thread.title }}</span>
@@ -24,7 +28,7 @@
 
 {% def thread_attention_link(item, label, side) %}
 {% if item %}
-<a class="chirpui-btn chirpui-btn--secondary elbysodic-thread-attention-nav__link elbysodic-thread-attention-nav__link--{{ side }}"
+<a class="eb-btn eb-btn--secondary elbysodic-thread-attention-nav__link elbysodic-thread-attention-nav__link--{{ side }}"
    href="/boards/{{ item.board.slug }}/threads/{{ item.thread.slug }}{{ "#" ~ item.jump_post.anchor if item.jump_post else "" }}">
   <span class="elbysodic-thread-nav__label">{{ label }}</span>
   <span class="elbysodic-thread-nav__title">{{ item.thread.title }}</span>
@@ -34,7 +38,7 @@
 
 {% def scene_location_link(board) %}
 {% if board %}
-<a class="chirpui-btn chirpui-btn--secondary elbysodic-thread-attention-nav__link elbysodic-thread-attention-nav__link--scenes"
+<a class="eb-btn eb-btn--secondary elbysodic-thread-attention-nav__link elbysodic-thread-attention-nav__link--scenes"
    href="/boards/{{ board.slug }}">
   <span class="elbysodic-thread-nav__label">Scenes here</span>
   <span class="elbysodic-thread-nav__title">{{ board.name }}</span>
@@ -68,6 +72,7 @@
 <div id="page-root" class="elbysodic-scene-reader-root">
 {% block page_root_inner %}
 {% block page_content %}
+{% call route_layout("reader", "boards/board_slug/threads/thread_slug", "", viewer | default(none)) %}
 {% call container(max_width="94rem") %}
 {% call scene_context_shell(scene_context, thread_view, thread_statuses, thread_visibilities, posting_modes, cast_picker_config_id, cast_picker_config, selected_character) %}
 {% call stack(gap="lg") %}
@@ -88,6 +93,7 @@
       ], cls="elbysodic-place-path", overflow="collapse", max_items=4) }}
       {% end %}
     </div>
+    {{ scene_guide() }}
   </div>
 
   <section class="elbysodic-thread-stage elbysodic-thread-stage--editorial{% if scene_context.media_band %} elbysodic-thread-stage--with-media {{ board_media_classes(scene_context.media_band.source_board) }}{% end %}" aria-labelledby="scene-title">
@@ -106,10 +112,7 @@
         {% endif %}
         {% endfor %}
       </nav>
-      <h1 id="scene-title">{{ thread_view.thread.title }}</h1>
-      {% if thread_view.thread.summary %}
-      <p class="elbysodic-thread-stage__logline">{{ thread_view.thread.summary }}</p>
-      {% end %}
+      {{ heading }}
       {{ scene_reader_context_strip(thread_view, scene_context) }}
       <div class="elbysodic-thread-stage__state{% if thread_view.is_watched %} elbysodic-thread-stage__state--watching{% end %}{% if not thread_view.is_unread %} elbysodic-thread-stage__state--caught-up{% end %}">
         {{ scene_state_badges(thread_view.thread, None, not thread_view.is_unread, thread_view.is_watched) }}
@@ -118,19 +121,21 @@
       {{ facet_pills(thread_view.thread_facets) }}
       {% end %}
     </div>
-    <aside class="elbysodic-thread-stage__aside">
+    <div class="elbysodic-thread-stage__aside">
       <div class="elbysodic-thread-stage__actions">
-        {{ scene_writer_activity_trigger(scene_context | get('writer_activity', none), cls="chirpui-btn chirpui-btn--secondary elbysodic-scene-writer-activity-trigger elbysodic-scene-writer-activity-trigger--stage") }}
+        {{ scene_writer_activity_trigger(scene_context | get('writer_activity', none), cls="eb-btn eb-btn--secondary elbysodic-scene-writer-activity-trigger elbysodic-scene-writer-activity-trigger--stage") }}
         <button type="button"
-                class="chirpui-btn chirpui-btn--secondary elbysodic-scene-context-inspector-toggle elbysodic-scene-actions-menu"
+                class="eb-btn eb-btn--secondary elbysodic-scene-context-inspector-toggle elbysodic-scene-actions-menu"
                 aria-label="Open scene actions and context"
+                aria-controls="scene-inspector"
+                x-bind:aria-expanded="inspectorOpen"
                 title="Scene actions"
                 @click.prevent="toggleInspector()">
           {{ icon("more") }}
           <span class="elbysodic-visually-hidden">Scene actions</span>
         </button>
       </div>
-    </aside>
+    </div>
   </section>
 
   {% call thread_reader_layout(label="Scene transcript", cls="elbysodic-thread-reader-layout") %}
@@ -154,7 +159,7 @@
       <span class="elbysodic-post-list__resume-rule" aria-hidden="true"></span>
     </div>
     {% endif %}
-    {{ post_frame(item, thread_view.board, thread_view.thread) }}
+    {{ post_frame(item, thread_view.board, thread_view.thread, viewer.membership.id) }}
     {% end %}
   </div>
   {% end %}
@@ -166,15 +171,15 @@
   {% if thread_view.can_reply %}
     {% call surface(variant="elevated", cls="elbysodic-scene-reply-surface") %}
     {% if not selected_character %}
-    <div class="chirpui-stack chirpui-stack--md">
+    <div class="eb-stack eb-stack--md">
       <div>
         <h2>Create a character first</h2>
         <p class="elbysodic-copy-helper">
           {{ viewer.community.name }} needs a roster face before you can reply.
         </p>
       </div>
-      <div class="chirpui-cluster elbysodic-cluster--end">
-        <a class="chirpui-btn chirpui-btn--primary" href="/characters">Open roster</a>
+      <div class="eb-cluster elbysodic-cluster--end">
+        <a class="eb-btn eb-btn--primary" href="/characters">Open roster</a>
       </div>
     </div>
     {% else %}
@@ -194,30 +199,14 @@
         {{ csrf_field() }}
       <input type="hidden" name="intent" value="reply">
       <input type="hidden" name="idempotency_key" value="{{ idempotency_key }}">
-      <div class="elbysodic-scene-composer-topline">
-        <div class="elbysodic-scene-composer-identity">
-          <label class="elbysodic-reader-chip elbysodic-reader-chip--strong elbysodic-scene-composer-face"
-                 for="reply-character">
-            <span>Reply as</span>
-            <select id="reply-character"
-                    name="character_id"
-                    class="elbysodic-scene-composer-face-select"
-                    aria-label="Post as"
-                    x-model="selectedCharacterId">
-              {% for character in viewer.roster %}
-              <option value="{{ character.id }}" {{ "selected" if character.id == selected_character.id else "" }}>
-                {{ character.name }}
-              </option>
-              {% end %}
-            </select>
-          </label>
-          <span class="elbysodic-composer-draft-hint">
-            Drafts autosave locally in this community.
-          </span>
-        </div>
-      </div>
+      {% call character_picker() %}
+        <label class="elbysodic-visually-hidden" for="reply-character">Reply as</label>
+        <select id="reply-character" name="character_id" class="eb-field__input" x-model="selectedCharacterId">
+          {{ character_options(viewer.roster, selected_character) }}
+        </select>
+      {% end %}
       {% if error %}
-      <p class="chirpui-field__error">{{ error }}</p>
+      <p class="eb-field__error" role="alert">{{ error }}</p>
       {% end %}
       <section class="elbysodic-composer-panel elbysodic-composer-panel--writing" aria-labelledby="reply-body">
         <div class="elbysodic-scene-composer-tools">
@@ -228,15 +217,15 @@
           <label class="elbysodic-visually-hidden" for="reply-body">Reply body</label>
           <textarea id="reply-body"
                     name="body"
-                    class="chirpui-field__input"
+                    class="eb-field__input"
                     rows="5"
-                    placeholder="Write {{ selected_character.name }}'s reply..."
+                    placeholder="Write a reply…"
                     x-model="body"
                     @input.debounce.150ms="searchBodyMention('reply-body')"
                     @click="searchBodyMention('reply-body')"
                     @keyup="searchBodyMention('reply-body')"
                     @keydown="bodyMentionKeydown($event, 'reply-body')">{{ body }}</textarea>
-          <div class="elbysodic-body-mention-list"
+          <div class="elbysodic-body-mention-list" aria-label="Mention suggestions"
                role="listbox"
                x-show="bodyMentionOpen && bodyMentionFieldId === 'reply-body'"
                x-cloak>
@@ -244,7 +233,7 @@
               <button type="button"
                       class="elbysodic-mention-picker__result"
                       :class="{ 'is-active': index === bodyMentionHighlightedIndex }"
-                      role="option"
+                      role="option" :aria-selected="(index === bodyMentionHighlightedIndex).toString()"
                       @click="insertBodyMention(item, 'reply-body')">
                 <span class="elbysodic-character-avatar" aria-hidden="true">
                   <img x-show="item.avatar_url" :src="item.avatar_url" alt="" x-cloak>
@@ -264,14 +253,15 @@
         </div>
       </section>
       <div class="elbysodic-scene-composer-actions">
-        <p class="elbysodic-draft-status" aria-live="polite" x-text="draftStatusText()"></p>
-        <button type="submit" class="chirpui-btn chirpui-btn--primary">Post reply</button>
+        {{ draft_feedback() }}
+        <button type="button" class="rb-icon-action" hidden data-reference-guide aria-label="Scene guide" title="Scene guide" aria-haspopup="dialog">{{ icon("panel", size="sm") }}</button>
+        <button type="submit" class="eb-btn eb-btn--primary" :disabled="!hasPreview()" aria-label="Reply to scene">Reply</button>
       </div>
     </form>
     {% end %}
     {% end %}
   {% else %}
-    <aside class="elbysodic-notice elbysodic-notice--staff" aria-label="Thread locked">
+    <div role="group" class="elbysodic-notice elbysodic-notice--staff" aria-label="Thread locked">
       <span class="elbysodic-notice__mark" aria-hidden="true">{{ icon("lock", size="sm") }}</span>
       <span class="elbysodic-notice__label">Thread locked</span>
       <span class="elbysodic-notice__body">
@@ -279,13 +269,14 @@
         <span class="elbysodic-notice__summary">This scene is available to read, but no new replies can be posted.</span>
       </span>
       {% if error %}
-      <p class="chirpui-field__error">{{ error }}</p>
+      <p class="eb-field__error" role="alert">{{ error }}</p>
       {% end %}
-    </aside>
+    </div>
   {% end %}
   {{ after_scene_continuation(thread_view) }}
   {% end %}
   {% end %}
+{% end %}
 {% end %}
 {% end %}
 {% end %}

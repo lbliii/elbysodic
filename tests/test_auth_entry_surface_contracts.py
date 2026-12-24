@@ -78,15 +78,16 @@ async def _production_login(
 
 
 def test_auth_entry_templates_preserve_account_membership_face_language() -> None:
-    login = (_PAGES / "login/page.html").read_text(encoding="utf-8")
+    login = (_PAGES.parent / "views/login.plume").read_text(encoding="utf-8")
+    login += (_PAGES / "login/page.html").read_text(encoding="utf-8")
     access = (_PAGES / "_components/access.html").read_text(encoding="utf-8")
     layout = (_PAGES / "_layout.html").read_text(encoding="utf-8")
     recovery = (_PAGES / "recovery/_page.html").read_text(encoding="utf-8")
     doc = _DOC.read_text(encoding="utf-8")
 
     for snippet in [
-        "Choose the account first",
-        "community membership and active face",
+        "Sign in with your account",
+        "choose a realm and a character",
         "linked account request",
     ]:
         assert snippet in login
@@ -133,10 +134,10 @@ def test_signed_out_auth_entry_stays_public_safe(monkeypatch) -> None:
             studio = await client.get("/studio")
 
         assert login.status == 200
-        assert "Invite/demo accounts use password" in login.text
+        assert "Try the demo as" in login.text
         assert 'href="/request-access"' in login.text
         assert "Request access" in login.text
-        assert "chirpui-sidebar__section-title" not in login.text
+        assert "eb-sidebar__section-title" not in login.text
         assert "Staff in X-Men Apocalypse" not in login.text
         assert "playing as" not in login.text
 
@@ -217,5 +218,16 @@ def test_cross_realm_recovery_renders_sanitized_switch_contract() -> None:
         assert "Staff in X-Men Apocalypse" not in recovery.text
         assert "Application Review Room" not in recovery.text
         assert "elbysodic_session" not in recovery.text
+
+    asyncio.run(run())
+
+
+def test_login_renders_without_a_local_demo_identity() -> None:
+    async def run() -> None:
+        app = create_app(debug=False, db_path=":memory:", seed_demo=False)
+        async with TestClient(app) as client:
+            response = await client.get("/login")
+            assert response.status == 200
+            assert 'name="email"' in response.text
 
     asyncio.run(run())

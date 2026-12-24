@@ -30,11 +30,13 @@ classifiers = [
     "Typing :: Typed",
 ]
 dependencies = [
-    "bengal-chirp[auth,config,forms,passkeys,sessions,ui]>=0.10.0",
-    "bengal-pounce>=0.9.1,<0.10.0",
-    "chirp-ui>=0.11.0",
+    "bengal-chirp[auth,config,forms,passkeys,sessions]>=0.14.1,<0.15",
+    "bengal-pounce>=0.11.0,<0.12",
+    "plume-pages>=0.1.0,<0.2",
     "milo-cli>=0.4.2",
     "pyyaml>=6.0",
+    "boto3>=1.40,<2",
+    "cryptography>=46",
 ]
 
 [project.scripts]
@@ -48,7 +50,7 @@ Changelog = "https://github.com/lbliii/elbysodic/blob/main/CHANGELOG.md"
 where = ["src"]
 
 [tool.setuptools.package-data]
-elbysodic = ["py.typed", "web/pages/**/*.html", "web/static/**/*"]
+elbysodic = ["py.typed", "web/pages/**/*.html", "web/views/*.plume", "web/static/**/*"]
 
 # =============================================================================
 # Ruff - Linter & Formatter
@@ -152,7 +154,7 @@ docs = [
     "lunr>=0.7.0",
 ]
 dev = [
-    "kida-templates>=0.11,<0.12",
+    "kida-templates>=0.15.0,<0.16",
     "pytest>=9.0.2",
     "pytest-cov>=6.0.0",
     "pytest-timeout>=2.3.0",
@@ -162,6 +164,8 @@ dev = [
     "towncrier>=24.8.0",
     "prek>=0.3.2",
     "poethepoet>=0.32.0",
+    "pillow>=11",
+    "cryptography>=44",
     "playwright>=1.59.0",
     "pytest-playwright>=0.7.2",
 ]
@@ -179,6 +183,7 @@ test-parallel = { sequence = ["test-parallel-safe", "test-process"], help = "Run
 test-cov-parallel-safe = { cmd = "pytest -n auto -m 'not process' --cov=elbysodic --cov-report= --cov-fail-under=0 --durations=20", help = "Run parallel-safe tests and collect coverage" }
 test-cov-process = { cmd = "pytest -m process --cov=elbysodic --cov-append --cov-report=term-missing --durations=20", help = "Append serial process-test coverage and enforce the floor" }
 test-cov = { sequence = ["test-cov-parallel-safe", "test-cov-process"], help = "Run split tests with combined coverage" }
+visual-qa = { cmd = "python -X gil=1 scripts/visual_qa.py --interact --compare", help = "Check responsive layouts and reviewed Chromium references" }
 browser-qa = { cmd = "python scripts/browser_qa.py", help = "Run Playwright visual smoke QA against the local app" }
 browser-qa-deep = { cmd = "python scripts/browser_qa.py --profile deep", help = "Run expanded Playwright visual QA against seeded routes" }
 rapid-click-qa = { cmd = "python scripts/rapid_click_qa.py --iterations 1", help = "Run rapid identity/navigation protocol smoke QA" }
@@ -199,7 +204,7 @@ format-check = { cmd = "ruff format . --check", help = "Check formatting" }
 hooks = { cmd = "prek run --all-files", help = "Run all pre-commit hooks" }
 hooks-install = { cmd = "prek install", help = "Install pre-commit hooks" }
 app-check = { cmd = "python -c \"from elbysodic.web import create_app; create_app(debug=False, db_path=':memory:').check(warnings_as_errors=True)\"", help = "Run Chirp route/template check" }
-kida-check = { cmd = "python scripts/kida_check.py", help = "Static kida template validation (kida check --validate-calls with app filters + chirpui roots; --strict omitted: unified {% end %} closers are house style)" }
+kida-check = { cmd = "python scripts/kida_check.py", help = "Static kida template validation (kida check --validate-calls with app filters; --strict omitted: unified {% end %} closers are house style)" }
 contract-diff = { cmd = "chirp diff elbysodic.web.contract_app:app --base origin/main", help = "Diff hypermedia contracts vs origin/main" }
 contract-baseline-check = { cmd = "chirp check elbysodic.web.contract_app:app --baseline tests/fixtures/chirp_hypermedia_baseline.json", help = "Verify committed chirp contract JSON baseline" }
 

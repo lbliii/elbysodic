@@ -1,0 +1,1 @@
+Read the story before the controls. The date, post link, Post and Snapshot icons and available edits now sit below each post. Open notifications directly from their titles, browse by fit beside search and expand optional character styling or Studio import when needed.

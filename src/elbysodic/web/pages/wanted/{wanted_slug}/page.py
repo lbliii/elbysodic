@@ -12,9 +12,11 @@ from dataclasses import dataclass
 from chirp.contracts import FormContract, contract
 from chirp.errors import HTTPError
 from chirp.http.request import Request
+from chirp.http.response import JSONResponse
 from chirp.templating.returns import Page
 
 from elbysodic.web.recovery import recover_missing_route
+from elbysodic.web.reference import reference_response
 from elbysodic.web.state import get_services
 from elbysodic.web.tenant import request_tenant_slug
 
@@ -30,8 +32,8 @@ class WantedActionForm:
     interest_id: str = ""
 
 
-def get(request: Request, wanted_slug: str) -> Page:
-    return _render_wanted(request, wanted_slug)
+def get(request: Request, wanted_slug: str) -> Page | JSONResponse:
+    return reference_response(request, _render_wanted(request, wanted_slug))
 
 
 @contract(form=FormContract(WantedActionForm, WANTED_TEMPLATE))

@@ -1,7 +1,11 @@
 {% imports %}
-  {% from "chirpui/badge.html" import badge %}
-  {% from "chirpui/layout.html" import container, stack, cluster, section_header %}
-  {% from "chirpui/surface.html" import surface %}
+  {% from "_components/character_picker.html" import character_picker, character_options %}
+  {% from "_components/composer.html" import draft_feedback %}
+  {% from "_components/ribbon.html" import route_layout %}
+  {% from "_components/icons.html" import icon %}
+  {% from "_components/ribbon.html" import badge %}
+  {% from "_components/ribbon.html" import container, stack, cluster, section_header %}
+  {% from "_components/ribbon.html" import surface %}
   {% from "_components/composer.html" import composer_toolbar, composer_view_toggle %}
 {% end %}
 
@@ -9,25 +13,29 @@
 <div id="page-root">
 {% block page_root_inner %}
 {% block page_content %}
+{% call route_layout("places", "boards/board_slug/threads/new", "Start scene", viewer | default(none)) %}
 {% call container(max_width="72rem") %}
 {% call stack(gap="lg") %}
-  <a class="chirpui-link" href="/boards/{{ board.slug }}">← {{ board.name }}</a>
+  <a class="eb-link" href="/boards/{{ board.slug }}">{{ icon("arrow-left") }} {{ board.name }}</a>
 
-  {% call section_header("Start scene") %}
-  {{ badge(board.name, variant="muted") }}
-  {% end %}
+
 
   {% call surface(variant="elevated", cls="elbysodic-scene-composer-surface") %}
   {% if not selected_character %}
-  <div class="chirpui-stack chirpui-stack--md">
+  <div class="eb-stack eb-stack--md">
     <div>
-      <h2>Create a character first</h2>
+      <h2>{% if viewer.roster %}Waiting for character approval{% else %}Create a character first{% end %}</h2>
       <p class="elbysodic-copy-helper">
-        {{ viewer.community.name }} needs a roster face before you can start a scene.
+        An approved character can start a scene in {{ viewer.community.name }}.
       </p>
     </div>
-    <div class="chirpui-cluster elbysodic-cluster--end">
-      <a class="chirpui-btn chirpui-btn--primary" href="/characters">Open roster</a>
+    <div class="eb-cluster elbysodic-cluster--end">
+      {% if viewer.roster %}
+      <a class="eb-btn eb-btn--primary" href="/applications">Applications</a>
+      {% else %}
+      <a class="eb-btn eb-btn--primary" href="/applications/new">Start application</a>
+      <a class="eb-link" href="/characters">Open roster</a>
+      {% end %}
     </div>
   </div>
   {% else %}
@@ -35,48 +43,24 @@
   <form method="post"
         hx-boost="false"
         data-elbysodic-submit-label="Starting scene..."
-        class="chirpui-stack chirpui-stack--md elbysodic-composer elbysodic-composer--opening"
+        class="eb-stack eb-stack--md elbysodic-composer elbysodic-composer--opening"
         x-data="elbysodicComposer('{{ composer_config_id }}')"
         @submit="submitDraft()">
         {{ csrf_field() }}
     <input type="hidden" name="idempotency_key" value="{{ idempotency_key }}">
-    <div class="elbysodic-composer-heading">
-      <div>
-        <p class="elbysodic-kicker">Scene draft</p>
-        <h2>Opening post</h2>
-        <p class="elbysodic-copy-helper">Set the hook, tag the cast, and write the first beat.</p>
-      </div>
-    </div>
-    <div class="elbysodic-composer-character elbysodic-composer-character--selectable elbysodic-composer-character--quiet" aria-label="Active face for this post">
-      <div class="elbysodic-character-avatar" aria-hidden="true">
-        <img x-show="character().avatar_url" :src="character().avatar_url" alt="" x-cloak>
-        <span x-show="!character().avatar_url" x-text="character().initial">{{ selected_character.name[:1] }}</span>
-      </div>
-      <div>
-        <strong x-text="character().name">{{ selected_character.name }}</strong>
-        <p class="elbysodic-copy-summary" x-text="character().summary">{{ selected_character.summary }}</p>
-      </div>
-      <div class="elbysodic-composer-character__control">
-        <label class="chirpui-field__label" for="thread-character">Post as</label>
-        <select id="thread-character"
-                name="character_id"
-                class="chirpui-field__input"
-                x-model="selectedCharacterId">
-          {% for character in viewer.roster %}
-          <option value="{{ character.id }}" {{ "selected" if character.id == selected_character_id else "" }}>
-            {{ character.name }}
-          </option>
-          {% end %}
-        </select>
-      </div>
-    </div>
+    {% call character_picker() %}
+      <label class="elbysodic-visually-hidden" for="thread-character">Post as</label>
+      <select id="thread-character" name="character_id" class="eb-field__input" x-model="selectedCharacterId">
+        {{ character_options(playable, selected_character) }}
+      </select>
+    {% end %}
     {% if error %}
-    <p class="chirpui-field__error">{{ error }}</p>
+    <p class="eb-field__error" role="alert">{{ error }}</p>
     {% end %}
     <div class="elbysodic-composer-title-line">
-        <label class="chirpui-field__label" for="thread-title">Title</label>
+        <label class="eb-field__label" for="thread-title">Title</label>
         <input id="thread-title"
-               class="chirpui-field__input"
+               class="eb-field__input"
                name="title"
                value="{{ title }}"
                autocomplete="off"
@@ -86,17 +70,13 @@
 
     <section class="elbysodic-composer-panel elbysodic-composer-panel--writing" aria-labelledby="thread-writing">
       <div class="elbysodic-composer-panel__bar">
-        <div>
-          <h3 id="thread-writing">Opening post</h3>
-          <p class="elbysodic-copy-helper">Drafts stay in this browser.</p>
-        </div>
+        <h2 id="thread-writing"><label for="thread-body">Opening post</label></h2>
         {{ composer_view_toggle("thread-composer-view") }}
       </div>
       <div class="elbysodic-composer-body" x-show="!previewMode">
-        <label class="elbysodic-visually-hidden" for="thread-body">Opening post</label>
         {{ composer_toolbar("thread-body") }}
       <textarea id="thread-body"
-                class="chirpui-field__input"
+                class="eb-field__input"
                 name="body"
                 rows="10"
                 placeholder="Set the scene..."
@@ -105,7 +85,7 @@
                 @click="searchBodyMention('thread-body')"
                 @keyup="searchBodyMention('thread-body')"
                 @keydown="bodyMentionKeydown($event, 'thread-body')">{{ body }}</textarea>
-      <div class="elbysodic-body-mention-list"
+      <div class="elbysodic-body-mention-list" aria-label="Mention suggestions"
            role="listbox"
            x-show="bodyMentionOpen && bodyMentionFieldId === 'thread-body'"
            x-cloak>
@@ -113,7 +93,7 @@
           <button type="button"
                   class="elbysodic-mention-picker__result"
                   :class="{ 'is-active': index === bodyMentionHighlightedIndex }"
-                  role="option"
+                  role="option" :aria-selected="(index === bodyMentionHighlightedIndex).toString()"
                   @click="insertBodyMention(item, 'thread-body')">
             <span class="elbysodic-character-avatar" aria-hidden="true">
               <img x-show="item.avatar_url" :src="item.avatar_url" alt="" x-cloak>
@@ -137,13 +117,13 @@
     <details class="elbysodic-management-disclosure elbysodic-action-disclosure elbysodic-scene-setup-disclosure">
       <summary>
         <span id="thread-scene-setup">Scene setup</span>
-        <small>Status, place, timeline, summary, and cast.</small>
+        <small x-text="sceneLabel()">Status, place, timeline, summary, and cast.</small>
       </summary>
-      <div class="chirpui-stack chirpui-stack--md" aria-labelledby="thread-scene-setup">
+      <div class="eb-stack eb-stack--md" aria-labelledby="thread-scene-setup">
       <div class="elbysodic-scene-form-grid">
       <div>
-        <label class="chirpui-field__label" for="thread-status">Status</label>
-        <select id="thread-status" name="status" class="chirpui-field__input">
+        <label class="eb-field__label" for="thread-status">Status</label>
+        <select id="thread-status" x-model="scene.status" name="status" class="eb-field__input">
           {% for item_status in thread_statuses %}
           <option value="{{ item_status }}" {{ "selected" if item_status == status else "" }}>
             {% if item_status == "open" %}Open to join{% elif item_status == "active" %}Active{% elif item_status == "paused" %}Paused{% elif item_status == "complete" %}Complete{% elif item_status == "private" %}Private scene{% else %}Archived{% end %}
@@ -152,12 +132,12 @@
         </select>
       </div>
       <div>
-        <label class="chirpui-field__label" for="thread-visibility">Who can read</label>
+        <label class="eb-field__label" for="thread-visibility">Who can read</label>
         {% if audience_locked %}
         <input type="hidden" name="visibility" value="private">
         <p class="elbysodic-copy-helper">Private scene — this location keeps every post inside the realm.</p>
         {% else %}
-        <select id="thread-visibility" name="visibility" class="chirpui-field__input">
+        <select id="thread-visibility" x-model="scene.visibility" name="visibility" class="eb-field__input">
           {% for item_visibility in thread_visibilities %}
           {% if item_visibility != "private" %}
           <option value="{{ item_visibility }}" {{ "selected" if item_visibility == visibility else "" }}>
@@ -170,8 +150,8 @@
         {% end %}
       </div>
       <div>
-        <label class="chirpui-field__label" for="thread-posting-mode">Posting mode</label>
-        <select id="thread-posting-mode" name="posting_mode" class="chirpui-field__input">
+        <label class="eb-field__label" for="thread-posting-mode">Posting mode</label>
+        <select id="thread-posting-mode" x-model="scene.posting_mode" name="posting_mode" class="eb-field__input">
           {% for mode in posting_modes %}
           <option value="{{ mode }}" {{ "selected" if mode == posting_mode else "" }}>
             {{ "Posting order" if mode == "posting_order" else "Freeform" }}
@@ -180,18 +160,18 @@
         </select>
       </div>
       <div>
-        <label class="chirpui-field__label" for="thread-location">Location</label>
-        <input id="thread-location"
-               class="chirpui-field__input"
+        <label class="eb-field__label" for="thread-location">Location</label>
+        <input id="thread-location" x-model="scene.location"
+               class="eb-field__input"
                name="location"
                value="{{ location }}"
                autocomplete="off"
                placeholder="Danger Room">
       </div>
       <div>
-        <label class="chirpui-field__label" for="thread-timeline">Timeline</label>
-        <input id="thread-timeline"
-               class="chirpui-field__input"
+        <label class="eb-field__label" for="thread-timeline">Timeline</label>
+        <input id="thread-timeline" x-model="scene.timeline"
+               class="eb-field__input"
                name="timeline"
                value="{{ timeline }}"
                autocomplete="off"
@@ -199,9 +179,9 @@
       </div>
       </div>
       <div>
-        <label class="chirpui-field__label" for="thread-summary">Scene summary</label>
-        <textarea id="thread-summary"
-                  class="chirpui-field__input"
+        <label class="eb-field__label" for="thread-summary">Scene summary</label>
+        <textarea id="thread-summary" x-model="scene.summary"
+                  class="eb-field__input"
                   name="summary"
                   rows="3"
                   placeholder="A short premise for the scene.">{{ summary }}</textarea>
@@ -209,8 +189,10 @@
       {{ alpine_json_config(cast_picker_config_id, cast_picker_config) }}
       <div class="elbysodic-mention-picker"
            x-data="elbysodicMentionPicker('{{ cast_picker_config_id }}')"
+           x-modelable="selected" x-model="scene.cast"
+           x-init="allowedCast = sceneOptions.cast"
            @click.outside="close()">
-        <label class="chirpui-field__label" for="thread-cast-search">Tag cast</label>
+        <label class="eb-field__label" for="thread-cast-search">Tag cast</label>
         <div class="elbysodic-mention-picker__control" @click="$refs.search.focus()">
           <template x-for="item in selected" :key="item.kind + ':' + item.id">
             <span class="elbysodic-mention-token">
@@ -219,7 +201,9 @@
               <button type="button" :aria-label="'Remove ' + item.label" @click.stop="remove(item)">&times;</button>
             </span>
           </template>
-          <input id="thread-cast-search"
+          <input id="thread-cast-search" role="combobox" aria-autocomplete="list"
+                 aria-controls="thread-cast-search-options" :aria-expanded="open.toString()"
+                 :aria-activedescendant="open && results[highlightedIndex] ? 'thread-cast-search-' + highlightedIndex : null"
                  x-ref="search"
                  type="text"
                  class="elbysodic-mention-picker__input"
@@ -233,7 +217,7 @@
                  @keydown.enter.prevent="chooseHighlighted()"
                  @keydown.escape.prevent="close()">
         </div>
-        <div class="elbysodic-mention-picker__list"
+        <div class="elbysodic-mention-picker__list" id="thread-cast-search-options" aria-label="Cast suggestions"
              role="listbox"
              x-show="open"
              x-cloak>
@@ -241,7 +225,8 @@
             <button type="button"
                     class="elbysodic-mention-picker__result"
                     :class="{ 'is-active': index === highlightedIndex }"
-                    role="option"
+                    role="option" tabindex="-1" :id="'thread-cast-search-' + index"
+                    :aria-selected="(index === highlightedIndex).toString()"
                     @click="select(item)">
               <span class="elbysodic-character-avatar" aria-hidden="true">
                 <img x-show="item.avatar_url" :src="item.avatar_url" alt="" x-cloak>
@@ -258,13 +243,18 @@
       </div>
       </div>
     </details>
-    <div class="chirpui-cluster elbysodic-cluster--end">
-      <p class="elbysodic-draft-status" aria-live="polite" x-text="draftStatusText()"></p>
-      <button type="submit" class="chirpui-btn chirpui-btn--primary">Start scene</button>
+    <div class="eb-cluster elbysodic-cluster--end">
+      <div class="eb-stack eb-stack--sm" x-show="scene.review" x-cloak>
+        <p class="elbysodic-copy-helper" role="alert">Some saved choices are unavailable. Check the cast, audience and scene setup before posting.</p>
+        <button type="button" class="eb-btn eb-btn--secondary" @click="scene.review = false">I reviewed the setup</button>
+      </div>
+      {{ draft_feedback() }}
+      <button type="submit" class="eb-btn eb-btn--primary" :disabled="scene.review">Start scene</button>
     </div>
   </form>
   {% end %}
   {% end %}
+{% end %}
 {% end %}
 {% end %}
 {% end %}

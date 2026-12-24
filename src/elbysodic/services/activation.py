@@ -75,7 +75,7 @@ def writer_activation(
     applications: ApplicationsDesk,
     plotting: PlottingDesk,
 ) -> WriterActivation:
-    open_applications = _activation_open_applications(applications)
+    open_applications = open_applications_by_priority(applications)
     accepted_faces = [
         character for character in viewer.roster if character.application_status == "accepted"
     ]
@@ -101,12 +101,9 @@ def writer_activation(
             return _application_activation(open_applications[0], **counts)
         return WriterActivation(
             stage="needs_face",
-            headline="Start with a first face",
-            summary=(
-                "Create or apply with a posting face before reply queues, "
-                "plotting rooms, and scene lanes can form."
-            ),
-            primary_label="Start first face",
+            headline="Create your first character",
+            summary=("Start with a name and a story idea. You can finish the application later."),
+            primary_label="Start application",
             primary_href="/applications/new",
             secondary_label="Read application guide",
             secondary_href=_first_application_material_href(applications),
@@ -120,7 +117,7 @@ def writer_activation(
             summary="Open the next scene attached to your roster.",
             primary_label="Open scene",
             primary_href=_activation_thread_href(next_item),
-            secondary_label="Open queue",
+            secondary_label="My scenes",
             secondary_href="/my/threads",
             **counts,
         )
@@ -175,10 +172,15 @@ def writer_activation(
             stage="accepted_no_scene",
             headline=f"Start with {opening.label}",
             summary=opening.summary,
-            primary_label=f"Open {opening.detail.lower()}" if opening.detail else "Open next move",
+            primary_label={"location": "Start a scene", "thread": "Join scene"}.get(
+                opening.kind,
+                f"Open {opening.detail.lower()}" if opening.detail else "Open next move",
+            ),
             primary_href=opening.href,
-            secondary_label="Open Desk",
-            secondary_href="/desk",
+            opening_thread_id=opening.thread_id,
+            opening_board_id=opening.board_id,
+            secondary_label="Explore places",
+            secondary_href="/locations",
             **counts,
         )
     return WriterActivation(
@@ -204,9 +206,32 @@ def first_playable_openings(
     openings: list[WriterActivationOpening] = []
     openings.extend(_activation_claim_openings(repo, viewer, applications))
     openings.extend(_activation_plotting_openings(plotting))
-    openings.extend(_activation_application_openings(applications))
-    openings.extend(_activation_wanted_openings(repo, viewer))
-    openings.extend(_activation_starter_thread_openings(repo, viewer))
+    if any(policies.can_story_act_as(viewer.membership, face) for face in viewer.roster):
+        openings.extend(_activation_starter_thread_openings(repo, viewer))
+        openings.extend(_activation_wanted_openings(repo, viewer))
+        for board in repo.list_boards(viewer.community.id):
+            if (
+                board.is_private
+                or board.board_kind not in {"location", "community"}
+                or not policies.can_start_thread(viewer.membership, board, viewer.role)
+            ):
+                continue
+            openings.append(
+                WriterActivationOpening(
+                    kind="location",
+                    board_id=board.id,
+                    label=board.name,
+                    href=f"/boards/{board.slug}/threads/new?open=1",
+                    summary=f"Write the opening post in {board.name}. Other members can join the scene.",
+                    detail="Start a scene",
+                )
+            )
+            if len(openings) >= limit:
+                break
+    else:
+        openings.extend(_activation_application_openings(applications))
+        openings.extend(_activation_wanted_openings(repo, viewer))
+        openings.extend(_activation_starter_thread_openings(repo, viewer))
     return openings[:limit]
 
 
@@ -215,7 +240,7 @@ def tenant_activation_path(identity: RequestIdentityContext, href: str) -> str:
     return f"/c/{identity.community_slug}{path}"
 
 
-def _activation_open_applications(
+def open_applications_by_priority(
     applications: ApplicationsDesk,
 ) -> list[ApplicationCharacterView]:
     priority = {"revision_requested": 0, "draft": 1, "submitted": 2}
@@ -397,7 +422,7 @@ def _activation_application_openings(
             summary="Continue the face application already in progress.",
             detail=application.status_label,
         )
-        for application in _activation_open_applications(applications)
+        for application in open_applications_by_priority(applications)
     ]
     openings.extend(
         WriterActivationOpening(
@@ -446,14 +471,15 @@ def _activation_starter_thread_openings(
     }
     openings: list[WriterActivationOpening] = []
     for thread in repo.list_threads(viewer.community.id):
-        if thread.status != "open":
+        if thread.status != "open" or thread.visibility == "private" or thread.is_locked:
             continue
         board = visible_boards.get(thread.board_id)
-        if board is None:
+        if board is None or board.is_private:
             continue
         openings.append(
             WriterActivationOpening(
                 kind="thread",
+                thread_id=thread.id,
                 label=thread.title,
                 href=f"/boards/{board.slug}/threads/{thread.slug}",
                 summary=thread.summary or "Open scene ready for another face.",

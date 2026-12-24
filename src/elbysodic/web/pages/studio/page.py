@@ -10,6 +10,7 @@ from chirp.http.response import Redirect
 from chirp.templating.returns import Page
 
 from elbysodic.domain.boards import BOARD_KIND_LABELS, BOARD_SIDEBAR_SECTION_LABELS
+from elbysodic.services.agents import can_manage_agents
 from elbysodic.services.operations import OperationsCard, OperationsInspectionConfig
 from elbysodic.services.read_models import (
     POST_ACCENT_STYLE_LABELS,
@@ -206,13 +207,16 @@ def render_studio_room(
 ) -> Page | Redirect:
     services = get_services(request)
     studio = services.director_studio()
-    if error is None and studio.can_manage and _is_empty_configured_realm(studio):
+    if (
+        room == "overview"
+        and request.query.get("inspect") != "1"
+        and error is None
+        and studio.can_manage
+        and _is_empty_configured_realm(studio)
+    ):
         return Redirect("/studio/launch")
     cockpit_lanes = _studio_cockpit_lanes(studio)
     studio_rooms = _studio_room_cards(studio, cockpit_lanes)
-    shape_hub_rooms = tuple(
-        item for item in studio_rooms if item.key in {"intake", "appearance", "content"}
-    )
     operations = None
     today_queue_cards: list[OperationsCard] = []
     if room == "overview":
@@ -245,8 +249,8 @@ def render_studio_room(
         viewer=services.viewer(),
         studio=studio,
         studio_room=room,
+        can_manage_agents=room == "structure" and can_manage_agents(services, request),
         studio_rooms=studio_rooms,
-        shape_hub_rooms=shape_hub_rooms,
         operations=operations,
         today_queue_cards=today_queue_cards,
         current_studio_room=next(
@@ -407,7 +411,7 @@ def _studio_cockpit_lanes(studio: DirectorStudio) -> list[StudioCockpitLane]:
                 "Opening checklist",
                 "Required opening lanes still backstage before invite-only opening.",
                 "/studio/launch",
-                "Open launch room",
+                "View launch settings",
                 len(missing_launch_items),
                 tuple(f"{item.label} - {item.status_label}" for item in missing_launch_items[:4]),
             )
@@ -446,7 +450,7 @@ def _studio_room_cards(
             "Launch",
             "Realm opening checklist, access requests, invitations, and first-writer gates.",
             "/studio/launch",
-            "Open launch room",
+            "View launch settings",
             len(missing_launch_items),
             tuple(item.label for item in missing_launch_items[:4])
             or ("Opening requirements are currently satisfied.",),
@@ -455,10 +459,10 @@ def _studio_room_cards(
         StudioRoomCard(
             "discovery",
             "Public presence",
-            "Discovery profile",
+            "Public listing",
             "Network listing, premise fit, pace expectations, roster posture, and public realm signals.",
             "/studio/discovery",
-            "Edit discovery",
+            "Edit public listing",
             studio.open_wanted_count,
             tuple(item.wanted_ad.title for item in studio.open_wanted_ads[:4])
             or ("No open wanted hooks are advertising right now.",),
@@ -466,10 +470,10 @@ def _studio_room_cards(
         StudioRoomCard(
             "structure",
             "Realm shape",
-            "Structure",
+            "Boards",
             "Audit the home spotlight, board map, sidebar language, and navigation health after object-local edits.",
             "/studio/structure",
-            "Open audit",
+            "Manage boards",
             structure_count,
             tuple(warning.title for warning in studio.navigation_warnings[:4])
             or ("Navigation is coherent right now.",),
@@ -478,10 +482,10 @@ def _studio_room_cards(
         StudioRoomCard(
             "intake",
             "Applications",
-            "Intake",
-            "Application fields, claims, reserves, and director-defined face requirements.",
+            "Application setup",
+            "Set the questions writers answer and the claims their characters need.",
             "/studio/intake",
-            "Edit intake",
+            "Edit application fields",
             len(studio.claims.groups),
             tuple(studio.claims.claim_type_names[:4]) or ("No claim types configured yet.",),
         ),

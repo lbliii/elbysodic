@@ -1,6 +1,7 @@
 {% imports %}
-  {% from "chirpui/badge.html" import badge %}
-  {% from "chirpui/surface.html" import surface %}
+  {% from "_components/ribbon.html" import story_row %}
+  {% from "_components/icons.html" import icon %}
+  {% from "_components/ribbon.html" import surface %}
   {% from "./facets.html" import facet_pills %}
   {% from "./ui.html" import cast_faces %}
 {% end %}
@@ -13,26 +14,23 @@
 </span>
 {% end %}
 
-{% def wanted_card(item, link_context=true) %}
+{% def wanted_card(item, link_context=true, portrait=none) %}
 {% call surface(variant="elevated", cls="elbysodic-wanted-card-shell elbysodic-wanted-card-shell--" ~ item.wanted_ad.status) %}
-<article class="chirpui-stack chirpui-stack--sm elbysodic-wanted-card elbysodic-wanted-card--{{ item.wanted_ad.status }}">
-  <div class="chirpui-cluster elbysodic-cluster--between elbysodic-wanted-card__header">
-    <div class="elbysodic-wanted-card__heading">
-      <h2>
-        <a class="chirpui-link" href="/wanted/{{ item.wanted_ad.slug }}">
-          {{ item.wanted_ad.title }}
-        </a>
-      </h2>
-    </div>
-    {{ badge(item.wanted_ad.status, variant="success" if item.wanted_ad.status == "open" else "muted") }}
-  </div>
-  <p class="elbysodic-copy-summary">{{ item.wanted_ad.summary }}</p>
+<article data-reference-card class="eb-stack eb-stack--sm elbysodic-wanted-card elbysodic-wanted-card--{{ item.wanted_ad.status }}">
+  {% set face = item.related_characters[0] if item.related_characters else item.creator_character %}
+  {% set image = portrait if portrait is not none else ((face.poster_url or face.avatar_url) if face else "") %}
+  {% set glyph = {"event_role":"events","faction_need":"casting","plot_role":"plotting","connection":"link","relationship":"members","rival":"face"} | get(item.wanted_ad.wanted_type, "wanted") %}
+  <a data-role-icon="{{ glyph }}" class="rb-wanted-portrait{{ "" if image else " rb-call-symbol" }}" href="/wanted/{{ item.wanted_ad.slug }}" aria-label="{{ item.wanted_ad.title }}">
+    {% if image %}<img src="{{ image }}" alt="" loading="lazy">{% else %}{{ icon(glyph) }}{% end %}
+    <span>{% if image %}{{ icon(glyph, size="sm") }}{% end %}{{ item.type_label }}</span>
+  </a>
+  {% call story_row(item.wanted_ad.title, "/wanted/" ~ item.wanted_ad.slug, item.wanted_ad.summary, status=item.wanted_ad.status, heading_cls="elbysodic-wanted-card__heading") %}{% end %}
   <div class="elbysodic-wanted-card__meta">
     {% if item.creator_character %}
     <span>
       wanted by
       {% if link_context %}
-      <a class="chirpui-link" href="/characters/{{ item.creator_character.slug }}">
+      <a class="eb-link" href="/characters/{{ item.creator_character.slug }}">
         {{ item.creator_character.name }}
       </a>
       {% else %}
@@ -43,7 +41,7 @@
     <span>
       wanted by
       {% if link_context %}
-      <a class="chirpui-link" href="/members/{{ item.creator_membership.username }}">
+      <a class="eb-link" href="/members/{{ item.creator_membership.username }}">
         {{ item.creator_membership.username }}
       </a>
       {% else %}
@@ -53,7 +51,7 @@
     {% end %}
     {% if item.related_material %}
     <span>
-      <a class="chirpui-link" href="/world/{{ item.related_material.slug }}">
+      <a class="eb-link" href="/world/{{ item.related_material.slug }}">
         {{ item.related_material_display_title }}
       </a>
     </span>

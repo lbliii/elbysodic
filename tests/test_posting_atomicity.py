@@ -46,6 +46,7 @@ def test_post_edit_rolls_back_revision_when_body_write_fails(
             created.thread.slug,
             created.post.post_number,
             "A changed post that must roll back.",
+            expected_version=f"{created.post.id}:{created.post.updated_at}",
         )
 
     persisted = services.repo.get_post(viewer.community.id, created.post.id)
@@ -414,12 +415,15 @@ def test_success_redirects_carry_the_submitted_draft_receipt() -> None:
             first_edit_form = await client.get(edit_path)
             second_edit_form = await client.get(edit_path)
             draft_receipt = _input_value(first_edit_form.text, "draft_token")
+            post_version = _input_value(first_edit_form.text, "post_version")
             assert draft_receipt
             assert _input_value(second_edit_form.text, "draft_token") != draft_receipt
 
             invalid_edit = await client.post(
                 edit_path,
-                body=urlencode({"body": "", "draft_token": draft_receipt}).encode(),
+                body=urlencode(
+                    {"body": "", "draft_token": draft_receipt, "post_version": post_version}
+                ).encode(),
                 headers=_FORM,
             )
             assert invalid_edit.status == 200
@@ -430,6 +434,7 @@ def test_success_redirects_carry_the_submitted_draft_receipt() -> None:
                 body=urlencode(
                     {
                         "body": "The opening is edited atomically.",
+                        "post_version": post_version,
                         "draft_token": draft_receipt,
                     }
                 ).encode(),

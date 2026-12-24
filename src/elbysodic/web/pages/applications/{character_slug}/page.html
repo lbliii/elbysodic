@@ -1,22 +1,22 @@
 {% imports %}
-  {% from "chirpui/badge.html" import badge %}
-  {% from "chirpui/layout.html" import container, stack, section_header %}
-  {% from "chirpui/surface.html" import surface %}
+  {% from "_components/ribbon.html" import route_layout %}
+  {% from "_components/ribbon.html" import badge %}
+  {% from "_components/ribbon.html" import container, stack, section_header %}
+  {% from "_components/ribbon.html" import surface %}
   {% from "_components/facets.html" import facet_pills %}
 {% end %}
 
 {% block page_root %}
-<div id="page-root">
+<div id="page-root" hx-history="false">
 {% block page_root_inner %}
 {% block page_content %}
+{% call route_layout("detail", "applications/character_slug", "Application Review Room" if room.can_review else "Application", viewer | default(none)) %}
 {% call container(max_width="72rem") %}
 {% call stack(gap="lg") %}
-  {% call section_header("Application Review Room") %}
-  {{ room.character_view.character.name }} from {{ room.character_view.membership.display_name }}
-  {% end %}
+{% set stage = room.character_view.character.application_status %}
 
   {% call surface(variant="elevated") %}
-  <article class="elbysodic-application-card">
+  <article class="elbysodic-application-card" aria-label="Application Review Room">
     <div class="elbysodic-application-card__face">
       <a class="elbysodic-application-card__avatar"
          href="/characters/{{ room.character_view.character.slug }}"
@@ -28,43 +28,83 @@
         {% end %}
       </a>
       <div class="elbysodic-application-card__identity">
-        <h3>
-          <a class="chirpui-link" href="/characters/{{ room.character_view.character.slug }}">
+        <h2>
+          <a class="eb-link" href="/characters/{{ room.character_view.character.slug }}">
             {{ room.character_view.character.name }}
           </a>
-        </h3>
+        </h2>
         <p class="elbysodic-copy-meta">
           writer
-          <a class="chirpui-link" href="/members/{{ room.character_view.membership.username }}">
+          <a class="eb-link" href="/members/{{ room.character_view.membership.username }}">
             {{ room.character_view.membership.display_name }}
           </a>
         </p>
       </div>
     </div>
     <div class="elbysodic-application-card__body">
+      {% if not room.can_edit_application %}
       <p class="elbysodic-copy-summary">
         {{ room.application.summary if room.application.summary else room.character_view.character.summary }}
       </p>
+      {% end %}
       {{ facet_pills(room.character_view.facets) }}
     </div>
     <div class="elbysodic-application-card__review">
       <div class="elbysodic-application-card__badges">
         {{ badge(room.character_view.status_label, variant=room.character_view.status_variant) }}
-        {{ badge("yours", variant="success") if room.character_view.is_owned_by_viewer else "" }}
         {{ badge("director view", variant="info") if room.can_review else "" }}
       </div>
     </div>
   </article>
   {% end %}
 
+  {% if room.character_view.is_owned_by_viewer %}
+  {% if stage == "submitted" %}
+  <section class="eb-stack eb-stack--sm" aria-label="Next steps">
+    <h2>With your director</h2>
+    <p class="elbysodic-copy-summary">You’ll see feedback or approval on your <a class="eb-link" href="/desk">Writer Desk</a>. While you wait, <a class="eb-link" href="/wanted">browse open calls</a> for a connection.</p>
+  </section>
+  {% elif stage == "revision_requested" %}
+  <section class="eb-stack eb-stack--sm">
+    <h2>Revision Notes</h2>
+    {% if last_request %}
+    <p class="elbysodic-copy-summary">{{ last_request }}</p>
+    {% end %}
+    <p class="elbysodic-copy-meta">Update your answers below, then resubmit for review.</p>
+  </section>
+  {% elif stage == "accepted" and accepted_next_move %}
+  <section class="eb-stack eb-stack--sm" aria-label="Accepted face handoff">
+    {% if room.application.revision_notes and room.application.revision_notes != last_request %}
+    <p class="elbysodic-copy-summary">{{ room.application.revision_notes }}</p>
+    {% end %}
+    <h2>{{ accepted_next_move.headline }}</h2>
+    <p class="elbysodic-copy-summary">{{ accepted_next_move.summary }}</p>
+    <div class="eb-cluster">
+      <a class="eb-btn eb-btn--primary" href="{{ accepted_next_move.primary_href }}">{{ accepted_next_move.primary_label }}</a>
+      {% if accepted_next_move.secondary_href %}
+      <a class="eb-link" href="{{ accepted_next_move.secondary_href }}">{{ accepted_next_move.secondary_label }}</a>
+      {% end %}
+    </div>
+    <details class="rb-help">
+      <summary>Other ways into the story</summary>
+      <div class="eb-cluster">
+        <a class="eb-link" href="/claims">Settle claims and reserves</a>
+        <a class="eb-link" href="/wanted">Answer open calls</a>
+        <a class="eb-link" href="/locations">Find a first scene</a>
+      </div>
+    </details>
+  </section>
+  {% end %}
+  {% end %}
+
   {% if room.source_wanted_hook %}
-  <section class="chirpui-stack chirpui-stack--md">
+  <section class="eb-stack eb-stack--md">
     {% call section_header("From a wanted hook") %}
     The original open call connected to this face.
     {% end %}
     {% call surface(variant="elevated") %}
-    <div class="chirpui-stack chirpui-stack--sm">
-      <a class="chirpui-link" href="/wanted/{{ room.source_wanted_hook.slug }}">
+    <div class="eb-stack eb-stack--sm">
+      <a class="eb-link" href="/wanted/{{ room.source_wanted_hook.slug }}">
         {{ room.source_wanted_hook.title }}
       </a>
       <p class="elbysodic-copy-summary">{{ room.source_wanted_hook.summary }}</p>
@@ -74,8 +114,8 @@
   {% end %}
 
   {% if room.field_values and not room.can_edit_application %}
-  <section class="chirpui-stack chirpui-stack--md">
-    {% call section_header("Intake Fields") %}
+  <section class="eb-stack eb-stack--md">
+    {% call section_header("Application fields") %}
     Director-readable claims and routing details from the application form.
     {% end %}
     {% call surface(variant="elevated") %}
@@ -96,7 +136,7 @@
         <dd class="elbysodic-intake-field-list__note">
           {% if item.claim_check.claim.character %}
           Held by
-          <a class="chirpui-link" href="/characters/{{ item.claim_check.claim.character.slug }}">
+          <a class="eb-link" href="/characters/{{ item.claim_check.claim.character.slug }}">
             {{ item.claim_check.claim.character.name }}
           </a>
           {% else %}
@@ -111,45 +151,52 @@
   </section>
   {% end %}
 
-  <section class="chirpui-stack chirpui-stack--md">
+  <section class="eb-stack eb-stack--md">
     {% call section_header("Applicant Notes") %}
-    The application notes the writer shared with staff.
+    {% if room.can_edit_application %}
+    {% if stage == "draft" %}
+    <p class="elbysodic-copy-helper">Save to come back later. Submit when you’re ready for your director to review {{ room.character_view.character.name }}.</p>
+    {% end %}
+    {% for guide in guides %}
+    <a class="eb-link" href="/world/{{ guide.material.slug }}">{{ guide.material.title }}</a>
+    {% if guide.material.summary %}<p class="elbysodic-copy-section">{{ guide.material.summary }}</p>{% end %}
+    {% end %}
+    {% elif room.can_review %}The application notes the writer shared with staff.{% end %}
     {% end %}
     {% call surface(variant="elevated") %}
     {% if room.can_edit_application %}
-    <form class="chirpui-stack chirpui-stack--md"
+    <form class="eb-stack eb-stack--md"
           method="post"
           hx-boost="false"
           data-elbysodic-submit-label="Saving application...">
         {{ csrf_field() }}
-      <input type="hidden" name="_action" value="save_application">
       <label>
-        <span class="chirpui-field__label">Application summary</span>
-        <textarea class="chirpui-field__input"
+        <span class="eb-field__label">Application summary</span>
+        <textarea class="eb-field__input"
                   name="summary"
-                  rows="3">{{ room.application.summary }}</textarea>
+                  rows="3" maxlength="5000">{{ room.application.summary }}</textarea>
       </label>
       <label>
-        <span class="chirpui-field__label">Application notes</span>
-        <textarea class="chirpui-field__input"
+        <span class="eb-field__label">Application notes</span>
+        <textarea class="eb-field__input"
                   name="body"
-                  rows="9">{{ room.application.body }}</textarea>
+                  rows="7" maxlength="5000">{{ room.application.body }}</textarea>
       </label>
       {% if room.intake_fields %}
       <fieldset class="elbysodic-application-form__facets">
-        <legend class="chirpui-field__label">Director fields</legend>
+        <legend class="eb-field__label">Director fields</legend>
         <div class="elbysodic-claim-field-grid">
           {% for item in room.intake_fields %}
           {% set field_name = "application_field_" ~ item.field.field.id %}
           <label>
-            <span class="chirpui-field__label">
+            <span class="eb-field__label">
               {{ item.field.field.label }}{% if item.field.field.is_required %} <small>required</small>{% end %}
               {% if item.claim_check %}
               {{ badge(item.claim_check.label, variant=item.claim_check.variant) }}
               {% end %}
             </span>
             {% if item.field.field.field_type == "select" and item.field.options %}
-            <select class="chirpui-field__input"
+            <select class="eb-field__input"
                     name="{{ field_name }}"
                     {{ "required" if item.field.field.is_required else "" }}>
               <option value="">Choose one</option>
@@ -158,14 +205,14 @@
               {% end %}
             </select>
             {% elif item.field.field.field_type == "textarea" %}
-            <textarea class="chirpui-field__input"
+            <textarea class="eb-field__input"
                       name="{{ field_name }}"
                       rows="4"
                       maxlength="5000"
                       placeholder="{{ item.field.field.placeholder }}"
                       {{ "required" if item.field.field.is_required else "" }}>{{ item.value }}</textarea>
             {% else %}
-            <input class="chirpui-field__input"
+            <input class="eb-field__input"
                    name="{{ field_name }}"
                    value="{{ item.value }}"
                    maxlength="5000"
@@ -179,7 +226,7 @@
             <span class="elbysodic-field-hint">
               {% if item.claim_check.claim.character %}
               Held by
-              <a class="chirpui-link" href="/characters/{{ item.claim_check.claim.character.slug }}">
+              <a class="eb-link" href="/characters/{{ item.claim_check.claim.character.slug }}">
                 {{ item.claim_check.claim.character.name }}
               </a>
               {% else %}
@@ -198,12 +245,14 @@
         </div>
       </fieldset>
       {% end %}
-      <div class="chirpui-cluster elbysodic-cluster--end">
-        <button type="submit" class="chirpui-btn chirpui-btn--secondary">Save notes</button>
+      <div class="eb-cluster elbysodic-cluster--end">
+        <input type="hidden" name="_action" value="save_application">
+        <button type="submit" class="eb-btn eb-btn--secondary">Save notes</button>
+        <button type="submit" name="intent" value="submit_application" class="eb-btn eb-btn--primary">{{ "Resubmit application" if room.character_view.character.application_status == "revision_requested" else "Submit application" }}</button>
       </div>
     </form>
     {% else %}
-    <div class="chirpui-stack chirpui-stack--sm">
+    <div class="eb-stack eb-stack--sm">
       <p class="elbysodic-copy-summary">
         {{ room.application.body if room.application.body else "No applicant notes have been saved yet." }}
       </p>
@@ -212,51 +261,15 @@
     {% end %}
   </section>
 
-  {% if room.application.revision_notes %}
-  <section class="chirpui-stack chirpui-stack--md">
-    {% call section_header("Revision Notes") %}
-    Changes staff are asking you to make.
-    {% end %}
-    {% call surface(variant="elevated") %}
-    <p class="elbysodic-copy-summary">{{ room.application.revision_notes }}</p>
-    {% end %}
-  </section>
-  {% end %}
-
-  {% if room.character_view.character.application_status == "accepted" %}
-  {% call surface(variant="elevated") %}
-  <section class="elbysodic-first-face-path" aria-label="Accepted face handoff">
-    <p class="elbysodic-copy-meta">Accepted face handoff</p>
-    {% if accepted_next_move %}
-    <div>
-      <strong>{{ accepted_next_move.headline }}</strong>
-      <p class="elbysodic-copy-summary">{{ accepted_next_move.summary }}</p>
-      <a class="chirpui-btn chirpui-btn--primary" href="{{ accepted_next_move.primary_href }}">
-        {{ accepted_next_move.primary_label }}
-      </a>
-      {% if accepted_next_move.secondary_href %}
-      <a class="chirpui-btn chirpui-btn--secondary" href="{{ accepted_next_move.secondary_href }}">
-        {{ accepted_next_move.secondary_label }}
-      </a>
-      {% end %}
-    </div>
-    {% end %}
-    <a class="chirpui-link" href="/claims">Settle claims and reserves</a>
-    <a class="chirpui-link" href="/wanted">Answer open calls</a>
-    <a class="chirpui-link" href="/locations">Find a first scene</a>
-  </section>
-  {% end %}
-  {% end %}
-
   {% if room.can_review %}
-  <section class="chirpui-stack chirpui-stack--md">
+  <section class="eb-stack eb-stack--md">
     {% call section_header("Director Review") %}
     The revision note is visible to the applicant. Staff notes and checklist are staff-only.
     {% end %}
     {% call surface(variant="elevated") %}
     {% set revision_note_value = room.application.revision_notes or room.claim_conflict_revision_note %}
     {% if room.blocking_claim_conflicts %}
-    <aside class="elbysodic-notice elbysodic-notice--warning" aria-label="Claim conflict">
+    <div role="group" class="elbysodic-notice elbysodic-notice--warning" aria-label="Claim conflict">
       <span class="elbysodic-notice__mark" aria-hidden="true">!</span>
       <span class="elbysodic-notice__label">Claim conflict</span>
       <span class="elbysodic-notice__body">
@@ -271,7 +284,7 @@
             {{ item.value.value }}
             {% if item.claim_check and item.claim_check.claim and item.claim_check.claim.character %}
             is held by
-            <a class="chirpui-link" href="/characters/{{ item.claim_check.claim.character.slug }}">
+            <a class="eb-link" href="/characters/{{ item.claim_check.claim.character.slug }}">
               {{ item.claim_check.claim.character.name }}
             </a>
             {% elif item.claim_check and item.claim_check.claim %}
@@ -282,43 +295,43 @@
         </ul>
       </span>
       <a class="elbysodic-notice__action" href="/claims">Review claims</a>
-    </aside>
+    </div>
     {% end %}
-    <form class="chirpui-stack chirpui-stack--md"
+    <form class="eb-stack eb-stack--md"
           method="post"
           hx-boost="false"
           data-elbysodic-submit-label="Processing review...">
         {{ csrf_field() }}
       <label>
-        <span class="chirpui-field__label">Revision note for applicant</span>
-        <textarea class="chirpui-field__input"
+        <span class="eb-field__label">Revision note for applicant</span>
+        <textarea class="eb-field__input"
                   name="revision_notes"
-                  rows="4">{{ revision_note_value }}</textarea>
-        <span class="elbysodic-field-hint">Visible to the applicant after you request revisions.</span>
+                  rows="4" maxlength="5000">{{ revision_note_value }}</textarea>
+        <span class="elbysodic-field-hint">Visible to the applicant after you request revisions. A new note is also shared on approval.</span>
       </label>
       <label>
-        <span class="chirpui-field__label">Staff notes · staff-only</span>
-        <textarea class="chirpui-field__input"
+        <span class="eb-field__label">Staff notes · staff-only</span>
+        <textarea class="eb-field__input"
                   name="staff_notes"
-                  rows="5">{{ room.application.staff_notes }}</textarea>
+                  rows="5" maxlength="5000">{{ room.application.staff_notes }}</textarea>
         <span class="elbysodic-field-hint">Only staff can see these notes.</span>
       </label>
       <label>
-        <span class="chirpui-field__label">Checklist · staff-only</span>
-        <textarea class="chirpui-field__input"
+        <span class="eb-field__label">Checklist · staff-only</span>
+        <textarea class="eb-field__input"
                   name="checklist"
-                  rows="5">{{ room.application.checklist }}</textarea>
+                  rows="5" maxlength="5000">{{ room.application.checklist }}</textarea>
         <span class="elbysodic-field-hint">Only staff can see this checklist.</span>
       </label>
-      <div class="chirpui-cluster elbysodic-cluster--end">
+      <div class="eb-cluster elbysodic-cluster--end">
         <button type="submit"
                 name="_action"
                 value="save_review"
-                class="chirpui-btn chirpui-btn--secondary">Save review notes</button>
+                class="eb-btn eb-btn--secondary">Save review notes</button>
         {% if room.character_view.character.application_status == "submitted" %}
         {% if room.has_blocking_claim_conflicts %}
         <button type="submit"
-                class="chirpui-btn chirpui-btn--primary"
+                class="eb-btn eb-btn--primary"
                 disabled>
           Accept face
         </button>
@@ -326,14 +339,14 @@
         <button type="submit"
                 name="_action"
                 value="accept_application"
-                class="chirpui-btn chirpui-btn--primary">
+                class="eb-btn eb-btn--primary">
           Accept face
         </button>
         {% end %}
         <button type="submit"
                 name="_action"
                 value="request_revision"
-                class="chirpui-btn chirpui-btn--secondary">Request revisions</button>
+                class="eb-btn eb-btn--secondary">Request revisions</button>
         {% end %}
       </div>
     </form>
@@ -341,12 +354,9 @@
   </section>
   {% end %}
 
-  <section class="chirpui-stack chirpui-stack--md">
-    {% call section_header("Status History") %}
-    Review movement for this face.
-    {% end %}
-    {% call surface(variant="elevated") %}
-    {% if room.events %}
+  {% if room.events %}
+  <details class="rb-help">
+    <summary>Status History</summary>
     <ol class="elbysodic-activity-log">
       {% for event in room.events %}
       <li class="elbysodic-activity-log-item">
@@ -361,11 +371,9 @@
       </li>
       {% end %}
     </ol>
-    {% else %}
-    <p class="elbysodic-empty-state">No review movement has been recorded yet.</p>
-    {% end %}
-    {% end %}
-  </section>
+  </details>
+  {% end %}
+{% end %}
 {% end %}
 {% end %}
 {% end %}

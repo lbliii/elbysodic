@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass, replace
 from typing import Protocol, cast
 
 from elbysodic.domain.models import (
@@ -24,7 +25,7 @@ from elbysodic.services.facets import (
     facet_tags,
     facet_tags_with_groups,
 )
-from elbysodic.services.markup import render_post_body
+from elbysodic.services.markup import render_post_body, rendered_excerpt
 from elbysodic.services.posts import (
     PostViewContext,
     PostViewContextBuilder,
@@ -36,9 +37,11 @@ from elbysodic.services.read_models import (
     THREAD_STATUSES,
     THREAD_VISIBILITIES,
     BoardThreadFilter,
+    CharacterBeat,
     ForumView,
     MaterialSummary,
     PostingMode,
+    PostView,
     PublicSceneFace,
     PublicScenePostPreview,
     PublicScenePreview,
@@ -73,6 +76,10 @@ class ThreadReadRepository(
     PostViewRepository,
     Protocol,
 ):
+    def scene_hook_previews(
+        self, community_id: int, character_ids: list[int]
+    ) -> dict[int, tuple[str, str, str]]: ...
+
     def get_board(self, community_id: int, board_id: int) -> Board: ...
 
     def get_board_by_slug(self, community_id: int, slug: str) -> Board: ...
@@ -82,6 +89,10 @@ class ThreadReadRepository(
     def list_boards(self, community_id: int) -> list[Board]: ...
 
     def list_threads(self, community_id: int, board_id: int | None = None) -> list[Thread]: ...
+
+    def list_threads_involving_characters(
+        self, community_id: int, character_ids: list[int]
+    ) -> list[Thread]: ...
 
     def list_threads_for_boards(
         self,
@@ -256,42 +267,59 @@ def _public_scene_face(character: Character) -> PublicSceneFace:
     )
 
 
+@dataclass(frozen=True, slots=True)
+class _SceneHistory:
+    """One request's visible transcripts and read positions, in both navigation orders."""
+
+    board_threads: list[Thread]
+    attention: list[tuple[Board, Thread]]
+    posts: dict[int, list[Post]]
+    reads: dict[int, str]
+    context: PostViewContext
+
+
+def _scene_history(
+    repo: ThreadReadRepository,
+    viewer: ForumView,
+    board: Board,
+    *,
+    include_navigation: bool,
+) -> _SceneHistory:
+    realm = viewer.community.id
+    board_threads = repo.list_threads(realm, board.id)
+    attention = community_attention_threads(repo, viewer) if include_navigation else []
+    threads = {thread.id: thread for thread in board_threads}
+    threads.update((thread.id, thread) for _, thread in attention)
+    posts = repo.list_posts_for_threads(realm, list(threads))
+    reads = repo.thread_read_at_for_threads(realm, list(threads), viewer.membership.id)
+    context = PostViewContextBuilder(repo, realm).context(
+        [post for transcript in posts.values() for post in transcript],
+        extra_character_ids={t.author_character_id for t in threads.values()},
+        extra_membership_ids={t.author_membership_id for t in threads.values()},
+    )
+    return _SceneHistory(board_threads, attention, posts, reads, context)
+
+
 def board_thread_summaries(
     repo: ThreadReadRepository,
     viewer: ForumView,
     board: Board,
     *,
     filter_by: BoardThreadFilter = "all",
+    history: _SceneHistory | None = None,
 ) -> list[ThreadSummary]:
+    history = history or _scene_history(repo, viewer, board, include_navigation=False)
     summaries = []
     current_facet_ids = current_character_facet_ids(repo, viewer)
     roster_character_ids = {character.id for character in viewer.roster}
-    threads = repo.list_threads(viewer.community.id, board.id)
+    threads = history.board_threads
     thread_ids = [thread.id for thread in threads]
-    posts_by_thread = repo.list_posts_for_threads(viewer.community.id, thread_ids)
     participants_by_thread = repo.list_thread_participants_for_threads(
         viewer.community.id,
         thread_ids,
     )
     facet_groups = repo.list_facet_groups(viewer.community.id)
     facets_by_thread = repo.list_thread_facets_for_threads(viewer.community.id, thread_ids)
-    read_at_by_thread = repo.thread_read_at_for_threads(
-        viewer.community.id,
-        thread_ids,
-        viewer.membership.id,
-    )
-    authors = repo.list_characters_by_ids(
-        viewer.community.id,
-        list({thread.author_character_id for thread in threads}),
-    )
-    author_memberships = repo.list_memberships_by_ids(
-        viewer.community.id,
-        list({thread.author_membership_id for thread in threads}),
-    )
-    post_context = PostViewContextBuilder(
-        repo,
-        viewer.community.id,
-    ).context([post for posts in posts_by_thread.values() for post in posts])
     for thread in threads:
         summary = thread_summary(
             repo,
@@ -299,14 +327,14 @@ def board_thread_summaries(
             thread,
             current_facet_ids=current_facet_ids,
             roster_character_ids=roster_character_ids,
-            posts=posts_by_thread.get(thread.id, []),
+            posts=history.posts.get(thread.id, []),
             participants=participants_by_thread.get(thread.id, []),
             facet_groups=facet_groups,
             thread_facets=facets_by_thread.get(thread.id, []),
-            authors=authors,
-            author_memberships=author_memberships,
-            post_context=post_context,
-            read_at_by_thread=read_at_by_thread,
+            authors=history.context.authors,
+            author_memberships=history.context.memberships,
+            post_context=history.context,
+            read_at_by_thread=history.reads,
         )
         if thread_matches_filter(summary, filter_by):
             summaries.append(summary)
@@ -387,7 +415,12 @@ def thread_summary(
             if first_unread
             else None
         ),
-        episode=episode_credits(repo, viewer.community.id, posts),
+        episode=episode_credits(
+            repo,
+            viewer.community.id,
+            posts,
+            memberships=post_context.memberships if post_context else None,
+        ),
         is_unread=is_unread(
             repo,
             viewer.community.id,
@@ -455,14 +488,56 @@ def next_unread_thread(
     return None
 
 
+def _recent_character_scenes(
+    history: _SceneHistory, current: Thread, cast: set[int]
+) -> dict[int, tuple[CharacterBeat, ...]]:
+    """The last post by each face in up to two other visible, active scenes."""
+    candidates: dict[int, list[tuple[Post, Board, Thread]]] = {}
+    # Attention already applies viewer permissions. Even staff snapshots omit private work.
+    for board, thread in history.attention:
+        if (
+            thread.id == current.id
+            or board.community_id != current.community_id
+            or thread.community_id != current.community_id
+            or board.is_private
+            or thread.visibility not in {"members", "public_preview"}
+            or not is_live_queue_thread(thread)
+        ):
+            continue
+        seen: set[int] = set()
+        for post in reversed(history.posts.get(thread.id, [])):
+            author = post.author_character_id
+            if author in cast and author not in seen:
+                candidates.setdefault(author, []).append((post, board, thread))
+                seen.add(author)
+    result = {}
+    for author, entries in candidates.items():
+        entries.sort(key=lambda row: (timestamp_key(row[0].created_at), row[0].id), reverse=True)
+        result[author] = tuple(
+            CharacterBeat(
+                rendered_excerpt(render_post_body(post.body), limit=110),
+                board.slug,
+                thread.slug,
+                thread.title,
+                thread.location or board.name,
+                post.post_number,
+                post.created_at,
+                relative_timestamp_label(post.created_at),
+            )
+            for post, board, thread in entries[:2]
+        )
+    return result
+
+
 def read_thread_view(
     repo: ThreadReadRepository,
     viewer: ForumView,
     board: Board,
     thread: Thread,
+    *,
+    history: _SceneHistory | None = None,
 ) -> ThreadView:
-    board_threads = repo.list_threads(viewer.community.id, board.id)
-    attention_threads = community_attention_threads(repo, viewer)
+    history = history or _scene_history(repo, viewer, board, include_navigation=True)
     roster_character_ids = {character.id for character in viewer.roster}
     previous_thread, next_thread, previous_unreplied, next_unread = thread_navigation(
         repo,
@@ -470,14 +545,15 @@ def read_thread_view(
         viewer.membership.id,
         roster_character_ids,
         board,
-        board_threads,
-        attention_threads,
+        history,
         thread,
     )
-    unread = is_unread(repo, viewer.community.id, viewer.membership.id, thread)
-    raw_posts = repo.list_posts(viewer.community.id, thread.id)
-    first_unread_domain = first_unread_post(
-        repo, viewer.community.id, viewer.membership.id, thread, raw_posts
+    unread = is_unread(
+        repo, viewer.community.id, viewer.membership.id, thread, read_at_by_thread=history.reads
+    )
+    raw_posts = history.posts.get(thread.id, [])
+    first_unread_domain = first_unread_post_from_read_at(
+        thread, raw_posts, history.reads.get(thread.id)
     )
     posts = [
         post_view(
@@ -486,8 +562,28 @@ def read_thread_view(
             post,
             viewer_membership=viewer.membership,
             viewer_role=viewer.role,
+            context=history.context,
         )
         for post in raw_posts
+    ]
+    # Reuse the authorized history once per page, never one query per post.
+    cast_ids = sorted({item.author.id for item in posts if item.author_membership.is_active})
+    traits = repo.list_character_facets_for_characters(viewer.community.id, cast_ids)
+    hooks = repo.scene_hook_previews(viewer.community.id, cast_ids)
+    recent = _recent_character_scenes(history, thread, set(cast_ids))
+    numbers: dict[int, list[int]] = {}
+    for post in raw_posts:
+        numbers.setdefault(post.author_character_id, []).append(post.post_number)
+    here = {author: tuple(values) for author, values in numbers.items()}
+    posts = [
+        replace(
+            item,
+            profile_traits=tuple(f.name for f in traits.get(item.author.id, ())),
+            profile_hook=hooks.get(item.author.id),
+            recent_scenes=recent.get(item.author.id, ()),
+            scene_posts=here[item.author.id],
+        )
+        for item in posts
     ]
     first_unread_post_view = (
         next((pv for pv in posts if pv.post.id == first_unread_domain.id), None)
@@ -543,7 +639,8 @@ def read_thread_view(
         episode=episode_credits(
             repo,
             viewer.community.id,
-            [item.post for item in posts],
+            raw_posts,
+            memberships=history.context.memberships,
         ),
         reply_count=max(0, len(posts) - 1),
         can_reply=can_reply,
@@ -611,8 +708,9 @@ def read_scene_context(
     parent_board: Board | None = None,
     current_event: MaterialSummary | None = None,
 ) -> SceneContextView:
-    thread_view = read_thread_view(repo, viewer, board, thread)
-    lane_summaries = board_thread_summaries(repo, viewer, board)
+    history = _scene_history(repo, viewer, board, include_navigation=True)
+    thread_view = read_thread_view(repo, viewer, board, thread, history=history)
+    lane_summaries = board_thread_summaries(repo, viewer, board, history=history)
     lane_thread_ids = [summary.thread.id for summary in lane_summaries]
     watched_thread_ids = repo.watched_thread_ids(
         viewer.community.id,
@@ -796,117 +894,105 @@ def scene_media_band(
     return None
 
 
+@dataclass(frozen=True, slots=True)
+class ThreadQueue:
+    together: list[ThreadObligationItem]
+    by_character: dict[int, list[ThreadObligationItem]]
+
+
 def thread_obligations(
     repo: ThreadReadRepository,
     viewer: ForumView,
     target_character_ids: set[int],
 ) -> list[ThreadObligationItem]:
-    if not target_character_ids:
-        return []
-    visible_boards = {
+    return thread_queue(repo, viewer, target_character_ids, include_faces=False).together
+
+
+def thread_queue(
+    repo: ThreadReadRepository,
+    viewer: ForumView,
+    character_ids: set[int],
+    *,
+    include_faces: bool = True,
+) -> ThreadQueue:
+    """Load each visible scene once. A writer and each of their faces have distinct turns."""
+    queue = ThreadQueue([], {cid: [] for cid in character_ids} if include_faces else {})
+    if not character_ids:
+        return queue
+    realm = viewer.community.id
+    boards = {
         board.id: board
-        for board in repo.list_boards(viewer.community.id)
+        for board in repo.list_boards(realm)
         if policies.can_view_board(viewer.membership, board, viewer.role)
     }
-    candidate_threads = [
+    threads = [
         thread
-        for thread in repo.list_threads(viewer.community.id)
-        if thread.board_id in visible_boards and is_live_queue_thread(thread)
+        for thread in repo.list_threads_involving_characters(realm, sorted(character_ids))
+        if thread.board_id in boards and is_live_queue_thread(thread)
     ]
-    thread_ids = [thread.id for thread in candidate_threads]
-    posts_by_thread = repo.list_posts_for_threads(viewer.community.id, thread_ids)
-    participants_by_thread = repo.list_thread_participants_for_threads(
-        viewer.community.id,
-        thread_ids,
+    if not threads:
+        return queue
+    threads.sort(key=lambda t: (timestamp_key(t.updated_at), t.id), reverse=True)
+    thread_ids = [thread.id for thread in threads]
+    transcripts = repo.list_posts_for_threads(realm, thread_ids)
+    casts = repo.list_thread_participants_for_threads(realm, thread_ids)
+    reads = repo.thread_read_at_for_threads(realm, thread_ids, viewer.membership.id)
+    context = PostViewContextBuilder(repo, realm).context(
+        [post for posts in transcripts.values() for post in posts],
+        extra_character_ids={t.author_character_id for t in threads},
+        extra_membership_ids={t.author_membership_id for t in threads},
     )
-    authors = repo.list_characters_by_ids(
-        viewer.community.id,
-        list({thread.author_character_id for thread in candidate_threads}),
-    )
-    author_memberships = repo.list_memberships_by_ids(
-        viewer.community.id,
-        list({thread.author_membership_id for thread in candidate_threads}),
-    )
-    read_at_by_thread = repo.thread_read_at_for_threads(
-        viewer.community.id,
-        thread_ids,
-        viewer.membership.id,
-    )
-    post_context = PostViewContextBuilder(
-        repo,
-        viewer.community.id,
-    ).context([post for posts in posts_by_thread.values() for post in posts])
-    items = []
-    for thread in candidate_threads:
-        board = visible_boards[thread.board_id]
-        posts = posts_by_thread.get(thread.id, [])
-        participants = participants_by_thread.get(thread.id, [])
-        participant_ids = {character.id for character in participants}
-        if not thread_belongs_to_roster(
-            thread,
-            posts,
-            target_character_ids,
-            participant_ids,
-        ):
+    rendered: dict[int, PostView] = {}
+
+    def preview(post: Post | None) -> PostView | None:
+        if post is None:
+            return None
+        if post.id not in rendered:
+            rendered[post.id] = post_view(repo, realm, post, context=context)
+        return rendered[post.id]
+
+    for thread in threads:
+        posts = transcripts.get(thread.id, [])
+        cast_members = casts.get(thread.id, [])
+        latest = posts[-1] if posts else None
+        last_by_face: dict[int, Post] = {}
+        for post in reversed(posts):
+            if post.author_character_id in character_ids:
+                last_by_face.setdefault(post.author_character_id, post)
+        last_own = next(iter(last_by_face.values()), None)
+        item = ThreadObligationItem(
+            board=boards[thread.board_id],
+            thread=thread,
+            author=context.authors[thread.author_character_id],
+            author_membership=context.memberships[thread.author_membership_id],
+            participants=cast_members,
+            latest_post=preview(latest),
+            first_unread_post=preview(
+                first_unread_post_from_read_at(thread, posts, reads.get(thread.id))
+            ),
+            last_own_post=preview(last_own),
+            episode=episode_credits(repo, realm, posts, memberships=context.memberships),
+            reply_count=max(0, len(posts) - 1),
+            is_unread=is_unread(repo, realm, viewer.membership.id, thread, read_at_by_thread=reads),
+            is_started_by_roster=thread.author_character_id in character_ids,
+            needs_reply=latest is not None and thread_needs_reply(thread, latest, character_ids),
+            waiting_on_others=latest is not None and latest.author_character_id in character_ids,
+        )
+        queue.together.append(item)
+        if not include_faces:
             continue
-        latest_post = posts[-1] if posts else None
-        first_unread = first_unread_post_from_read_at(
-            thread,
-            posts,
-            read_at_by_thread.get(thread.id),
-        )
-        last_own_post = last_roster_post(posts, target_character_ids)
-        needs_reply = (
-            latest_post is not None
-            and latest_post.author_character_id not in target_character_ids
-            and is_reply_obligation_thread(thread)
-        )
-        waiting_on_others = (
-            latest_post is not None
-            and latest_post.author_character_id in target_character_ids
-            and is_reply_obligation_thread(thread)
-        )
-        items.append(
-            ThreadObligationItem(
-                board=board,
-                thread=thread,
-                author=authors[thread.author_character_id],
-                author_membership=author_memberships[thread.author_membership_id],
-                participants=participants,
-                latest_post=(
-                    post_view(repo, viewer.community.id, latest_post, context=post_context)
-                    if latest_post
-                    else None
-                ),
-                first_unread_post=(
-                    post_view(repo, viewer.community.id, first_unread, context=post_context)
-                    if first_unread
-                    else None
-                ),
-                last_own_post=(
-                    post_view(repo, viewer.community.id, last_own_post, context=post_context)
-                    if last_own_post
-                    else None
-                ),
-                episode=episode_credits(repo, viewer.community.id, posts),
-                reply_count=max(0, len(posts) - 1),
-                is_unread=is_unread(
-                    repo,
-                    viewer.community.id,
-                    viewer.membership.id,
-                    thread,
-                    read_at_by_thread=read_at_by_thread,
-                ),
-                is_started_by_roster=thread.author_character_id in target_character_ids,
-                needs_reply=needs_reply,
-                waiting_on_others=waiting_on_others,
+        involved = {thread.author_character_id, *last_by_face, *(c.id for c in cast_members)}
+        for cid in involved & character_ids:
+            queue.by_character[cid].append(
+                replace(
+                    item,
+                    last_own_post=preview(last_by_face.get(cid)),
+                    is_started_by_roster=thread.author_character_id == cid,
+                    needs_reply=latest is not None and thread_needs_reply(thread, latest, {cid}),
+                    waiting_on_others=latest is not None and latest.author_character_id == cid,
+                )
             )
-        )
-    return sorted(
-        items,
-        key=lambda item: (timestamp_key(item.thread.updated_at), item.thread.id),
-        reverse=True,
-    )
+    return queue
 
 
 def scene_visibility_label(board: Board, thread: Thread, can_moderate: bool = False) -> str:
@@ -1015,17 +1101,6 @@ def is_unread(
     return timestamp_key(read_at) < timestamp_key(thread.updated_at)
 
 
-def first_unread_post(
-    repo: ThreadReadRepository,
-    community_id: int,
-    membership_id: int,
-    thread: Thread,
-    posts: list[Post],
-) -> Post | None:
-    read_at = repo.get_thread_read_at(community_id, thread.id, membership_id)
-    return first_unread_post_from_read_at(thread, posts, read_at)
-
-
 def first_unread_post_from_read_at(
     _thread: Thread,
     posts: list[Post],
@@ -1066,8 +1141,7 @@ def thread_navigation(
     membership_id: int,
     roster_character_ids: set[int],
     board: Board,
-    threads: list[Thread],
-    attention_threads: list[tuple[Board, Thread]],
+    history: _SceneHistory,
     current: Thread,
 ) -> tuple[
     ThreadNavigationItem | None,
@@ -1075,25 +1149,14 @@ def thread_navigation(
     ThreadNavigationItem | None,
     ThreadNavigationItem | None,
 ]:
+    threads = history.board_threads
+    attention_threads = history.attention
     current_index = _thread_index(threads, current.id)
     if current_index is None:
         return None, None, None, None
-    navigation_thread_ids = list(
-        dict.fromkeys(
-            [thread.id for thread in threads]
-            + [candidate_thread.id for _, candidate_thread in attention_threads]
-        )
-    )
-    posts_by_thread = repo.list_posts_for_threads(community_id, navigation_thread_ids)
-    read_at_by_thread = repo.thread_read_at_for_threads(
-        community_id,
-        navigation_thread_ids,
-        membership_id,
-    )
-    all_posts = [post for posts in posts_by_thread.values() for post in posts]
-    post_context = (
-        PostViewContextBuilder(repo, community_id).context(all_posts) if all_posts else None
-    )
+    posts_by_thread = history.posts
+    read_at_by_thread = history.reads
+    post_context = history.context
     previous_thread = (
         thread_navigation_item(
             repo,
@@ -1240,13 +1303,6 @@ def thread_belongs_to_roster(
     if participant_ids and participant_ids.intersection(roster_character_ids):
         return True
     return any(post.author_character_id in roster_character_ids for post in posts)
-
-
-def last_roster_post(posts: list[Post], roster_character_ids: set[int]) -> Post | None:
-    for post in reversed(posts):
-        if post.author_character_id in roster_character_ids:
-            return post
-    return None
 
 
 def thread_needs_attention(

@@ -1,54 +1,61 @@
 {% imports %}
-  {% from "chirpui/layout.html" import container, stack, section_header %}
-  {% from "chirpui/surface.html" import surface %}
-  {% from "_components/access.html" import product_identity %}
+  {% from "_components/ribbon.html" import route_layout, container, stack, surface %}
 {% end %}
 
 {% block page_root %}
-<div id="page-root">
+<div id="page-root" hx-history="false">
 {% block page_root_inner %}
 {% block page_content %}
-{% call container(max_width="42rem") %}
+{% call route_layout("account", "invite/invite_token", "", viewer | default(none)) %}
+{% call container(max_width="37rem") %}
 {% call stack(gap="lg") %}
-  {{ product_identity() }}
-  {% call section_header("Accept invitation") %}
-  Join {{ community.name }} with the writer identity you will use here.
-  {% end %}
-
+  <header class="eb-stack eb-stack--sm">
+    <p class="elbysodic-section-kicker">Accept invitation</p>
+    <h1>{{ invited_community.name }}</h1>
+    {% if premise and premise.summary %}<p class="elbysodic-copy-summary">{{ premise.summary }}</p>{% end %}
+  </header>
   {% call surface(variant="elevated") %}
-  <form class="elbysodic-access-panel" method="post" hx-boost="false">
+  <form class="elbysodic-access-panel" method="post" hx-boost="false" data-elbysodic-submit-label="Joining…">
     {{ csrf_field() }}
-    <p class="elbysodic-section-kicker">Invite-only access</p>
-    <h1>{{ community.name }}</h1>
-    <p>
-      This invitation is for {{ invitation.email }}. Your login works across
-      Elbysodic, but your writer name, role, and faces belong to this realm.
-    </p>
-    {% if error %}
-    <p class="elbysodic-form-error" role="alert">{{ error }}</p>
+    <div class="eb-stack eb-stack--sm">
+      <p>This invitation is for {{ invitation.email }}.</p>
+      {% if returning %}
+      <p class="elbysodic-copy-helper">Use your Elbysodic password. <a class="eb-link" rel="noreferrer" href="?account=new">New to Elbysodic?</a></p>
+      {% else %}
+      <p class="elbysodic-copy-helper">Already write on Elbysodic? <a class="eb-link" rel="noreferrer" href="?account=existing">Use your existing password</a></p>
+      {% end %}
+    </div>
+    {% if error %}<p class="elbysodic-form-error" role="alert">{{ error }}</p>{% end %}
+    <input type="hidden" autocomplete="username" value="{{ invitation.email }}">
+    <label class="elbysodic-form-field">
+      <span>{{ "Current password" if returning else "Choose a password" }}</span>
+      <input name="password" type="password" autocomplete="{{ 'current-password' if returning else 'new-password' }}" required>
+    </label>
+    {% if returning or error %}
+    <a class="eb-link" href="/login/recover" target="_blank" rel="noreferrer noopener">Recover your account in a new tab</a>
     {% end %}
-    <label class="chirpui-field">
-      <span>Writer username</span>
-      <input name="username" value="{{ form.username }}" autocomplete="username" required>
+    <div class="eb-stack eb-stack--sm" role="group" aria-label="The writer identity you will use here">
+      <p class="elbysodic-copy-helper">Your login works across Elbysodic. Your writer name, role, and characters belong to this realm.</p>
+      <label class="elbysodic-form-field">
+        <span>Writer username</span>
+        <input name="username" value="{{ form.username }}" autocomplete="off" autocapitalize="none" spellcheck="false" required>
+      </label>
+      <label class="elbysodic-form-field">
+        <span>Display name</span>
+        <input name="display_name" value="{{ form.display_name }}" autocomplete="nickname" required>
+      </label>
+    </div>
+    <label class="elbysodic-form-field">
+      <span>First character <small>· Optional</small></span>
+      <input name="first_face_name" value="{{ form.first_face_name }}" maxlength="80" placeholder="Character name" autocomplete="off" aria-describedby="character-help">
     </label>
-    <label class="chirpui-field">
-      <span>Display name</span>
-      <input name="display_name" value="{{ form.display_name }}" autocomplete="name" required>
-    </label>
-    <label class="chirpui-field">
-      <span>Password</span>
-      <input name="password" type="password" autocomplete="new-password" required>
-    </label>
-    <label class="chirpui-field">
-      <span>First face</span>
-      <input name="first_face_name" value="{{ form.first_face_name }}" placeholder="Optional">
-    </label>
+    <p class="elbysodic-copy-helper" id="character-help">A name starts a draft. Your director needs to approve the character before you can post.</p>
     <div class="elbysodic-access-panel__actions">
-      <button class="chirpui-btn chirpui-btn--primary" type="submit">Enter realm</button>
-      <a class="chirpui-btn chirpui-btn--secondary" href="/network">Explore realms</a>
+      <button class="eb-btn eb-btn--primary" type="submit">Enter realm</button>
     </div>
   </form>
   {% end %}
+{% end %}
 {% end %}
 {% end %}
 {% end %}

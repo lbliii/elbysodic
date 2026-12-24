@@ -1,5 +1,5 @@
 {% imports %}
-  {% from "chirpui/badge.html" import badge %}
+  {% from "_components/ribbon.html" import badge %}
 {% end %}
 
 {% def local_rail(label, cls="") %}
@@ -93,7 +93,7 @@
       <h2 id="{{ lane.anchor }}-heading">{{ lane.title }}</h2>
       <p class="elbysodic-copy-section">{{ lane.summary }}</p>
     </div>
-    <a class="chirpui-btn chirpui-btn--secondary" href="{{ lane.href }}">{{ lane.action_label }}</a>
+    <a class="eb-btn eb-btn--secondary" href="{{ lane.href }}">{{ lane.action_label }}</a>
   </div>
   <div class="elbysodic-lane-preview__items">
     {% if lane.items %}
@@ -108,7 +108,7 @@
 {% end %}
 
 {% def production_room_card(kicker, title, summary, href, primary, secondary, cls="") %}
-<a class="chirpui-card chirpui-card--outlined chirpui-card--neutral elbysodic-production-room-card{{ " " ~ cls if cls else "" }}" href="{{ href }}">
+<a class="eb-card eb-card--outlined eb-card--neutral elbysodic-production-room-card{{ " " ~ cls if cls else "" }}" href="{{ href }}">
   <span class="elbysodic-kicker">{{ kicker }}</span>
   <strong>{{ title }}</strong>
   <em>{{ summary }}</em>

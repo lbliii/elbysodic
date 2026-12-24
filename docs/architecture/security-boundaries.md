@@ -395,3 +395,92 @@ member routes, unread-count effects, notification copy, additional source
 families, archive formats, or automatic canon from thread text, plotting-room
 notes, application review, staff notes, or access-request notes require a new
 privacy review and rendered proof.
+
+## Hosted authoring
+
+The global `POST /mcp` endpoint uses stateless [Streamable HTTP](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports) with JSON responses. Its draft functions receive no app services. The handler runs before tenant rewriting and cookie resolution. No session cookie, bearer token or realm identifier grants authority here. Only the separate board endpoint below shares this transport. The CLI command allowlist remains empty.
+
+The endpoint accepts a single bounded JSON-RPC message, validates supplied origins against configured HTTPS hosts, limits POST requests per trusted client IP in each worker and returns uncached responses. The payload limit is 64 KiB. The named tools accept only closed field sets with bounded text and lists. They serialize structured arguments to YAML for the existing validator. Media references stay inert. No arbitrary YAML parsing, URL fetching, durable drafts or background jobs are exposed through these tools.
+
+A successful response means the supplied content fits the draft format. Any changes to a realm still require the signed-in Studio preview, permissions, ownership checks and accepted diff fingerprint. Keep account-linked read and write tools separate from this public endpoint. Those require scoped authorization, tenant binding, review, idempotency and audit records.
+
+## Board agents
+
+The HTTPS board resource `/mcp/admin` advertises
+[MCP authorization](https://modelcontextprotocol.io/specification/2025-11-25/basic/authorization)
+through a bearer challenge and protected resource metadata. The authorization
+server publishes `/.well-known/oauth-authorization-server` with
+[dynamic registration](https://www.rfc-editor.org/rfc/rfc7591.html),
+authorization, token and revocation endpoints. Production uses the Railway
+public domain or an explicit HTTPS `ELBYSODIC_OAUTH_ORIGIN`. Keep the
+issuer stable for existing clients. Local development supports loopback.
+Only the board resource is an accepted audience. The public draft endpoint
+ignores all credentials.
+
+Studio uses the configured public HTTPS issuer for both the Claude connector
+link and the [ChatGPT plugin package](https://developers.openai.com/plugins/build/plugins).
+The public GET /integrations/chatgpt serves only the mark and configuration.
+The default package uses the board resource and OAuth. The mode=drafts variant
+only points to the anonymous draft service. Neither includes credentials, user
+identity, realm data or a preselected grant. Opening an assistant or downloading
+a ZIP grants no access. Studio checks for a new grant on return.
+
+After [directory approval](https://developers.openai.com/plugins/deploy/submission),
+set ELBYSODIC_CHATGPT_PLUGIN_URL for the board plugin or
+ELBYSODIC_CHATGPT_DRAFTS_URL for the draft plugin to the matching ChatGPT
+listing on that deployment. Leave these unset on staging to avoid redirecting
+test users to a production integration.
+
+Registration accepts public clients and HTTP Basic or form-authenticated
+confidential clients. Treat client names as unverified. Do not fetch client
+metadata or logos. Registered redirects must match exactly, use HTTPS or a
+loopback callback with an explicit port and contain no fragment. No ambient
+cookie authorizes an MCP request. Only the browser authorization page uses
+the normal account login, CSRF protection and a single-use consent ticket
+bound to the session for ten minutes. The page always asks for one eligible
+realm. The read scope is `boards:read`. If requested, `boards:propose` is
+an explicit opt-in. No OAuth scope grants publication.
+
+Following [OAuth security guidance](https://www.rfc-editor.org/rfc/rfc9700.html),
+codes require S256 PKCE and expire in two minutes. Access tokens last at most
+one hour. Refresh tokens rotate on each use within a 30-day grant. Replaying a
+valid redeemed code during its lifetime or reusing a rotated refresh token
+revokes the grant. The client can revoke via `/oauth/revoke` or the owner
+can disconnect in Studio. Both close pending reviews. Only SHA-256 digests
+of opaque credentials are stored. Keep authorization headers, callbacks and
+token responses out of logs. Studio also supports seven-day manual keys for
+older clients. Every access checks current membership, role and ownership.
+
+Read access covers non-private board metadata, including boards hidden from
+navigation. Children of private locations are excluded. Proposal access
+adds a bounded review queue. The server validates closed fields, media pairs,
+parent type and slug uniqueness. Proposals never fetch media. A proposal
+expires after 24 hours or when its grant expires, whichever comes first.
+Only its owner can apply or decline it in Studio. Approval validates the
+stored plan against a fresh board fingerprint and current policy. The
+decision, board edits, subzones and staff audit event commit together.
+Duplicate pending plans reuse a review. An accepted review cannot apply twice.
+Issued and revoked keys and review decisions are audited without the key.
+
+Run `uv run pytest tests/test_oauth.py tests/test_board_agents.py` for scope and isolation
+checks and `uv run python scripts/agent_qa.py` for disposable browser tests.
+
+## Recovery and private review
+
+Account reset consumes the stored code digest once, revokes browser sessions,
+passkeys and agent authorizations across realms, and preserves memberships.
+Reports and decisions belong to one realm. Recheck board visibility,
+current membership, reviewer independence and capability at decision time.
+Never expose report evidence or internal notes in a reporter receipt, agent
+response or public scene. A suspension applies to one membership only.
+
+Database snapshots contain sensitive identity and moderation state. Restrict
+operator access and reconcile restored credentials and access decisions
+before reopening traffic. See [Protecting the writing](../../operations/protect-writing/).
+
+Private drafts are scoped by realm, editor membership, kind, target and
+character. Authority to edit a post does not grant another writer’s draft.
+Only a personal account can sync. Recheck board and face access on every
+exchange. Publishing or discarding clears only the matching saved version.
+Withdrawal replaces the visible text while keeping private revision history.
+A restore is another revision and requires the current post version.

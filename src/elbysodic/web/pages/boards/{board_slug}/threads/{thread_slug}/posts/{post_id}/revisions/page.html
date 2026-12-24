@@ -1,39 +1,44 @@
 {% imports %}
-  {% from "chirpui/badge.html" import badge %}
-  {% from "chirpui/layout.html" import container, stack, cluster, section_header %}
-  {% from "chirpui/surface.html" import surface %}
+  {% from "_components/ribbon.html" import route_layout %}
+  {% from "_components/icons.html" import icon %}
+  {% from "_components/ribbon.html" import badge %}
+  {% from "_components/ribbon.html" import container, stack, cluster, section_header %}
+  {% from "_components/ribbon.html" import surface %}
 {% end %}
 
 {% block page_root %}
-<div id="page-root">
+<div id="page-root" hx-history="false" hx-boost="false">
 {% block page_root_inner %}
 {% block page_content %}
+{% call route_layout("reader", "boards/board_slug/threads/thread_slug/posts/post_id/revisions", "Post history", viewer | default(none)) %}
+<p class="elbysodic-copy-meta">{{ history.board.name }} · {{ history.thread.title }} · Post #{{ history.post.post.post_number }}</p>
 {% call container(max_width="72rem") %}
 {% call stack(gap="lg") %}
-  <a class="chirpui-link"
+  <a class="eb-link"
      href="/boards/{{ history.board.slug }}/threads/{{ history.thread.slug }}#{{ history.post.anchor }}">
-    ← {{ history.thread.title }}
+    {{ icon("arrow-left") }} {{ history.thread.title }}
   </a>
 
-  {% call section_header("Post history") %}
-  {{ badge(history.board.name, variant="muted") }}
-  {{ badge("post #" ~ history.post.post.post_number) }}
-  {% end %}
+
 
   {% call surface(variant="elevated") %}
-  <article class="chirpui-stack chirpui-stack--sm">
-    <div class="chirpui-cluster elbysodic-cluster--between">
+  <article class="eb-stack eb-stack--sm">
+    <div class="eb-cluster elbysodic-cluster--between">
       <div>
         <h2>{{ history.post.author.name }}</h2>
         <p class="elbysodic-copy-meta">
-          Posted by writer <a class="chirpui-link" href="/members/{{ history.post.author_membership.username }}">{{ history.post.author_membership.username }}</a>
+          Posted by writer <a class="eb-link" href="/members/{{ history.post.author_membership.username }}">{{ history.post.author_membership.username }}</a>
           · {{ history.post.created_at_label }}
         </p>
       </div>
-      <a class="chirpui-link"
+      {% if not history.withdrawn %}
+      <a class="eb-link"
          href="/boards/{{ history.board.slug }}/threads/{{ history.thread.slug }}/posts/{{ history.post.post.post_number }}/edit">
         Edit current post
       </a>
+      {% elif not history.can_restore %}
+      <p class="elbysodic-copy-meta">Only the author can undo their own withdrawal. Staff can undo staff withdrawals.</p>
+      {% end %}
     </div>
     <div class="elbysodic-prose-body elbysodic-prose-body--compact elbysodic-post-content">
       {{ history.post.rendered_body }}
@@ -41,15 +46,15 @@
   </article>
   {% end %}
 
-  <div class="chirpui-stack chirpui-stack--md">
+  <div class="eb-stack eb-stack--md">
     {% if history.revisions %}
     {% for item in history.revisions %}
     {% call surface(variant="elevated") %}
-    <article class="elbysodic-revision chirpui-stack chirpui-stack--md">
+    <article class="elbysodic-revision eb-stack eb-stack--md">
       <div>
         <h2>Revision {{ history.revisions | length - loop.index0 }}</h2>
         <p class="elbysodic-copy-meta">
-          Edited by writer <a class="chirpui-link" href="/members/{{ item.editor_membership.username }}">{{ item.editor_membership.username }}</a>
+          Edited by writer <a class="eb-link" href="/members/{{ item.editor_membership.username }}">{{ item.editor_membership.username }}</a>
           · {{ item.created_at_label }}
         </p>
       </div>
@@ -57,6 +62,20 @@
         <section>
           <h3>Before</h3>
           <pre>{{ item.revision.previous_body }}</pre>
+          {% if history.can_restore and item.revision.id not in history.notice_revision_ids and (history.withdrawn or item.revision.previous_body != history.post.post.body) %}
+          <details>
+            <summary class="eb-link">Restore this version</summary>
+            <form method="post" hx-boost="false" class="eb-stack eb-stack--sm"
+                  action="/boards/{{ history.board.slug }}/threads/{{ history.thread.slug }}/posts/{{ history.post.post.post_number }}/edit">
+              {{ csrf_field() }}
+              <input type="hidden" name="post_version" value="{{ history.post.post.id }}:{{ history.post.post.updated_at }}">
+              <input type="hidden" name="revision_id" value="{{ item.revision.id }}">
+              <p class="elbysodic-copy-helper">The current version stays in history. Readers will see the text above.</p>
+              <label><input type="checkbox" name="confirm" value="yes" required> Publish the version before revision {{ history.revisions | length - loop.index0 }}.</label>
+              <div><button class="eb-btn eb-btn--secondary" type="submit" name="intent" value="restore">Restore post</button></div>
+            </form>
+          </details>
+          {% end %}
         </section>
         <section>
           <h3>After</h3>
@@ -72,6 +91,7 @@
     {% end %}
     {% end %}
   </div>
+{% end %}
 {% end %}
 {% end %}
 {% end %}

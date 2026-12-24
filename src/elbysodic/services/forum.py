@@ -83,6 +83,7 @@ from elbysodic.domain.models import (
 from elbysodic.services import policies
 from elbysodic.services.access import DefaultRequestIdentity, RequestIdentityResolver
 from elbysodic.services.activation import first_playable_openings as _first_playable_openings
+from elbysodic.services.activation import open_applications_by_priority
 from elbysodic.services.activation import tenant_activation_path as _tenant_activation_path
 from elbysodic.services.activation import writer_activation as _writer_activation
 from elbysodic.services.applications import (
@@ -192,8 +193,7 @@ from elbysodic.services.identity import (
 )
 from elbysodic.services.identity import member_directory as _member_directory
 from elbysodic.services.identity import member_profile as _member_profile
-from elbysodic.services.identity import roster_activity as _roster_activity
-from elbysodic.services.identity import selected_character as _selected_character
+from elbysodic.services.identity import my_threads_dashboard as _my_threads_dashboard
 from elbysodic.services.interactions import read_realm_interaction as _read_realm_interaction
 from elbysodic.services.interactions import realm_interaction_hub as _realm_interaction_hub
 from elbysodic.services.interactions import (
@@ -371,6 +371,7 @@ from elbysodic.services.read_models import (
     WorldHub,
     WriterActivation,
     WriterActivationOpening,
+    WriterDesk,
 )
 from elbysodic.services.read_models import (
     POSTING_MODES as POSTING_MODES,
@@ -402,7 +403,6 @@ from elbysodic.services.threads import public_scene_preview as _public_scene_pre
 from elbysodic.services.threads import read_scene_context as _read_scene_context
 from elbysodic.services.threads import read_thread_view as _read_thread_view
 from elbysodic.services.threads import thread_needs_attention as _thread_needs_attention
-from elbysodic.services.threads import thread_obligations as _thread_obligations
 from elbysodic.services.timestamps import timestamp_key as _timestamp_key
 
 DEFAULT_DATABASE_PATH = Path("var/elbysodic.sqlite3")
@@ -1087,6 +1087,14 @@ class AppServices:
             role=self.repo.get_role_by_slug(community.id, "director"),
         )
 
+    def _require_opening_ready(self) -> None:
+        readiness = self.director_studio().launch_readiness
+        if not readiness.is_ready:
+            missing = [
+                item.label for item in readiness.items if item.is_required and not item.is_complete
+            ]
+            raise ValueError("Complete these steps before opening: " + ", ".join(missing) + ".")
+
     def create_writer_invitation(self, email: str, *, days_valid: int = 14) -> CreatedInvitation:
         viewer = self.viewer()
         if not policies.can_manage_world(viewer.membership, viewer.role):
@@ -1094,6 +1102,9 @@ class AppServices:
         clean_email = email.strip().lower()
         if "@" not in clean_email:
             raise ValueError("invitee email is required")
+        if viewer.community.launch_status == "backstage":
+            raise ValueError("Choose Invite-only or Public preview before inviting writers.")
+        self._require_opening_ready()
         if days_valid <= 0:
             raise ValueError("invite expiration must be in the future")
         try:
@@ -1476,7 +1487,13 @@ class AppServices:
         viewer = self.viewer()
         if not policies.can_manage_world(viewer.membership, viewer.role):
             raise PermissionError("director access is required to update launch status")
-        updated = self.repo.update_community_launch_status(viewer.community.id, launch_status)
+        opening = launch_status.strip()
+        if (
+            opening == "public-preview"
+            or (opening == "invite-only" and viewer.community.launch_status == "backstage")
+        ) and opening != viewer.community.launch_status:
+            self._require_opening_ready()
+        updated = self.repo.update_community_launch_status(viewer.community.id, opening)
         self._invalidate_viewer()
         return updated
 
@@ -1491,13 +1508,8 @@ class AppServices:
         if not policies.can_manage_world(viewer.membership, viewer.role):
             raise PermissionError("director access is required to shape the realm")
         clean_scene_hub_name = scene_hub_name.strip() or "Opening Scenes"
-        clean_premise_summary = premise_summary.strip() or (
-            f"{viewer.community.name} is taking shape. Directors can replace this "
-            "premise with the realm's opening pitch before inviting writers."
-        )
-        clean_application_summary = application_summary.strip() or (
-            "Application guidance will tell incoming writers what to bring for their first face."
-        )
+        clean_premise_summary = premise_summary.strip()
+        clean_application_summary = application_summary.strip()
         created_labels: list[str] = []
         with self.repo.transaction():
             self.repo.ensure_sidebar_section_defaults(viewer.community.id)
@@ -1523,6 +1535,8 @@ class AppServices:
                 created_labels.append("scene hub")
             premise = _first_material_of_type(self.repo, viewer.community.id, "premise")
             if premise is None:
+                if not clean_premise_summary:
+                    raise ValueError("Add a premise so writers know where their story begins.")
                 premise = self.repo.create_material(
                     viewer.community.id,
                     "realm-premise",
@@ -1541,6 +1555,8 @@ class AppServices:
                 "application",
             )
             if application_guide is None:
+                if not clean_application_summary:
+                    raise ValueError("Tell writers what to include in a character application.")
                 application_guide = self.repo.create_material(
                     viewer.community.id,
                     "application-guide",
@@ -1615,9 +1631,10 @@ class AppServices:
                         _slugify_with_fallback(clean_face_name, "face"),
                     ),
                     clean_face_name,
-                    application_status="accepted",
+                    application_status="draft",
                     make_default=True,
                 )
+                self.repo.ensure_character_application(invitation.community_id, character.id)
             accepted_invitation = self.repo.accept_community_invitation(
                 invitation.id,
                 user_id=user.id,
@@ -1703,6 +1720,8 @@ class AppServices:
             raise PermissionError("this invitation is no longer open")
         if invitation.accepted_at is not None:
             raise PermissionError("this invitation has already been accepted")
+        if self.repo.get_community(invitation.community_id).launch_status == "backstage":
+            raise PermissionError("Invitations are paused while this realm is backstage.")
         if invitation.expires_at is not None:
             try:
                 expires_at = datetime.fromisoformat(invitation.expires_at)
@@ -1758,6 +1777,12 @@ class AppServices:
             viewer = None
         return _network_home(cards, viewer)
 
+    def playable_roster(self) -> list[Character]:
+        viewer = self.viewer()
+        return [
+            face for face in viewer.roster if policies.can_story_act_as(viewer.membership, face)
+        ]
+
     def can_manage_realm_home(self) -> bool:
         viewer = self.viewer()
         return policies.can_manage_navigation(
@@ -1774,7 +1799,10 @@ class AppServices:
 
     def community_search(self, community_slug: str, query: str = "") -> ScopedSearchView:
         community = self._public_preview_community(community_slug)
-        return _community_search(self.repo, community, query)
+        return _community_search(_public_realm_gateway(self.repo, community), query)
+
+    def member_search(self, query: str) -> ScopedSearchView:
+        return _community_search(self.realm_gateway(), query)
 
     def _public_catalog_cards(self) -> list[PublicCatalogCard]:
         return _public_catalog_cards(self.repo)
@@ -1797,7 +1825,13 @@ class AppServices:
 
     def realm_gateway(self) -> RealmGatewayView:
         viewer = self.viewer()
-        gateway = _public_realm_gateway(self.repo, viewer.community)
+        if viewer.community.launch_status == "public-preview":
+            gateway = _public_realm_gateway(self.repo, viewer.community)
+        else:
+            # Membership has already been resolved. A member's realm can be unlisted.
+            gateway = _build_realm_gateway(
+                self.repo, _discovery_preview_program(self.repo, viewer.community)
+            )
         activation = (
             self.writer_activation()
             if viewer.current_character is None
@@ -1815,8 +1849,10 @@ class AppServices:
         hub = self.world_hub()
         world_status_label, world_status_copy = _home_world_status(hub)
         realm_gateway = None
-        with suppress(LookupError):
-            realm_gateway = self.realm_gateway()
+        # Unlisted realms keep their own poster, status and board layout.
+        if self.viewer().community.launch_status == "public-preview":
+            with suppress(LookupError):
+                realm_gateway = self.realm_gateway()
         return RealmHome(
             realm_gateway=realm_gateway,
             can_manage_home=self.can_manage_realm_home(),
@@ -2161,20 +2197,37 @@ class AppServices:
 
     def my_threads(self, *, character_slug: str | None = None) -> MyThreadsDashboard:
         viewer = self.viewer()
-        selected_character = _selected_character(self.repo, viewer, character_slug)
-        target_ids = (
-            {selected_character.id}
-            if selected_character is not None
-            else {character.id for character in viewer.roster}
-        )
-        sorted_items = _thread_obligations(self.repo, viewer, target_ids)
-        return MyThreadsDashboard(
-            needs_reply=[item for item in sorted_items if item.needs_reply],
-            waiting_on_others=[item for item in sorted_items if item.waiting_on_others],
-            started_by_me=[item for item in sorted_items if item.is_started_by_roster],
-            participated=sorted_items,
-            selected_character=selected_character,
-            roster_activity=_roster_activity(self.repo, viewer),
+        return _my_threads_dashboard(self.repo, viewer, character_slug)
+
+    def writer_desk(self) -> WriterDesk:
+        """Assemble all lanes for one resolved membership and one roster."""
+        viewer = self.viewer()
+        queue = _my_threads_dashboard(self.repo, viewer)
+        plotting = _plotting_desk(self.repo, viewer)
+        applications = _applications_desk(self.repo, viewer)
+        return WriterDesk(
+            viewer=viewer,
+            queue=queue,
+            plotting=plotting,
+            notifications=_notification_inbox(self.repo, viewer, limit=5),
+            activation=_writer_activation(
+                self.repo,
+                viewer,
+                queue=queue,
+                applications=applications,
+                plotting=plotting,
+            ),
+            first_playable_openings=_first_playable_openings(
+                self.repo,
+                viewer,
+                applications=applications,
+                plotting=plotting,
+                limit=4,
+            ),
+            open_applications=open_applications_by_priority(applications),
+            unread_scenes=[
+                item for item in queue.participated if item.is_unread and not item.needs_reply
+            ],
         )
 
     def character_roster(self) -> CharacterRosterDashboard:
@@ -3481,7 +3534,8 @@ class AppServices:
 
     def submit_character_application(self, character_slug: str) -> Character:
         viewer = self.viewer()
-        return _submit_character_application(self.repo, viewer, character_slug)
+        with self.repo.transaction():
+            return _submit_character_application(self.repo, viewer, character_slug)
 
     def accept_character_application(self, character_slug: str) -> Character:
         viewer = self.viewer()
@@ -3997,8 +4051,30 @@ class AppServices:
             post_density=cleaned_post_density,
         )
 
-    def update_post(self, board_slug: str, thread_slug: str, post_number: int, body: str) -> Post:
-        return _update_post(self.repo, self.viewer(), board_slug, thread_slug, post_number, body)
+    def update_post(
+        self,
+        board_slug: str,
+        thread_slug: str,
+        post_number: int,
+        body: str,
+        *,
+        expected_version: str,
+        action: str = "edit",
+        revision_id: int = 0,
+        confirmed: bool = False,
+    ) -> Post:
+        return _update_post(
+            self.repo,
+            self.viewer(),
+            board_slug,
+            thread_slug,
+            post_number,
+            body,
+            expected_version=expected_version,
+            action=action,
+            revision_id=revision_id,
+            confirmed=confirmed,
+        )
 
     def update_thread_state(
         self,
@@ -4544,13 +4620,9 @@ def _global_search(cards: list[PublicCatalogCard], query: str) -> ScopedSearchVi
     )
 
 
-def _community_search(
-    repo: ForumRepository,
-    community: Community,
-    query: str,
-) -> ScopedSearchView:
+def _community_search(gateway: RealmGatewayView, query: str) -> ScopedSearchView:
     normalized_query = query.strip()
-    gateway = _public_realm_gateway(repo, community)
+    community = gateway.program.community
     sections: list[ScopedSearchSection] = []
     if normalized_query:
         sections = [
@@ -4747,7 +4819,13 @@ def _query_href(path: str, query: str) -> str:
 
 
 def _public_realm_gateway(repo: ForumRepository, community: Community) -> RealmGatewayView:
-    program = _public_studio_program(repo, community.slug)
+    return _build_realm_gateway(repo, _public_studio_program(repo, community.slug))
+
+
+def _build_realm_gateway(
+    repo: ForumRepository, program: StudioNetworkProgramView
+) -> RealmGatewayView:
+    community = program.community
     guidebook = _public_world_hub(repo, community.id)
     gateway_slots = _gateway_slots_by_type(repo, community.id)
     profile = None
@@ -5923,10 +6001,23 @@ def _realm_launch_readiness(
         for item in board_taxonomy
         if item.board.board_kind in {"location", "community"} and not item.board.is_private
     ]
-    premise_materials = [item for item in materials if item.material.material_type == "premise"]
-    application_materials = [
-        item for item in materials if item.material.material_type == "application"
+    published = [
+        item.material
+        for item in materials
+        if item.material.status == "published"
+        and any(
+            value.strip()
+            and not value.strip().endswith(
+                (
+                    "Directors can replace this premise with the realm's opening pitch before inviting writers.",
+                    "Application guidance will tell incoming writers what to bring for their first face.",
+                )
+            )
+            for value in (item.material.summary, item.material.body)
+        )
     ]
+    premise_materials = [item for item in published if item.material_type == "premise"]
+    application_materials = [item for item in published if item.material_type == "application"]
     return RealmLaunchReadiness(
         items=[
             RealmLaunchChecklistItem(
@@ -5953,22 +6044,22 @@ def _realm_launch_readiness(
             ),
             RealmLaunchChecklistItem(
                 label="Director materials",
-                summary="Premise and guidebook material give writers the board frame.",
+                summary="Publish a premise that tells writers where their story begins.",
                 href="/studio/content#continuity-events",
                 cta="Review materials",
                 is_complete=bool(premise_materials),
             ),
             RealmLaunchChecklistItem(
-                label="Intake and claims",
-                summary="Application guidance and claim tables are visible to directors.",
+                label="Application setup",
+                summary="Publish a guide that explains what a character application needs.",
                 href="/studio/intake",
-                cta="Review intake",
+                cta="Review application setup",
                 is_complete=bool(application_materials)
                 and (bool(claims.groups) or bool(applications.application_materials)),
             ),
             RealmLaunchChecklistItem(
-                label="Wanted hooks",
-                summary="Open hooks can give incoming writers a first plotting lane.",
+                label="Wanted ads",
+                summary="Show new writers which roles and connections are open.",
                 href="/wanted",
                 cta="Review wanted",
                 is_complete=bool(open_wanted_ads),
@@ -5980,16 +6071,6 @@ def _realm_launch_readiness(
                 href="/studio/appearance#appearance-theme",
                 cta="Review appearance",
                 is_complete=not theme_warnings,
-            ),
-            RealmLaunchChecklistItem(
-                label="Opening checklist",
-                summary="Review required opening lanes before inviting writers.",
-                href="/studio/launch#launch-checklist-heading",
-                cta="Review readiness",
-                is_complete=bool(public_scene_hubs)
-                and bool(premise_materials)
-                and bool(application_materials)
-                and viewer.membership.community_id == viewer.community.id,
             ),
         ],
         launch_status=viewer.community.launch_status,

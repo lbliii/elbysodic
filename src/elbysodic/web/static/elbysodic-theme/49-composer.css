@@ -2,37 +2,39 @@
 
 .elbysodic-form-grid {
     display: grid;
-    gap: 1rem;
+    gap: var(--elbysodic-space);
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
 }
 
 .elbysodic-checkbox {
     align-items: center;
-    color: var(--chirpui-text-muted);
+    color: var(--eb-text-muted);
     display: flex;
-    gap: 0.5rem;
+    gap: var(--elbysodic-space-xs);
 }
 
 .elbysodic-checkbox input {
-    accent-color: var(--chirpui-accent);
+    accent-color: var(--eb-accent);
 }
 
 .elbysodic-composer-heading {
     align-items: flex-start;
     display: flex;
-    gap: 1rem;
+    gap: var(--elbysodic-space);
     justify-content: space-between;
 }
 
 .elbysodic-composer {
-    --elbysodic-composer-field-bg: color-mix(in srgb, var(--chirpui-surface) 88%, var(--chirpui-bg));
+    grid-template-columns:minmax(0,1fr);
+    min-width:0;
+    --elbysodic-composer-field-bg: color-mix(in srgb, var(--eb-surface) 88%, var(--eb-bg));
 }
 
-.elbysodic-scene-reply-surface.chirpui-surface {
-    background: color-mix(in srgb, var(--chirpui-surface) 94%, transparent);
-    border-color: color-mix(in srgb, var(--chirpui-border-subtle) 82%, transparent);
-    border-radius: var(--chirpui-radius);
-    box-shadow: var(--chirpui-shadow-md);
+.elbysodic-scene-reply-surface.eb-surface {
+    background: color-mix(in srgb, var(--eb-surface) 94%, transparent);
+    border-color: color-mix(in srgb, var(--eb-border-subtle) 82%, transparent);
+    border-radius: var(--eb-radius);
+    box-shadow: var(--eb-shadow-md);
 }
 
 .elbysodic-scene-composer-stick {
@@ -48,61 +50,6 @@
     margin-block: 0;
 }
 
-.elbysodic-scene-composer-topline {
-    align-items: center;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.65rem;
-    justify-content: space-between;
-}
-
-.elbysodic-scene-composer-identity {
-    align-items: center;
-    display: flex;
-    flex: 1 1 18rem;
-    flex-wrap: wrap;
-    gap: 0.55rem;
-    min-width: 0;
-}
-
-.elbysodic-scene-composer-face {
-    cursor: pointer;
-    gap: 0.28rem;
-    padding-inline-end: 0.35rem;
-}
-
-.elbysodic-scene-composer-face-select {
-    appearance: none;
-    background: transparent;
-    border: 0;
-    color: var(--chirpui-text);
-    cursor: pointer;
-    font: inherit;
-    font-weight: 820;
-    margin: 0;
-    max-inline-size: 9rem;
-    min-inline-size: 0;
-    outline: 0;
-    padding: 0 0.9rem 0 0;
-}
-
-.elbysodic-scene-composer-face::after {
-    border-block-start: 0.32rem solid currentColor;
-    border-inline: 0.26rem solid transparent;
-    content: "";
-    opacity: 0.62;
-}
-
-.elbysodic-scene-composer-face:focus-within {
-    border-color: color-mix(in srgb, var(--chirpui-focus-ring) 62%, var(--chirpui-border));
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--chirpui-focus-ring) 20%, transparent);
-}
-
-.elbysodic-composer-heading h2 {
-    font-size: var(--chirpui-font-2xl);
-    line-height: 1.05;
-}
-
 .elbysodic-composer-heading > div:first-child {
     display: grid;
     gap: 0.35rem;
@@ -110,35 +57,17 @@
 
 .elbysodic-composer-character {
     align-items: center;
-    background: color-mix(in srgb, var(--chirpui-accent) 6%, var(--chirpui-bg-subtle));
-    border: 1px solid color-mix(in srgb, var(--chirpui-accent) 28%, var(--chirpui-border-subtle));
-    border-radius: var(--chirpui-radius);
-    box-shadow: inset 0.2rem 0 0 color-mix(in srgb, var(--chirpui-accent) 56%, transparent);
+    background: color-mix(in srgb, var(--eb-accent) 6%, var(--eb-bg-subtle));
+    border: 1px solid color-mix(in srgb, var(--eb-accent) 28%, var(--eb-border-subtle));
+    border-radius: var(--eb-radius);
+    box-shadow: inset 0.2rem 0 0 color-mix(in srgb, var(--eb-accent) 56%, transparent);
     display: flex;
-    gap: 0.75rem;
-    padding: 0.75rem 0.85rem;
+    gap: var(--elbysodic-space-sm);
+    padding: var(--elbysodic-space-sm) 0.85rem;
 }
 
 .elbysodic-composer-character p {
     margin: 0.15rem 0 0;
-}
-
-.elbysodic-composer-character--selectable {
-    display: grid;
-    gap: 0.8rem;
-    grid-template-columns: auto minmax(0, 1fr) minmax(11rem, 16rem);
-}
-
-.elbysodic-composer-character--quiet {
-    background: transparent;
-    border-color: var(--chirpui-border-subtle);
-    box-shadow: none;
-    padding: 0.55rem 0;
-}
-
-.elbysodic-composer-character__control {
-    display: grid;
-    gap: 0.3rem;
 }
 
 .elbysodic-composer-title-line {
@@ -147,14 +76,14 @@
 }
 
 .elbysodic-scene-setup-disclosure {
-    border-top: 1px solid var(--chirpui-border-subtle);
+    border-top: 1px solid var(--eb-border-subtle);
     padding-top: 0.65rem;
 }
 
 .elbysodic-composer-panel {
     background: var(--elbysodic-composer-field-bg);
-    border: 1px solid var(--chirpui-border-subtle);
-    border-radius: var(--chirpui-radius-sm);
+    border: 1px solid var(--eb-border-subtle);
+    border-radius: var(--eb-radius-sm);
     display: grid;
     gap: 0.55rem;
     padding: 0.55rem;
@@ -164,68 +93,36 @@
 .elbysodic-composer-panel__bar {
     align-items: flex-start;
     display: flex;
-    gap: 1rem;
+    gap: var(--elbysodic-space);
     justify-content: space-between;
 }
 
 .elbysodic-composer-panel__header {
-    border-bottom: 1px solid var(--chirpui-border-subtle);
-    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--eb-border-subtle);
+    padding-bottom: var(--elbysodic-space-sm);
 }
 
 .elbysodic-composer-panel__header > div,
 .elbysodic-composer-panel__bar > div:first-child {
     display: grid;
-    gap: 0.25rem;
+    gap: var(--elbysodic-space-2xs);
 }
 
-.elbysodic-composer-panel h3 {
-    font-size: var(--chirpui-font-lg);
+.elbysodic-composer-panel :is(h2, h3) {
+    font-size: var(--eb-font-lg);
     line-height: 1.15;
 }
 
 .elbysodic-composer-panel__header p,
 .elbysodic-composer-panel__bar p {
-    color: var(--chirpui-text-muted);
-    font-size: var(--chirpui-font-sm);
+    color: var(--eb-text-muted);
+    font-size: var(--eb-font-sm);
     line-height: 1.4;
-}
-
-.elbysodic-composer-toggle {
-    align-items: center;
-    border: 1px solid var(--chirpui-border);
-    border-radius: var(--chirpui-radius-sm);
-    color: var(--chirpui-text-muted);
-    display: inline-flex;
-    gap: 0.25rem;
-    padding: 0.2rem;
-    width: fit-content;
 }
 
 .elbysodic-composer-toggle input {
     position: absolute;
     opacity: 0;
-}
-
-.elbysodic-composer-toggle label {
-    cursor: pointer;
-}
-
-.elbysodic-composer-toggle span {
-    border-radius: var(--chirpui-radius-sm);
-    display: block;
-    font-size: var(--chirpui-font-sm);
-    padding: 0.25rem 0.55rem;
-}
-
-.elbysodic-composer-toggle input:focus-visible + span {
-    outline: 2px solid var(--chirpui-focus-ring);
-    outline-offset: 2px;
-}
-
-.elbysodic-composer-toggle input:checked + span {
-    background: var(--chirpui-accent);
-    color: var(--chirpui-bg);
 }
 
 .elbysodic-composer-toolbar {
@@ -235,32 +132,30 @@
     border-radius: 0;
     display: flex;
     flex-wrap: wrap;
-    gap: 0.25rem;
+    gap: var(--elbysodic-space-2xs);
     margin: 0;
     padding: 0;
 }
 
 .elbysodic-scene-composer-tools {
     align-items: center;
-    border-bottom: 1px solid var(--chirpui-border-subtle);
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem;
+    gap: var(--elbysodic-space-xs);
     justify-content: space-between;
-    padding-bottom: 0.45rem;
 }
 
 .elbysodic-composer-tool {
     align-items: center;
     aspect-ratio: 1;
-    background: color-mix(in srgb, var(--chirpui-accent) 5%, var(--chirpui-bg-subtle));
-    border: 1px solid var(--chirpui-border);
-    border-radius: var(--chirpui-radius-sm);
-    color: var(--chirpui-text);
+    background: transparent;
+    border: 0;
+    border-radius: var(--eb-radius-sm);
+    color: var(--eb-text-muted);
     cursor: pointer;
     display: inline-flex;
-    font-family: var(--chirpui-ui-font-family);
-    font-size: var(--chirpui-font-xs);
+    font-family: var(--eb-ui-font-family);
+    font-size: var(--eb-font-xs);
     font-weight: 700;
     justify-content: center;
     line-height: 1;
@@ -269,22 +164,21 @@
 }
 
 .elbysodic-composer-tool:hover {
-    background: color-mix(in srgb, var(--chirpui-accent) 12%, var(--chirpui-bg-subtle));
-    border-color: var(--chirpui-card-hover-border);
-    color: var(--chirpui-accent);
+    background: color-mix(in srgb, var(--eb-accent) 12%, var(--eb-bg-subtle));
+    color: var(--eb-link);
 }
 
 .elbysodic-composer-tool:focus-visible {
-    outline: 2px solid var(--chirpui-focus-ring);
+    outline: 2px solid var(--eb-focus-ring);
     outline-offset: 2px;
 }
 
 .elbysodic-composer-preview {
-    background: color-mix(in srgb, var(--chirpui-surface) 86%, var(--chirpui-bg));
-    border: 1px solid var(--chirpui-border-subtle);
-    border-radius: var(--chirpui-radius);
+    background: color-mix(in srgb, var(--eb-surface) 86%, var(--eb-bg));
+    border: 1px solid var(--eb-border-subtle);
+    border-radius: var(--eb-radius);
     min-height: 8rem;
-    padding: 1rem;
+    padding: var(--elbysodic-space);
 }
 
 .elbysodic-composer-body {
@@ -292,15 +186,15 @@
 }
 
 .elbysodic-composer-body textarea {
-    background: color-mix(in srgb, var(--chirpui-surface) 88%, var(--chirpui-bg));
+    background: color-mix(in srgb, var(--eb-surface) 88%, var(--eb-bg));
     font-size: 1.0625rem;
     line-height: 1.72;
     min-height: 9rem;
 }
 
 .elbysodic-composer-body textarea:focus {
-    border-color: color-mix(in srgb, var(--chirpui-accent) 56%, var(--chirpui-border));
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--chirpui-focus-ring) 24%, transparent);
+    border-color: color-mix(in srgb, var(--eb-accent) 56%, var(--eb-border));
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--eb-focus-ring) 24%, transparent);
 }
 
 .elbysodic-composer--reply .elbysodic-composer-body textarea {
@@ -308,12 +202,12 @@
 }
 
 .elbysodic-body-mention-list {
-    background: var(--chirpui-surface);
-    border: 1px solid var(--chirpui-border);
-    border-radius: var(--chirpui-radius);
-    box-shadow: var(--chirpui-shadow-md);
+    background: var(--eb-surface);
+    border: 1px solid var(--eb-border);
+    border-radius: var(--eb-radius);
+    box-shadow: var(--eb-shadow-md);
     display: grid;
-    gap: 0.25rem;
+    gap: var(--elbysodic-space-2xs);
     margin-top: 0.35rem;
     max-height: 16rem;
     overflow-y: auto;
@@ -332,19 +226,19 @@
 
 .elbysodic-composer-preview h2 + .elbysodic-post-content,
 .elbysodic-composer-preview h2 + p {
-    margin-top: 0.75rem;
+    margin-top: var(--elbysodic-space-sm);
 }
 
 .elbysodic-composer-preview .elbysodic-post-content {
-    color: color-mix(in srgb, var(--chirpui-text) 92%, var(--chirpui-text-muted));
+    color: color-mix(in srgb, var(--eb-text) 92%, var(--eb-text-muted));
     font-size: 1.0625rem;
     line-height: 1.72;
     max-width: 68ch;
 }
 
 .elbysodic-draft-status {
-    color: var(--chirpui-text-muted);
-    font-size: var(--chirpui-font-sm);
+    color: var(--eb-text-muted);
+    font-size: var(--eb-font-sm);
     margin: 0;
 }
 
@@ -362,18 +256,18 @@
 
 .elbysodic-post-style-preview {
     display: grid;
-    gap: 0.75rem;
-    margin: 0.25rem 0;
+    gap: var(--elbysodic-space-sm);
+    margin: var(--elbysodic-space-2xs) 0;
 }
 
 .elbysodic-post-style-preview__heading {
     align-items: center;
-    border-top: 1px solid var(--chirpui-border-subtle);
+    border-top: 1px solid var(--eb-border-subtle);
     display: flex;
     flex-wrap: wrap;
-    gap: 0.75rem;
+    gap: var(--elbysodic-space-sm);
     justify-content: space-between;
-    padding-top: 1rem;
+    padding-top: var(--elbysodic-space);
 }
 
 .elbysodic-post-style-preview__heading .elbysodic-kicker,
@@ -397,40 +291,40 @@
 
 .elbysodic-scene-form-grid {
     display: grid;
-    gap: 1rem;
+    gap: var(--elbysodic-space);
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
 }
 
 .elbysodic-scene-form-grid > div {
     display: grid;
-    gap: 0.5rem;
-    margin-bottom: 0.75rem;
+    gap: var(--elbysodic-space-xs);
+    margin-bottom: var(--elbysodic-space-sm);
 }
 
-.elbysodic-scene-form-grid .chirpui-field__label {
+.elbysodic-scene-form-grid .eb-field__label {
     display: block;
     line-height: 1.2;
 }
 
 .elbysodic-participant-picker {
-    border: 1px solid var(--chirpui-border-subtle);
-    border-radius: var(--chirpui-radius);
+    border: 1px solid var(--eb-border-subtle);
+    border-radius: var(--eb-radius);
     margin: 0;
-    padding: 1rem;
+    padding: var(--elbysodic-space);
 }
 
 .elbysodic-participant-picker__grid {
     display: grid;
-    gap: 0.75rem;
+    gap: var(--elbysodic-space-sm);
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
-    margin-top: 0.75rem;
+    margin-top: var(--elbysodic-space-sm);
 }
 
 .elbysodic-participant-picker__option {
     align-items: center;
-    background: color-mix(in srgb, var(--chirpui-accent) 4%, var(--chirpui-bg-subtle));
-    border: 1px solid var(--chirpui-border-subtle);
-    border-radius: var(--chirpui-radius-sm);
+    background: color-mix(in srgb, var(--eb-accent) 4%, var(--eb-bg-subtle));
+    border: 1px solid var(--eb-border-subtle);
+    border-radius: var(--eb-radius-sm);
     cursor: pointer;
     display: grid;
     gap: 0.65rem;
@@ -440,20 +334,20 @@
 }
 
 .elbysodic-participant-picker__option:has(input:checked) {
-    border-color: var(--chirpui-accent);
+    border-color: var(--eb-accent);
 }
 
 .elbysodic-mention-picker {
     display: grid;
-    gap: 0.5rem;
+    gap: var(--elbysodic-space-xs);
     position: relative;
 }
 
 .elbysodic-mention-picker__control {
     align-items: center;
-    background: var(--chirpui-surface);
-    border: 1px solid var(--chirpui-border);
-    border-radius: var(--chirpui-radius);
+    background: var(--eb-surface);
+    border: 1px solid var(--eb-border);
+    border-radius: var(--eb-radius);
     cursor: text;
     display: flex;
     flex-wrap: wrap;
@@ -463,14 +357,14 @@
 }
 
 .elbysodic-mention-picker__control:focus-within {
-    border-color: var(--chirpui-focus-ring);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--chirpui-focus-ring) 22%, transparent);
+    border-color: var(--eb-focus-ring);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--eb-focus-ring) 22%, transparent);
 }
 
 .elbysodic-mention-picker__input {
     background: transparent;
     border: 0;
-    color: var(--chirpui-text);
+    color: var(--eb-text);
     flex: 1 1 10rem;
     font: inherit;
     min-width: 8rem;
@@ -480,12 +374,12 @@
 
 .elbysodic-mention-token {
     align-items: center;
-    background: color-mix(in srgb, var(--chirpui-accent) 16%, var(--chirpui-bg-subtle));
-    border: 1px solid color-mix(in srgb, var(--chirpui-accent) 42%, var(--chirpui-border));
+    background: color-mix(in srgb, var(--eb-accent) 16%, var(--eb-bg-subtle));
+    border: 1px solid color-mix(in srgb, var(--eb-accent) 42%, var(--eb-border));
     border-radius: 999px;
-    color: var(--chirpui-text);
+    color: var(--eb-text);
     display: inline-flex;
-    font-size: var(--chirpui-font-sm);
+    font-size: var(--eb-font-sm);
     font-weight: 700;
     gap: 0.35rem;
     line-height: 1;
@@ -498,7 +392,7 @@
     background: transparent;
     border: 0;
     border-radius: 999px;
-    color: var(--chirpui-text-muted);
+    color: var(--eb-text-muted);
     cursor: pointer;
     display: inline-flex;
     font: inherit;
@@ -509,17 +403,17 @@
 }
 
 .elbysodic-mention-token button:hover {
-    background: color-mix(in srgb, var(--chirpui-accent) 18%, transparent);
-    color: var(--chirpui-text);
+    background: color-mix(in srgb, var(--eb-accent) 18%, transparent);
+    color: var(--eb-text);
 }
 
 .elbysodic-mention-picker__list {
     background: var(--elbysodic-glass-bg);
     border: 1px solid var(--elbysodic-glass-border);
-    border-radius: var(--chirpui-radius);
-    box-shadow: var(--chirpui-shadow-md);
+    border-radius: var(--eb-radius);
+    box-shadow: var(--eb-shadow-md);
     display: grid;
-    gap: 0.25rem;
+    gap: var(--elbysodic-space-2xs);
     left: 0;
     max-height: 18rem;
     overflow-y: auto;
@@ -532,15 +426,15 @@
 
 .elbysodic-mention-picker__list p {
     margin: 0;
-    padding: 0.65rem 0.75rem;
+    padding: 0.65rem var(--elbysodic-space-sm);
 }
 
 .elbysodic-mention-picker__result {
     align-items: center;
     background: transparent;
     border: 1px solid transparent;
-    border-radius: var(--chirpui-radius-sm);
-    color: var(--chirpui-text);
+    border-radius: var(--eb-radius-sm);
+    color: var(--eb-text);
     cursor: pointer;
     display: flex;
     gap: 0.65rem;
@@ -549,7 +443,7 @@
 }
 
 .elbysodic-mention-picker__result .elbysodic-character-avatar {
-    font-size: var(--chirpui-font-sm);
+    font-size: var(--eb-font-sm);
     width: 2.25rem;
 }
 
@@ -559,20 +453,20 @@
 }
 
 .elbysodic-mention-picker__result small {
-    color: var(--chirpui-text-muted);
-    font-size: var(--chirpui-font-sm);
+    color: var(--eb-text-muted);
+    font-size: var(--eb-font-sm);
     margin-top: 0.15rem;
 }
 
 .elbysodic-mention-picker__result:hover,
 .elbysodic-mention-picker__result.is-active {
-    background: color-mix(in srgb, var(--chirpui-accent) 9%, var(--chirpui-bg-subtle));
-    border-color: var(--chirpui-border-subtle);
+    background: color-mix(in srgb, var(--eb-accent) 9%, var(--eb-bg-subtle));
+    border-color: var(--eb-border-subtle);
 }
 
 .elbysodic-scene-panel {
     display: grid;
-    gap: 1rem;
+    gap: var(--elbysodic-space);
 }
 
 .elbysodic-scene-panel__header,
@@ -580,7 +474,7 @@
     align-items: start;
     display: flex;
     flex-wrap: wrap;
-    gap: 1rem;
+    gap: var(--elbysodic-space);
     justify-content: space-between;
 }
 
@@ -591,21 +485,21 @@
 
 .elbysodic-scene-panel__meta {
     display: grid;
-    gap: 1rem;
+    gap: var(--elbysodic-space);
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
 }
 
 .elbysodic-scene-panel__meta div {
     display: grid;
-    gap: 0.25rem;
+    gap: var(--elbysodic-space-2xs);
 }
 
 .elbysodic-scene-panel__join {
     align-items: center;
-    border-top: 1px solid var(--chirpui-border-subtle);
+    border-top: 1px solid var(--eb-border-subtle);
     display: flex;
     justify-content: flex-end;
-    padding-top: 1rem;
+    padding-top: var(--elbysodic-space);
 }
 
 @supports (backdrop-filter: blur(18px)) or (-webkit-backdrop-filter: blur(18px)) {
@@ -619,21 +513,13 @@
     .elbysodic-mention-picker__list {
         backdrop-filter: none;
         -webkit-backdrop-filter: none;
-        background: var(--chirpui-surface);
+        background: var(--eb-surface);
     }
 }
 
 @media (max-width: 48rem) {
     .elbysodic-composer-heading {
         display: grid;
-    }
-
-    .elbysodic-composer-character--selectable {
-        grid-template-columns: auto minmax(0, 1fr);
-    }
-
-    .elbysodic-composer-character__control {
-        grid-column: 1 / -1;
     }
 
     .elbysodic-composer-panel__header,
@@ -644,8 +530,8 @@
 
 /* Keep the long-form scene writer open and focused instead of nesting it in
  * another tinted card. The editor itself remains a clear, usable field. */
-.chirpui-surface:has(.elbysodic-composer--opening),
-.elbysodic-scene-composer-surface.chirpui-surface {
+.eb-surface:has(.elbysodic-composer--opening),
+.elbysodic-scene-composer-surface.eb-surface {
     background: transparent;
     border: 0;
     border-radius: 0;
@@ -658,55 +544,42 @@
     padding: clamp(1.25rem, 2.5vw, 2rem) clamp(1rem, 2.5vw, 2.25rem) clamp(1.75rem, 4vw, 3rem);
 }
 
-.elbysodic-composer--opening .elbysodic-composer-character--quiet {
-    background: transparent;
-    border-block: 1px solid var(--chirpui-border-subtle);
-    border-inline: 0;
-    border-radius: 0;
-    padding: 0.9rem 0;
-}
-
 .elbysodic-composer--opening #thread-title {
     background: transparent;
     border: 0;
-    border-block-end: 1px solid var(--chirpui-border-subtle);
+    border-block-end: 1px solid var(--eb-border-subtle);
     border-radius: 0;
-    font-size: var(--chirpui-font-lg);
+    font-size: var(--eb-font-lg);
     min-height: 3.25rem;
     padding-inline: 0.1rem;
 }
 
 .elbysodic-composer--opening #thread-title:focus-visible {
-    border-block-end-color: var(--chirpui-focus-ring);
-    outline: 2px solid var(--chirpui-focus-ring);
+    border-block-end-color: var(--eb-focus-ring);
+    outline: 2px solid var(--eb-focus-ring);
     outline-offset: 2px;
 }
 
 .elbysodic-composer--opening .elbysodic-composer-panel--writing {
     background: transparent;
     border: 0;
-    border-block-start: 1px solid var(--chirpui-border-subtle);
     border-radius: 0;
-    gap: 1rem;
-    padding: 1.15rem 0 0;
+    gap: var(--elbysodic-space);
+    padding: 0;
 }
 
 .elbysodic-composer--opening .elbysodic-composer-panel__bar {
+    display: flex;
+    flex-wrap: wrap;
     align-items: center;
 }
 
-.elbysodic-composer--opening .elbysodic-composer-tool {
-    background: transparent;
-    border-color: transparent;
-    border-radius: 0.35rem;
-}
-
 .elbysodic-composer--opening .elbysodic-composer-body textarea {
-    background: color-mix(in srgb, var(--chirpui-bg-subtle) 82%, transparent);
-    border-color: var(--chirpui-border-subtle);
-    border-radius: var(--chirpui-radius-sm);
+    background: color-mix(in srgb, var(--eb-bg-subtle) 82%, transparent);
+    border-color: var(--eb-border-subtle);
+    border-radius: var(--eb-radius-sm);
     min-height: 18rem;
-    padding: 1rem 1.1rem;
+    padding: var(--elbysodic-space) 1.1rem;
 }
 
 @media (max-width: 48rem) {
@@ -714,3 +587,93 @@
         padding-inline: 0;
     }
 }
+
+.rb-draft-feedback {
+    display:flex;
+    gap:var(--elbysodic-space-sm);
+    align-items:center;
+    flex-wrap:wrap;
+    margin-inline-end:auto;
+    font-size:var(--eb-font-sm);
+    color:var(--eb-text-muted);
+}
+.rb-word-count {font-variant-numeric:tabular-nums;white-space:nowrap}
+.rb-shell .rb-draft-feedback .elbysodic-draft-status {flex:auto}
+.rb-shell .elbysodic-composer-toolbar[inert] {opacity:.48}
+.rb-shell .elbysodic-composer-preview .elbysodic-post-content,
+.rb-shell .elbysodic-composer-body textarea {
+    font:400 clamp(1.06rem,1.55vw,1.22rem)/1.65 var(--rb-title);
+}
+.rb-shell .elbysodic-composer-tool {border-radius:var(--rb-control-radius)}
+
+@media(max-width:48rem) {
+  .rb-shell :is(.elbysodic-mention-picker,.elbysodic-mention-picker__control,.elbysodic-scene-form-grid > div) {min-width:0;grid-template-columns:minmax(0,1fr)}
+}
+
+/* One native select owns the entire hit area and keyboard focus. */
+.rb-picker {
+    position: relative;
+    min-inline-size: 0;
+    border-radius: var(--rb-control-radius);
+}
+.rb-picker-row {
+    display: none;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--elbysodic-space-sm);
+    padding: var(--elbysodic-space-xs) var(--elbysodic-space-sm);
+    background: var(--eb-bg-subtle);
+    border: 1px solid var(--rb-control-border);
+    border-radius: inherit;
+    transition: border-color var(--elbysodic-motion-feedback);
+}
+.rb-picker:is([data-picker-ready="true"], :has(> [data-elbysodic-submit-on-change-ready="true"])) {
+    & > .rb-picker-row { display: grid; }
+    & > select.eb-field__input {
+        position: absolute;
+        inset: 0;
+        inline-size: 100%;
+        block-size: 100%;
+        margin: 0;
+        cursor: pointer;
+        opacity: 0;
+    }
+}
+.rb-picker:is(:hover, :focus-within) .rb-picker-row { border-color: var(--rb-focus); }
+.rb-picker:has(> select:focus-visible), .elbysodic-queue-lens summary:focus-visible {
+    outline: 2px solid var(--rb-focus);
+    outline-offset: 3px;
+}
+.rb-picker-avatar {
+    display: grid;
+    place-items: center;
+    background: var(--eb-surface);
+    inline-size: var(--rb-control);
+    block-size: var(--rb-control);
+    border-radius: 50%;
+    overflow: hidden;
+}
+.rb-picker-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.rb-picker-copy { display: grid; gap: var(--elbysodic-space-2xs); overflow-wrap: anywhere; }
+.rb-picker-copy strong { color: var(--eb-text); line-height: 1.25; }
+.rb-picker-copy small {
+    font-size: var(--eb-font-sm);
+    line-height: 1.35;
+    color: var(--eb-text-muted);
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+}
+.rb-picker-copy small:empty { display: none; }
+.rb-picker-caret { transform: rotate(90deg); color: var(--eb-link); }
+
+.rb-draft-feedback,.rb-draft-feedback > * {min-inline-size:0;max-inline-size:100%;overflow-wrap:anywhere}
+.rb-draft-recovery {display:flex;align-items:center;gap:var(--elbysodic-space-xs);flex-wrap:wrap}
+.rb-draft-recovery summary {color:var(--eb-link);cursor:pointer;font:var(--rb-secondary-type)}
+.rb-draft-recovery details {min-width:0}
+.rb-draft-recovery details p {white-space:pre-wrap;max-block-size:30dvh;overflow:auto}
+.rb-shell :is(.elbysodic-post-content,.elbysodic-composer-preview,.rb-reference,.rb-story-row,.rb-picker-copy) {min-inline-size:0;overflow-wrap:anywhere}
+.rb-shell .elbysodic-post-content pre {white-space:pre-wrap;overflow-wrap:anywhere;max-inline-size:100%}
+.rb-shell .elbysodic-post-content img {max-inline-size:100%;block-size:auto}
+.rb-reference [data-reference-list] button {grid-template-columns:minmax(0, min(6em,35%)) minmax(0,1fr)}

@@ -1,8 +1,10 @@
 {% imports %}
-  {% from "chirpui/badge.html" import badge %}
-  {% from "chirpui/layout.html" import container, stack, section_header %}
-  {% from "chirpui/surface.html" import surface %}
-  {% from "_components/facets.html" import facet_pills %}
+  {% from "_components/ribbon.html" import route_layout %}
+  {% from "_components/icons.html" import icon %}
+  {% from "_components/ribbon.html" import badge %}
+  {% from "_components/ribbon.html" import container, stack, section_header %}
+  {% from "_components/ribbon.html" import surface %}
+  {% from "_components/facets.html" import facet_pills, character_traits %}
   {% from "_components/plot_hooks.html" import plot_hook_card %}
   {% from "_components/post_style_preview.html" import post_style_preview %}
   {% from "_components/thread_summary.html" import thread_card %}
@@ -18,12 +20,13 @@
 <div id="page-root">
 {% block page_root_inner %}
 {% block page_content %}
+{% call route_layout("detail", "characters/character_slug", "", viewer | default(none)) %}
 {% call container(max_width="72rem") %}
 {% call stack(gap="lg") %}
   {% if profile.can_manage %}
-  <a class="chirpui-link" href="/characters">← Your roster</a>
+  <a class="eb-link" href="/characters">{{ icon("arrow-left") }} Your roster</a>
   {% else %}
-  <a class="chirpui-link" href="/members/{{ profile.owner_membership.username }}">← {{ profile.owner_membership.display_name }}</a>
+  <a class="eb-link" href="/members/{{ profile.owner_membership.username }}">{{ icon("arrow-left") }} {{ profile.owner_membership.display_name }}</a>
   {% end %}
 
   {% call surface(variant="elevated") %}
@@ -32,26 +35,23 @@
     <a class="elbysodic-profile-hero__poster elbysodic-character-poster--{{ profile.character.slug }}"
        href="#recent-posts"
        aria-label="{{ profile.character.name }} posts">
-      {% if profile.character.poster_url %}
-      <img src="{{ profile.character.poster_url }}" alt="{{ profile.character.poster_alt or profile.character.name }}">
+      {% if profile.character.poster_url or profile.character.avatar_url %}
+      <img src="{{ profile.character.poster_url or profile.character.avatar_url }}" alt="{{ profile.character.poster_alt or profile.character.name }}">
       {% else %}
       <span aria-hidden="true">{{ profile.character.name[:1] }}</span>
-      {% end %}
-      {% if profile.character.tagline %}
-      <em>{{ profile.character.tagline }}</em>
       {% end %}
     </a>
     <div class="elbysodic-profile-hero__body">
       <div class="elbysodic-face-hub__identity">
         <div class="elbysodic-face-hub__status">
-          <span class="elbysodic-section-kicker">Face</span>
+          <span class="elbysodic-section-kicker">{{ viewer.community.name }}</span>
           <span class="elbysodic-face-hub__badges">
-            {{ badge("current", variant="success") if profile.is_default else badge(viewer.community.name, variant="muted") }}
-            {{ badge(profile.application_status_label, variant=profile.application_status_variant) }}
+            {% if profile.is_default %}{{ badge("Current character", variant="success") }}{% end %}
+            {% if profile.can_manage %}{{ badge(profile.application_status_label, variant=profile.application_status_variant) }}{% end %}
           </span>
         </div>
         <div>
-          <h2>{{ profile.character.name }}</h2>
+          <h1>{{ profile.character.name }}</h1>
           {% if profile.character.tagline %}
           <p class="elbysodic-face-hub__tagline">{{ profile.character.tagline }}</p>
           {% end %}
@@ -59,57 +59,46 @@
         <p class="elbysodic-copy-lead">{{ profile.character.summary }}</p>
         <div class="elbysodic-face-hub__meta">
           <p class="elbysodic-copy-meta">
-            writer
-            <a class="chirpui-link" href="/members/{{ profile.owner_membership.username }}">
+            Written by
+            <a class="eb-link" href="/members/{{ profile.owner_membership.username }}">
               {{ profile.owner_membership.username }}
             </a>
           </p>
-          <p class="elbysodic-copy-status">
-            {% if profile.is_default %}
-            Active in the identity menu
-            {% else %}
-            Community face: {{ viewer.community.name }}
-            {% end %}
-          </p>
         </div>
-        <p class="elbysodic-accent-source">
-          <span class="elbysodic-accent-source__swatch" aria-hidden="true"
-                {% if profile.accent_color %}style="--elbysodic-accent-source-color: {{ profile.accent_color }}"{% end %}></span>
-          <span>{{ profile.accent_source_label }}</span>
-          <small>{{ profile.accent_source_detail }}</small>
-        </p>
-        {{ facet_pills(profile.facets) }}
+        {{ character_traits(trait_groups) }}
       </div>
       <div class="elbysodic-face-hub__actions">
-        <a class="chirpui-btn chirpui-btn--secondary" href="#tracker">Scene tracker</a>
-        <a class="chirpui-btn chirpui-btn--secondary" href="#plotter">Plotter</a>
+        <a class="eb-btn eb-btn--secondary" href="#tracker">{{ icon("scene", size="sm") }} Scene tracker</a>
+        <a class="eb-btn eb-btn--secondary" href="#plotter">{{ icon("plotting", size="sm") }} Plotter</a>
         {% if profile.can_manage %}
-        <a class="chirpui-btn chirpui-btn--secondary" href="/applications/{{ profile.character.slug }}">Open review room</a>
+        <a class="eb-btn eb-btn--secondary" href="#character-studio" data-open-editor>{{ icon("settings", size="sm") }} Edit character</a>
         {% end %}
       </div>
       {% if profile.can_manage %}
+      {% if not profile.is_default or profile.character.application_status in ("draft", "revision_requested") %}
       <div class="elbysodic-face-hub__actions elbysodic-face-hub__actions--primary">
         {% if profile.character.application_status == "draft" %}
         <form method="post" hx-boost="false">
         {{ csrf_field() }}
           <input type="hidden" name="intent" value="submit_application">
-          <button type="submit" class="chirpui-btn chirpui-btn--primary">Submit application</button>
+          <button type="submit" class="eb-btn eb-btn--primary">Submit application</button>
         </form>
         {% elif profile.character.application_status == "revision_requested" %}
         <form method="post" hx-boost="false">
         {{ csrf_field() }}
           <input type="hidden" name="intent" value="submit_application">
-          <button type="submit" class="chirpui-btn chirpui-btn--primary">Resubmit application</button>
+          <button type="submit" class="eb-btn eb-btn--primary">Resubmit application</button>
         </form>
         {% end %}
         {% if not profile.is_default %}
         <form method="post" hx-boost="false">
         {{ csrf_field() }}
           <input type="hidden" name="intent" value="set_default">
-          <button type="submit" class="chirpui-btn chirpui-btn--secondary">Set current face</button>
+          <button type="submit" class="eb-btn eb-btn--secondary">Make {{ profile.character.name }} current</button>
         </form>
         {% end %}
       </div>
+      {% end %}
       {% end %}
     </div>
   </article>
@@ -118,24 +107,24 @@
   {% call surface(variant="elevated") %}
   <section class="elbysodic-face-writing-lane" aria-labelledby="face-writing-lane-heading">
     <div class="elbysodic-face-writing-lane__copy">
-      <p class="elbysodic-section-kicker">Queue</p>
-      <h2 id="face-writing-lane-heading">{{ profile.character.name }}'s replies</h2>
+      <p class="elbysodic-section-kicker">Scenes</p>
+      <h2 id="face-writing-lane-heading">{% if profile.can_manage %}Write as {{ profile.character.name }}{% else %}{{ profile.character.name }}’s scenes{% end %}</h2>
       {% if profile.activity.needs_reply %}
       {% set next_reply = profile.activity.needs_reply[0] %}
       <p class="elbysodic-face-writing-lane__next">
-        <a class="chirpui-link" href="/my/threads?character={{ profile.character.slug }}">Needs {{ profile.character.name }}</a>
+        <a class="eb-link" href="/my/threads?character={{ profile.character.slug }}">Needs {{ profile.character.name }}</a>
         · latest in
-        <a class="chirpui-link"
-           href="/boards/{{ next_reply.board.slug }}/threads/{{ next_reply.thread.slug }}{{ "#" ~ next_reply.jump_post.anchor if next_reply.jump_post else "" }}">
+        <a class="eb-link"
+           href="/boards/{{ next_reply.board.slug }}/threads/{{ next_reply.thread.slug }}?as={{ profile.character.slug }}{{ "#" ~ next_reply.jump_post.anchor if next_reply.jump_post else "" }}">
           {{ next_reply.thread.title }}
         </a>
       </p>
       {% elif profile.activity.waiting_on_others %}
       {% set waiting_scene = profile.activity.waiting_on_others[0] %}
       <p class="elbysodic-face-writing-lane__next">
-        <a class="chirpui-link" href="/my/threads?character={{ profile.character.slug }}">Waiting on {{ profile.character.name }}</a>
+        <a class="eb-link" href="/my/threads?character={{ profile.character.slug }}">Waiting on {{ profile.character.name }}</a>
         · latest in
-        <a class="chirpui-link" href="/boards/{{ waiting_scene.board.slug }}/threads/{{ waiting_scene.thread.slug }}">
+        <a class="eb-link" href="/boards/{{ waiting_scene.board.slug }}/threads/{{ waiting_scene.thread.slug }}">
           {{ waiting_scene.thread.title }}
         </a>
       </p>
@@ -150,12 +139,17 @@
       {{ metric_item(profile.post_count, "Posts") }}
     </div>
     {% if profile.can_manage %}
-    <a class="chirpui-btn chirpui-btn--primary elbysodic-face-writing-lane__action"
-       href="/my/threads?character={{ profile.character.slug }}">
-      Open filtered queue
-    </a>
+    <div class="rb-scene-actions">
+      {% if profile.activity.needs_reply %}
+      {% set next_reply = profile.activity.needs_reply[0] %}
+      <a class="eb-btn eb-btn--primary" href="/boards/{{ next_reply.board.slug }}/threads/{{ next_reply.thread.slug }}?as={{ profile.character.slug }}{{ "#" ~ next_reply.jump_post.anchor if next_reply.jump_post else "" }}">
+        {{ icon("reply", size="sm") }} Reply as {{ profile.character.name }}
+      </a>
+      {% end %}
+      <a class="eb-link" href="/my/threads?character={{ profile.character.slug }}">View character scenes</a>
+    </div>
     {% else %}
-    <a class="chirpui-btn chirpui-btn--secondary elbysodic-face-writing-lane__action"
+    <a class="eb-btn eb-btn--secondary elbysodic-face-writing-lane__action"
        href="/members/{{ profile.owner_membership.username }}">
       View writer
     </a>
@@ -163,57 +157,21 @@
   </section>
   {% end %}
 
-  {% if profile.can_manage %}
-  {% call surface(variant="elevated") %}
-  <section class="chirpui-stack chirpui-stack--md" aria-labelledby="face-next-actions-heading">
-    <div class="chirpui-cluster elbysodic-cluster--between">
-      <div>
-        <p class="elbysodic-section-kicker">Now</p>
-        <h2 id="face-next-actions-heading">Write as {{ profile.character.name }}</h2>
-      </div>
-      {% if profile.is_default %}
-      {{ badge("active-face defaults on", variant="success") }}
-      {% else %}
-      {{ badge("set current for discovery", variant="warning") }}
-      {% end %}
-    </div>
-    <div class="elbysodic-profile-section-actions">
-      {% if profile.activity.needs_reply %}
-      {% set next_reply = profile.activity.needs_reply[0] %}
-      <a class="chirpui-btn chirpui-btn--primary"
-         href="/boards/{{ next_reply.board.slug }}/threads/{{ next_reply.thread.slug }}{{ "#" ~ next_reply.jump_post.anchor if next_reply.jump_post else "" }}">
-        Reply as {{ profile.character.name }}
-      </a>
-      {% end %}
-      {% if not profile.is_default %}
-      <form method="post" hx-boost="false">
-        {{ csrf_field() }}
-        <input type="hidden" name="intent" value="set_default">
-        <button type="submit" class="chirpui-btn chirpui-btn--secondary">
-          Make {{ profile.character.name }} current
-        </button>
-      </form>
-      {% end %}
-      <a class="chirpui-btn chirpui-btn--secondary" href="#new-plot-hook">Publish plot hook</a>
-    </div>
-  </section>
-  {% end %}
-  {% end %}
-
-  <section id="plotter" class="chirpui-stack chirpui-stack--md">
+  <section id="plotter" class="eb-stack eb-stack--md">
     {% call section_header("Plotter") %}
-    Character hooks, wanted hooks, and story invitations orbiting this face.
+    {% if profile.can_manage %}
+    <a class="eb-link" href="#new-plot-hook" data-open-editor>{{ icon("add", size="sm") }} New plot hook</a>
+    {% end %}
     {% end %}
     {% if profile.plot_hooks %}
-    <div class="elbysodic-section-kicker">Character hooks</div>
     <div class="elbysodic-wanted-grid">
       {% for item in profile.plot_hooks %}
       {{ plot_hook_card(item) }}
       {% end %}
     </div>
-    {% elif profile.can_manage %}
+    {% elif not profile.wanted_ads %}
     {% call surface(variant="elevated") %}
-    <p class="elbysodic-empty-state">No plot hooks for {{ profile.character.name }} yet. Open New plot hook when you are ready to invite a scene or connection.</p>
+    <p class="elbysodic-empty-state">{% if profile.can_manage %}Invite another writer into {{ profile.character.name }}’s story with a plot hook.{% else %}No open invitations right now.{% end %}</p>
     {% end %}
     {% end %}
     {% if profile.wanted_ads %}
@@ -227,7 +185,7 @@
   </section>
 
   {% if profile.plotting_rooms %}
-  <section class="chirpui-stack chirpui-stack--md">
+  <section class="eb-stack eb-stack--md">
     {% call section_header("Plotting now") %}
     Rooms where {{ profile.character.name }} is already in conversation.
     {% end %}
@@ -236,14 +194,14 @@
       {% call surface(variant="elevated") %}
       <article class="elbysodic-interest-card">
         <div>
-          <h3><a class="chirpui-link" href="/plotting/{{ item.room.id }}">{{ item.room.title }}</a></h3>
+          <h3><a class="eb-link" href="/plotting/{{ item.room.id }}">{{ item.room.title }}</a></h3>
           {% if item.room.summary %}
           <p class="elbysodic-copy-summary">{{ item.room.summary }}</p>
           {% end %}
         </div>
         <div class="elbysodic-interest-card__meta">
           {{ badge(item.room.status, variant="info") }}
-          <a class="chirpui-link" href="{{ item.source_href }}">Source</a>
+          <a class="eb-link" href="{{ item.source_href }}">Source</a>
         </div>
       </article>
       {% end %}
@@ -260,21 +218,21 @@
       <span id="new-plot-hook">New plot hook</span>
       <small>A lightweight invitation for scenes, connections, or relationship plotting.</small>
     </summary>
-    <form method="post" hx-boost="false" class="chirpui-stack chirpui-stack--md" aria-labelledby="new-plot-hook">
+    <form method="post" hx-boost="false" class="eb-stack eb-stack--md" aria-labelledby="new-plot-hook">
         {{ csrf_field() }}
       <input type="hidden" name="intent" value="create_plot_hook">
       <div class="elbysodic-form-grid">
         <div>
-          <label class="chirpui-field__label" for="plot-hook-title">Title</label>
+          <label class="eb-field__label" for="plot-hook-title">Title</label>
           <input id="plot-hook-title"
-                 class="chirpui-field__input"
+                 class="eb-field__input"
                  name="plot_hook_title"
                  autocomplete="off"
                  required>
         </div>
         <div>
-          <label class="chirpui-field__label" for="plot-hook-type">Type</label>
-          <select id="plot-hook-type" class="chirpui-field__input" name="plot_hook_type">
+          <label class="eb-field__label" for="plot-hook-type">Type</label>
+          <select id="plot-hook-type" class="eb-field__input" name="plot_hook_type">
             {% for hook_type in plot_hook_types %}
             <option value="{{ hook_type }}">{{ hook_type.replace("_", " ").title() }}</option>
             {% end %}
@@ -282,21 +240,21 @@
         </div>
       </div>
       <div>
-        <label class="chirpui-field__label" for="plot-hook-summary">Summary</label>
+        <label class="eb-field__label" for="plot-hook-summary">Summary</label>
         <input id="plot-hook-summary"
-               class="chirpui-field__input"
+               class="eb-field__input"
                name="plot_hook_summary"
                autocomplete="off">
       </div>
       <div>
-        <label class="chirpui-field__label" for="plot-hook-body">Pitch</label>
+        <label class="eb-field__label" for="plot-hook-body">Pitch</label>
         <textarea id="plot-hook-body"
-                  class="chirpui-field__input"
+                  class="eb-field__input"
                   name="plot_hook_body"
                   rows="5"></textarea>
       </div>
-      <div class="chirpui-stack chirpui-stack--sm">
-        <p class="chirpui-field__label">World lenses</p>
+      <div class="eb-stack eb-stack--sm">
+        <p class="eb-field__label">World lenses</p>
         {% for group in profile.facet_choices %}
         {% if group.choices %}
         <fieldset class="elbysodic-facet-choice-group">
@@ -316,8 +274,8 @@
         {% end %}
         {% end %}
       </div>
-      <div class="chirpui-cluster elbysodic-cluster--end">
-        <button type="submit" class="chirpui-btn chirpui-btn--primary">Publish plot hook</button>
+      <div class="eb-cluster elbysodic-cluster--end">
+        <button type="submit" class="eb-btn eb-btn--primary">Publish plot hook</button>
       </div>
     </form>
   </details>
@@ -325,7 +283,7 @@
   {% end %}
 
   {% if profile.reserves %}
-  <section class="chirpui-stack chirpui-stack--md">
+  <section class="eb-stack eb-stack--md">
     {% call section_header("Reserves") %}
     Claims and hooks currently tied to {{ profile.character.name }}.
     {% end %}
@@ -336,7 +294,7 @@
         <div>
           {% if item.wanted_ad %}
           <h3>
-            <a class="chirpui-link" href="/wanted/{{ item.wanted_ad.slug }}">{{ item.reserve.title }}</a>
+            <a class="eb-link" href="/wanted/{{ item.wanted_ad.slug }}">{{ item.reserve.title }}</a>
           </h3>
           {% else %}
           <h3>{{ item.reserve.title }}</h3>
@@ -356,7 +314,7 @@
   </section>
   {% end %}
 
-  <section id="tracker" class="chirpui-stack chirpui-stack--md">
+  <section id="tracker" class="eb-stack eb-stack--md">
     {% call section_header("Scenes") %}
     {{ profile.character.name }}'s scene tracker and thread history.
     {% end %}
@@ -380,19 +338,20 @@
     </summary>
     <form method="post"
           hx-boost="false"
-          class="chirpui-stack chirpui-stack--md"
+          class="eb-stack eb-stack--md"
           aria-labelledby="character-studio"
           x-data="elbysodicPostStylePreview('{{ post_style_preview_config_id }}')">
         {{ csrf_field() }}
       {% if error %}
-      <p class="chirpui-field__error">{{ error }}</p>
+      <p class="eb-field__error" role="alert">{{ error }}</p>
       {% end %}
+      <a class="eb-link" href="/applications/{{ profile.character.slug }}">Open review room</a>
       <input type="hidden" name="intent" value="save">
       <div class="elbysodic-form-grid">
         <div>
-          <label class="chirpui-field__label" for="character-name">Name</label>
+          <label class="eb-field__label" for="character-name">Name</label>
           <input id="character-name"
-                 class="chirpui-field__input"
+                 class="eb-field__input"
                  name="name"
                  value="{{ name }}"
                  x-model="name"
@@ -400,44 +359,44 @@
                  required>
         </div>
         <div>
-          <label class="chirpui-field__label" for="character-avatar">Avatar URL</label>
+          <label class="eb-field__label" for="character-avatar">Avatar URL</label>
           <input id="character-avatar"
-                 class="chirpui-field__input"
+                 class="eb-field__input"
                  name="avatar_url"
                  value="{{ avatar_url }}"
                  autocomplete="off">
         </div>
         <div>
-          <label class="chirpui-field__label" for="character-poster">Poster URL</label>
+          <label class="eb-field__label" for="character-poster">Poster URL</label>
           <input id="character-poster"
-                 class="chirpui-field__input"
+                 class="eb-field__input"
                  name="poster_url"
                  value="{{ poster_url }}"
                  x-model="posterUrl"
                  autocomplete="off">
         </div>
         <div>
-          <label class="chirpui-field__label" for="character-poster-alt">Poster alt text</label>
+          <label class="eb-field__label" for="character-poster-alt">Poster alt text</label>
           <input id="character-poster-alt"
-                 class="chirpui-field__input"
+                 class="eb-field__input"
                  name="poster_alt"
                  value="{{ poster_alt }}"
                  x-model="posterAlt"
                  autocomplete="off">
         </div>
         <div>
-          <label class="chirpui-field__label" for="character-tagline">Tagline</label>
+          <label class="eb-field__label" for="character-tagline">Tagline</label>
           <input id="character-tagline"
-                 class="chirpui-field__input"
+                 class="eb-field__input"
                  name="tagline"
                  value="{{ tagline }}"
                  x-model="tagline"
                  autocomplete="off">
         </div>
         <div>
-          <label class="chirpui-field__label" for="character-accent-source">Accent source</label>
+          <label class="eb-field__label" for="character-accent-source">Accent source</label>
           <select id="character-accent-source"
-                  class="chirpui-field__input"
+                  class="eb-field__input"
                   name="accent_source"
                   x-model="accentSource">
             <option value="inherit" {% if accent_source != "custom" %}selected{% end %}>Inherit from community direction</option>
@@ -445,22 +404,22 @@
           </select>
         </div>
         <div x-show="accentSource === 'custom'">
-          <label class="chirpui-field__label" for="character-accent">Custom accent color</label>
+          <label class="eb-field__label" for="character-accent">Custom accent color</label>
           <input id="character-accent"
-                 class="chirpui-field__input"
+                 class="eb-field__input"
                  name="accent_color"
                  value="{{ accent_color }}"
                  x-model="customAccent"
                  placeholder="Inherit from community direction"
                  autocomplete="off">
           <p class="elbysodic-field-hint">
-            Current source: {{ profile.accent_source_label }}. Leave blank to inherit from the community direction.
+            Current source: {{ profile.accent_source_label }} · {{ profile.accent_source_detail }}. Leave blank to inherit from the realm.
           </p>
         </div>
         <div>
-          <label class="chirpui-field__label" for="character-post-style-preset">Style preset</label>
+          <label class="eb-field__label" for="character-post-style-preset">Style preset</label>
           <select id="character-post-style-preset"
-                  class="chirpui-field__input"
+                  class="eb-field__input"
                   name="post_style_preset"
                   x-model="stylePreset"
                   @change="applyPreset()">
@@ -474,9 +433,9 @@
           <p class="elbysodic-field-hint">Choosing a preset applies its approved post tokens on save.</p>
         </div>
         <div>
-          <label class="chirpui-field__label" for="character-post-profile-variant">Post rail</label>
+          <label class="eb-field__label" for="character-post-profile-variant">Post rail</label>
           <select id="character-post-profile-variant"
-                  class="chirpui-field__input"
+                  class="eb-field__input"
                   name="post_profile_variant"
                   x-model="postProfileVariant">
             {% for value, label in post_profile_variant_labels.items() %}
@@ -487,9 +446,9 @@
           </select>
         </div>
         <div>
-          <label class="chirpui-field__label" for="character-post-accent-style">Post accent</label>
+          <label class="eb-field__label" for="character-post-accent-style">Post accent</label>
           <select id="character-post-accent-style"
-                  class="chirpui-field__input"
+                  class="eb-field__input"
                   name="post_accent_style"
                   x-model="postAccentStyle">
             {% for value, label in post_accent_style_labels.items() %}
@@ -500,9 +459,9 @@
           </select>
         </div>
         <div>
-          <label class="chirpui-field__label" for="character-post-border-style">Post border</label>
+          <label class="eb-field__label" for="character-post-border-style">Post border</label>
           <select id="character-post-border-style"
-                  class="chirpui-field__input"
+                  class="eb-field__input"
                   name="post_border_style"
                   x-model="postBorderStyle">
             {% for value, label in post_border_style_labels.items() %}
@@ -513,9 +472,9 @@
           </select>
         </div>
         <div>
-          <label class="chirpui-field__label" for="character-post-title-style">Identity type</label>
+          <label class="eb-field__label" for="character-post-title-style">Identity type</label>
           <select id="character-post-title-style"
-                  class="chirpui-field__input"
+                  class="eb-field__input"
                   name="post_title_style"
                   x-model="postTitleStyle">
             {% for value, label in post_title_style_labels.items() %}
@@ -526,9 +485,9 @@
           </select>
         </div>
         <div>
-          <label class="chirpui-field__label" for="character-post-density">Post density</label>
+          <label class="eb-field__label" for="character-post-density">Post density</label>
           <select id="character-post-density"
-                  class="chirpui-field__input"
+                  class="eb-field__input"
                   name="post_density"
                   x-model="postDensity">
             {% for value, label in post_density_labels.items() %}
@@ -556,30 +515,30 @@
         True
       ) }}
       <div>
-        <label class="chirpui-field__label" for="character-summary">Summary</label>
+        <label class="eb-field__label" for="character-summary">Summary</label>
         <textarea id="character-summary"
-                  class="chirpui-field__input"
+                  class="eb-field__input"
                   name="summary"
                   x-model="summary"
                   rows="4">{{ summary }}</textarea>
       </div>
-      <div class="chirpui-cluster elbysodic-cluster--end">
-        <button type="submit" class="chirpui-btn chirpui-btn--primary">Save character</button>
+      <div class="eb-cluster elbysodic-cluster--end">
+        <button type="submit" class="eb-btn eb-btn--primary">Save character</button>
       </div>
     </form>
   </details>
   {% end %}
   {% end %}
 
-  <div id="recent-posts" class="chirpui-stack chirpui-stack--md">
+  <div id="recent-posts" class="eb-stack eb-stack--md">
     <h2>Recent posts</h2>
     {% for item in profile.recent_posts %}
     {% call surface(variant="elevated") %}
-    <article class="chirpui-stack chirpui-stack--sm">
-      <div class="chirpui-cluster elbysodic-cluster--between">
+    <article class="eb-stack eb-stack--sm">
+      <div class="eb-cluster elbysodic-cluster--between">
         <div>
           <h3>
-            <a class="chirpui-link"
+            <a class="eb-link"
                href="/boards/{{ item.board.slug }}/threads/{{ item.thread.slug }}#{{ item.post.anchor }}">
               {{ item.thread.title }}
             </a>
@@ -588,7 +547,7 @@
             {{ item.board.name }} · {{ item.post.created_at_label }}
           </p>
         </div>
-        <a class="chirpui-link"
+        <a class="eb-link"
            href="/boards/{{ item.board.slug }}/threads/{{ item.thread.slug }}#{{ item.post.anchor }}"
            aria-label="Jump to post {{ item.post.post.post_number }}">
           #{{ item.post.post.post_number }}
@@ -601,6 +560,7 @@
     {% end %}
     {% end %}
   </div>
+{% end %}
 {% end %}
 {% end %}
 {% end %}

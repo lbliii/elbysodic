@@ -1,0 +1,59 @@
+{% imports %}
+  {% from "_components/ribbon.html" import avatar %}
+  {% from "_components/icons.html" import icon %}
+{% end %}
+
+{% def identity_portrait(character) %}
+{% if character.avatar_url %}<img src="{{ character.avatar_url }}" alt="">{% else %}{{ character.name[:1] }}{% end %}
+{% end %}
+
+{# Prospective cast and writers with no character do not have profile links. #}
+{% def identity_label(name) %}
+<span class="elbysodic-character-chip"><span>{{ name }}</span>{% slot %}</span>
+{% end %}
+
+{% def character_identity(character, linked=true, face=false) %}
+{% if face and linked %}
+<a class="elbysodic-scene-cast__face" href="/characters/{{ character.slug }}" title="{{ character.name }}" aria-label="{{ character.name }}">
+  {{ avatar(src=character.avatar_url, initials=character.name[:1], alt=character.name, size="sm") }}
+</a>
+{% else %}
+{% if linked %}<a class="elbysodic-character-chip" href="/characters/{{ character.slug }}">{% else %}<span class="elbysodic-character-chip">{% end %}
+  <span class="elbysodic-character-avatar" aria-hidden="true">{{ identity_portrait(character) }}</span>
+  <span>{{ character.name }}</span>
+{% if linked %}</a>{% else %}</span>{% end %}
+{% end %}
+{% end %}
+
+{# The native control stays visible until its binding is ready. #}
+{% def character_picker(account=none) %}
+<div class="rb-picker"{% if not account %} :data-picker-ready="character().name ? 'true' : null"{% end %}>
+  <div class="rb-picker-row" aria-hidden="true">
+    <span class="rb-picker-avatar">
+      {% if account %}
+      {{ identity_portrait(account.current_character) }}
+      {% else %}
+      <template x-if="character().avatar_url"><img :src="character().avatar_url" alt=""></template>
+      <span x-show="!character().avatar_url" x-text="character().initial"></span>
+      {% end %}
+    </span>
+    <span class="rb-picker-copy">
+      {% if account %}
+      <strong>{{ account.current_character.name }}</strong>
+      <small>{{ account.membership.display_name or account.membership.username }} · {{ account.role.name }} in {{ account.community.name }}</small>
+      {% else %}
+      <strong x-text="character().name"></strong>
+      <small x-text="character().summary || ''"></small>
+      {% end %}
+    </span>
+    {{ icon("chevron-right", size="sm", cls="rb-picker-caret") }}
+  </div>
+  {% slot %}
+</div>
+{% end %}
+
+{% def character_options(roster, selected) %}
+{% for character in roster %}
+<option value="{{ character.id }}" {{ "selected" if character.id == selected.id else "" }}>{{ character.name }}</option>
+{% end %}
+{% end %}

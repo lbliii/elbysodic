@@ -1,6 +1,6 @@
 {% imports %}
-  {% from "chirpui/badge.html" import badge %}
-  {% from "chirpui/surface.html" import surface %}
+  {% from "_components/ribbon.html" import badge %}
+  {% from "_components/ribbon.html" import surface %}
   {% from "_components/facets.html" import facet_pills %}
   {% from "_components/icons.html" import icon_counter %}
   {% from "_components/ui.html" import cast_faces, latest_line %}
@@ -18,7 +18,7 @@
     <div class="elbysodic-thread-card__identity">
       <p class="elbysodic-thread-card__eyebrow elbysodic-copy-meta">
         {% if show_board_name %}
-        <a class="chirpui-link" href="/boards/{{ board.slug }}">{{ board.name }}</a>
+        <a class="eb-link" href="/boards/{{ board.slug }}">{{ board.name }}</a>
         {% endif %}
         {% if show_board_name and (thread.location or thread.timeline) %}
         <span aria-hidden="true">/</span>
@@ -38,21 +38,21 @@
       </p>
       {% if heading_level == "h2" %}
       <h2>
-        <a class="chirpui-link elbysodic-thread-card__title" href="/boards/{{ board.slug }}/threads/{{ thread.slug }}">
+        <a class="eb-link elbysodic-thread-card__title" href="/boards/{{ board.slug }}/threads/{{ thread.slug }}">
           {{ thread.title }}
         </a>
       </h2>
       {% else %}
       <h3>
-        <a class="chirpui-link elbysodic-thread-card__title" href="/boards/{{ board.slug }}/threads/{{ thread.slug }}">
+        <a class="eb-link elbysodic-thread-card__title" href="/boards/{{ board.slug }}/threads/{{ thread.slug }}">
           {{ thread.title }}
         </a>
       </h3>
       {% end %}
       <p class="elbysodic-thread-card__meta elbysodic-copy-meta">
-        Started by <a class="chirpui-link" href="/characters/{{ author.slug }}">{{ author.name }}</a>
+        Started by <a class="eb-link" href="/characters/{{ author.slug }}">{{ author.name }}</a>
         {% if author_membership %}
-        <span>writer <a class="chirpui-link" href="/members/{{ author_membership.username }}">{{ author_membership.username }}</a></span>
+        <span>writer <a class="eb-link" href="/members/{{ author_membership.username }}">{{ author_membership.username }}</a></span>
         {% end %}
       </p>
       {% if thread.summary %}
@@ -67,7 +67,7 @@
           written by
           {% for writer in episode.writer_memberships %}
           {% if loop.index <= 3 %}
-          <a class="chirpui-link" href="/members/{{ writer.username }}">{{ writer.username }}</a>{{ ", " if not loop.last and loop.index < 3 else "" }}
+          <a class="eb-link" href="/members/{{ writer.username }}">{{ writer.username }}</a>{{ ", " if not loop.last and loop.index < 3 else "" }}
           {% end %}
           {% end %}
           {% if episode.writer_memberships | length > 3 %}
@@ -86,7 +86,7 @@
     </div>
   </div>
 
-  <aside class="elbysodic-thread-card__aside" aria-label="Scene activity">
+  <div role="group" class="elbysodic-thread-card__aside" aria-label="Scene activity">
     <div class="elbysodic-thread-card__cast">
       <span>Cast</span>
       {{ cast_faces(participants, label="Cast", stacked=true) }}
@@ -109,7 +109,7 @@
     {% if show_last_own_post and last_own_post %}
     {{ latest_line("Your last post", "/boards/" ~ board.slug ~ "/threads/" ~ thread.slug ~ "#" ~ last_own_post.anchor, last_own_post.author.name, None, None, None, None, last_own_post.updated_at_label) }}
     {% end %}
-  </aside>
+  </div>
 </article>
 {% end %}
 {% end %}
@@ -120,25 +120,25 @@
   <div class="elbysodic-thread-card__main">
     {% if heading_level == "h2" %}
     <h2>
-      <a class="chirpui-link elbysodic-thread-card__title" href="/boards/{{ board.slug }}/threads/{{ thread.slug }}">
+      <a class="eb-link elbysodic-thread-card__title" href="/boards/{{ board.slug }}/threads/{{ thread.slug }}">
         {{ thread.title }}
       </a>
     </h2>
     {% else %}
     <h3>
-      <a class="chirpui-link elbysodic-thread-card__title" href="/boards/{{ board.slug }}/threads/{{ thread.slug }}">
+      <a class="eb-link elbysodic-thread-card__title" href="/boards/{{ board.slug }}/threads/{{ thread.slug }}">
         {{ thread.title }}
       </a>
     </h3>
     {% end %}
     <p class="elbysodic-thread-card__meta elbysodic-copy-meta">
       {% if show_board_name %}
-      <a class="chirpui-link" href="/boards/{{ board.slug }}">{{ board.name }}</a>
+      <a class="eb-link" href="/boards/{{ board.slug }}">{{ board.name }}</a>
       <span aria-hidden="true">/</span>
       {% end %}
-      Started by <a class="chirpui-link" href="/characters/{{ author.slug }}">{{ author.name }}</a>
+      Started by <a class="eb-link" href="/characters/{{ author.slug }}">{{ author.name }}</a>
       {% if author_membership %}
-      <span>writer <a class="chirpui-link" href="/members/{{ author_membership.username }}">{{ author_membership.username }}</a></span>
+      <span>writer <a class="eb-link" href="/members/{{ author_membership.username }}">{{ author_membership.username }}</a></span>
       {% end %}
     </p>
     {% if episode %}
@@ -176,18 +176,18 @@
     {% if badge_label %}
     {{ badge(badge_label, variant=badge_variant) }}
     {% end %}
-    <a class="chirpui-link" href="/characters/{{ post.author.slug }}">
+    <a class="eb-link" href="/characters/{{ post.author.slug }}">
       {{ post.author.name }}
     </a>
-    · writer <a class="chirpui-link" href="/members/{{ post.author_membership.username }}">{{ post.author_membership.username }}</a>
+    · writer <a class="eb-link" href="/members/{{ post.author_membership.username }}">{{ post.author_membership.username }}</a>
     <span class="elbysodic-text-muted">
       in
-      <a class="chirpui-link" href="/boards/{{ board.slug }}">{{ board.name }}</a>
+      <a class="eb-link" href="/boards/{{ board.slug }}">{{ board.name }}</a>
       · {{ post.created_at_label }}
     </span>
   </div>
   <h2>
-    <a class="chirpui-link"
+    <a class="eb-link"
        href="/boards/{{ board.slug }}/threads/{{ thread.slug }}#{{ post.anchor }}">
       {{ thread.title }}
     </a>

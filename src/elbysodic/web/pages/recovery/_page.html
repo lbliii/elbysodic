@@ -1,12 +1,14 @@
 {% imports %}
-  {% from "chirpui/layout.html" import cluster, container, stack %}
-  {% from "chirpui/surface.html" import surface %}
+  {% from "_components/ribbon.html" import route_layout %}
+  {% from "_components/ribbon.html" import cluster, container, stack %}
+  {% from "_components/ribbon.html" import surface %}
 {% end %}
 
 {% block page_root %}
 <div id="page-root">
 {% block page_root_inner %}
 {% block page_content %}
+{% call route_layout("account", "recovery", "", viewer | default(none)) %}
 {% call container(max_width="54rem") %}
 {% call stack(gap="lg") %}
   {% call surface(variant="elevated") %}
@@ -26,16 +28,17 @@
         <input type="hidden" name="membership_id" value="{{ recovery.switch_action.membership_id }}">
         <input type="hidden" name="character_id" value="{{ recovery.switch_action.character_id }}">
         <input type="hidden" name="next" value="{{ recovery.switch_action.next_url }}">
-        <button class="chirpui-btn chirpui-btn--primary" type="submit">
+        <button class="eb-btn eb-btn--primary" type="submit">
           {{ recovery.switch_action.label }}
         </button>
       </form>
       {% end %}
       {% for link in recovery.links %}
-      <a class="chirpui-btn {{ "chirpui-btn--primary" if link.variant == "primary" else "chirpui-btn--secondary" }}" href="{{ link.href }}">{{ link.label }}</a>
+      <a class="eb-btn {{ "eb-btn--primary" if link.variant == "primary" else "eb-btn--secondary" }}" href="{{ link.href }}">{{ link.label }}</a>
       {% end %}
     {% end %}
   </article>
+{% end %}
 {% end %}
 {% end %}
 {% end %}

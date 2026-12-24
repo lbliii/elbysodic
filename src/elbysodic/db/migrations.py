@@ -7,9 +7,13 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
 
+from elbysodic.db.draft_schema import DRAFT_SCHEMA
+from elbysodic.db.recovery_schema import RECOVERY_SCHEMA
+from elbysodic.db.report_schema import REPORT_SCHEMA
+from elbysodic.db.revision_schema import REVISION_SCHEMA
 from elbysodic.domain.capabilities import STAFF_CAPABILITIES
 
-CURRENT_SCHEMA_VERSION = 28
+CURRENT_SCHEMA_VERSION = 32
 BASELINE_MIGRATION_NAME = "baseline-current-schema"
 
 
@@ -759,6 +763,17 @@ def _add_user_passkey_credentials(connection: sqlite3.Connection) -> None:
 
 
 TENANT_PAIR_RULES: tuple[tuple[str, str], ...] = (
+    (
+        "agent_grants",
+        """
+        EXISTS (
+            SELECT 1 FROM community_memberships AS owner
+            WHERE owner.id = {row}.membership_id
+              AND owner.community_id = {row}.community_id
+              AND owner.user_id = {row}.user_id
+        )
+        """,
+    ),
     (
         "community_memberships",
         """
@@ -1745,6 +1760,95 @@ def _tighten_canon_entry_public_visibility(connection: sqlite3.Connection) -> No
     ensure_tenant_pair_triggers(connection)
 
 
+OAUTH_SCHEMA = (
+    """CREATE TABLE IF NOT EXISTS oauth_clients (
+        id TEXT PRIMARY KEY,
+        issuer TEXT NOT NULL,
+        name TEXT NOT NULL,
+        redirects TEXT NOT NULL,
+        method TEXT NOT NULL,
+        secret_hash TEXT NOT NULL,
+        scopes TEXT NOT NULL,
+        refresh_allowed INTEGER NOT NULL,
+        created INTEGER NOT NULL
+    )""",
+    """CREATE TABLE IF NOT EXISTS oauth_requests (
+        digest TEXT PRIMARY KEY,
+        client_id TEXT NOT NULL REFERENCES oauth_clients(id) ON DELETE CASCADE,
+        user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        session_hash TEXT NOT NULL,
+        details TEXT NOT NULL,
+        expires INTEGER NOT NULL,
+        grant_id INTEGER REFERENCES agent_grants(id) ON DELETE CASCADE
+    )""",
+    "CREATE INDEX IF NOT EXISTS idx_oauth_request_expiry ON oauth_requests(expires)",
+    """CREATE TABLE IF NOT EXISTS oauth_tokens (
+        access_hash TEXT PRIMARY KEY,
+        refresh_hash TEXT UNIQUE,
+        client_id TEXT NOT NULL REFERENCES oauth_clients(id),
+        community_id INTEGER NOT NULL,
+        grant_id INTEGER NOT NULL,
+        expires INTEGER NOT NULL,
+        rotated INTEGER NOT NULL DEFAULT 0,
+        FOREIGN KEY (community_id,grant_id) REFERENCES agent_grants(community_id,id) ON DELETE CASCADE
+    )""",
+    "CREATE INDEX IF NOT EXISTS idx_oauth_grant ON oauth_tokens(grant_id)",
+    "CREATE INDEX IF NOT EXISTS idx_oauth_created ON oauth_clients(created)",
+    "CREATE INDEX IF NOT EXISTS idx_oauth_clients_tokens ON oauth_tokens(client_id)",
+    "CREATE INDEX IF NOT EXISTS idx_oauth_clients_requests ON oauth_requests(client_id)",
+    "CREATE INDEX IF NOT EXISTS idx_agent_expiry ON agent_grants(expires)",
+)
+
+
+def _add_continuity(connection: sqlite3.Connection) -> None:
+    for statement in (*DRAFT_SCHEMA, *REVISION_SCHEMA):
+        connection.execute(statement)
+
+
+def _add_protection_tables(connection: sqlite3.Connection) -> None:
+    for statement in (*RECOVERY_SCHEMA, *REPORT_SCHEMA):
+        connection.execute(statement)
+
+
+def _add_oauth_tables(connection: sqlite3.Connection) -> None:
+    for statement in OAUTH_SCHEMA:
+        connection.execute(statement)
+
+
+AGENT_SCHEMA = (
+    """CREATE TABLE IF NOT EXISTS agent_grants (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        community_id INTEGER NOT NULL REFERENCES communities(id) ON DELETE CASCADE,
+        membership_id INTEGER NOT NULL REFERENCES community_memberships(id) ON DELETE CASCADE,
+        user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        label TEXT NOT NULL,
+        scope TEXT NOT NULL CHECK(scope IN ('inspect','propose')),
+        digest TEXT NOT NULL UNIQUE,
+        expires INTEGER NOT NULL,
+        revoked INTEGER NOT NULL DEFAULT 0 CHECK(revoked IN (0,1)),
+        UNIQUE (community_id,id)
+    )""",
+    """CREATE TABLE IF NOT EXISTS agent_reviews (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        community_id INTEGER NOT NULL,
+        grant_id INTEGER NOT NULL,
+        payload TEXT NOT NULL,
+        expires INTEGER NOT NULL,
+        state TEXT NOT NULL DEFAULT 'pending'
+            CHECK(state IN ('pending','applied','declined','revoked')),
+        FOREIGN KEY (community_id,grant_id) REFERENCES agent_grants(community_id,id)
+            ON DELETE CASCADE
+    )""",
+    "CREATE INDEX IF NOT EXISTS idx_agent_owner ON agent_grants(community_id,membership_id,user_id)",
+    "CREATE INDEX IF NOT EXISTS idx_agent_reviews ON agent_reviews(community_id,grant_id,state,expires)",
+)
+
+
+def _add_agent_tables(connection: sqlite3.Connection) -> None:
+    for statement in AGENT_SCHEMA:
+        connection.execute(statement)
+
+
 MIGRATIONS: tuple[Migration, ...] = (
     Migration(2, "plotting-room-planning-fields", _add_plotting_room_planning_fields),
     Migration(3, "plotting-room-messages", _add_plotting_room_messages),
@@ -1789,6 +1893,10 @@ MIGRATIONS: tuple[Migration, ...] = (
         "canon-entry-public-visibility-constraint",
         _tighten_canon_entry_public_visibility,
     ),
+    Migration(29, "board-agent-grants", _add_agent_tables),
+    Migration(30, "board-oauth", _add_oauth_tables),
+    Migration(31, "account-rescue-and-realm-reports", _add_protection_tables),
+    Migration(32, "private-drafts-and-post-recovery", _add_continuity),
 )
 
 

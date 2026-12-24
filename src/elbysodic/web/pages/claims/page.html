@@ -1,4 +1,5 @@
 {% imports %}
+  {% from "_components/ribbon.html" import route_layout %}
   {% from "_components/ui.html" import empty_policy_block %}
 {% end %}
 
@@ -6,66 +7,37 @@
 <div id="page-root">
 {% block page_root_inner %}
 {% block page_content %}
+{% call route_layout("cast", "claims", "Claims", viewer | default(none)) %}
 <div class="elbysodic-stack elbysodic-stack--lg">
-  <section class="elbysodic-stack elbysodic-stack--sm">
-    <h1>Claims</h1>
-    <p class="elbysodic-copy-lead">
-      Face, canon, role, and realm-specific claims for {{ viewer.community.name }}.
-    </p>
-  </section>
 
-  <section class="elbysodic-claims-hero" aria-labelledby="claims-heading">
-    <div>
-      <p class="elbysodic-section-kicker">Intake map</p>
-      <h1 id="claims-heading">What is claimed, reserved, and open.</h1>
-      <p class="elbysodic-copy-section">
-        Face, canon, role, and faction claims stay readable before a writer commits.
-      </p>
-    </div>
-    <div class="elbysodic-claims-hero__metrics">
-      <span><strong>{{ directory.groups | length }}</strong> types</span>
-      <span><strong>{{ directory.claim_count }}</strong> claims</span>
-      <span><strong>{{ directory.required_count }}</strong> required</span>
-    </div>
-  </section>
 
-  <nav class="elbysodic-claim-lenses" aria-label="Claim status lenses">
-    <a class="elbysodic-claim-lens {{ 'is-active' if not directory.status_filter else '' }}" href="/claims{{ '?q=' ~ search_query_encoded if directory.search_query else '' }}">
+  <details class="rb-help">
+    <summary>What can I claim?</summary>
+    <p>Check faces, canon characters, roles and factions before you apply. {{ directory.required_count }} of {{ directory.groups | length }} claim types are required.</p>
+  </details>
+  <nav class="elbysodic-claim-lenses" aria-label="Filter by claim status">
+    <a class="elbysodic-claim-lens {{ 'is-active' if not directory.status_filter else '' }}" {% if not directory.status_filter %}aria-current="page" {% end %}href="/claims{{ '?q=' ~ search_query_encoded if directory.search_query else '' }}">
       <span>All</span>
       <strong>{{ directory.claim_count }}</strong>
     </a>
-    <a class="elbysodic-claim-lens {{ 'is-active' if directory.status_filter == 'claimed' else '' }}" href="/claims?status=claimed{{ '&q=' ~ search_query_encoded if directory.search_query else '' }}">
+    <a class="elbysodic-claim-lens {{ 'is-active' if directory.status_filter == 'claimed' else '' }}" {% if directory.status_filter == 'claimed' %}aria-current="page" {% end %}href="/claims?status=claimed{{ '&q=' ~ search_query_encoded if directory.search_query else '' }}">
       <span>Claimed</span>
       <strong>{{ directory.claimed_count }}</strong>
     </a>
-    <a class="elbysodic-claim-lens {{ 'is-active' if directory.status_filter == 'reserved' else '' }}" href="/claims?status=reserved{{ '&q=' ~ search_query_encoded if directory.search_query else '' }}">
+    <a class="elbysodic-claim-lens {{ 'is-active' if directory.status_filter == 'reserved' else '' }}" {% if directory.status_filter == 'reserved' %}aria-current="page" {% end %}href="/claims?status=reserved{{ '&q=' ~ search_query_encoded if directory.search_query else '' }}">
       <span>Reserved</span>
       <strong>{{ directory.reserved_count }}</strong>
     </a>
-    <a class="elbysodic-claim-lens {{ 'is-active' if directory.status_filter == 'available' else '' }}" href="/claims?status=available{{ '&q=' ~ search_query_encoded if directory.search_query else '' }}">
+    <a class="elbysodic-claim-lens {{ 'is-active' if directory.status_filter == 'available' else '' }}" {% if directory.status_filter == 'available' %}aria-current="page" {% end %}href="/claims?status=available{{ '&q=' ~ search_query_encoded if directory.search_query else '' }}">
       <span>Open slots</span>
       <strong>{{ directory.available_count }}</strong>
     </a>
   </nav>
 
-  <form class="elbysodic-claim-search" method="get" action="/claims">
-    {% if directory.status_filter %}
-    <input type="hidden" name="status" value="{{ directory.status_filter }}">
-    {% end %}
-    <label class="elbysodic-form-field">
-      <span>Search claims</span>
-      <input name="q" value="{{ directory.search_query }}" placeholder="Face, role, family, faction, writer-facing value...">
-    </label>
-    <div class="elbysodic-cluster elbysodic-cluster--end">
-      {% if directory.has_active_filter %}
-      <a href="/claims">Clear</a>
-      {% end %}
-      <button type="submit" class="elbysodic-btn elbysodic-btn--primary">Search</button>
-    </div>
-  </form>
+  {{ search_box("claim", "/claims", "Search claims", directory.search_query, "Face, role, faction", directory.status_filter, directory.has_active_filter) }}
 
   {% if error %}
-  <p class="elbysodic-form-error">{{ error }}</p>
+  <p class="elbysodic-form-error" role="alert">{{ error }}</p>
   {% end %}
 
   {% if directory.groups %}
@@ -94,8 +66,8 @@
       {% if group.claims %}
       <div class="elbysodic-claim-table" role="table" aria-label="{{ group.claim_type.name }}">
         {% for item in group.claims %}
-        <div class="elbysodic-claim-record">
-          <article class="elbysodic-claim-row" role="row">
+        <div class="elbysodic-claim-record" role="rowgroup">
+          <div class="elbysodic-claim-row" role="row">
             <span role="cell">
               <strong>{{ item.claim.label }}</strong>
               <small>{{ item.claim.value }}</small>
@@ -110,10 +82,11 @@
             <span role="cell">
               <span class="elbysodic-reader-chip{{ " elbysodic-reader-chip--strong" if item.claim.status == "claimed" or item.claim.status == "reserved" else "" }}">{{ item.status_label }}</span>
             </span>
-          </article>
+          </div>
           {% if can_manage %}
+          <div role="row"><div role="cell" aria-colspan="3">
           <details class="elbysodic-claim-maintenance">
-            <summary>Edit claim</summary>
+            <summary>Edit claim<span class="elbysodic-visually-hidden"> for {{ item.claim.label }}</span></summary>
             <form method="post"
                   hx-boost="false"
                   data-elbysodic-submit-label="Saving claim..."
@@ -149,10 +122,11 @@
                 <input name="notes" value="{{ item.claim.notes }}" placeholder="Optional director context">
               </label>
               <div class="elbysodic-cluster elbysodic-cluster--end">
-                <button type="submit" class="elbysodic-btn elbysodic-btn--primary">Save claim</button>
+                <button type="submit" class="eb-btn eb-btn--primary">Save claim</button>
               </div>
             </form>
           </details>
+          </div></div>
           {% end %}
         </div>
         {% end %}
@@ -208,7 +182,7 @@
           <input name="notes" placeholder="Optional director context">
         </label>
         <div class="elbysodic-cluster elbysodic-cluster--end">
-          <button type="submit" class="elbysodic-btn elbysodic-btn--primary">Add claim</button>
+          <button type="submit" class="eb-btn eb-btn--primary">Add claim</button>
         </div>
       </form>
       {% end %}
@@ -219,6 +193,7 @@
   {{ empty_policy_block("No claim types have been configured yet.", "Directors can add claim types from Studio intake when this realm is ready for structured claims.", "Claims missing") }}
   {% end %}
 </div>
+{% end %}
 {% endblock %}
 </div>
 {% endblock %}

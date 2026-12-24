@@ -30,7 +30,17 @@ CHIRP_CSRF_SESSION_KEY = "_csrf_token"
 PRODUCTION_ENVS = frozenset({"production", "prod", "staging"})
 DEFAULT_PRODUCTION_ALLOWED_HOSTS = (".up.railway.app", ".railway.app")
 PUBLIC_PATHS = frozenset(
-    {"/", "/health", "/login", "/logout", "/network", "/request-access", "/search"}
+    {
+        "/",
+        "/health",
+        "/integrations/chatgpt",
+        "/login",
+        "/login/recover",
+        "/logout",
+        "/network",
+        "/request-access",
+        "/search",
+    }
 )
 PUBLIC_PREFIXES = ("/elbysodic-static/", "/invite/", "/login/passkeys/")
 PUBLIC_TENANT_GET_PATHS = frozenset({"/", "/request-access", "/search", "/world", "/wanted"})
@@ -295,7 +305,7 @@ def _public_request_requires_session(request: Request) -> bool:
 
     from elbysodic.web.tenant import request_tenant_slug, split_tenant_path
 
-    if request.path in {"/login", "/request-access"} or request.path.startswith(
+    if request.path in {"/login", "/login/recover", "/request-access"} or request.path.startswith(
         ("/invite/", "/login/passkeys/")
     ):
         return True

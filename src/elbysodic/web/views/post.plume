@@ -1,0 +1,232 @@
+@plume 1
+title = "Post"
+
+@data
+[board]
+type = "str"
+input = true
+[thread]
+type = "str"
+input = true
+[slug]
+type = "str"
+input = true
+[name]
+type = "str"
+input = true
+[poster_url]
+type = "str"
+input = true
+[avatar_url]
+type = "str"
+input = true
+[poster_alt]
+type = "str"
+input = true
+[tagline]
+type = "str"
+input = true
+[summary]
+type = "str"
+input = true
+[post_profile_variant]
+type = "str"
+input = true
+[post_accent_style]
+type = "str"
+input = true
+[post_border_style]
+type = "str"
+input = true
+[post_title_style]
+type = "str"
+input = true
+[post_density]
+type = "str"
+input = true
+[username]
+type = "str"
+input = true
+[switch]
+type = "str"
+input = true
+[here]
+type = "int"
+input = true
+[last_here]
+type = "int"
+input = true
+[types.Beat]
+title = "str"
+excerpt = "str"
+location = "str"
+href = "str"
+posted = "str"
+when = "str"
+[recent]
+type = "list[Beat]"
+input = true
+[types.Trait]
+name = "str"
+[traits]
+type = "list[Trait]"
+input = true
+[hook_slug]
+type = "str"
+input = true
+[hook_title]
+type = "str"
+input = true
+[hook_summary]
+type = "str"
+input = true
+[id]
+type = "int"
+input = true
+[created_at]
+type = "str"
+input = true
+[post_number]
+type = "int"
+input = true
+[author_accent_color]
+type = "str"
+input = true
+[anchor]
+type = "str"
+input = true
+[created_at_label]
+type = "str"
+input = true
+[created_at_relative_label]
+type = "str"
+input = true
+[is_edited]
+type = "bool"
+input = true
+[can_report]
+type = "bool"
+input = true
+[can_edit]
+type = "bool"
+input = true
+[updated_at_label]
+type = "str"
+input = true
+[updated_at_relative_label]
+type = "str"
+input = true
+[rendered_body]
+type = "str"
+input = true
+
+@layout
+{% set post_shell_cls = "elbysodic-post-shell elbysodic-post-accent--" ~ (post_accent_style or "soft") ~ " elbysodic-post-border--" ~ (post_border_style or "hairline") ~ " elbysodic-post-title--" ~ (post_title_style or "standard") ~ " elbysodic-post-density--" ~ (post_density or "calm") %}
+{% set post_shell_style = "--elbysodic-character-accent: " ~ author_accent_color if author_accent_color else "" %}
+<div class="eb-surface eb-surface--elevated {{ post_shell_cls }}" style="{{ post_shell_style }}">
+<article id="{{ anchor }}"
+         class="elbysodic-post elbysodic-post--{{ slug }}">
+  <span id="post-id-{{ id }}" class="elbysodic-visually-hidden" aria-hidden="true"></span>
+  <div role="group" class="elbysodic-post__poster elbysodic-post-profile elbysodic-post-profile--{{ post_profile_variant or 'bio' }}"
+       aria-label="{{ name }} profile">
+  <a class="elbysodic-post__poster-media elbysodic-character-poster--{{ slug }}"
+   href="/characters/{{ slug }}"
+   aria-label="{{ name }}">
+  {% if poster_url or avatar_url %}
+  <img src="{{ poster_url or avatar_url }}" alt="{{ poster_alt or name }}">
+  {% else %}
+  <span aria-hidden="true">{{ name[:1] }}</span>
+  {% end %}
+</a>
+  <div class="elbysodic-post__poster-card">
+  <div class="elbysodic-post__poster-name">
+    <h2>
+      <a class="eb-link" href="/characters/{{ slug }}">{{ name }}</a>
+    </h2>
+    <p class="elbysodic-copy-meta">
+      writer <a class="eb-link" href="/members/{{ username }}">{{ username }}</a>
+    </p>
+  </div>
+  {% if tagline %}
+  <p class="elbysodic-post__poster-tagline">{{ tagline }}</p>
+  {% end %}
+
+</div>
+</div>
+  <div class="elbysodic-post__body" data-view-group>
+    {% if post_profile_variant == "poster" %}
+    <a class="eb-link elbysodic-post__author-name" href="/characters/{{ slug }}">{{ name }}</a>
+    {% end %}
+    <div class="elbysodic-prose-body elbysodic-post-content" data-view-panel>{{ rendered_body }}</div>
+    <section class="rb-cast-note" data-view-panel hidden>
+      <div class="rb-snapshot-actions">
+        <h3>{{ here }} {{ "post" if here == 1 else "posts" }} in this scene</h3>
+        {% if last_here != post_number %}<a class="eb-link" href="#post-{{ last_here }}">Latest · #{{ last_here }}</a>{% end %}
+        <a class="eb-link" href="/characters/{{ slug }}#plotter" hx-boost="false">Plotter</a>
+      </div>
+      {% if traits %}
+      <ul class="rb-trait-list" aria-label="Character traits">
+        {% for trait in traits %}<li>{{ trait.name }}</li>{% end %}
+      </ul>
+      {% end %}
+      {% if hook_slug %}
+      <details class="rb-hook">
+        <summary>Hook · {{ hook_title }}</summary>
+        {% if hook_summary %}<p>{{ hook_summary }}</p>{% end %}
+        <a class="eb-link" href="/characters/{{ slug }}/hooks/{{ hook_slug }}">View hook</a>
+      </details>
+      {% end %}
+      {% if recent %}
+      <h4 class="elbysodic-kicker">Elsewhere in the realm</h4>
+      <ol class="rb-beats">
+        {% for beat in recent %}
+        <li>
+          <a href="{{ beat.href }}" hx-boost="false">
+            <strong>{{ beat.title }}</strong>
+            <span>{{ beat.location }} · <time datetime="{{ beat.posted }}">{{ beat.when }}</time></span>
+            <span class="rb-beat-excerpt">{{ beat.excerpt }}</span>
+          </a>
+        </li>
+        {% end %}
+      </ol>
+      {% elif summary %}<p>{{ summary }}</p>
+      {% else %}<p>{{ name }}’s latest activity is here in this scene.</p>{% end %}
+    </section>
+    <footer class="elbysodic-post__meta">
+      <div class="elbysodic-post__meta-line">
+        <time datetime="{{ created_at }}" title="{{ created_at_label }}">
+          {{ created_at_relative_label }}
+        </time>
+        <a class="eb-link" href="#{{ anchor }}" aria-label="Permalink to post {{ post_number }}">
+          #{{ post_number }}
+        </a>
+        {% if is_edited %}
+        {% if can_edit %}
+        <a class="eb-link"
+           title="View revisions edited {{ updated_at_label }}"
+           href="/boards/{{ board }}/threads/{{ thread }}/posts/{{ post_number }}/revisions">
+          edited {{ updated_at_relative_label }}
+        </a>
+        {% else %}
+        <span title="Edited {{ updated_at_label }}">edited {{ updated_at_relative_label }}</span>
+        {% end %}
+        {% end %}
+      </div>
+      <div class="elbysodic-post__meta-actions">
+        {{ switch }}
+        {% if can_report %}
+        <a class="eb-link rb-report-post" aria-label="Report post {{ post_number }}" title="Report post" href="/notifications/reports?post={{ id }}" hx-boost="false">
+          <svg class="elbysodic-icon elbysodic-icon--sm" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4q3-2 7 0t7 0v10q-3 2-7 0t-7 0"/></svg>
+        </a>
+        {% end %}
+        {% if can_edit %}
+        <a class="eb-link rb-edit-post" aria-label="Edit post {{ post_number }}" title="Edit post"
+           href="/boards/{{ board }}/threads/{{ thread }}/posts/{{ post_number }}/edit">
+          <svg class="elbysodic-icon elbysodic-icon--sm" width="20" height="20" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-write"></use></svg>
+        </a>
+        {% end %}
+      </div>
+    </footer>
+  </div>
+</article>
+</div>
