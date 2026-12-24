@@ -74,3 +74,27 @@ def test_rendered_excerpt_keeps_visible_words_and_drops_link_destinations() -> N
     body = render_post_body("Under **rain**.\n\n[She turns](https://example.org).\nWe wait.")
     assert rendered_excerpt(body) == "Under rain. She turns. We wait."
     assert rendered_excerpt(body, limit=14) == "Under rain.…"
+
+def test_plain_prose_skips_roster_lookup_but_still_escapes_each_line() -> None:
+    class UnexpectedLookup(list[MentionLink]):
+        def __iter__(self):
+            raise AssertionError("Untagged prose should not index the roster")
+
+    roster = UnexpectedLookup([MentionLink("a", "/members/a", "Alice", "writer")])
+    assert render_post_body('A & B\n> "Wait" <here>', mentions=roster) == (
+        "<p>A &amp; B</p><blockquote><p>&quot;Wait&quot; &lt;here&gt;</p></blockquote>"
+    )
+
+
+def test_inline_shortcuts_leave_other_markup_intact() -> None:
+    roster = [MentionLink("a", "/members/a", "Alice", "writer")]
+    rendered = render_post_body(
+        'A **bold** & *quiet* line\n@a says "<hi>"\n[the *path*](/path?a=1&b=2)',
+        mentions=roster,
+    )
+    assert rendered == (
+        "<p>A <strong>bold</strong> &amp; <em>quiet</em> line<br>"
+        '<a class="eb-mention elbysodic-mention-link" data-mention-kind="writer" '
+        'href="/members/a" title="Alice">@a</a> says &quot;&lt;hi&gt;&quot;<br>'
+        '<a class="eb-link" href="/path?a=1&amp;b=2">the <em>path</em></a></p>'
+    )

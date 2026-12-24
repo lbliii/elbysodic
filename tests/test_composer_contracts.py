@@ -83,3 +83,11 @@ def test_posting_templates_submit_the_token_used_for_draft_acknowledgement() -> 
     assert 'name="idempotency_key" value="{{ idempotency_key }}"' in new_thread
     assert 'name="idempotency_key" value="{{ idempotency_key }}"' in reply
     assert 'name="draft_token" value="{{ draft_receipt }}"' in edit
+
+
+def test_hidden_preview_does_not_render_on_each_keystroke() -> None:
+    threads = _PAGES / "boards/{board_slug}/threads"
+    for page in ("new", "{thread_slug}", "{thread_slug}/posts/{post_id}/edit"):
+        template = (threads / page / "page.html").read_text()
+        assert "previewMode ? renderPreview() : ''" in template
+        assert 'x-html="renderPreview()"' not in template
