@@ -1,6 +1,9 @@
 # ADR 0002: Exit Chirp-UI; keep Chirp + Kida + HTMX + Alpine
 
 - **Status:** Accepted
+- **Exit status:** Complete. The dependency, its macros, and its classes
+  are gone; Elbysodic primitives and theme tokens are the design system.
+  This ADR stays as the historical record of that decision.
 - **Date:** 2026-08-17
 - **Design:** GitHub #293
 - **Exit epic:** GitHub #300

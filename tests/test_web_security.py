@@ -6,7 +6,6 @@ import inspect
 import io
 import re
 import tokenize
-from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 from typing import Any, cast
 from urllib.parse import urlencode
@@ -75,19 +74,6 @@ def _python_call_sites(source: str, name: str) -> list[tuple[int, str]]:
     return sites
 
 
-def _package_version(name: str) -> str:
-    try:
-        return version(name)
-    except PackageNotFoundError:
-        return ""
-
-
-def _known_chirpui_context_rail_warning_active() -> bool:
-    return _package_version("bengal-chirp").startswith("0.8.") and _package_version(
-        "chirp-ui"
-    ).startswith("0.10.")
-
-
 # Advisory-only production warning from chirp's `passkeys` check category: the
 # CookieSessionStore carries the single-use WebAuthn challenge between begin
 # and finish. Accepted posture — the challenge is popped on finish and this
@@ -95,7 +81,7 @@ def _known_chirpui_context_rail_warning_active() -> bool:
 _KNOWN_PASSKEY_COOKIE_STORE_WARNING = "passkeys=True with a CookieSessionStore"
 
 
-def _assert_check_passes_or_only_has_known_context_rail_warning(app, capsys) -> None:
+def _assert_check_passes_or_only_has_known_warning(app, capsys) -> None:
     try:
         app.check(warnings_as_errors=True)
     except SystemExit as exc:
@@ -104,9 +90,6 @@ def _assert_check_passes_or_only_has_known_context_rail_warning(app, capsys) -> 
             raise AssertionError(f"unexpected app-check exit code: {exc.code!r}") from exc
         known_warnings = 0
         if _KNOWN_PASSKEY_COOKIE_STORE_WARNING in output:
-            known_warnings += 1
-        if _known_chirpui_context_rail_warning_active() and 'id="eb-context-rail"' in output:
-            assert "in chirpui/oob.html" in output
             known_warnings += 1
         if known_warnings == 0:
             raise
@@ -274,7 +257,7 @@ def test_production_default_allowed_hosts_pass_chirp_check(monkeypatch, capsys) 
     app = create_app(debug=False, services=create_services(path=":memory:"))
 
     assert app.config.allowed_hosts == (".up.railway.app", ".railway.app")
-    _assert_check_passes_or_only_has_known_context_rail_warning(app, capsys)
+    _assert_check_passes_or_only_has_known_warning(app, capsys)
 
 
 def test_session_cookies_are_secure_in_production(monkeypatch) -> None:
