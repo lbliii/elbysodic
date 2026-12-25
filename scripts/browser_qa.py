@@ -267,7 +267,7 @@ async def _check_page(page: Page) -> list[str]:
             issues.push(`document horizontal overflow: ${document.documentElement.scrollWidth}px > ${width}px`);
           }
 
-          const controlSelector = 'a.chirpui-btn, button, .chirpui-chip, .elbysodic-filter-link, .chirpui-sidebar__link';
+          const controlSelector = 'a.eb-btn, button, .eb-chip, .elbysodic-filter-link, .eb-sidebar__link';
           for (const el of Array.from(document.querySelectorAll(controlSelector))) {
             const rect = el.getBoundingClientRect();
             if (rect.width > 0 && el.scrollWidth > el.clientWidth + 2) {
@@ -308,7 +308,7 @@ async def _check_page(page: Page) -> list[str]:
             }
           }
 
-          const topbar = document.querySelector('.chirpui-app-shell__topbar');
+          const topbar = document.querySelector('.rb-header');
           if (topbar) {
             const rect = topbar.getBoundingClientRect();
             const maxTopbarHeight = window.innerWidth < 640 ? 128 : 76;

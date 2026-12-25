@@ -20,16 +20,21 @@ def test_theme_css_manifest_and_owner_ledgers_are_valid() -> None:
     assert check_theme_css.validate_theme_css() == []
 
 
-def test_legacy_chirpui_utility_gate_reports_template_and_line(tmp_path: Path) -> None:
+def test_retired_class_gate_reports_template_and_line(tmp_path: Path) -> None:
     template = tmp_path / "sample.html"
     template.write_text(
         '<span class="chirpui-visually-hidden">Scene label</span>\n',
         encoding="utf-8",
     )
+    plume = tmp_path / "sample.plume"
+    plume.write_text('<a class="chirpui-btn">Go</a>\n', encoding="utf-8")
 
-    errors = check_theme_css.legacy_chirpui_utility_errors(tmp_path)
+    errors = check_theme_css.retired_class_errors(tmp_path)
 
-    assert errors == [f"{template}:1 uses legacy Chirp-UI utility chirpui-visually-hidden"]
+    assert errors == [
+        f"{template}:1 uses retired class chirpui-visually-hidden",
+        f"{plume}:1 uses retired class chirpui-btn",
+    ]
 
 
 def test_app_owned_accessibility_utilities_preserve_behavior() -> None:
