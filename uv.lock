@@ -429,7 +429,7 @@ requires-dist = [
     { name = "boto3", specifier = ">=1.40,<2" },
     { name = "cryptography", specifier = ">=46" },
     { name = "milo-cli", specifier = ">=0.4.2" },
-    { name = "plume-pages", specifier = ">=0.1.0,<0.2" },
+    { name = "plume-pages", specifier = ">=0.4.0,<0.5" },
     { name = "pyyaml", specifier = ">=6.0" },
 ]
 
@@ -453,6 +453,15 @@ dev = [
 docs = [
     { name = "bengal", specifier = ">=0.5.1" },
     { name = "lunr", specifier = ">=0.7.0" },
+]
+
+[[package]]
+name = "esprima2"
+version = "6.0.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/8b/b3/87832c18ff84010a08ea64e4c0c4c91550e0e28207b835db4849cd0aec81/esprima2-6.0.0.tar.gz", hash = "sha256:3a4f045a7171b1027ae770d4b28caf55f987f133436d569d52e221ae313d9f83", size = 60044, upload-time = "2026-04-22T01:09:19.38Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/7f/10/583154299cde5ba31a2818490788398c9a9cbb01292cc485d505e03b5966/esprima2-6.0.0-py3-none-any.whl", hash = "sha256:0596fae544e0a9d7a07b1243ee9e9016b568812c20f9a06cb8f85bbb7c2ef443", size = 76031, upload-time = "2026-04-22T01:09:17.918Z" },
 ]
 
 [[package]]
@@ -772,14 +781,16 @@ wheels = [
 
 [[package]]
 name = "plume-pages"
-version = "0.1.0"
+version = "0.4.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
+    { name = "esprima2" },
     { name = "kida-templates" },
+    { name = "tinycss2" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/53/b4/1de46dec305a699ac2d594c0070d3cf3235b888718ce7b449d1311809c36/plume_pages-0.1.0.tar.gz", hash = "sha256:c1b7e1b9f047e54b6f3ce7df5472fc5d0ec253e02218d1851b8ae46866f3dd85", size = 165647, upload-time = "2026-12-12T22:41:08.711Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/b5/df/2de49176feaea437acbe1284993e9509db4693ccfcb54f79689c4e183d11/plume_pages-0.4.0.tar.gz", hash = "sha256:a66686997dad60bb3125ede14f8966a998b496b7e91825192b38104ce0fc5dd5", size = 470617, upload-time = "2026-12-20T13:07:06.563Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/60/51/52164b5d3f5e9a17c0831ab94853800dce0f63e086c51f200c5f3c3c6edb/plume_pages-0.1.0-py3-none-any.whl", hash = "sha256:cf2970a815f8f65ed61f2a2675c2378f65fe391156f53ef6f995a40446e47eba", size = 109569, upload-time = "2026-12-12T22:41:07.484Z" },
+    { url = "https://files.pythonhosted.org/packages/d8/a1/555297b4ae024868f1bf370ad67ba31ad0437636ea8837328bb60c99ea50/plume_pages-0.4.0-py3-none-any.whl", hash = "sha256:fcee7e88fe3205f6e6deeff87243f70a47e54cda09f7e10519117b891c31066f", size = 343777, upload-time = "2026-12-20T13:07:04.342Z" },
 ]
 
 [[package]]
@@ -1159,6 +1170,18 @@ wheels = [
 ]
 
 [[package]]
+name = "tinycss2"
+version = "1.5.1"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "webencodings" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/a3/ae/2ca4913e5c0f09781d75482874c3a95db9105462a92ddd303c7d285d3df2/tinycss2-1.5.1.tar.gz", hash = "sha256:d339d2b616ba90ccce58da8495a78f46e55d4d25f9fd71dfd526f07e7d53f957", size = 88195, upload-time = "2025-11-23T10:29:10.082Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/60/45/c7b5c3168458db837e8ceab06dc77824e18202679d0463f0e8f002143a97/tinycss2-1.5.1-py3-none-any.whl", hash = "sha256:3415ba0f5839c062696996998176c4a3751d18b7edaaeeb658c9ce21ec150661", size = 28404, upload-time = "2025-11-23T10:29:08.676Z" },
+]
+
+[[package]]
 name = "tomli-w"
 version = "1.2.0"
 source = { registry = "https://pypi.org/simple" }
@@ -1313,4 +1336,13 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/aa/5c/8ad4e9c8e2eb97f434f74058ff7de955aa47e255ab549d7381c80262318e/webauthn-2.8.0.tar.gz", hash = "sha256:cb3a49abbddb3a757e60c58f8b2b10ca20ef451935b97dfd7e9beedaabff7b10", size = 134197, upload-time = "2026-06-13T03:05:02.148Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/0c/3d/3f63c83078ba9e5f95674192c3f6913453ee42c8aff2b1678fbe292dcfe9/webauthn-2.8.0-py3-none-any.whl", hash = "sha256:357f068a9eaa95455d97e6aa4d89c9893f4fec2cff32bba74b0fc73b5cb743b7", size = 73409, upload-time = "2026-06-13T03:05:01.148Z" },
+]
+
+[[package]]
+name = "webencodings"
+version = "0.6.1"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/d5/a0/8fd707bcb776a7be556bad06a2ea5fb9bd519df78ef8e26f70ccf0f38bff/webencodings-0.6.1.tar.gz", hash = "sha256:565f9ad031c702dae404e27a099e3e09186a3ab1b9520f06d215502b651fd910", size = 15001, upload-time = "2026-08-15T14:22:57.549Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/77/c6/040cbc72480d789a5f40d63fb484d3106554c4dfa2d2b70ad5022057750f/webencodings-0.6.1-py3-none-any.whl", hash = "sha256:7fab6269c8bf237c657876b52058ccb182e861518d1c695c1a9aaa8c1c105d5b", size = 8745, upload-time = "2026-08-15T14:22:56.31Z" },
 ]
