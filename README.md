@@ -239,6 +239,60 @@ uv run python -m elbysodic.checks --full
 `dev check --quick` retains all static/client checks, narrows pytest to the CLI,
 and omits contract diff.
 
+### Preview and compare theme changes
+
+Use a separate Plume environment to capture the static gallery. The launcher
+serves only local assets on a temporary loopback port. No app database,
+login or running server is needed. The examples cover a field error, a scene
+post and a realm opening at phone and desktop widths. The gallery starts in
+dark mode independently of OS preferences.
+
+These examples assume Plume and Elbysodic are sibling checkouts. Adjust the Plume path if needed.
+
+```bash
+uv venv --python 3.14 ../plume/.venv-visual
+uv pip install --python ../plume/.venv-visual/bin/python -e '../plume[visual]'
+../plume/.venv-visual/bin/playwright install chromium
+export PLUME="$(cd ../plume/.venv-visual/bin && pwd)/plume"
+.venv/bin/python scripts/theme_preview.py preview
+.venv/bin/python scripts/theme_preview.py preview --set='--eb-bg=#122333'
+```
+
+Preview uses the sample overrides under `[tool.plume.theme.preview]` in
+`pyproject.toml`. Record the unmodified theme from a reviewed checkout,
+then run the check after editing the theme. Compare on the same machine
+with the same Chromium and fonts.
+
+```bash
+.venv/bin/python scripts/theme_preview.py record
+.venv/bin/python scripts/theme_preview.py check
+```
+
+Open `.plume-theme/preview/index.html` for the comparison. The gallery
+allows one RGB level of rounding at antialiased edges. The pixel budget
+is zero outside that tolerance. Local results in `.plume-theme/` are
+ignored by Git. Use `--output DIR` for
+capture output and `--baseline DIR` for a separate reference set. Review
+differences before replacing the baseline with `record --replace`.
+
+### Visual review in CI
+
+Every non-draft pull request compares the proposed merge with its base in the
+same Chromium installation. The check uses a temporary reference. No local
+screenshots are committed or used by CI.
+
+If pixels change, open **Visual approval** in the GitHub Actions run summary.
+Download the linked archive, extract it and open `index.html`. Check each
+marked screen in **Compare** and **Difference**. Reports expire after 14 days.
+
+- For an unintended difference, push a fix.
+- For an intentional difference, a maintainer with write access can copy the
+  approval comment from the summary to the PR and choose **Re-run failed jobs**.
+  The summary includes a terminal command for both actions.
+- A new capture or commit requires a fresh decision. Broken captures and
+  horizontal overflow require fixes. Merging makes the reviewed styles the
+  starting point for the next PR.
+
 ## Running Locally
 
 Local development uses SQLite at `var/elbysodic.sqlite3` by default. Override it
