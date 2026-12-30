@@ -289,3 +289,9 @@ realm = { path = "/elbysodic-static/gallery/index.html#realm", frame = "iframe",
 [tool.plume.theme.preview]
 "--eb-bg" = "#171222"
 "--elbysodic-identity-dye" = "#f9bda0"
+
+[tool.plume.stress]
+font = ["--eb-ui-font-family", "--rb-editorial"]
+spacing = ["--elbysodic-space"]
+corners = ["--elbysodic-radius", "--elbysodic-radius-sm"]
+accent = ["--elbysodic-identity-dye", "--rb-tint"]
