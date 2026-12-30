@@ -241,6 +241,13 @@ and omits contract diff.
 
 ### Preview and compare theme changes
 
+After setting up the development environment, run `./studio.sh` from the
+repository root. It uses uv to prepare the same Plume revision as visual review
+and install Chromium, or uses your `PLUME` executable if set. Click an element,
+open **Trace styles** and select a token. Use **Compare live** to see
+the field error and a mobile scene post while editing. Undo or reset to discard a trial.
+Only **Review** followed by **Apply to source** writes local CSS. Stop with Ctrl-C.
+
 Use a separate Plume environment to capture the static gallery. The launcher
 serves only local assets on a temporary loopback port. No app database,
 login or running server is needed. The examples cover a field error, a scene
