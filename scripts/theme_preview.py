@@ -14,6 +14,11 @@ ROOT = Path(__file__).resolve().parents[1]
 STATIC = ROOT / "src/elbysodic/web/static"
 
 
+class GalleryServer(ThreadingHTTPServer):
+    # A fresh browser context requests the entire split theme at once.
+    request_queue_size = 128
+
+
 class GalleryHandler(SimpleHTTPRequestHandler):
     def translate_path(self, path: str) -> str:
         # Fixture HTML includes the same absolute asset URLs as the app.
@@ -27,7 +32,7 @@ class GalleryHandler(SimpleHTTPRequestHandler):
 @contextmanager
 def gallery_server() -> Iterator[str]:
     handler = partial(GalleryHandler, directory=STATIC)
-    with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
+    with GalleryServer(("127.0.0.1", 0), handler) as server:
         thread = Thread(target=server.serve_forever, daemon=True)
         thread.start()
         try:

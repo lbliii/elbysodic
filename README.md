@@ -280,7 +280,15 @@ with the same Chromium and fonts.
 ```bash
 .venv/bin/python scripts/theme_preview.py record
 .venv/bin/python scripts/theme_preview.py check
+.venv/bin/python scripts/theme_preview.py stress
 ```
+
+The stress check uses `[tool.plume.stress]` to exercise compact and roomy themes.
+The gallery uses the public `--elbysodic-space` scale. Legacy spacing and radius names follow the shared values. The checks inspect the component inside the fixture frame.
+Review `.plume-theme/stress/index.html` or the PR's `theme-stress` artifact.
+The check covers overflow, clipping, contrast on solid backgrounds, heading emphasis
+and keyboard focus. Check artwork and reading order by eye. Use `"$PLUME" css --sprawl`
+to review repeated and rarely used tokens before consolidating them.
 
 Open `.plume-theme/preview/index.html` for the comparison. The gallery
 allows one RGB level of rounding at antialiased edges. The pixel budget
