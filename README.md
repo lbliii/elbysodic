@@ -242,7 +242,7 @@ and omits contract diff.
 ### Preview and compare theme changes
 
 After setting up the development environment, run `./studio.sh` from the
-repository root. It uses uv to prepare the same Plume revision as visual review
+repository root. It uses uv to prepare the same Plume release as visual review
 and install Chromium, or uses your `PLUME` executable if set. Click an element,
 open **Trace styles** and select a token. Use **Compare live** to see
 the field error and a mobile scene post while editing. Undo or reset to discard a trial.
@@ -254,13 +254,13 @@ login or running server is needed. The examples cover a field error, a scene
 post and a realm opening at phone and desktop widths. The gallery starts in
 dark mode independently of OS preferences.
 
-These examples assume Plume and Elbysodic are sibling checkouts. Adjust the Plume path if needed.
+To run other preview commands, install the published tools in a separate environment.
 
 ```bash
-uv venv --python 3.14 ../plume/.venv-visual
-uv pip install --python ../plume/.venv-visual/bin/python -e '../plume[visual]'
-../plume/.venv-visual/bin/playwright install chromium
-export PLUME="$(cd ../plume/.venv-visual/bin && pwd)/plume"
+uv venv --python 3.14 .venv-visual
+uv pip install --python .venv-visual/bin/python 'plume-pages[visual]==0.5.0' 'playwright==1.66.0'
+.venv-visual/bin/playwright install chromium
+export PLUME="$PWD/.venv-visual/bin/plume"
 .venv/bin/python scripts/theme_preview.py preview
 .venv/bin/python scripts/theme_preview.py preview --set='--eb-bg=#122333'
 ```
