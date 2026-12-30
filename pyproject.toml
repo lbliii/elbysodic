@@ -267,6 +267,13 @@ directory = "security"
 name = "Security"
 showcontent = true
 
+[tool.plume.design]
+include = [
+    "src/elbysodic/web/views",
+    "src/elbysodic/web/pages",
+    "src/elbysodic/web/static",
+]
+
 [tool.plume.theme]
 # One RGB step of rounding at antialiased field corners.
 channel_tolerance = 1

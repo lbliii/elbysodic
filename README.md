@@ -258,6 +258,20 @@ export PLUME="$(cd ../plume/.venv-visual/bin && pwd)/plume"
 .venv/bin/python scripts/theme_preview.py preview --set='--eb-bg=#122333'
 ```
 
+Use the same isolated Plume installation to trace CSS changes from the repository root.
+
+```sh
+"$PLUME" css --impact=--eb-bg
+"$PLUME" css --json > /tmp/elbysodic-css.json
+```
+
+The CSS graph and theme preview share the source list in `[tool.plume.design]`.
+The selection includes the live gallery, the app theme and Kida templates. Pick a specific definition before editing a light or dark variant.
+The preview report shows potential consumers alongside the rendered differences.
+Use `--at FILE:LINE:COLUMN` with `--set=--eb-bg=VALUE` and a new
+`--output .plume-theme/trial` directory to test a source edit without overwriting the originals.
+
+
 Preview uses the sample overrides under `[tool.plume.theme.preview]` in
 `pyproject.toml`. Record the unmodified theme from a reviewed checkout,
 then run the check after editing the theme. Compare on the same machine
