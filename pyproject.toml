@@ -266,3 +266,26 @@ showcontent = true
 directory = "security"
 name = "Security"
 showcontent = true
+
+[tool.plume.design]
+include = [
+    "src/elbysodic/web/views",
+    "src/elbysodic/web/pages",
+    "src/elbysodic/web/static",
+]
+
+[tool.plume.theme]
+# One RGB step of rounding at antialiased field corners.
+channel_tolerance = 1
+widths = [390, 1280]
+height = 844
+schemes = ["dark"]
+
+[tool.plume.theme.pages]
+field = { path = "/elbysodic-static/gallery/index.html#field/input.error", frame = "iframe", ready = "[data-ready] [aria-invalid=true]" }
+post = { path = "/elbysodic-static/gallery/index.html#post", frame = "iframe", ready = "[data-ready] .elbysodic-post-shell" }
+realm = { path = "/elbysodic-static/gallery/index.html#realm", frame = "iframe", ready = "[data-ready] .rb-realm" }
+
+[tool.plume.theme.preview]
+"--eb-bg" = "#171222"
+"--elbysodic-identity-dye" = "#f9bda0"
