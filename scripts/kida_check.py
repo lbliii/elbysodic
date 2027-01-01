@@ -5,7 +5,6 @@ from __future__ import annotations
 import re
 import sys
 from collections.abc import Iterator
-from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -81,12 +80,37 @@ def check_pages(root: Path, filters: dict) -> int:
 # ---------------------------------------------------------------------------
 
 
-@dataclass(frozen=True)
 class LintFinding:
-    path: Path
-    line: int
-    code: str
-    message: str
+    """One template lint finding.
+
+    A plain class rather than a dataclass, because tests load this script with
+    importlib without registering it in sys.modules, and dataclass creation
+    looks its module up there.
+    """
+
+    __slots__ = ("code", "line", "message", "path")
+
+    def __init__(self, path: Path, line: int, code: str, message: str) -> None:
+        self.path = path
+        self.line = line
+        self.code = code
+        self.message = message
+
+    def __eq__(self, other: object) -> bool:
+        if not isinstance(other, LintFinding):
+            return NotImplemented
+        return (self.path, self.line, self.code, self.message) == (
+            other.path,
+            other.line,
+            other.code,
+            other.message,
+        )
+
+    def __repr__(self) -> str:
+        return (
+            f"LintFinding(path={self.path!r}, line={self.line!r}, "
+            f"code={self.code!r}, message={self.message!r})"
+        )
 
     def format(self) -> str:
         try:
