@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 
+from elbysodic import clock
+
 
 def timestamp_key(value: str) -> datetime:
     try:
@@ -28,7 +30,7 @@ def relative_timestamp_label(value: str) -> str:
         stamp = datetime.fromisoformat(value)
     except ValueError:
         return value
-    now = datetime.now(stamp.tzinfo or UTC)
+    now = clock.now(stamp.tzinfo or UTC)
     if stamp.tzinfo is None:
         now = now.replace(tzinfo=None)
     days = (now.date() - stamp.date()).days
