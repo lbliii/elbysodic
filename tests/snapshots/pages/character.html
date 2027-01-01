@@ -1913,8 +1913,6 @@ x-ref="previewRail" x-bind:aria-label="displayName() + ' preview profile'">
     if(window.Alpine&&Alpine.version){Alpine.data(n,f);}else{q.push([n,f]);}
   };
   document.addEventListener("alpine:init",function(){
-    Alpine.store("modals",{});
-    Alpine.store("trays",{});
     Alpine.safeData=function(n,f){Alpine.data(n,f);};
     q.forEach(function(r){Alpine.data(r[0],r[1]);});q=[];
   });
