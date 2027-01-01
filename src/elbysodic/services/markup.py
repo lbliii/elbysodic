@@ -48,7 +48,7 @@ def render_post_body(value: str, *, mentions: list[MentionLink] | None = None) -
 def rendered_excerpt(value: object, *, limit: int = 130) -> str:
     """Preserve paragraph and line boundaries when flattening sanitized forum prose."""
     spaced = str(value).replace("</p>", "</p> ").replace("<br>", "<br> ")
-    plain = " ".join(Markup(spaced).striptags().split())
+    plain = " ".join(html.unescape(Markup(spaced).striptags()).split())
     if len(plain) <= limit:
         return plain
     prefix = plain[: limit - 1]
