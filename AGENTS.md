@@ -448,9 +448,14 @@ contract is Program Blueprints:
   GitHub issue with owned paths and a machine acceptance command.
 - Run `make fast` before every push. It runs ruff, the format check, ty on
   files changed against `origin/main`, the template lint in
-  `scripts/kida_check.py`, and the page snapshot tests, in well under a
-  minute. Refresh snapshots on purpose with `make snapshots-update` and
-  review `git diff tests/snapshots/pages`.
+  `scripts/kida_check.py`, the page snapshot tests, and the render budget
+  tests, in well under a minute. Refresh snapshots on purpose with
+  `make snapshots-update` and review `git diff tests/snapshots/pages`.
+- When `tests/test_render_budget.py` fails, investigate first: the failure
+  message shows the measured counts, and the cause is often repeated template
+  work such as duplicate imports or an unneeded `with context` import. Fix
+  that work if you can. Raise a ceiling only when the extra work is intended,
+  and explain why in the PR.
 - Run the relevant local gate: `uv run ruff check .`,
   `uv run ruff format . --check`, `uv run pytest -q --tb=short`,
   `uv run ty check src/elbysodic/ tests/`, and

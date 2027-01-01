@@ -73,10 +73,10 @@ def check_commands(
     return commands
 
 
-# The render budget tests join this list when they land.
 FAST_PYTEST_TARGETS = (
     "tests/test_template_lint.py",
     "tests/test_page_snapshots.py",
+    "tests/test_render_budget.py",
 )
 
 
@@ -107,7 +107,7 @@ def changed_python_files(base: str = "origin/main", repo_root: Path | None = Non
 
 
 def fast_commands(*, base: str = "origin/main") -> list[list[str]]:
-    """The fast tier: lint, format, types, template lint, and snapshots."""
+    """The fast tier: lint, format, types, template checks, snapshots, and budgets."""
     changed = changed_python_files(base)
     ty = ["uv", "run", "ty", "check", *(changed or ["src/elbysodic/", "tests/"])]
     return [
@@ -115,8 +115,12 @@ def fast_commands(*, base: str = "origin/main") -> list[list[str]]:
         ["uv", "run", "ruff", "format", ".", "--check"],
         ty,
         ["uv", "run", "python", "scripts/kida_check.py"],
-        # TODO(kida-strict-warnings): add "uv run kida check --strict-warnings"
-        # once the stack upgrade moves Kida to 0.17.0, which adds that flag.
+        # TODO(kida-strict-warnings): add "uv run kida check src/elbysodic/web/pages
+        # --strict-warnings" once Kida recognizes blocks that Chirp's
+        # register_oob_region renders by name. K-WARN-003 currently flags the
+        # OOB blocks in _layout.html (title_oob, program_theme_oob,
+        # product_shell_oob, sidebar_oob), which must stay. The upcoming Kida
+        # fix also adds a {# kida: noqa: K-WARN-003 #} opt-out.
         ["uv", "run", "pytest", *FAST_PYTEST_TARGETS, "-q", "--tb=short"],
     ]
 
