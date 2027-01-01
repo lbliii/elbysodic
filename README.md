@@ -160,9 +160,9 @@ Important invariants:
 ## Local Dependency Layout
 
 This branch uses the published Chirp stack and the published `plume-pages`
-0.5.0 release from PyPI, pinned in both the project and lockfile. Use
+0.5.1 release from PyPI, pinned in the lockfile. Use
 `uv sync --locked --group dev`; no Git checkout of the Plume repository is
-needed. The verified renderer uses Kida 0.16.
+needed. The verified renderer uses Kida 0.17.
 See [the Plume rollout](PLUME.md) for the local preview and release checks.
 
 ```toml
@@ -237,7 +237,7 @@ uv run python -m elbysodic.checks --full
 
 `make fast` (or `python -m elbysodic.checks --fast`) is the pre-push tier:
 lint, formatting, types on files changed against `origin/main`, the template
-lint, the template lint, and the normalized page snapshots. It finishes
+lint, the normalized page snapshots, and the render budget tests. It finishes
 in well under a minute and runs as its own CI job.
 
 `make check` runs the same checks without pytest or contract diff. The CLI's
