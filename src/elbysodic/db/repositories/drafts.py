@@ -2,8 +2,8 @@
 
 import json
 from dataclasses import dataclass
-from datetime import UTC, datetime
 
+from elbysodic import clock
 from elbysodic.db.repository import ForumRepository
 
 type Key = tuple[int, int, str, int, int]
@@ -38,7 +38,7 @@ def recent_face(repo: ForumRepository, key: Key) -> int | None:
 def write(
     repo: ForumRepository, key: Key, version: int, payload: dict[str, object] | None
 ) -> Draft:
-    now = datetime.now(UTC).isoformat(timespec="microseconds")
+    now = clock.utc_now().isoformat(timespec="microseconds")
     encoded = json.dumps(payload, ensure_ascii=False) if payload is not None else ""
     if version == 0:
         repo.connection.execute(

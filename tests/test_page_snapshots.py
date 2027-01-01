@@ -8,8 +8,12 @@ placeholders. The result is compared byte for byte with the stored snapshot in
 
 When a page changes on purpose, refresh the snapshots and review the diff:
 
-    ELBYSODIC_UPDATE_SNAPSHOTS=1 uv run pytest tests/test_page_snapshots.py
+    make snapshots-update
     git diff tests/snapshots/pages
+
+make snapshots-update runs this file with ELBYSODIC_UPDATE_SNAPSHOTS=1.
+Review every changed line before committing; an unexplained diff is a bug,
+not a snapshot to refresh.
 
 The frozen instant is 2027-01-15 12:00 UTC. Demo posts are stamped with the
 seed time, so freezing the clock before the app seeds its database pins every
