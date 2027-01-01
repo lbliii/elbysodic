@@ -1,0 +1,1 @@
+Golden snapshots of the five main pages now catch unintended page changes. The clock is frozen and idempotency keys are fixed through new test seams, draft timestamps now use the same app clock, and CSRF tokens and CSP nonces are normalized. Refresh them on purpose with make snapshots-update.
