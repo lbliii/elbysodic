@@ -206,7 +206,7 @@ leaves.
 4. Planner files leaves with owned paths + machine acceptance.
 5. Planner flips leaves to ready when deps close.
 6. Worker claims one ready leaf; implements only owned paths.
-7. Worker runs acceptance and `uv run ruff check .` before push.
+7. Worker runs acceptance and `make fast` before push.
 8. Worker opens PR citing issue number + acceptance commands
    (does not merge).
 9. Orchestrator integrates: CI green → merge → close issue →
@@ -273,7 +273,7 @@ Constraints:
 - [ ] Epics link parent saga and child issues
 - [ ] Design decisions that outlive an epic land an ADR
 - [ ] PRs fill the PR template and name the acceptance command run
-- [ ] Workers run `uv run ruff check .` before push
+- [ ] Workers run `make fast` before push
 - [ ] Closed leaves no longer carry `ready`
 - [ ] Surprises go to `field-guide/` within budget
 - [ ] `plans/` is an index, not a second issue tracker

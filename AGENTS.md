@@ -160,7 +160,7 @@ You are an Elbysodic worker. Read AGENTS.md + field-guide/index.md.
 Claim ONLY GitHub issue #<N> if labels include type:leaf AND ready.
 Restate outcome, owned paths, frozen decisions, acceptance.
 Implement only owned paths; one PR with PR template; run acceptance.
-Before push: `uv run ruff check .`.
+Before push: `make fast`.
 If paths/acceptance missing, stop and report triage needed.
 Do NOT merge; leave PR open for the orchestrator.
 Neighborhood only: leaf body + cited ADR/design + owned paths + nearest
@@ -204,7 +204,8 @@ Return: PR URL, acceptance command + result, ruff clean, files touched.
 4. Touch **only** owned paths.
 5. Do not invent schema/policy; open a design issue or comment instead.
 6. One PR using the PR template; run the acceptance command; report results.
-7. **Before push:** `uv run ruff check .` must be clean.
+7. **Before push:** `make fast` must pass (ruff, format, types on changed
+   files, the template lint, and page snapshots).
 8. Optional: one field-guide line for a true surprise (respect line budget).
 9. Do not merge unless the user pinned `ship #N` with merge intent.
 
@@ -445,6 +446,11 @@ contract is Program Blueprints:
 
 - Agent work that implements a feature starts from a `type:leaf` + `ready`
   GitHub issue with owned paths and a machine acceptance command.
+- Run `make fast` before every push. It runs ruff, the format check, ty on
+  files changed against `origin/main`, the template lint in
+  `scripts/kida_check.py`, and the page snapshot tests, in well under a
+  minute. Refresh snapshots on purpose with `make snapshots-update` and
+  review `git diff tests/snapshots/pages`.
 - Run the relevant local gate: `uv run ruff check .`,
   `uv run ruff format . --check`, `uv run pytest -q --tb=short`,
   `uv run ty check src/elbysodic/ tests/`, and
