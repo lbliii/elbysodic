@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from kida.template import Markup
+
 from elbysodic.services.markup import MentionLink, post_snippet, render_post_body
 
 
@@ -74,6 +76,17 @@ def test_rendered_excerpt_keeps_visible_words_and_drops_link_destinations() -> N
     body = render_post_body("Under **rain**.\n\n[She turns](https://example.org).\nWe wait.")
     assert rendered_excerpt(body) == "Under rain. She turns. We wait."
     assert rendered_excerpt(body, limit=14) == "Under rain.…"
+
+
+def test_rendered_excerpt_returns_entities_as_plain_text() -> None:
+    from elbysodic.services.markup import rendered_excerpt
+
+    body = render_post_body('Tom & Jerry <b>say</b> "hi" &amp; bye')
+    excerpt = rendered_excerpt(body)
+    assert excerpt == 'Tom & Jerry <b>say</b> "hi" &amp; bye'
+    assert not isinstance(excerpt, Markup)
+    assert rendered_excerpt(body, limit=13) == "Tom & Jerry…"
+    assert rendered_excerpt("<p>One&nbsp;&nbsp;two</p>") == "One two"
 
 
 def test_plain_prose_skips_roster_lookup_but_still_escapes_each_line() -> None:
