@@ -162,7 +162,7 @@ Important invariants:
 This branch uses the published Chirp stack and the published `plume-pages`
 0.5.0 release from PyPI, pinned in both the project and lockfile. Use
 `uv sync --locked --group dev`; no Git checkout of the Plume repository is
-needed. The verified renderer uses Kida 0.15.
+needed. The verified renderer uses Kida 0.16.
 See [the Plume rollout](PLUME.md) for the local preview and release checks.
 
 ```toml
