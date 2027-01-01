@@ -210,6 +210,7 @@ contract-baseline-check = { cmd = "chirp check elbysodic.web.contract_app:app --
 
 ci = { cmd = "python -m elbysodic.checks --full", help = "Full developer gate with tests and contract diff" }
 check = { cmd = "python -m elbysodic.checks", help = "Static, CLI, docs, template, hypermedia, and client behavior checks" }
+fast = { cmd = "python -m elbysodic.checks --fast", help = "Fast tier: lint, format, changed-file types, template lint, and page snapshots" }
 
 dist = { shell = "rm -rf dist/ && uv build && ls -la dist/", help = "Build distribution" }
 

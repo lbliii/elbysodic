@@ -14,6 +14,38 @@ permissions:
   contents: read
 
 jobs:
+  fast:
+    name: Fast checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          python-version: "3.14.2"
+
+      - name: Cache uv dependencies
+        uses: actions/cache@v5
+        with:
+          path: ~/.cache/uv
+          key: uv-${{ runner.os }}-${{ hashFiles('pyproject.toml', 'uv.lock') }}
+          restore-keys: |
+            uv-${{ runner.os }}-
+
+      - name: Install dependencies
+        run: uv sync --group dev --frozen
+
+      - name: Fetch base branch for changed-file type checks
+        if: github.event_name == 'pull_request'
+        run: git fetch --no-tags origin "${{ github.base_ref }}"
+
+      - name: Fast tier (lint, format, types, template lint, snapshots)
+        run: make fast CONTRACT_DIFF_BASE=origin/${{ github.base_ref || 'main' }}
+
   docs:
     name: Documentation site
     runs-on: ubuntu-latest

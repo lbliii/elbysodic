@@ -73,6 +73,54 @@ def check_commands(
     return commands
 
 
+# The render budget tests join this list when they land.
+FAST_PYTEST_TARGETS = (
+    "tests/test_template_lint.py",
+    "tests/test_page_snapshots.py",
+)
+
+
+def changed_python_files(base: str = "origin/main", repo_root: Path | None = None) -> list[str]:
+    """Python files changed against the merge base with base, plus local edits.
+
+    Returns an empty list when git or the base ref is unavailable, so callers
+    can fall back to checking the whole project.
+    """
+    root = repo_root or REPO_ROOT
+    names: set[str] = set()
+    commands = (
+        ["git", "diff", "--name-only", "--diff-filter=ACMR", f"{base}...HEAD"],
+        ["git", "diff", "--name-only", "--diff-filter=ACMR", "HEAD"],
+        ["git", "ls-files", "--others", "--exclude-standard"],
+    )
+    for command in commands:
+        try:
+            result = subprocess.run(  # noqa: S603 -- fixed git queries
+                command, cwd=root, check=False, capture_output=True, text=True
+            )
+        except FileNotFoundError:
+            return []
+        if result.returncode:
+            return []
+        names.update(line for line in result.stdout.splitlines() if line.endswith(".py"))
+    return sorted(name for name in names if (root / name).is_file())
+
+
+def fast_commands(*, base: str = "origin/main") -> list[list[str]]:
+    """The fast tier: lint, format, types, template lint, and snapshots."""
+    changed = changed_python_files(base)
+    ty = ["uv", "run", "ty", "check", *(changed or ["src/elbysodic/", "tests/"])]
+    return [
+        ["uv", "run", "ruff", "check", "."],
+        ["uv", "run", "ruff", "format", ".", "--check"],
+        ty,
+        ["uv", "run", "python", "scripts/kida_check.py"],
+        # TODO(kida-strict-warnings): add "uv run kida check --strict-warnings"
+        # once the stack upgrade moves Kida to 0.17.0, which adds that flag.
+        ["uv", "run", "pytest", *FAST_PYTEST_TARGETS, "-q", "--tb=short"],
+    ]
+
+
 def run_commands(commands: list[list[str]], *, log: Callable[[str], None] | None = None) -> None:
     for command in commands:
         message = f"$ {' '.join(command)}"
@@ -116,7 +164,20 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--full", action="store_true", help="Also run pytest and contract diff.")
     parser.add_argument("--quick", action="store_true", help="Narrow full pytest to CLI tests.")
     parser.add_argument("--base", default="origin/main", help="Contract diff base ref.")
+    parser.add_argument(
+        "--fast",
+        action="store_true",
+        help=(
+            "Fast tier: ruff, format check, ty on files changed against --base, "
+            "the template lint, and the page snapshot tests."
+        ),
+    )
     args = parser.parse_args(argv)
+    if args.fast:
+        if args.full or args.quick:
+            parser.error("--fast cannot be combined with --full or --quick")
+        run_commands(fast_commands(base=args.base))
+        return
     run_commands(check_commands(full=args.full, quick=args.quick, base=args.base))
 
 

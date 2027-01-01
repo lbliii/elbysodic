@@ -235,6 +235,11 @@ executable client tests, pytest, and contract diff:
 uv run python -m elbysodic.checks --full
 ```
 
+`make fast` (or `python -m elbysodic.checks --fast`) is the pre-push tier:
+lint, formatting, types on files changed against `origin/main`, the template
+lint, the template lint, and the normalized page snapshots. It finishes
+in well under a minute and runs as its own CI job.
+
 `make check` runs the same checks without pytest or contract diff. The CLI's
 `dev check --quick` retains all static/client checks, narrows pytest to the CLI,
 and omits contract diff.
