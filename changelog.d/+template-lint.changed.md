@@ -1,0 +1,1 @@
+Template checks now fail on repeated component imports in one file, unexplained "with context" imports, and layout blocks that never render, and the empty breadcrumbs_oob block was removed from the layout.

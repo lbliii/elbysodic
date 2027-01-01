@@ -367,9 +367,6 @@ try {const mode=localStorage.getItem("elbysodic-theme");document.documentElement
 </div>
 {% end %}
 
-{% block breadcrumbs_oob %}
-{% end %}
-
 {% def sidebar_content(oob=false) %}
 {% set default_section = board_section_for_path(viewer, current_path or "/") if viewer else "" %}
 {% set rail_board_section = current_board_section | default(default_section) %}
