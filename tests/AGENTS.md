@@ -58,6 +58,10 @@ protects tenants, identities, privacy, writing workflows, and PBP vocabulary.
   changes on purpose, run make snapshots-update and review
   git diff tests/snapshots/pages before committing. New clock reads in app
   code should go through elbysodic.clock so snapshots stay deterministic.
+- Keep the fast tier fast: any budget test asserts exact operation counts,
+  never wall time, and page snapshots compare normalized output with the clock
+  and idempotency keys fixed through `elbysodic.clock` and
+  `elbysodic.web.commands`.
 - Expand fixture realism when generic data hides PBP-specific failure modes.
 - Keep test names descriptive enough to function as executable product memory.
 
