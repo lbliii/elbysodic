@@ -1,0 +1,1488 @@
+
+
+<!DOCTYPE html>
+<html lang="en" >
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Board
+</title>
+<meta name="csrf-token" content="CSRF_TOKEN"><script nonce="CSP_NONCE">
+try {const mode=localStorage.getItem("elbysodic-theme");document.documentElement.dataset.theme=["dark","light","system"].includes(mode)?mode:"dark"} catch {document.documentElement.dataset.theme="dark"}
+</script>
+    <link rel="icon" href="/elbysodic-static/brand/elbysodic-favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/elbysodic-static/elbysodic-theme.css?v=arrival-1">
+    <style id="elbysodic-program-theme">
+
+    </style>
+    <style id="elbysodic-product-shell">
+
+    </style>
+    <script defer src="/elbysodic-static/elbysodic-shell.js?v=arrival-1"></script>
+    <script type="module" src="/elbysodic-static/elbysodic-reference.js?v=system-2"></script>
+    <script defer src="/elbysodic-static/elbysodic-composer.js?v=arrival-1"></script>
+    <script defer src="/elbysodic-static/elbysodic-passkeys.js?v=1"></script>
+  <script src="https://cdn.jsdelivr.net/npm/htmx.org@2.0.10/dist/htmx.min.js" data-chirp="htmx"></script>
+  <script src="https://unpkg.com/htmx-ext-sse@2.2.2/sse.js"></script>
+</head>
+<body>
+<a href="#main" class="rb-skip">Skip to content</a>
+<div class="rb-shell">
+<div class="elbysodic-visually-hidden" role="status" id="ribbon-status"></div>
+<header class="rb-header">
+<a href="/" data-elbysodic-global-link hx-boost="false" class="rb-logo" aria-label="Elbysodic home">
+<img alt="" src="/elbysodic-static/brand/elbysodic-mark-small.svg"><span class="elbysodic-community-brand__name">Elbysodic</span></a>
+<nav class="rb-links" aria-label="Global">
+  <a href="/" data-elbysodic-global-link hx-boost="false" >Home</a>
+  <a href="/network" aria-label="Explore realms" data-elbysodic-global-link hx-boost="false" >Explore</a>
+  <a href="/desk" hx-boost="false"  aria-label="Writer Desk"><span class="rb-desk-prefix">Writer </span>Desk</a>
+  
+</nav>
+<button class="rb-icon rb-directions" aria-haspopup="dialog" popovertarget="ribbon-map" aria-label="Open navigation"><svg class="elbysodic-icon" width="20" height="20" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-menu"></use></svg></button>
+<button class="rb-icon" type="button" aria-label="Search" aria-haspopup="dialog" popovertarget="ribbon-search"><svg class="elbysodic-icon" width="20" height="20" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-search"></use></svg></button>
+<a href="/notifications" class="rb-icon rb-bell" aria-label="Notifications, 4 unread">
+<svg class="elbysodic-icon" width="20" height="20" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-notifications"></use></svg><i></i></a>
+
+<div popover id="ribbon-search" role="dialog" aria-label="Search">
+  <form class="elbysodic-topbar-search" action="/search" method="get"
+      role="search" aria-label="Search X-Men Apocalypse" hx-boost="false" data-search="topbar">
+  
+  <div class="rb-search-label">
+    <label for="elbysodic-topbar-search-input">Search X-Men Apocalypse</label>
+    
+    
+    <button type="button" popovertarget="ribbon-search" popovertargetaction="hide" aria-label="Close search" class="rb-icon">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-close"></use></svg>
+    </button>
+    
+  </div>
+  <div class="elbysodic-topbar-search__control">
+    <input id="elbysodic-topbar-search-input" name="q" type="search" enterkeyhint="search"
+           value="" placeholder="What are you looking for?" autofocus>
+    <button class="rb-icon-action" type="submit" aria-label="Submit search" title="Search">
+      <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-search"></use></svg>
+    </button>
+  </div>
+</form>
+
+
+<button type="button" class="rb-guide rb-guide-index" data-reference-index hidden>On this page <span></span></button>
+<section class="rb-reference" data-reference hidden>
+  <div class="rb-search-label">
+    <button type="button" class="rb-guide" data-reference-back>
+      <svg width="16" height="16" aria-hidden="true"><use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-arrow-left"></use></svg>
+      <span>On this page</span>
+    </button>
+    <button type="button" class="rb-icon" aria-label="Close preview" data-reference-close>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-close"></use></svg>
+    </button>
+  </div>
+  <div data-reference-list></div>
+  <div data-reference-detail hidden>
+    <div role="status" aria-live="polite" aria-atomic="true" data-reference-content></div>
+    <div class="rb-story-actions">
+      <button class="rb-guide" type="button" data-reference-retry hidden>Try again</button>
+      <a class="eb-link" hx-boost="false" data-reference-open>Open full page</a>
+    </div>
+  </div>
+</section>
+
+
+</div>
+<details class="elbysodic-realm-switcher" name="ribbon-menu">
+  <summary class="elbysodic-realm-switcher__summary"
+           aria-label="Realm switcher: X-Men Apocalypse">
+    <img class="elbysodic-community-brand__mark"
+         src="/elbysodic-static/seed-media/xmen-mark.svg"
+         alt="X-Men Apocalypse academy signal mark">
+    <span class="elbysodic-community-brand__name">X-Men Apocalypse</span>
+  </summary>
+  <div class="elbysodic-realm-switcher__panel">
+    <a class="elbysodic-realm-switcher__link elbysodic-realm-switcher__link--current"
+       href="/"
+       hx-boost="false"
+       aria-current="page">
+      <span>
+        <strong>X-Men Apocalypse</strong>
+        <small>Current realm home</small>
+      </span>
+      <b>now</b>
+    </a>
+    <a class="elbysodic-realm-switcher__link"
+       href="/"
+       data-elbysodic-global-link
+       hx-boost="false">
+      <span>
+        <strong>Elbysodic</strong>
+        <small>Network home</small>
+      </span>
+    </a>
+    <a class="elbysodic-realm-switcher__link"
+       href="/network"
+       data-elbysodic-global-link
+       hx-boost="false">
+      <span>
+        <strong>Explore realms</strong>
+        <small>Browse public previews and wanted hooks</small>
+      </span>
+    </a>
+    <div class="elbysodic-realm-switcher__section">
+      <span class="elbysodic-identity-menu__kicker">Your realms</span>
+      <div class="elbysodic-identity-switcher" data-elbysodic-submit-group>
+        <form action="/identity"
+              method="post"
+              hx-boost="false"
+              data-elbysodic-submit-label="Entering X-Men Apocalypse...">
+          <input type="hidden" name="_csrf_token" value="CSRF_TOKEN">
+          <input type="hidden" name="intent" value="switch_membership">
+          <input type="hidden" name="membership_id" value="1">
+          <input type="hidden" name="character_id" value="87">
+          <input type="hidden" name="next" value="/boards/danger-room">
+          <button class="elbysodic-identity-switcher__option elbysodic-identity-switcher__option--current"
+                  type="submit"
+                  disabled>
+            <span>
+              <strong>X-Men Apocalypse</strong>
+              <small>Lane · Member · playing as Rogue</small>
+            </span>
+            <b>4</b>
+          </button>
+        </form>
+        <form action="/identity"
+              method="post"
+              hx-boost="false"
+              data-elbysodic-submit-label="Entering Afterlight Accord...">
+          <input type="hidden" name="_csrf_token" value="CSRF_TOKEN">
+          <input type="hidden" name="intent" value="switch_membership">
+          <input type="hidden" name="membership_id" value="27">
+          <input type="hidden" name="character_id" value="47">
+          <input type="hidden" name="next" value="/c/afterlight-accord">
+          <button class="elbysodic-identity-switcher__option"
+                  type="submit"
+                  >
+            <span>
+              <strong>Afterlight Accord</strong>
+              <small>Lane · Director · playing as Orin Vale</small>
+            </span>
+          </button>
+        </form>
+        <form action="/identity"
+              method="post"
+              hx-boost="false"
+              data-elbysodic-submit-label="Entering Brightline...">
+          <input type="hidden" name="_csrf_token" value="CSRF_TOKEN">
+          <input type="hidden" name="intent" value="switch_membership">
+          <input type="hidden" name="membership_id" value="32">
+          <input type="hidden" name="character_id" value="55">
+          <input type="hidden" name="next" value="/c/brightline">
+          <button class="elbysodic-identity-switcher__option"
+                  type="submit"
+                  >
+            <span>
+              <strong>Brightline</strong>
+              <small>Lane · Director · playing as Viv Marlowe</small>
+            </span>
+          </button>
+        </form>
+        <form action="/identity"
+              method="post"
+              hx-boost="false"
+              data-elbysodic-submit-label="Entering Crownfall...">
+          <input type="hidden" name="_csrf_token" value="CSRF_TOKEN">
+          <input type="hidden" name="intent" value="switch_membership">
+          <input type="hidden" name="membership_id" value="22">
+          <input type="hidden" name="character_id" value="39">
+          <input type="hidden" name="next" value="/c/crownfall">
+          <button class="elbysodic-identity-switcher__option"
+                  type="submit"
+                  >
+            <span>
+              <strong>Crownfall</strong>
+              <small>Lane · Director · playing as Seren Vale</small>
+            </span>
+          </button>
+        </form>
+        <form action="/identity"
+              method="post"
+              hx-boost="false"
+              data-elbysodic-submit-label="Entering Emberhouse...">
+          <input type="hidden" name="_csrf_token" value="CSRF_TOKEN">
+          <input type="hidden" name="intent" value="switch_membership">
+          <input type="hidden" name="membership_id" value="37">
+          <input type="hidden" name="character_id" value="63">
+          <input type="hidden" name="next" value="/c/emberhouse">
+          <button class="elbysodic-identity-switcher__option"
+                  type="submit"
+                  >
+            <span>
+              <strong>Emberhouse</strong>
+              <small>Lane · Director · playing as Nara Vale</small>
+            </span>
+          </button>
+        </form>
+        <form action="/identity"
+              method="post"
+              hx-boost="false"
+              data-elbysodic-submit-label="Entering Gaslight Ward...">
+          <input type="hidden" name="_csrf_token" value="CSRF_TOKEN">
+          <input type="hidden" name="intent" value="switch_membership">
+          <input type="hidden" name="membership_id" value="42">
+          <input type="hidden" name="character_id" value="71">
+          <input type="hidden" name="next" value="/c/gaslight-ward">
+          <button class="elbysodic-identity-switcher__option"
+                  type="submit"
+                  >
+            <span>
+              <strong>Gaslight Ward</strong>
+              <small>Lane · Director · playing as Ada Vale</small>
+            </span>
+          </button>
+        </form>
+        <form action="/identity"
+              method="post"
+              hx-boost="false"
+              data-elbysodic-submit-label="Entering HP Universe...">
+          <input type="hidden" name="_csrf_token" value="CSRF_TOKEN">
+          <input type="hidden" name="intent" value="switch_membership">
+          <input type="hidden" name="membership_id" value="2">
+          <input type="hidden" name="character_id" value="1">
+          <input type="hidden" name="next" value="/c/hp-universe">
+          <button class="elbysodic-identity-switcher__option"
+                  type="submit"
+                  >
+            <span>
+              <strong>HP Universe</strong>
+              <small>Lane · Director · playing as Rowan Ash</small>
+            </span>
+          </button>
+        </form>
+        <form action="/identity"
+              method="post"
+              hx-boost="false"
+              data-elbysodic-submit-label="Entering Harbor Society...">
+          <input type="hidden" name="_csrf_token" value="CSRF_TOKEN">
+          <input type="hidden" name="intent" value="switch_membership">
+          <input type="hidden" name="membership_id" value="6">
+          <input type="hidden" name="character_id" value="13">
+          <input type="hidden" name="next" value="/c/harbor-society">
+          <button class="elbysodic-identity-switcher__option"
+                  type="submit"
+                  >
+            <span>
+              <strong>Harbor Society</strong>
+              <small>Lane · Director · playing as Maris Vale</small>
+            </span>
+          </button>
+        </form>
+        <form action="/identity"
+              method="post"
+              hx-boost="false"
+              data-elbysodic-submit-label="Entering Jurassic Park Universe...">
+          <input type="hidden" name="_csrf_token" value="CSRF_TOKEN">
+          <input type="hidden" name="intent" value="switch_membership">
+          <input type="hidden" name="membership_id" value="3">
+          <input type="hidden" name="character_id" value="4">
+          <input type="hidden" name="next" value="/c/jurassic-park-universe">
+          <button class="elbysodic-identity-switcher__option"
+                  type="submit"
+                  >
+            <span>
+              <strong>Jurassic Park Universe</strong>
+              <small>Lane · Director · playing as Dr. Lena Marquez</small>
+            </span>
+          </button>
+        </form>
+        <form action="/identity"
+              method="post"
+              hx-boost="false"
+              data-elbysodic-submit-label="Entering Nocturne Row...">
+          <input type="hidden" name="_csrf_token" value="CSRF_TOKEN">
+          <input type="hidden" name="intent" value="switch_membership">
+          <input type="hidden" name="membership_id" value="17">
+          <input type="hidden" name="character_id" value="31">
+          <input type="hidden" name="next" value="/c/nocturne-row">
+          <button class="elbysodic-identity-switcher__option"
+                  type="submit"
+                  >
+            <span>
+              <strong>Nocturne Row</strong>
+              <small>Lane · Director · playing as Marcel Voss</small>
+            </span>
+          </button>
+        </form>
+        <form action="/identity"
+              method="post"
+              hx-boost="false"
+              data-elbysodic-submit-label="Entering RL NYC...">
+          <input type="hidden" name="_csrf_token" value="CSRF_TOKEN">
+          <input type="hidden" name="intent" value="switch_membership">
+          <input type="hidden" name="membership_id" value="4">
+          <input type="hidden" name="character_id" value="7">
+          <input type="hidden" name="next" value="/c/rl-nyc">
+          <button class="elbysodic-identity-switcher__option"
+                  type="submit"
+                  >
+            <span>
+              <strong>RL NYC</strong>
+              <small>Lane · Member · playing as Lena Park</small>
+            </span>
+          </button>
+        </form>
+        <form action="/identity"
+              method="post"
+              hx-boost="false"
+              data-elbysodic-submit-label="Entering RL Small Town...">
+          <input type="hidden" name="_csrf_token" value="CSRF_TOKEN">
+          <input type="hidden" name="intent" value="switch_membership">
+          <input type="hidden" name="membership_id" value="5">
+          <input type="hidden" name="character_id" value="10">
+          <input type="hidden" name="next" value="/c/rl-small-town">
+          <button class="elbysodic-identity-switcher__option"
+                  type="submit"
+                  >
+            <span>
+              <strong>RL Small Town</strong>
+              <small>Lane · Member · playing as June Calloway</small>
+            </span>
+          </button>
+        </form>
+        <form action="/identity"
+              method="post"
+              hx-boost="false"
+              data-elbysodic-submit-label="Entering Signal Creek...">
+          <input type="hidden" name="_csrf_token" value="CSRF_TOKEN">
+          <input type="hidden" name="intent" value="switch_membership">
+          <input type="hidden" name="membership_id" value="11">
+          <input type="hidden" name="character_id" value="23">
+          <input type="hidden" name="next" value="/c/signal-creek">
+          <button class="elbysodic-identity-switcher__option"
+                  type="submit"
+                  >
+            <span>
+              <strong>Signal Creek</strong>
+              <small>Lane · Director · playing as Ira Bell</small>
+            </span>
+          </button>
+        </form>
+        <form action="/identity"
+              method="post"
+              hx-boost="false"
+              data-elbysodic-submit-label="Entering Wayfarer Station...">
+          <input type="hidden" name="_csrf_token" value="CSRF_TOKEN">
+          <input type="hidden" name="intent" value="switch_membership">
+          <input type="hidden" name="membership_id" value="47">
+          <input type="hidden" name="character_id" value="79">
+          <input type="hidden" name="next" value="/c/wayfarer-station">
+          <button class="elbysodic-identity-switcher__option"
+                  type="submit"
+                  >
+            <span>
+              <strong>Wayfarer Station</strong>
+              <small>Lane · Director · playing as Mara Voss</small>
+            </span>
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</details>
+<div class="elbysodic-shell-identity">
+  <details class="elbysodic-identity-menu" name="ribbon-menu">
+    <summary class="elbysodic-identity-menu__summary"
+             aria-label="Identity menu: starlane playing as Rogue">
+      <span class="elbysodic-identity-menu__summary-avatar" aria-hidden="true">
+        <img src="/elbysodic-static/seed-media/avatars/characters/rogue.jpg" alt="">
+      </span>
+      <span class="elbysodic-identity-menu__summary-badge">4</span>
+    </summary>
+    <div class="elbysodic-identity-menu__panel">
+      <form action="/identity" method="post" hx-boost="false" class="elbysodic-identity-menu__face-form">
+        <input type="hidden" name="_csrf_token" value="CSRF_TOKEN">
+        <input type="hidden" name="intent" value="set_default_character">
+        <input type="hidden" name="membership_id" value="1">
+        <input type="hidden" name="next" value="/boards/danger-room">
+<div class="rb-picker">
+  <div class="rb-picker-row" aria-hidden="true">
+    <span class="rb-picker-avatar">
+      <img src="/elbysodic-static/seed-media/avatars/characters/rogue.jpg" alt="">
+    </span>
+    <span class="rb-picker-copy">
+      <strong>Rogue</strong>
+      <small>Lane · Member in X-Men Apocalypse</small>
+    </span>
+    <svg class="elbysodic-icon elbysodic-icon--sm rb-picker-caret" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-chevron-right"></use>
+</svg>
+
+  </div>
+          <label class="elbysodic-visually-hidden" for="active-character">Playing as</label>
+          <select id="active-character" name="character_id" class="eb-field__input" data-elbysodic-submit-on-change>
+            <option value="89" >Magneto</option>
+<option value="87" selected>Rogue</option>
+<option value="88" >Storm</option>
+
+          </select>
+</div>
+        <noscript><button class="eb-btn" type="submit">Switch</button></noscript>
+      </form>
+      <div class="elbysodic-identity-menu__quick-links">
+        <a href="/members/starlane">Writer</a>
+        <a href="/characters/rogue">Character</a>
+      </div>
+      <div class="elbysodic-identity-menu__compact-tools">
+        <a class="elbysodic-identity-menu__notification-link"
+           href="/notifications"
+>
+          Notifications
+          <span>4 unread</span>
+        </a>
+        <div class="elbysodic-identity-menu__theme-row">
+          <span>Appearance</span>
+          <details class="eb-theme-toggle rb-appearance">
+  <summary>
+    <span class="elbysodic-visually-hidden">Appearance, </span>
+    <span class="rb-mode rb-mode--light"><svg class="elbysodic-icon elbysodic-icon--sm" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-sun"></use>
+</svg>
+<span>Light</span></span>
+    <span class="rb-mode rb-mode--dark"><svg class="elbysodic-icon elbysodic-icon--sm" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-moon"></use>
+</svg>
+<span>Dark</span></span>
+    <span class="rb-mode rb-mode--system"><svg class="elbysodic-icon elbysodic-icon--sm" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-system"></use>
+</svg>
+<span>System</span></span>
+    <svg class="elbysodic-icon elbysodic-icon--sm rb-chevron" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-chevron-right"></use>
+</svg>
+
+  </summary>
+  <div class="rb-appearance__panel" role="group" aria-label="Appearance">
+    <button type="button" data-ribbon-theme="light" aria-pressed="false">
+      <svg class="elbysodic-icon elbysodic-icon--sm" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-sun"></use>
+</svg>
+
+      Light
+      <svg class="elbysodic-icon elbysodic-icon--sm rb-tick" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-check"></use>
+</svg>
+
+    </button>
+    <button type="button" data-ribbon-theme="dark" aria-pressed="false">
+      <svg class="elbysodic-icon elbysodic-icon--sm" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-moon"></use>
+</svg>
+
+      Dark
+      <svg class="elbysodic-icon elbysodic-icon--sm rb-tick" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-check"></use>
+</svg>
+
+    </button>
+    <button type="button" data-ribbon-theme="system" aria-pressed="false">
+      <svg class="elbysodic-icon elbysodic-icon--sm" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-system"></use>
+</svg>
+
+      System
+      <svg class="elbysodic-icon elbysodic-icon--sm rb-tick" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-check"></use>
+</svg>
+
+    </button>
+  </div>
+</details>
+
+        </div>
+        <a class="elbysodic-identity-menu__notification-link" href="/identity">
+          Identity &amp; security
+          <span>account &amp; passkeys</span>
+        </a>
+        <a class="elbysodic-identity-menu__notification-link" href="/logout">
+          Log out
+          <span>clear session</span>
+        </a>
+      </div>
+    </div>
+  </details>
+</div>
+</header>
+<div popover id="ribbon-map" role="dialog" aria-label="Navigation" class="rb-map">
+<header role="presentation"><strong>Navigation</strong><button type="button" popovertarget="ribbon-map" autofocus aria-label="Close navigation"><svg class="elbysodic-icon elbysodic-icon--md" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-close"></use>
+</svg>
+</button></header>
+<div id="elbysodic-shell-sidebar-content"
+     class="elbysodic-shell-sidebar-content"
+>
+<nav class="elbysodic-primary-rail" aria-label="Primary community rooms">
+  <a class="elbysodic-primary-rail__link"
+   href="/"
+   title="World Home"
+   aria-label="World Home"
+   data-rail-tooltip="World Home"
+   hx-sync="#main:replace"
+>
+  <span class="elbysodic-primary-rail__icon"><svg class="elbysodic-icon elbysodic-icon--md elbysodic-sidebar-svg-icon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-home"></use>
+</svg>
+
+</span><span>World Home</span>
+</a>
+
+  <a class="elbysodic-primary-rail__link"
+   href="/locations"
+   title="Locations"
+   aria-label="Locations"
+   data-rail-tooltip="Locations"
+   hx-sync="#main:replace"
+aria-current="page">
+  <span class="elbysodic-primary-rail__icon"><svg class="elbysodic-icon elbysodic-icon--md elbysodic-sidebar-svg-icon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-locations"></use>
+</svg>
+
+</span><span>Locations</span>
+</a>
+
+  <a class="elbysodic-primary-rail__link"
+   href="/wanted"
+   title="Wanted ads"
+   aria-label="Wanted ads"
+   data-rail-tooltip="Wanted ads"
+   hx-sync="#main:replace"
+>
+  <span class="elbysodic-primary-rail__icon"><svg class="elbysodic-icon elbysodic-icon--md elbysodic-sidebar-svg-icon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-wanted"></use>
+</svg>
+
+</span><span>Wanted ads</span>
+</a>
+
+  <a class="elbysodic-primary-rail__link"
+   href="/desk"
+   title="Desk"
+   aria-label="Desk"
+   data-rail-tooltip="Desk"
+   hx-sync="#main:replace"
+>
+  <span class="elbysodic-primary-rail__icon"><svg class="elbysodic-icon elbysodic-icon--md elbysodic-sidebar-svg-icon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-desk"></use>
+</svg>
+
+</span><span>Desk</span>
+</a>
+
+  <span class="elbysodic-primary-rail__spacer" aria-hidden="true"></span>
+  <a class="elbysodic-primary-rail__link elbysodic-primary-rail__link--platform"
+   href="/"
+   title="Built on Elbysodic"
+   aria-label="Built on Elbysodic"
+   data-rail-tooltip="Built on Elbysodic"
+   data-elbysodic-global-link
+   hx-boost="false">
+  <span class="elbysodic-primary-rail__icon">
+    <img class="elbysodic-primary-rail__logo"
+         src="/elbysodic-static/brand/elbysodic-mark-one-color-dark.svg"
+         alt="">
+  </span>
+</a>
+
+</nav>
+
+<nav class="rb-shortcuts" aria-label="Writing tools">
+<a href="/world">Guidebook</a><a href="/characters">My characters</a>
+<a href="/plotting">Plotting</a><a href="/members">Writers</a></nav>
+<nav class="eb-sidebar elbysodic-sidebar" aria-label="Realm navigation">  <section class="eb-sidebar__section"><span class="eb-sidebar__section-title">In Locations</span>    <a class="eb-sidebar__link elbysodic-sidebar-destination elbysodic-sidebar-tree__link--active"
+   href="/locations"
+   title="Locations"
+   hx-sync="#main:replace"
+aria-current="page">
+  <span class="eb-sidebar__icon"><svg class="elbysodic-icon elbysodic-icon--md elbysodic-sidebar-svg-icon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-locations"></use>
+</svg>
+
+</span>
+  <span class="eb-sidebar__label">Locations</span>
+    <span class="elbysodic-sidebar-count">6</span>
+
+</a>
+
+    <a class="eb-sidebar__link elbysodic-sidebar-destination"
+   href="/world"
+   title="Guidebook"
+   hx-sync="#main:replace"
+>
+  <span class="eb-sidebar__icon"><svg class="elbysodic-icon elbysodic-icon--md elbysodic-sidebar-svg-icon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-guidebook"></use>
+</svg>
+
+</span>
+  <span class="eb-sidebar__label">Guidebook</span>
+  
+</a>
+
+    <a class="eb-sidebar__link elbysodic-sidebar-destination"
+   href="/community"
+   title="Community"
+   hx-sync="#main:replace"
+>
+  <span class="eb-sidebar__icon"><svg class="elbysodic-icon elbysodic-icon--md elbysodic-sidebar-svg-icon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-community"></use>
+</svg>
+
+</span>
+  <span class="eb-sidebar__label">Community</span>
+    <span class="elbysodic-sidebar-count">4</span>
+
+</a>
+
+</section>
+
+  <section class="eb-sidebar__section"><span class="eb-sidebar__section-title">Location Map</span>  <nav class="elbysodic-sidebar-tree" aria-label="Location map">
+    <a class="eb-sidebar__link elbysodic-sidebar-link elbysodic-sidebar-tree__link--branch"
+   href="/boards/xavier-institute"
+   title="Xavier Institute"
+   hx-sync="#main:replace"
+>
+  <span>Xavier Institute</span>
+    <span class="elbysodic-sidebar-count">1</span>
+
+</a>
+<div class="elbysodic-sidebar-tree__children">
+  <a class="eb-sidebar__link elbysodic-sidebar-link elbysodic-sidebar-tree__link elbysodic-sidebar-tree__link--child"
+   href="/boards/med-bay"
+   title="Med Bay"
+   hx-sync="#main:replace"
+>
+  <span>Med Bay</span>
+  
+</a>
+
+  <a class="eb-sidebar__link elbysodic-sidebar-link elbysodic-sidebar-tree__link elbysodic-sidebar-tree__link--child"
+   href="/boards/cerebro"
+   title="Cerebro"
+   hx-sync="#main:replace"
+>
+  <span>Cerebro</span>
+  
+</a>
+
+  <a class="eb-sidebar__link elbysodic-sidebar-link elbysodic-sidebar-tree__link elbysodic-sidebar-tree__link--child"
+   href="/boards/dormitories"
+   title="Dormitories"
+   hx-sync="#main:replace"
+>
+  <span>Dormitories</span>
+  
+</a>
+
+  <a class="eb-sidebar__link elbysodic-sidebar-link elbysodic-sidebar-tree__link elbysodic-sidebar-tree__link--child elbysodic-sidebar-tree__link--active"
+   href="/boards/danger-room"
+   title="Danger Room"
+   hx-sync="#main:replace"
+aria-current="page">
+  <span>Danger Room</span>
+    <span class="elbysodic-sidebar-count">1</span>
+
+</a>
+
+</div>
+
+    <a class="eb-sidebar__link elbysodic-sidebar-link"
+   href="/boards/new-york-city"
+   title="New York City"
+   hx-sync="#main:replace"
+>
+  <span>New York City</span>
+  
+</a>
+
+    <a class="eb-sidebar__link elbysodic-sidebar-link"
+   href="/boards/mutant-underground"
+   title="Mutant Underground"
+   hx-sync="#main:replace"
+>
+  <span>Mutant Underground</span>
+  
+</a>
+
+    <a class="eb-sidebar__link elbysodic-sidebar-link"
+   href="/boards/trask-b24-facilities"
+   title="Trask / B-24 Facilities"
+   hx-sync="#main:replace"
+>
+  <span>Trask / B-24 Facilities</span>
+  
+</a>
+
+    <a class="eb-sidebar__link elbysodic-sidebar-link"
+   href="/boards/united-nations"
+   title="United Nations"
+   hx-sync="#main:replace"
+>
+  <span>United Nations</span>
+  
+</a>
+
+    <a class="eb-sidebar__link elbysodic-sidebar-link"
+   href="/boards/genosha"
+   title="Genosha"
+   hx-sync="#main:replace"
+>
+  <span>Genosha</span>
+  
+</a>
+
+  </nav>
+</section>
+
+  <section class="eb-sidebar__section"><span class="eb-sidebar__section-title">Community Table</span>    <a class="eb-sidebar__link elbysodic-sidebar-link"
+   href="/members"
+   title="Members"
+   hx-sync="#main:replace"
+>
+  <span>Members</span>
+  
+</a>
+
+    <a class="eb-sidebar__link elbysodic-sidebar-link"
+   href="/boards/announcements"
+   title="Announcements"
+   hx-sync="#main:replace"
+>
+  <span>Announcements</span>
+    <span class="elbysodic-sidebar-count">1</span>
+
+</a>
+
+    <a class="eb-sidebar__link elbysodic-sidebar-link"
+   href="/boards/plotting"
+   title="Plotting"
+   hx-sync="#main:replace"
+>
+  <span>Plotting</span>
+    <span class="elbysodic-sidebar-count">1</span>
+
+</a>
+
+    <a class="eb-sidebar__link elbysodic-sidebar-link"
+   href="/boards/out-of-character"
+   title="OOC Lounge"
+   hx-sync="#main:replace"
+>
+  <span>OOC Lounge</span>
+  
+</a>
+
+    <a class="eb-sidebar__link elbysodic-sidebar-link"
+   href="/boards/archive"
+   title="Archive"
+   hx-sync="#main:replace"
+>
+  <span>Archive</span>
+  
+</a>
+
+</section>
+
+</nav>
+
+</div>
+</div>
+<main id="main" tabindex="-1" data-chirp-scroll="auto" hx-boost="false">
+<div id="page-content">
+<div id="chirp-shell-actions"></div>
+<div id="page-root">
+<div class="rb-workspace" data-plume="places" data-room="boards/board_slug">
+  
+  
+  <div class="rb-content"><div class="eb-container" style="--eb-container-max: 76rem"><div class="eb-stack eb-stack--lg">  <div class="elbysodic-place-toolbar">
+    <div class="elbysodic-place-toolbar__breadcrumbs" role="group" aria-label="Place path">
+      <nav class="eb-breadcrumbs elbysodic-place-path" aria-label="Breadcrumb">
+<a href="/">World</a><span aria-hidden="true">/</span><a href="/boards/xavier-institute">Xavier Institute</a><span aria-hidden="true">/</span><span aria-current="page">Danger Room</span></nav>
+
+    </div>
+    <div class="eb-cluster eb-cluster--sm">
+      <a class="eb-btn eb-btn--secondary elbysodic-place-action"
+   href="/boards/danger-room/threads/sentinel-drill#post-1">
+  Next unread here
+</a>
+
+    <a class="eb-btn eb-btn--primary elbysodic-place-action" href="/boards/danger-room/threads/new">Start scene here</a>
+    </div>
+  </div>
+
+  <section class="elbysodic-board-stage elbysodic-board-media--danger-room elbysodic-board-media-treatment--poster elbysodic-board-media-focal--center elbysodic-board-media-overlay--medium">
+    <span class="elbysodic-board-stage__media"><img src="/elbysodic-static/seed-media/locations/xmen-xavier-institute.jpg" alt=""></span>
+    <div class="eb-stack eb-stack--md elbysodic-board-stage__copy">
+      <p class="elbysodic-kicker">Xavier Institute</p>
+      <h1>Danger Room</h1>
+      
+      <p class="elbysodic-board-stage__logline">Training turns cinematic, fast.</p>
+      
+      
+      <p class="elbysodic-board-stage__face-line">
+        Relevant to the active face
+      </p>
+      
+      
+      <div class="elbysodic-board-stage__signals">
+        <div class="elbysodic-board-stat-row">
+  <span class="elbysodic-icon-counter" title="3 threads">
+  <svg class="elbysodic-icon elbysodic-icon--sm" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-scene"></use>
+</svg>
+
+  <span>3 <span class="elbysodic-visually-hidden">threads</span></span>
+</span>
+
+  <span class="elbysodic-icon-counter" title="6 posts">
+  <svg class="elbysodic-icon elbysodic-icon--sm" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-write"></use>
+</svg>
+
+  <span>6 <span class="elbysodic-visually-hidden">posts</span></span>
+</span>
+
+  <span class="eb-badge eb-badge--info">1 new</span>
+
+  
+  <button type="button" hidden class="rb-icon-action" data-reference-action aria-label="Preview Danger Room" title="Preview Danger Room" aria-haspopup="dialog"><svg class="elbysodic-icon elbysodic-icon--sm" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-panel"></use>
+</svg>
+</button>
+
+</div>
+
+        <div class="elbysodic-facet-pills">
+  <span class="eb-facet-chip elbysodic-facet-pill" style="--facet-color: #60a5fa">X-Men</span>
+  <span class="eb-facet-chip elbysodic-facet-pill" style="--facet-color: #2dd4bf">Academy</span>
+  <span class="eb-facet-chip elbysodic-facet-pill" style="--facet-color: #facc15">Training</span>
+</div>
+
+      </div>
+    </div>
+  </section>
+
+
+  <section class="elbysodic-location-compass" aria-label="Danger Room throughline">
+    <div class="elbysodic-location-compass__copy">
+      <p class="elbysodic-kicker">About this place</p>
+      <h2>Life at Danger Room</h2>
+      <p class="elbysodic-location-compass__description">Simulated disasters, team drills, and every lesson that becomes real too quickly.</p>
+    </div>
+    <div class="elbysodic-location-compass__signals">
+      <div role="group" class="elbysodic-notice elbysodic-notice--event elbysodic-event-bridge" aria-label="Happening here">
+  <span class="elbysodic-notice__mark" aria-hidden="true">!</span>
+  <span class="elbysodic-notice__label elbysodic-event-bridge__label">Happening here</span>
+  <span class="elbysodic-notice__body elbysodic-event-bridge__body">
+    <a class="elbysodic-notice__title elbysodic-event-bridge__title" href="/world/b-24-winter">
+      B-24 Winter
+    </a>
+    <span class="elbysodic-notice__summary elbysodic-event-bridge__summary">Iceman is infected with B-24 and New York is freezing around him.</span>
+  </span>
+  <a class="elbysodic-notice__action" href="/world/b-24-winter">View event</a>
+</div>
+
+      <div role="group" class="elbysodic-location-compass__activity" aria-label="Danger Room scene activity">
+        <span>Scenes here</span>
+        <strong>3 direct scenes open</strong>
+        <em>Direct scenes are already listed below.</em>
+        <dl class="elbysodic-location-compass__facts">
+          <div>
+            <dt>Direct</dt>
+            <dd>3</dd>
+          </div>
+          <div>
+            <dt>New</dt>
+            <dd>1</dd>
+          </div>
+          <div>
+            <dt>Nearby</dt>
+            <dd>3</dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+
+  <section id="nearby" class="elbysodic-place-section elbysodic-place-section--nearby">
+    <header class="elbysodic-place-section__header elbysodic-place-section__header--compact">
+      <p class="elbysodic-kicker">Nearby</p>
+      <h2>Other places inside Xavier Institute</h2>
+    </header>
+    <nav class="elbysodic-subboard-strip elbysodic-subboard-strip--nearby" aria-label="Nearby locations">
+      <a href="/boards/med-bay">Med Bay</a>
+      <a href="/boards/cerebro">Cerebro</a>
+      <a href="/boards/dormitories">Dormitories</a>
+    </nav>
+  </section>
+
+  <section id="board-thread-region"
+           class="elbysodic-place-section elbysodic-place-section--scenes">
+    <header class="elbysodic-place-section__header">
+      <p class="elbysodic-kicker">Scenes here</p>
+      <h2>Danger Room scenes</h2>
+      <p class="elbysodic-copy-section">Direct scenes in this location. Parent location totals include sublocations above.</p>
+    </header>
+    <nav aria-label="Thread filters">
+<nav class="eb-filter-group elbysodic-scene-filter-bar" aria-label="Thread status">      <a class="eb-badge eb-badge--primary eb-filter-chip eb-filter-chip--active"
+   href="/boards/danger-room"
+aria-current="page"   hx-boost="false"
+   hx-get="/boards/danger-room"
+   hx-target="#board-thread-region"
+   hx-swap="outerHTML show:none"
+   hx-sync="closest nav:replace"
+   hx-disinherit="hx-select hx-target hx-swap"
+   hx-select="#board-thread-region"
+   hx-push-url="true"><span class="eb-badge__text">All</span></a>
+
+      <a class="eb-badge eb-badge--muted eb-filter-chip"
+   href="/boards/danger-room?filter=unread"
+   hx-boost="false"
+   hx-get="/boards/danger-room?filter=unread"
+   hx-target="#board-thread-region"
+   hx-swap="outerHTML show:none"
+   hx-sync="closest nav:replace"
+   hx-disinherit="hx-select hx-target hx-swap"
+   hx-select="#board-thread-region"
+   hx-push-url="true"><span class="eb-badge__text">New replies</span></a>
+
+      <a class="eb-badge eb-badge--muted eb-filter-chip"
+   href="/boards/danger-room?filter=attention"
+   hx-boost="false"
+   hx-get="/boards/danger-room?filter=attention"
+   hx-target="#board-thread-region"
+   hx-swap="outerHTML show:none"
+   hx-sync="closest nav:replace"
+   hx-disinherit="hx-select hx-target hx-swap"
+   hx-select="#board-thread-region"
+   hx-push-url="true"><span class="eb-badge__text">Needs reply</span></a>
+
+      <a class="eb-badge eb-badge--muted eb-filter-chip"
+   href="/boards/danger-room?filter=mine"
+   hx-boost="false"
+   hx-get="/boards/danger-room?filter=mine"
+   hx-target="#board-thread-region"
+   hx-swap="outerHTML show:none"
+   hx-sync="closest nav:replace"
+   hx-disinherit="hx-select hx-target hx-swap"
+   hx-select="#board-thread-region"
+   hx-push-url="true"><span class="eb-badge__text">Mine</span></a>
+
+      <a class="eb-badge eb-badge--muted eb-filter-chip"
+   href="/boards/danger-room?filter=pinned"
+   hx-boost="false"
+   hx-get="/boards/danger-room?filter=pinned"
+   hx-target="#board-thread-region"
+   hx-swap="outerHTML show:none"
+   hx-sync="closest nav:replace"
+   hx-disinherit="hx-select hx-target hx-swap"
+   hx-select="#board-thread-region"
+   hx-push-url="true"><span class="eb-badge__text">Pinned</span></a>
+
+      <a class="eb-badge eb-badge--muted eb-filter-chip"
+   href="/boards/danger-room?filter=locked"
+   hx-boost="false"
+   hx-get="/boards/danger-room?filter=locked"
+   hx-target="#board-thread-region"
+   hx-swap="outerHTML show:none"
+   hx-sync="closest nav:replace"
+   hx-disinherit="hx-select hx-target hx-swap"
+   hx-select="#board-thread-region"
+   hx-push-url="true"><span class="eb-badge__text">Locked</span></a>
+
+</nav>
+    </nav>
+
+    <div class="eb-stack eb-stack--md elbysodic-thread-list">
+      <div class="eb-surface eb-surface--elevated elbysodic-thread-card-shell"><article class="elbysodic-thread-card ">
+  <a class="elbysodic-thread-card__poster elbysodic-board-media--danger-room"
+     href="/boards/danger-room/threads/fastball-special-practice"
+     aria-label="Fastball special practice">
+    <span class="elbysodic-thread-card__poster-label">Danger Room</span>
+  </a>
+  <div class="elbysodic-thread-card__main">
+    <div class="elbysodic-thread-card__identity">
+      <p class="elbysodic-thread-card__eyebrow elbysodic-copy-meta">
+        <span>Danger Room</span>
+        <span aria-hidden="true">/</span>
+        <span>Saturday training block</span>
+      </p>
+      <h2>
+        <a class="eb-link elbysodic-thread-card__title" href="/boards/danger-room/threads/fastball-special-practice">
+          Fastball special practice
+        </a>
+      </h2>
+      <p class="elbysodic-thread-card__meta elbysodic-copy-meta">
+        Started by <a class="eb-link" href="/characters/cyclops">Cyclops</a>
+        <span>writer <a class="eb-link" href="/members/alex">alex</a></span>
+      </p>
+      <p class="elbysodic-thread-card__summary elbysodic-copy-summary">Cyclops tries to turn a famously bad idea into a repeatable team maneuver.</p>
+      <p class="elbysodic-thread-card__credits elbysodic-copy-meta">
+        <span>~1 min read</span>
+        <span>1 posts</span>
+        <span>
+          written by
+          <a class="eb-link" href="/members/alex">alex</a>
+        </span>
+      </p>
+    </div>
+
+    <div class="elbysodic-thread-card__signals">
+      <span class="eb-badge eb-badge--warning">paused</span>
+
+    </div>
+  </div>
+
+  <div role="group" class="elbysodic-thread-card__aside" aria-label="Scene activity">
+    <div class="elbysodic-thread-card__cast">
+      <span>Cast</span>
+      <div class="elbysodic-scene-cast elbysodic-scene-cast--stacked" aria-label="Cast">
+<div class="eb-avatar-stack elbysodic-scene-cast__stack">    <a class="elbysodic-scene-cast__face" href="/characters/cyclops" title="Cyclops" aria-label="Cyclops">
+  <span class="eb-avatar eb-avatar--sm"><img src="/elbysodic-static/seed-media/avatars/characters/cyclops.jpg" alt="Cyclops"></span>
+
+</a>
+
+    <a class="elbysodic-scene-cast__face" href="/characters/kitty-pryde" title="Kitty Pryde" aria-label="Kitty Pryde">
+  <span class="eb-avatar eb-avatar--sm"><img src="/elbysodic-static/seed-media/avatars/characters/kitty-pryde.jpg" alt="Kitty Pryde"></span>
+
+</a>
+
+</div>
+</div>
+
+    </div>
+    <div class="elbysodic-facet-pills">
+  <span class="eb-facet-chip elbysodic-facet-pill" style="--facet-color: #38bdf8">Mutant</span>
+  <span class="eb-facet-chip elbysodic-facet-pill" style="--facet-color: #60a5fa">X-Men</span>
+  <span class="eb-facet-chip elbysodic-facet-pill" style="--facet-color: #2dd4bf">Academy</span>
+  <span class="eb-facet-chip elbysodic-facet-pill" style="--facet-color: #facc15">Training</span>
+</div>
+
+    <div class="elbysodic-latest">
+  <span class="elbysodic-latest__label">Latest</span>
+<span class="eb-tooltip eb-tooltip--top elbysodic-latest__tooltip" tabindex="0" data-tooltip="Latest details: Jump to latest · by Cyclops · writer alex · Jan 15, 2027 12:00 PM UTC" data-placement="top">    <a class="elbysodic-latest__title" href="/boards/danger-room/threads/fastball-special-practice#post-1">Jump to latest</a>
+<span role="tooltip" class="eb-tooltip__content">Latest details: Jump to latest · by Cyclops · writer alex · Jan 15, 2027 12:00 PM UTC</span></span>
+  <span class="elbysodic-latest__byline">
+    by
+    <a href="/characters/cyclops">Cyclops</a>
+  </span>
+</div>
+
+  </div>
+</article>
+</div>
+
+      <div class="eb-surface eb-surface--elevated elbysodic-thread-card-shell"><article class="elbysodic-thread-card ">
+  <a class="elbysodic-thread-card__poster elbysodic-board-media--danger-room"
+     href="/boards/danger-room/threads/moonlight-skirmish"
+     aria-label="Moonlight skirmish">
+    <span class="elbysodic-thread-card__poster-label">Danger Room</span>
+  </a>
+  <div class="elbysodic-thread-card__main">
+    <div class="elbysodic-thread-card__identity">
+      <p class="elbysodic-thread-card__eyebrow elbysodic-copy-meta">
+        <span>Basketball court</span>
+        <span aria-hidden="true">/</span>
+        <span>Two nights after the rebuild</span>
+      </p>
+      <h2>
+        <a class="eb-link elbysodic-thread-card__title" href="/boards/danger-room/threads/moonlight-skirmish">
+          Moonlight skirmish
+        </a>
+      </h2>
+      <p class="elbysodic-thread-card__meta elbysodic-copy-meta">
+        Started by <a class="eb-link" href="/characters/charles-xavier">Charles Xavier</a>
+        <span>writer <a class="eb-link" href="/members/charlie">charlie</a></span>
+      </p>
+      <p class="elbysodic-thread-card__summary elbysodic-copy-summary">A casual drill outside turns into a quiet argument about trust and restraint.</p>
+      <p class="elbysodic-thread-card__credits elbysodic-copy-meta">
+        <span>~3 min read</span>
+        <span>3 posts</span>
+        <span>
+          written by
+          <a class="eb-link" href="/members/charlie">charlie</a>, 
+          <a class="eb-link" href="/members/mira">mira</a>, 
+          <a class="eb-link" href="/members/starlane">starlane</a>
+        </span>
+      </p>
+    </div>
+
+    <div class="elbysodic-thread-card__signals">
+      <span class="eb-badge eb-badge--success">mine</span>
+
+    </div>
+  </div>
+
+  <div role="group" class="elbysodic-thread-card__aside" aria-label="Scene activity">
+    <div class="elbysodic-thread-card__cast">
+      <span>Cast</span>
+      <div class="elbysodic-scene-cast elbysodic-scene-cast--stacked" aria-label="Cast">
+<div class="eb-avatar-stack elbysodic-scene-cast__stack">    <a class="elbysodic-scene-cast__face" href="/characters/charles-xavier" title="Charles Xavier" aria-label="Charles Xavier">
+  <span class="eb-avatar eb-avatar--sm"><img src="/elbysodic-static/seed-media/avatars/characters/charles-xavier.jpg" alt="Charles Xavier"></span>
+
+</a>
+
+    <a class="elbysodic-scene-cast__face" href="/characters/kitty-pryde" title="Kitty Pryde" aria-label="Kitty Pryde">
+  <span class="eb-avatar eb-avatar--sm"><img src="/elbysodic-static/seed-media/avatars/characters/kitty-pryde.jpg" alt="Kitty Pryde"></span>
+
+</a>
+
+    <a class="elbysodic-scene-cast__face" href="/characters/rogue" title="Rogue" aria-label="Rogue">
+  <span class="eb-avatar eb-avatar--sm"><img src="/elbysodic-static/seed-media/avatars/characters/rogue.jpg" alt="Rogue"></span>
+
+</a>
+
+</div>
+</div>
+
+    </div>
+    <div class="elbysodic-thread-card__metrics">
+      <span class="elbysodic-icon-counter" title="2 replies">
+  <svg class="elbysodic-icon elbysodic-icon--sm" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-reply"></use>
+</svg>
+
+  <span>2 <span class="elbysodic-visually-hidden">replies</span></span>
+</span>
+
+    </div>
+    <div class="elbysodic-facet-pills">
+  <span class="eb-facet-chip elbysodic-facet-pill" style="--facet-color: #38bdf8">Mutant</span>
+  <span class="eb-facet-chip elbysodic-facet-pill" style="--facet-color: #60a5fa">X-Men</span>
+  <span class="eb-facet-chip elbysodic-facet-pill" style="--facet-color: #2dd4bf">Academy</span>
+  <span class="eb-facet-chip elbysodic-facet-pill" style="--facet-color: #facc15">Training</span>
+</div>
+
+    <div class="elbysodic-latest">
+  <span class="elbysodic-latest__label">Latest</span>
+<span class="eb-tooltip eb-tooltip--top elbysodic-latest__tooltip" tabindex="0" data-tooltip="Latest details: Jump to latest · by Rogue · writer starlane · Jan 15, 2027 12:00 PM UTC" data-placement="top">    <a class="elbysodic-latest__title" href="/boards/danger-room/threads/moonlight-skirmish#post-3">Jump to latest</a>
+<span role="tooltip" class="eb-tooltip__content">Latest details: Jump to latest · by Rogue · writer starlane · Jan 15, 2027 12:00 PM UTC</span></span>
+  <span class="elbysodic-latest__byline">
+    by
+    <a href="/characters/rogue">Rogue</a>
+  </span>
+</div>
+
+  </div>
+</article>
+</div>
+
+      <div class="eb-surface eb-surface--elevated elbysodic-thread-card-shell"><article class="elbysodic-thread-card elbysodic-thread-card--unread">
+  <a class="elbysodic-thread-card__poster elbysodic-board-media--danger-room"
+     href="/boards/danger-room/threads/sentinel-drill"
+     aria-label="Sentinel drill after midnight">
+    <span class="elbysodic-thread-card__poster-label">Danger Room</span>
+  </a>
+  <div class="elbysodic-thread-card__main">
+    <div class="elbysodic-thread-card__identity">
+      <p class="elbysodic-thread-card__eyebrow elbysodic-copy-meta">
+        <span>Danger Room</span>
+        <span aria-hidden="true">/</span>
+        <span>After curfew</span>
+      </p>
+      <h2>
+        <a class="eb-link elbysodic-thread-card__title" href="/boards/danger-room/threads/sentinel-drill">
+          Sentinel drill after midnight
+        </a>
+      </h2>
+      <p class="elbysodic-thread-card__meta elbysodic-copy-meta">
+        Started by <a class="eb-link" href="/characters/rogue">Rogue</a>
+        <span>writer <a class="eb-link" href="/members/starlane">starlane</a></span>
+      </p>
+      <p class="elbysodic-thread-card__summary elbysodic-copy-summary">A late-night training run turns into exactly the kind of trouble everyone expected.</p>
+      <p class="elbysodic-thread-card__credits elbysodic-copy-meta">
+        <span>~2 min read</span>
+        <span>2 posts</span>
+        <span>
+          written by
+          <a class="eb-link" href="/members/starlane">starlane</a>, 
+          <a class="eb-link" href="/members/charlie">charlie</a>
+        </span>
+      </p>
+    </div>
+
+    <div class="elbysodic-thread-card__signals">
+      <span class="eb-badge eb-badge--warning">needs reply</span>
+
+      <span class="eb-badge eb-badge--success">mine</span>
+
+    </div>
+  </div>
+
+  <div role="group" class="elbysodic-thread-card__aside" aria-label="Scene activity">
+    <div class="elbysodic-thread-card__cast">
+      <span>Cast</span>
+      <div class="elbysodic-scene-cast elbysodic-scene-cast--stacked" aria-label="Cast">
+<div class="eb-avatar-stack elbysodic-scene-cast__stack">    <a class="elbysodic-scene-cast__face" href="/characters/charles-xavier" title="Charles Xavier" aria-label="Charles Xavier">
+  <span class="eb-avatar eb-avatar--sm"><img src="/elbysodic-static/seed-media/avatars/characters/charles-xavier.jpg" alt="Charles Xavier"></span>
+
+</a>
+
+    <a class="elbysodic-scene-cast__face" href="/characters/rogue" title="Rogue" aria-label="Rogue">
+  <span class="eb-avatar eb-avatar--sm"><img src="/elbysodic-static/seed-media/avatars/characters/rogue.jpg" alt="Rogue"></span>
+
+</a>
+
+</div>
+</div>
+
+    </div>
+    <div class="elbysodic-thread-card__metrics">
+      <span class="elbysodic-icon-counter" title="1 replies">
+  <svg class="elbysodic-icon elbysodic-icon--sm" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-reply"></use>
+</svg>
+
+  <span>1 <span class="elbysodic-visually-hidden">replies</span></span>
+</span>
+
+    </div>
+    <div class="elbysodic-facet-pills">
+  <span class="eb-facet-chip elbysodic-facet-pill" style="--facet-color: #38bdf8">Mutant</span>
+  <span class="eb-facet-chip elbysodic-facet-pill" style="--facet-color: #60a5fa">X-Men</span>
+  <span class="eb-facet-chip elbysodic-facet-pill" style="--facet-color: #2dd4bf">Academy</span>
+  <span class="eb-facet-chip elbysodic-facet-pill" style="--facet-color: #facc15">Training</span>
+  <span class="eb-facet-chip elbysodic-facet-pill" style="--facet-color: #34d399">Mission Ready</span>
+</div>
+
+    <div class="elbysodic-latest">
+  <span class="elbysodic-latest__label">Latest</span>
+<span class="eb-tooltip eb-tooltip--top elbysodic-latest__tooltip" tabindex="0" data-tooltip="Latest details: First unread · by Charles Xavier · writer charlie · Jan 15, 2027 12:00 PM UTC" data-placement="top">    <a class="elbysodic-latest__title" href="/boards/danger-room/threads/sentinel-drill#post-1">First unread</a>
+<span role="tooltip" class="eb-tooltip__content">Latest details: First unread · by Charles Xavier · writer charlie · Jan 15, 2027 12:00 PM UTC</span></span>
+  <span class="elbysodic-latest__byline">
+    by
+    <a href="/characters/charles-xavier">Charles Xavier</a>
+  </span>
+</div>
+
+  </div>
+</article>
+</div>
+
+    </div>
+  </section>
+</div></div>
+</div>
+</div>
+
+</div>
+</div></main>
+</div>
+<script data-chirp="passkeys" nonce="CSP_NONCE">
+(function() {
+  if (window.chirp && window.chirp.passkeys) return;
+  window.chirp = window.chirp || {};
+  const VERSION = "1";
+
+  function b64uToBuf(value) {
+    const pad = "=".repeat((4 - (value.length % 4)) % 4);
+    const bin = atob((value + pad).replace(/-/g, "+").replace(/_/g, "/"));
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return bytes.buffer;
+  }
+  function bufToB64u(buf) {
+    const bytes = new Uint8Array(buf);
+    let bin = "";
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+
+  function decodeCreation(options) {
+    const o = Object.assign({}, options);
+    o.challenge = b64uToBuf(o.challenge);
+    o.user = Object.assign({}, o.user, { id: b64uToBuf(o.user.id) });
+    if (Array.isArray(o.excludeCredentials)) {
+      o.excludeCredentials = o.excludeCredentials.map((c) =>
+        Object.assign({}, c, { id: b64uToBuf(c.id) }));
+    }
+    return o;
+  }
+  function decodeRequest(options) {
+    const o = Object.assign({}, options);
+    o.challenge = b64uToBuf(o.challenge);
+    if (Array.isArray(o.allowCredentials)) {
+      o.allowCredentials = o.allowCredentials.map((c) =>
+        Object.assign({}, c, { id: b64uToBuf(c.id) }));
+    }
+    return o;
+  }
+
+  function encodeRegistration(cred) {
+    const r = cred.response;
+    return {
+      id: cred.id,
+      rawId: bufToB64u(cred.rawId),
+      type: cred.type,
+      authenticatorAttachment: cred.authenticatorAttachment || undefined,
+      clientExtensionResults: cred.getClientExtensionResults
+        ? cred.getClientExtensionResults() : {},
+      response: {
+        clientDataJSON: bufToB64u(r.clientDataJSON),
+        attestationObject: bufToB64u(r.attestationObject),
+        transports: r.getTransports ? r.getTransports() : [],
+      },
+    };
+  }
+  function encodeAuthentication(cred) {
+    const r = cred.response;
+    return {
+      id: cred.id,
+      rawId: bufToB64u(cred.rawId),
+      type: cred.type,
+      authenticatorAttachment: cred.authenticatorAttachment || undefined,
+      clientExtensionResults: cred.getClientExtensionResults
+        ? cred.getClientExtensionResults() : {},
+      response: {
+        clientDataJSON: bufToB64u(r.clientDataJSON),
+        authenticatorData: bufToB64u(r.authenticatorData),
+        signature: bufToB64u(r.signature),
+        userHandle: r.userHandle ? bufToB64u(r.userHandle) : null,
+      },
+    };
+  }
+
+  // Map a DOMException to a clean, app-actionable reason. SecurityError is a
+  // developer misconfig (bad rp_id/origin) — log it loudly; a normal user
+  // cancel/timeout (NotAllowedError) is a quiet clean state, not an error.
+  function normalizeError(err) {
+    let reason = "failed";
+    if (err && err.name === "NotAllowedError") reason = "cancelled";
+    else if (err && err.name === "AbortError") reason = "cancelled";
+    else if (err && err.name === "InvalidStateError") reason = "duplicate";
+    else if (err && err.name === "SecurityError") {
+      reason = "misconfigured";
+      console.error(
+        "[chirp.passkeys] SecurityError — the page origin does not match the " +
+        "server rp_id/origin (or the page is not a secure context). WebAuthn " +
+        "is disabled until this is fixed.", err);
+    }
+    const wrapped = new Error("passkey ceremony " + reason);
+    wrapped.name = "PasskeyError";
+    wrapped.passkeyReason = reason;
+    wrapped.cause = err;
+    return wrapped;
+  }
+
+  function isSupported() {
+    return typeof window.PublicKeyCredential !== "undefined" &&
+      !!(navigator.credentials && navigator.credentials.create);
+  }
+  async function isConditionalSupported() {
+    try {
+      return isSupported() &&
+        typeof PublicKeyCredential.isConditionalMediationAvailable === "function" &&
+        (await PublicKeyCredential.isConditionalMediationAvailable());
+    } catch (e) { return false; }
+  }
+
+  async function register(optionsJSON) {
+    if (!isSupported()) {
+      const e = new Error("passkeys unsupported"); e.passkeyReason = "unsupported"; throw e;
+    }
+    try {
+      const publicKey = (PublicKeyCredential.parseCreationOptionsFromJSON)
+        ? PublicKeyCredential.parseCreationOptionsFromJSON(optionsJSON)
+        : decodeCreation(optionsJSON);
+      const cred = await navigator.credentials.create({ publicKey });
+      return (cred.toJSON) ? cred.toJSON() : encodeRegistration(cred);
+    } catch (err) { throw normalizeError(err); }
+  }
+
+  async function authenticate(optionsJSON, opts) {
+    opts = opts || {};
+    if (!isSupported()) {
+      const e = new Error("passkeys unsupported"); e.passkeyReason = "unsupported"; throw e;
+    }
+    try {
+      const publicKey = (PublicKeyCredential.parseRequestOptionsFromJSON)
+        ? PublicKeyCredential.parseRequestOptionsFromJSON(optionsJSON)
+        : decodeRequest(optionsJSON);
+      const request = { publicKey };
+      // Conditional UI / autofill. Full autocomplete + in-flight cancel-on-
+      // password wiring is the scaffold's job (5c); the bridge just plumbs the
+      // mediation mode and an optional AbortSignal.
+      if (opts.conditional) request.mediation = "conditional";
+      if (opts.signal) request.signal = opts.signal;
+      const cred = await navigator.credentials.get(request);
+      return (cred.toJSON) ? cred.toJSON() : encodeAuthentication(cred);
+    } catch (err) { throw normalizeError(err); }
+  }
+
+  window.chirp.passkeys = {
+    version: VERSION,
+    register: register,
+    authenticate: authenticate,
+    isSupported: isSupported,
+    isConditionalSupported: isConditionalSupported,
+  };
+})();
+</script><script nonce="CSP_NONCE">
+(function(){
+  var q=[];
+  window._chirpAlpineData=function(n,f){
+    if(window.Alpine&&Alpine.version){Alpine.data(n,f);}else{q.push([n,f]);}
+  };
+  document.addEventListener("alpine:init",function(){
+    Alpine.store("modals",{});
+    Alpine.store("trays",{});
+    Alpine.safeData=function(n,f){Alpine.data(n,f);};
+    q.forEach(function(r){Alpine.data(r[0],r[1]);});q=[];
+  });
+})();
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/@alpinejs/mask@3.15.8/dist/cdn.min.js" data-chirp="alpine-mask"></script><script defer src="https://cdn.jsdelivr.net/npm/@alpinejs/intersect@3.15.8/dist/cdn.min.js" data-chirp="alpine-intersect"></script><script defer src="https://cdn.jsdelivr.net/npm/@alpinejs/focus@3.15.8/dist/cdn.min.js" data-chirp="alpine-focus"></script><script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.15.8/dist/cdn.min.js" data-chirp="alpine"></script><script data-chirp="sse-lifecycle" nonce="CSP_NONCE">(function(){
+  if(window.__chirpSSELifecycle)return;
+  window.__chirpSSELifecycle=true;
+  function setState(el,state){
+    el.setAttribute("data-sse-state",state);
+    el.dispatchEvent(new CustomEvent("chirp:sse:"+state,{bubbles:true}));
+  }
+  function bind(names,selector,state){
+    names.forEach(function(name){
+      document.body.addEventListener(name,function(evt){
+        var el=evt.target.closest(selector);
+        if(el)setState(el,state);
+      });
+    });
+  }
+  bind(["htmx:sseOpen"],"[sse-connect]","connected");
+  bind(["htmx:sseError","htmx:sseClose"],"[sse-connect]","disconnected");
+  var v4Source="["+CSS.escape("hx-sse:connect")+"]";
+  bind(["htmx:after:sse:connection","htmx:sse:after:connection"],v4Source,"connected");
+  bind(["htmx:sse:error","htmx:sse:close"],v4Source,"disconnected");
+})();
+</script><script data-chirp="safe-target" nonce="CSP_NONCE">(function(){
+  if(window.__chirpSafeTarget)return;
+  window.__chirpSafeTarget=true;
+  var SEL=[
+    '[hx-trigger*="from:"][hx-get]:not([hx-target])',
+    '[hx-trigger*="from:"][hx-post]:not([hx-target])',
+    '[hx-trigger*="from:"][hx-put]:not([hx-target])',
+    '[hx-trigger*="from:"][hx-patch]:not([hx-target])',
+    '[hx-trigger*="from:"][hx-delete]:not([hx-target])'
+  ].join(",");
+  function scan(root){
+    root=root&&root.querySelectorAll?root:document;
+    var els=root.querySelectorAll?root.querySelectorAll(SEL):[];
+    for(var i=0;i<els.length;i++){els[i].setAttribute("hx-target","this")}
+  }
+  scan(document);
+  if(typeof htmx!=="undefined"){
+    htmx.onLoad(scan);
+  }else{
+    ["htmx:load","htmx:after:process"].forEach(function(name){
+      document.addEventListener(name,function(event){
+        var detail=(event&&event.detail)||{};
+        scan(detail.elt||(detail.ctx&&detail.ctx.target)||event.target);
+      });
+    });
+  }
+})();
+</script></body>
+</html>

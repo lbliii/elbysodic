@@ -5,8 +5,10 @@ from __future__ import annotations
 import sqlite3
 from collections.abc import Iterator
 from contextlib import contextmanager
-from datetime import UTC, datetime, timedelta
+from datetime import datetime, timedelta
 from threading import RLock
+
+from elbysodic import clock
 
 
 class TenantBoundaryError(ValueError):
@@ -56,7 +58,7 @@ class RepositoryBase:
 
 
 def _utc_now() -> str:
-    return datetime.now(UTC).isoformat(timespec="seconds")
+    return clock.utc_now().isoformat(timespec="seconds")
 
 
 def _next_update_stamp(previous: str) -> str:

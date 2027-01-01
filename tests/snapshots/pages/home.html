@@ -1,0 +1,1029 @@
+
+
+<!DOCTYPE html>
+<html lang="en" >
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Elbysodic
+</title>
+<meta name="csrf-token" content="CSRF_TOKEN"><script nonce="CSP_NONCE">
+try {const mode=localStorage.getItem("elbysodic-theme");document.documentElement.dataset.theme=["dark","light","system"].includes(mode)?mode:"dark"} catch {document.documentElement.dataset.theme="dark"}
+</script>
+    <link rel="icon" href="/elbysodic-static/brand/elbysodic-favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/elbysodic-static/elbysodic-theme.css?v=arrival-1">
+    <style id="elbysodic-program-theme">
+
+    </style>
+    <style id="elbysodic-product-shell">
+      .eb-app-shell {
+        --eb-sidebar-width: 0rem;
+      }
+
+      .eb-app-shell__sidebar {
+        display: none;
+      }
+
+    </style>
+    <script defer src="/elbysodic-static/elbysodic-shell.js?v=arrival-1"></script>
+    <script type="module" src="/elbysodic-static/elbysodic-reference.js?v=system-2"></script>
+    <script defer src="/elbysodic-static/elbysodic-composer.js?v=arrival-1"></script>
+    <script defer src="/elbysodic-static/elbysodic-passkeys.js?v=1"></script>
+  <script src="https://cdn.jsdelivr.net/npm/htmx.org@2.0.10/dist/htmx.min.js" data-chirp="htmx"></script>
+  <script src="https://unpkg.com/htmx-ext-sse@2.2.2/sse.js"></script>
+</head>
+<body>
+<a href="#main" class="rb-skip">Skip to content</a>
+<div class="rb-shell">
+<div class="elbysodic-visually-hidden" role="status" id="ribbon-status"></div>
+<header class="rb-header">
+<a href="/" data-elbysodic-global-link hx-boost="false" class="rb-logo" aria-label="Elbysodic home">
+<img alt="" src="/elbysodic-static/brand/elbysodic-mark-small.svg"><span class="elbysodic-community-brand__name">Elbysodic</span></a>
+<nav class="rb-links" aria-label="Global">
+  <a href="/" data-elbysodic-global-link hx-boost="false" aria-current="page">Home</a>
+  <a href="/network" aria-label="Explore realms" data-elbysodic-global-link hx-boost="false" >Explore</a>
+  <a href="/desk" hx-boost="false"  aria-label="Writer Desk"><span class="rb-desk-prefix">Writer </span>Desk</a>
+  
+</nav>
+
+<button class="rb-icon" type="button" aria-label="Search" aria-haspopup="dialog" popovertarget="ribbon-search"><svg class="elbysodic-icon" width="20" height="20" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-search"></use></svg></button>
+<a href="/notifications" class="rb-icon rb-bell" aria-label="Notifications, 4 unread">
+<svg class="elbysodic-icon" width="20" height="20" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-notifications"></use></svg><i></i></a>
+
+<div popover id="ribbon-search" role="dialog" aria-label="Search">
+  <form class="elbysodic-topbar-search" action="/search" method="get"
+      role="search" aria-label="Search All realms" hx-boost="false" data-search="topbar">
+  
+  <div class="rb-search-label">
+    <label for="elbysodic-topbar-search-input">Search All realms</label>
+    
+    
+    <button type="button" popovertarget="ribbon-search" popovertargetaction="hide" aria-label="Close search" class="rb-icon">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-close"></use></svg>
+    </button>
+    
+  </div>
+  <div class="elbysodic-topbar-search__control">
+    <input id="elbysodic-topbar-search-input" name="q" type="search" enterkeyhint="search"
+           value="" placeholder="What are you looking for?" autofocus>
+    <button class="rb-icon-action" type="submit" aria-label="Submit search" title="Search">
+      <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-search"></use></svg>
+    </button>
+  </div>
+</form>
+
+
+<button type="button" class="rb-guide rb-guide-index" data-reference-index hidden>On this page <span></span></button>
+<section class="rb-reference" data-reference hidden>
+  <div class="rb-search-label">
+    <button type="button" class="rb-guide" data-reference-back>
+      <svg width="16" height="16" aria-hidden="true"><use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-arrow-left"></use></svg>
+      <span>On this page</span>
+    </button>
+    <button type="button" class="rb-icon" aria-label="Close preview" data-reference-close>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-close"></use></svg>
+    </button>
+  </div>
+  <div data-reference-list></div>
+  <div data-reference-detail hidden>
+    <div role="status" aria-live="polite" aria-atomic="true" data-reference-content></div>
+    <div class="rb-story-actions">
+      <button class="rb-guide" type="button" data-reference-retry hidden>Try again</button>
+      <a class="eb-link" hx-boost="false" data-reference-open>Open full page</a>
+    </div>
+  </div>
+</section>
+
+
+</div>
+<div class="elbysodic-shell-identity">
+  <details class="elbysodic-identity-menu" name="ribbon-menu">
+    <summary class="elbysodic-identity-menu__summary"
+             aria-label="Identity menu: starlane playing as Rogue">
+      <span class="elbysodic-identity-menu__summary-avatar" aria-hidden="true">
+        <img src="/elbysodic-static/seed-media/avatars/characters/rogue.jpg" alt="">
+      </span>
+      <span class="elbysodic-identity-menu__summary-badge">4</span>
+    </summary>
+    <div class="elbysodic-identity-menu__panel">
+      <form action="/identity" method="post" hx-boost="false" class="elbysodic-identity-menu__face-form">
+        <input type="hidden" name="_csrf_token" value="CSRF_TOKEN">
+        <input type="hidden" name="intent" value="set_default_character">
+        <input type="hidden" name="membership_id" value="1">
+        <input type="hidden" name="next" value="/">
+<div class="rb-picker">
+  <div class="rb-picker-row" aria-hidden="true">
+    <span class="rb-picker-avatar">
+      <img src="/elbysodic-static/seed-media/avatars/characters/rogue.jpg" alt="">
+    </span>
+    <span class="rb-picker-copy">
+      <strong>Rogue</strong>
+      <small>Lane · Member in X-Men Apocalypse</small>
+    </span>
+    <svg class="elbysodic-icon elbysodic-icon--sm rb-picker-caret" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-chevron-right"></use>
+</svg>
+
+  </div>
+          <label class="elbysodic-visually-hidden" for="active-character">Playing as</label>
+          <select id="active-character" name="character_id" class="eb-field__input" data-elbysodic-submit-on-change>
+            <option value="89" >Magneto</option>
+<option value="87" selected>Rogue</option>
+<option value="88" >Storm</option>
+
+          </select>
+</div>
+        <noscript><button class="eb-btn" type="submit">Switch</button></noscript>
+      </form>
+      <div class="elbysodic-identity-menu__quick-links">
+        <a href="/members/starlane">Writer</a>
+        <a href="/characters/rogue">Character</a>
+      </div>
+      <div class="elbysodic-identity-menu__compact-tools">
+        <a class="elbysodic-identity-menu__notification-link"
+           href="/notifications"
+>
+          Notifications
+          <span>4 unread</span>
+        </a>
+        <div class="elbysodic-identity-menu__theme-row">
+          <span>Appearance</span>
+          <details class="eb-theme-toggle rb-appearance">
+  <summary>
+    <span class="elbysodic-visually-hidden">Appearance, </span>
+    <span class="rb-mode rb-mode--light"><svg class="elbysodic-icon elbysodic-icon--sm" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-sun"></use>
+</svg>
+<span>Light</span></span>
+    <span class="rb-mode rb-mode--dark"><svg class="elbysodic-icon elbysodic-icon--sm" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-moon"></use>
+</svg>
+<span>Dark</span></span>
+    <span class="rb-mode rb-mode--system"><svg class="elbysodic-icon elbysodic-icon--sm" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-system"></use>
+</svg>
+<span>System</span></span>
+    <svg class="elbysodic-icon elbysodic-icon--sm rb-chevron" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-chevron-right"></use>
+</svg>
+
+  </summary>
+  <div class="rb-appearance__panel" role="group" aria-label="Appearance">
+    <button type="button" data-ribbon-theme="light" aria-pressed="false">
+      <svg class="elbysodic-icon elbysodic-icon--sm" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-sun"></use>
+</svg>
+
+      Light
+      <svg class="elbysodic-icon elbysodic-icon--sm rb-tick" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-check"></use>
+</svg>
+
+    </button>
+    <button type="button" data-ribbon-theme="dark" aria-pressed="false">
+      <svg class="elbysodic-icon elbysodic-icon--sm" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-moon"></use>
+</svg>
+
+      Dark
+      <svg class="elbysodic-icon elbysodic-icon--sm rb-tick" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-check"></use>
+</svg>
+
+    </button>
+    <button type="button" data-ribbon-theme="system" aria-pressed="false">
+      <svg class="elbysodic-icon elbysodic-icon--sm" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-system"></use>
+</svg>
+
+      System
+      <svg class="elbysodic-icon elbysodic-icon--sm rb-tick" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-check"></use>
+</svg>
+
+    </button>
+  </div>
+</details>
+
+        </div>
+        <a class="elbysodic-identity-menu__notification-link" href="/identity">
+          Identity &amp; security
+          <span>account &amp; passkeys</span>
+        </a>
+        <a class="elbysodic-identity-menu__notification-link" href="/logout">
+          Log out
+          <span>clear session</span>
+        </a>
+      </div>
+    </div>
+  </details>
+</div>
+</header>
+<main id="main" tabindex="-1" data-chirp-scroll="auto" hx-boost="false">
+<div id="page-content">
+<div id="chirp-shell-actions"></div>
+<div id="page-root" hx-boost="false">
+<div class="rb-workspace" data-plume="catalog" data-room="network">
+  
+  
+  <div class="rb-content"><div class="eb-container" style="--eb-container-max: 84rem"><div class="eb-stack eb-stack--lg">  <div class="rb-home">
+  <div class="rb-billboard" data-plume="home" aria-label="Featured realms">
+
+<section class="rb-feature" data-feature >
+  <img class="rb-art" src="/elbysodic-static/seed-media/realms/afterlight-hero.jpg" alt="A broken treaty halo above a border town at the last light" fetchpriority="high">
+  <div class="rb-intro">
+    <span class="rb-kicker">Featured realm</span>
+    <h1>Afterlight Accord</h1>
+    <div class="rb-traits"><span>Inherited roles</span><span>Semi-open lore</span><span>Original canon-adjacent AU</span></div>
+    <p>A broken treaty town where inherited duties survived the war better than the people did.</p>
+    <div class="rb-actions">
+      <a href="/c/afterlight-accord" class="eb-btn eb-btn--primary">Enter realm <svg class="elbysodic-icon" width="20" height="20" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-arrow-right"></use></svg></a>
+      <a class="eb-btn eb-btn--glass" href="/c/afterlight-accord/wanted">Open calls <small>5</small></a>
+      <button type="button" class="eb-btn eb-btn--glass" data-save="/c/afterlight-accord" aria-label="Save Afterlight Accord on this device" aria-pressed="false"><svg class="elbysodic-icon" width="20" height="20" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-bookmark"></use></svg></button>
+    </div>
+  </div>
+</section>
+
+<section class="rb-feature" data-feature hidden>
+  <img class="rb-art" src="/elbysodic-static/seed-media/realms/brightline-hero.jpg" alt="Awards-night stage with a sealed contract beneath a broken spotlight" loading="lazy">
+  <div class="rb-intro">
+    <span class="rb-kicker">Featured realm</span>
+    <h1>Brightline</h1>
+    <div class="rb-traits"><span>Relaxed activity</span><span>Fame and industry drama</span><span>Public image pressure</span></div>
+    <p>A spotlight city where studios, clubs, magazines, patrons, and gossip turn image into leverage.</p>
+    <div class="rb-actions">
+      <a href="/c/brightline" class="eb-btn eb-btn--primary">Enter realm <svg class="elbysodic-icon" width="20" height="20" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-arrow-right"></use></svg></a>
+      <a class="eb-btn eb-btn--glass" href="/c/brightline/wanted">Open calls <small>5</small></a>
+      <button type="button" class="eb-btn eb-btn--glass" data-save="/c/brightline" aria-label="Save Brightline on this device" aria-pressed="false"><svg class="elbysodic-icon" width="20" height="20" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-bookmark"></use></svg></button>
+    </div>
+  </div>
+</section>
+
+<section class="rb-feature" data-feature hidden>
+  <img class="rb-art" src="/elbysodic-static/seed-media/realms/crownfall-hero.jpg" alt="A vacant throne beneath a split crown and rival house banners" loading="lazy">
+  <div class="rb-intro">
+    <span class="rb-kicker">Featured realm</span>
+    <h1>Crownfall</h1>
+    <div class="rb-traits"><span>Court and faction fantasy</span><span>Succession crisis</span><span>Faction claims</span></div>
+    <p>A kingdom left without a clean heir, where houses, mages, merchants, rebels, and clergy turn legitimacy into a weapon.</p>
+    <div class="rb-actions">
+      <a href="/c/crownfall" class="eb-btn eb-btn--primary">Enter realm <svg class="elbysodic-icon" width="20" height="20" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-arrow-right"></use></svg></a>
+      <a class="eb-btn eb-btn--glass" href="/c/crownfall/wanted">Open calls <small>5</small></a>
+      <button type="button" class="eb-btn eb-btn--glass" data-save="/c/crownfall" aria-label="Save Crownfall on this device" aria-pressed="false"><svg class="elbysodic-icon" width="20" height="20" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-bookmark"></use></svg></button>
+    </div>
+  </div>
+</section>
+
+<section class="rb-feature" data-feature hidden>
+  <img class="rb-art" src="/elbysodic-static/seed-media/realms/emberhouse-hero.jpg" alt="An empty trial hall with one missing stone on the selection board" loading="lazy">
+  <div class="rb-intro">
+    <span class="rb-kicker">Featured realm</span>
+    <h1>Emberhouse</h1>
+    <div class="rb-traits"><span>Consent-safe trials</span><span>Survival and trials</span><span>Institution pressure</span></div>
+    <p>A trial academy where rank, scarcity, sponsors, and adult agendas decide who gets protected.</p>
+    <div class="rb-actions">
+      <a href="/c/emberhouse" class="eb-btn eb-btn--primary">Enter realm <svg class="elbysodic-icon" width="20" height="20" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-arrow-right"></use></svg></a>
+      <a class="eb-btn eb-btn--glass" href="/c/emberhouse/wanted">Open calls <small>5</small></a>
+      <button type="button" class="eb-btn eb-btn--glass" data-save="/c/emberhouse" aria-label="Save Emberhouse on this device" aria-pressed="false"><svg class="elbysodic-icon" width="20" height="20" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-bookmark"></use></svg></button>
+    </div>
+  </div>
+</section>
+
+
+<nav class="rb-pager" aria-label="Choose featured realm">
+  <button aria-label="Previous realm" data-step="-1"><svg class="elbysodic-icon" width="20" height="20" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-chevron-left"></use></svg></button>
+  <button aria-label="Show Afterlight Accord" data-slide="0" aria-pressed="true"></button><button aria-label="Show Brightline" data-slide="1" aria-pressed="false"></button><button aria-label="Show Crownfall" data-slide="2" aria-pressed="false"></button><button aria-label="Show Emberhouse" data-slide="3" aria-pressed="false"></button>
+  <button aria-label="Next realm" data-step="1"><svg class="elbysodic-icon" width="20" height="20" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-chevron-right"></use></svg></button>
+</nav>
+
+</div>
+<div class="elbysodic-network-home-stack rb-shelves">
+  <section class="rb-saved" hidden><h2>Saved on this device</h2><div class="rb-actions"></div></section>
+  
+  
+  <section class="elbysodic-network-home-slice" aria-label="Top 10 realms">
+    <div class="elbysodic-network-home-slice__header">
+      <h2>Top 10 realms</h2>
+      <a href="/network">View all</a>
+    </div>
+    <div class="elbysodic-network-home-rail elbysodic-network-home-rail--portrait">
+      
+      <article class="elbysodic-network-home-tile elbysodic-network-home-tile--portrait"
+               style="--elbysodic-network-accent: var(--eb-accent)">
+        <a data-realm="Afterlight Accord" href="/c/afterlight-accord" aria-label="Preview Afterlight Accord">
+          
+          <img src="/elbysodic-static/seed-media/realms/afterlight-hero.jpg" alt="A broken treaty halo above a border town at the last light" loading="lazy">
+          
+          <span class="elbysodic-network-home-tile__rank" aria-label="Rank 1">01</span>
+          <span class="elbysodic-network-home-tile__shade" aria-hidden="true"></span>
+          <span class="elbysodic-network-home-tile__copy">
+            <strong>Afterlight Accord</strong>
+            <span>5 wanted · 8 faces</span>
+          </span>
+        </a>
+      </article>
+      
+      <article class="elbysodic-network-home-tile elbysodic-network-home-tile--portrait"
+               style="--elbysodic-network-accent: var(--eb-accent)">
+        <a data-realm="Brightline" href="/c/brightline" aria-label="Preview Brightline">
+          
+          <img src="/elbysodic-static/seed-media/realms/brightline-hero.jpg" alt="Awards-night stage with a sealed contract beneath a broken spotlight" loading="lazy">
+          
+          <span class="elbysodic-network-home-tile__rank" aria-label="Rank 2">02</span>
+          <span class="elbysodic-network-home-tile__shade" aria-hidden="true"></span>
+          <span class="elbysodic-network-home-tile__copy">
+            <strong>Brightline</strong>
+            <span>5 wanted · 8 faces</span>
+          </span>
+        </a>
+      </article>
+      
+      <article class="elbysodic-network-home-tile elbysodic-network-home-tile--portrait"
+               style="--elbysodic-network-accent: var(--eb-accent)">
+        <a data-realm="Crownfall" href="/c/crownfall" aria-label="Preview Crownfall">
+          
+          <img src="/elbysodic-static/seed-media/realms/crownfall-hero.jpg" alt="A vacant throne beneath a split crown and rival house banners" loading="lazy">
+          
+          <span class="elbysodic-network-home-tile__rank" aria-label="Rank 3">03</span>
+          <span class="elbysodic-network-home-tile__shade" aria-hidden="true"></span>
+          <span class="elbysodic-network-home-tile__copy">
+            <strong>Crownfall</strong>
+            <span>5 wanted · 8 faces</span>
+          </span>
+        </a>
+      </article>
+      
+      <article class="elbysodic-network-home-tile elbysodic-network-home-tile--portrait"
+               style="--elbysodic-network-accent: var(--eb-accent)">
+        <a data-realm="Emberhouse" href="/c/emberhouse" aria-label="Preview Emberhouse">
+          
+          <img src="/elbysodic-static/seed-media/realms/emberhouse-hero.jpg" alt="An empty trial hall with one missing stone on the selection board" loading="lazy">
+          
+          <span class="elbysodic-network-home-tile__rank" aria-label="Rank 4">04</span>
+          <span class="elbysodic-network-home-tile__shade" aria-hidden="true"></span>
+          <span class="elbysodic-network-home-tile__copy">
+            <strong>Emberhouse</strong>
+            <span>5 wanted · 8 faces</span>
+          </span>
+        </a>
+      </article>
+      
+      <article class="elbysodic-network-home-tile elbysodic-network-home-tile--portrait"
+               style="--elbysodic-network-accent: var(--eb-accent)">
+        <a data-realm="Gaslight Ward" href="/c/gaslight-ward" aria-label="Preview Gaslight Ward">
+          
+          <img src="/elbysodic-static/seed-media/realms/gaslight-hero.jpg" alt="A gas lamp cuts through fog as an occult mark appears in the wet street" loading="lazy">
+          
+          <span class="elbysodic-network-home-tile__rank" aria-label="Rank 5">05</span>
+          <span class="elbysodic-network-home-tile__shade" aria-hidden="true"></span>
+          <span class="elbysodic-network-home-tile__copy">
+            <strong>Gaslight Ward</strong>
+            <span>5 wanted · 8 faces</span>
+          </span>
+        </a>
+      </article>
+      
+      <article class="elbysodic-network-home-tile elbysodic-network-home-tile--portrait"
+               style="--elbysodic-network-accent: var(--eb-accent)">
+        <a data-realm="Harbor Society" href="/c/harbor-society" aria-label="Preview Harbor Society">
+          
+          <img src="/elbysodic-static/seed-media/realms/harbor-hero.jpg" alt="The Harbor Society club lit for Founders Gala above a moonlit shore" loading="lazy">
+          
+          <span class="elbysodic-network-home-tile__rank" aria-label="Rank 6">06</span>
+          <span class="elbysodic-network-home-tile__shade" aria-hidden="true"></span>
+          <span class="elbysodic-network-home-tile__copy">
+            <strong>Harbor Society</strong>
+            <span>5 wanted · 10 faces</span>
+          </span>
+        </a>
+      </article>
+      
+      <article class="elbysodic-network-home-tile elbysodic-network-home-tile--portrait"
+               style="--elbysodic-network-accent: var(--eb-accent)">
+        <a data-realm="Nocturne Row" href="/c/nocturne-row" aria-label="Preview Nocturne Row">
+          
+          <img src="/elbysodic-static/seed-media/realms/nocturne-hero.jpg" alt="A rain-lit city treaty gate beneath a breached crescent" loading="lazy">
+          
+          <span class="elbysodic-network-home-tile__rank" aria-label="Rank 7">07</span>
+          <span class="elbysodic-network-home-tile__shade" aria-hidden="true"></span>
+          <span class="elbysodic-network-home-tile__copy">
+            <strong>Nocturne Row</strong>
+            <span>5 wanted · 8 faces</span>
+          </span>
+        </a>
+      </article>
+      
+      <article class="elbysodic-network-home-tile elbysodic-network-home-tile--portrait"
+               style="--elbysodic-network-accent: #ff7aa2">
+        <a data-realm="RL NYC" href="/c/rl-nyc" aria-label="Preview RL NYC">
+          
+          <img src="/elbysodic-static/seed-media/realms/nyc-hero.jpg" alt="Night street windows above a subway platform" loading="lazy">
+          
+          <span class="elbysodic-network-home-tile__rank" aria-label="Rank 8">08</span>
+          <span class="elbysodic-network-home-tile__shade" aria-hidden="true"></span>
+          <span class="elbysodic-network-home-tile__copy">
+            <strong>RL NYC</strong>
+            <span>2 wanted · 3 faces</span>
+          </span>
+        </a>
+      </article>
+      
+      <article class="elbysodic-network-home-tile elbysodic-network-home-tile--portrait"
+               style="--elbysodic-network-accent: #e38991">
+        <a data-realm="RL Small Town" href="/c/rl-small-town" aria-label="Preview RL Small Town">
+          
+          <img src="/elbysodic-static/seed-media/realms/smalltown-hero.jpg" alt="Town square noticeboard and storefront lights" loading="lazy">
+          
+          <span class="elbysodic-network-home-tile__rank" aria-label="Rank 9">09</span>
+          <span class="elbysodic-network-home-tile__shade" aria-hidden="true"></span>
+          <span class="elbysodic-network-home-tile__copy">
+            <strong>RL Small Town</strong>
+            <span>2 wanted · 3 faces</span>
+          </span>
+        </a>
+      </article>
+      
+      <article class="elbysodic-network-home-tile elbysodic-network-home-tile--portrait"
+               style="--elbysodic-network-accent: var(--eb-accent)">
+        <a data-realm="Signal Creek" href="/c/signal-creek" aria-label="Preview Signal Creek">
+          
+          <img src="/elbysodic-static/seed-media/realms/signal-creek-hero.jpg" alt="A radio tower sends impossible rings over a mountain town at midnight" loading="lazy">
+          
+          <span class="elbysodic-network-home-tile__rank" aria-label="Rank 10">10</span>
+          <span class="elbysodic-network-home-tile__shade" aria-hidden="true"></span>
+          <span class="elbysodic-network-home-tile__copy">
+            <strong>Signal Creek</strong>
+            <span>5 wanted · 8 faces</span>
+          </span>
+        </a>
+      </article>
+      
+    </div>
+  </section>
+  
+  
+  <section class="elbysodic-network-home-slice" aria-label="Small-town social webs">
+    <div class="elbysodic-network-home-slice__header">
+      <h2>Small-town social webs</h2>
+      <a href="/network?q=small-town-social-web">View all</a>
+    </div>
+    <div class="elbysodic-network-home-rail">
+      
+      <article class="elbysodic-network-home-tile elbysodic-network-home-tile--landscape"
+               style="--elbysodic-network-accent: var(--eb-accent)">
+        <a data-realm="Harbor Society" href="/c/harbor-society" aria-label="Preview Harbor Society">
+          
+          <img src="/elbysodic-static/seed-media/realms/harbor-hero.jpg" alt="The Harbor Society club lit for Founders Gala above a moonlit shore" loading="lazy">
+          
+          
+          <span class="elbysodic-network-home-tile__shade" aria-hidden="true"></span>
+          <span class="elbysodic-network-home-tile__copy">
+            <strong>Harbor Society</strong>
+            
+          </span>
+        </a>
+      </article>
+      
+      <article class="elbysodic-network-home-tile elbysodic-network-home-tile--landscape"
+               style="--elbysodic-network-accent: #e38991">
+        <a data-realm="RL Small Town" href="/c/rl-small-town" aria-label="Preview RL Small Town">
+          
+          <img src="/elbysodic-static/seed-media/realms/smalltown-hero.jpg" alt="Town square noticeboard and storefront lights" loading="lazy">
+          
+          
+          <span class="elbysodic-network-home-tile__shade" aria-hidden="true"></span>
+          <span class="elbysodic-network-home-tile__copy">
+            <strong>RL Small Town</strong>
+            
+          </span>
+        </a>
+      </article>
+      
+    </div>
+  </section>
+  
+  
+  <section class="elbysodic-network-home-slice" aria-label="Weird-town mysteries">
+    <div class="elbysodic-network-home-slice__header">
+      <h2>Weird-town mysteries</h2>
+      <a href="/network?q=weird-town-mystery">View all</a>
+    </div>
+    <div class="elbysodic-network-home-rail">
+      
+      <article class="elbysodic-network-home-tile elbysodic-network-home-tile--landscape"
+               style="--elbysodic-network-accent: var(--eb-accent)">
+        <a data-realm="Signal Creek" href="/c/signal-creek" aria-label="Preview Signal Creek">
+          
+          <img src="/elbysodic-static/seed-media/realms/signal-creek-hero.jpg" alt="A radio tower sends impossible rings over a mountain town at midnight" loading="lazy">
+          
+          
+          <span class="elbysodic-network-home-tile__shade" aria-hidden="true"></span>
+          <span class="elbysodic-network-home-tile__copy">
+            <strong>Signal Creek</strong>
+            
+          </span>
+        </a>
+      </article>
+      
+    </div>
+  </section>
+  
+  
+  <section class="elbysodic-network-home-slice" aria-label="Urban supernatural pressure cookers">
+    <div class="elbysodic-network-home-slice__header">
+      <h2>Urban supernatural pressure cookers</h2>
+      <a href="/network?q=urban-supernatural-pressure-cooker">View all</a>
+    </div>
+    <div class="elbysodic-network-home-rail">
+      
+      <article class="elbysodic-network-home-tile elbysodic-network-home-tile--landscape"
+               style="--elbysodic-network-accent: var(--eb-accent)">
+        <a data-realm="Nocturne Row" href="/c/nocturne-row" aria-label="Preview Nocturne Row">
+          
+          <img src="/elbysodic-static/seed-media/realms/nocturne-hero.jpg" alt="A rain-lit city treaty gate beneath a breached crescent" loading="lazy">
+          
+          
+          <span class="elbysodic-network-home-tile__shade" aria-hidden="true"></span>
+          <span class="elbysodic-network-home-tile__copy">
+            <strong>Nocturne Row</strong>
+            
+          </span>
+        </a>
+      </article>
+      
+      <article class="elbysodic-network-home-tile elbysodic-network-home-tile--landscape"
+               style="--elbysodic-network-accent: var(--eb-accent)">
+        <a data-realm="X-Men Apocalypse" href="/c/x-men-apocalypse" aria-label="Preview X-Men Apocalypse">
+          
+          <img src="/elbysodic-static/seed-media/realms/xmen-hero.jpg" alt="Snow-lit academy and B-24 signal lines" loading="lazy">
+          
+          
+          <span class="elbysodic-network-home-tile__shade" aria-hidden="true"></span>
+          <span class="elbysodic-network-home-tile__copy">
+            <strong>X-Men Apocalypse</strong>
+            
+          </span>
+        </a>
+      </article>
+      
+    </div>
+  </section>
+  
+  
+  <section class="elbysodic-network-home-slice" aria-label="Court and faction fantasy">
+    <div class="elbysodic-network-home-slice__header">
+      <h2>Court and faction fantasy</h2>
+      <a href="/network?q=court-and-faction-fantasy">View all</a>
+    </div>
+    <div class="elbysodic-network-home-rail">
+      
+      <article class="elbysodic-network-home-tile elbysodic-network-home-tile--landscape"
+               style="--elbysodic-network-accent: var(--eb-accent)">
+        <a data-realm="Crownfall" href="/c/crownfall" aria-label="Preview Crownfall">
+          
+          <img src="/elbysodic-static/seed-media/realms/crownfall-hero.jpg" alt="A vacant throne beneath a split crown and rival house banners" loading="lazy">
+          
+          
+          <span class="elbysodic-network-home-tile__shade" aria-hidden="true"></span>
+          <span class="elbysodic-network-home-tile__copy">
+            <strong>Crownfall</strong>
+            
+          </span>
+        </a>
+      </article>
+      
+    </div>
+  </section>
+  
+  
+  <section class="elbysodic-network-home-slice" aria-label="Original canon-adjacent AUs">
+    <div class="elbysodic-network-home-slice__header">
+      <h2>Original canon-adjacent AUs</h2>
+      <a href="/network?q=original-canon-adjacent-au">View all</a>
+    </div>
+    <div class="elbysodic-network-home-rail">
+      
+      <article class="elbysodic-network-home-tile elbysodic-network-home-tile--landscape"
+               style="--elbysodic-network-accent: var(--eb-accent)">
+        <a data-realm="Afterlight Accord" href="/c/afterlight-accord" aria-label="Preview Afterlight Accord">
+          
+          <img src="/elbysodic-static/seed-media/realms/afterlight-hero.jpg" alt="A broken treaty halo above a border town at the last light" loading="lazy">
+          
+          
+          <span class="elbysodic-network-home-tile__shade" aria-hidden="true"></span>
+          <span class="elbysodic-network-home-tile__copy">
+            <strong>Afterlight Accord</strong>
+            
+          </span>
+        </a>
+      </article>
+      
+    </div>
+  </section>
+  
+  
+  <section class="elbysodic-network-home-slice" aria-label="Fame and industry dramas">
+    <div class="elbysodic-network-home-slice__header">
+      <h2>Fame and industry dramas</h2>
+      <a href="/network?q=fame-and-industry-drama">View all</a>
+    </div>
+    <div class="elbysodic-network-home-rail">
+      
+      <article class="elbysodic-network-home-tile elbysodic-network-home-tile--landscape"
+               style="--elbysodic-network-accent: var(--eb-accent)">
+        <a data-realm="Brightline" href="/c/brightline" aria-label="Preview Brightline">
+          
+          <img src="/elbysodic-static/seed-media/realms/brightline-hero.jpg" alt="Awards-night stage with a sealed contract beneath a broken spotlight" loading="lazy">
+          
+          
+          <span class="elbysodic-network-home-tile__shade" aria-hidden="true"></span>
+          <span class="elbysodic-network-home-tile__copy">
+            <strong>Brightline</strong>
+            
+          </span>
+        </a>
+      </article>
+      
+      <article class="elbysodic-network-home-tile elbysodic-network-home-tile--landscape"
+               style="--elbysodic-network-accent: #ff7aa2">
+        <a data-realm="RL NYC" href="/c/rl-nyc" aria-label="Preview RL NYC">
+          
+          <img src="/elbysodic-static/seed-media/realms/nyc-hero.jpg" alt="Night street windows above a subway platform" loading="lazy">
+          
+          
+          <span class="elbysodic-network-home-tile__shade" aria-hidden="true"></span>
+          <span class="elbysodic-network-home-tile__copy">
+            <strong>RL NYC</strong>
+            
+          </span>
+        </a>
+      </article>
+      
+    </div>
+  </section>
+  
+  
+  <section class="elbysodic-network-home-slice" aria-label="Survival trials">
+    <div class="elbysodic-network-home-slice__header">
+      <h2>Survival trials</h2>
+      <a href="/network?q=survival-trials">View all</a>
+    </div>
+    <div class="elbysodic-network-home-rail">
+      
+      <article class="elbysodic-network-home-tile elbysodic-network-home-tile--landscape"
+               style="--elbysodic-network-accent: var(--eb-accent)">
+        <a data-realm="Emberhouse" href="/c/emberhouse" aria-label="Preview Emberhouse">
+          
+          <img src="/elbysodic-static/seed-media/realms/emberhouse-hero.jpg" alt="An empty trial hall with one missing stone on the selection board" loading="lazy">
+          
+          
+          <span class="elbysodic-network-home-tile__shade" aria-hidden="true"></span>
+          <span class="elbysodic-network-home-tile__copy">
+            <strong>Emberhouse</strong>
+            
+          </span>
+        </a>
+      </article>
+      
+    </div>
+  </section>
+  
+  
+  <section class="elbysodic-network-home-slice" aria-label="Occult historical pressure">
+    <div class="elbysodic-network-home-slice__header">
+      <h2>Occult historical pressure</h2>
+      <a href="/network?q=occult-historical-pressure">View all</a>
+    </div>
+    <div class="elbysodic-network-home-rail">
+      
+      <article class="elbysodic-network-home-tile elbysodic-network-home-tile--landscape"
+               style="--elbysodic-network-accent: var(--eb-accent)">
+        <a data-realm="Gaslight Ward" href="/c/gaslight-ward" aria-label="Preview Gaslight Ward">
+          
+          <img src="/elbysodic-static/seed-media/realms/gaslight-hero.jpg" alt="A gas lamp cuts through fog as an occult mark appears in the wet street" loading="lazy">
+          
+          
+          <span class="elbysodic-network-home-tile__shade" aria-hidden="true"></span>
+          <span class="elbysodic-network-home-tile__copy">
+            <strong>Gaslight Ward</strong>
+            
+          </span>
+        </a>
+      </article>
+      
+    </div>
+  </section>
+  
+  
+  <section class="elbysodic-network-home-slice" aria-label="Strange frontiers">
+    <div class="elbysodic-network-home-slice__header">
+      <h2>Strange frontiers</h2>
+      <a href="/network?q=strange-frontier">View all</a>
+    </div>
+    <div class="elbysodic-network-home-rail">
+      
+      <article class="elbysodic-network-home-tile elbysodic-network-home-tile--landscape"
+               style="--elbysodic-network-accent: var(--eb-accent)">
+        <a data-realm="Wayfarer Station" href="/c/wayfarer-station" aria-label="Preview Wayfarer Station">
+          
+          <img src="/elbysodic-static/seed-media/realms/wayfarer-hero.jpg" alt="An orbital station turns its signal lantern toward a missing convoy" loading="lazy">
+          
+          
+          <span class="elbysodic-network-home-tile__shade" aria-hidden="true"></span>
+          <span class="elbysodic-network-home-tile__copy">
+            <strong>Wayfarer Station</strong>
+            
+          </span>
+        </a>
+      </article>
+      
+    </div>
+  </section>
+  
+</div>
+
+<section class="elbysodic-page-pulse--desk elbysodic-continue rb-queue" data-plume="continue" aria-labelledby="desk-queue-heading">
+  <div class="rb-shelfhead">
+    <h2 id="desk-queue-heading">Continue writing</h2>
+    <a href="/desk">Writer Desk <svg class="elbysodic-icon" width="20" height="20" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-chevron-right"></use></svg></a>
+  </div>
+  
+  <div class="elbysodic-continue__cards">
+    
+    <a class="elbysodic-continue__card" href="/c/x-men-apocalypse/boards/danger-room/threads/sentinel-drill?resume=1#post-1" data-turn="reply unread" hx-boost="false">
+      <img class="elbysodic-continue__art" src="/elbysodic-static/seed-media/locations/xmen-xavier-institute.jpg" alt="">
+      <span class="elbysodic-continue__status">Needs reply</span>
+      <span class="elbysodic-continue__board">X-Men Apocalypse</span>
+      <strong>Sentinel drill after midnight</strong>
+      
+      <span class="elbysodic-continue__author">
+        <img src="/elbysodic-static/seed-media/avatars/characters/rogue.jpg" alt="">
+        Rogue <small>Today, 12:00 PM</small>
+      </span>
+    </a>
+    
+    <a class="elbysodic-continue__card" href="/c/x-men-apocalypse/boards/danger-room/threads/moonlight-skirmish?resume=1" data-turn="waiting" hx-boost="false">
+      <img class="elbysodic-continue__art" src="/elbysodic-static/seed-media/avatars/characters/rogue.jpg" alt="">
+      <span class="elbysodic-continue__status">Waiting on others</span>
+      <span class="elbysodic-continue__board">X-Men Apocalypse</span>
+      <strong>Moonlight skirmish</strong>
+      
+      <span class="elbysodic-continue__author">
+        <img src="/elbysodic-static/seed-media/avatars/characters/rogue.jpg" alt="">
+        Rogue <small>Today, 12:00 PM</small>
+      </span>
+    </a>
+    
+    <a class="elbysodic-continue__card" href="/c/x-men-apocalypse/boards/plotting/threads/cerebro-after-hours?resume=1" data-turn="waiting" hx-boost="false">
+      <img class="elbysodic-continue__art" src="/elbysodic-static/seed-media/realms/xmen-hero.jpg" alt="">
+      <span class="elbysodic-continue__status">Waiting on others</span>
+      <span class="elbysodic-continue__board">X-Men Apocalypse</span>
+      <strong>Cerebro after hours</strong>
+      
+      <span class="elbysodic-continue__author">
+        <img src="/elbysodic-static/seed-media/avatars/characters/magneto.jpg" alt="">
+        Magneto <small>Today, 12:00 PM</small>
+      </span>
+    </a>
+    
+    <a class="elbysodic-continue__card" href="/c/x-men-apocalypse/boards/plotting/threads/open-thread-roster?resume=1" data-turn="waiting unread" hx-boost="false">
+      <img class="elbysodic-continue__art" src="/elbysodic-static/seed-media/avatars/characters/magneto.jpg" alt="">
+      <span class="elbysodic-continue__status">Waiting on others</span>
+      <span class="elbysodic-continue__board">X-Men Apocalypse</span>
+      <strong>Open thread roster</strong>
+      
+      <span class="elbysodic-continue__author">
+        <img src="/elbysodic-static/seed-media/avatars/characters/magneto.jpg" alt="">
+        Magneto <small>Today, 12:00 PM</small>
+      </span>
+    </a>
+    
+  </div>
+  <p class="rb-nothing" hidden role="status">No scenes in this view.</p>
+</section>
+  </div>
+  <section class="elbysodic-network-access-note" aria-label="Network access posture">
+  <strong>Signed in as Lane in X-Men Apocalypse</strong>
+  <span>Your account is active; choose a realm card to enter, preview, or request access.</span>
+</section>
+
+</div></div>
+</div>
+</div>
+
+</div>
+</div></main>
+</div>
+<script data-chirp="passkeys" nonce="CSP_NONCE">
+(function() {
+  if (window.chirp && window.chirp.passkeys) return;
+  window.chirp = window.chirp || {};
+  const VERSION = "1";
+
+  function b64uToBuf(value) {
+    const pad = "=".repeat((4 - (value.length % 4)) % 4);
+    const bin = atob((value + pad).replace(/-/g, "+").replace(/_/g, "/"));
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return bytes.buffer;
+  }
+  function bufToB64u(buf) {
+    const bytes = new Uint8Array(buf);
+    let bin = "";
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+
+  function decodeCreation(options) {
+    const o = Object.assign({}, options);
+    o.challenge = b64uToBuf(o.challenge);
+    o.user = Object.assign({}, o.user, { id: b64uToBuf(o.user.id) });
+    if (Array.isArray(o.excludeCredentials)) {
+      o.excludeCredentials = o.excludeCredentials.map((c) =>
+        Object.assign({}, c, { id: b64uToBuf(c.id) }));
+    }
+    return o;
+  }
+  function decodeRequest(options) {
+    const o = Object.assign({}, options);
+    o.challenge = b64uToBuf(o.challenge);
+    if (Array.isArray(o.allowCredentials)) {
+      o.allowCredentials = o.allowCredentials.map((c) =>
+        Object.assign({}, c, { id: b64uToBuf(c.id) }));
+    }
+    return o;
+  }
+
+  function encodeRegistration(cred) {
+    const r = cred.response;
+    return {
+      id: cred.id,
+      rawId: bufToB64u(cred.rawId),
+      type: cred.type,
+      authenticatorAttachment: cred.authenticatorAttachment || undefined,
+      clientExtensionResults: cred.getClientExtensionResults
+        ? cred.getClientExtensionResults() : {},
+      response: {
+        clientDataJSON: bufToB64u(r.clientDataJSON),
+        attestationObject: bufToB64u(r.attestationObject),
+        transports: r.getTransports ? r.getTransports() : [],
+      },
+    };
+  }
+  function encodeAuthentication(cred) {
+    const r = cred.response;
+    return {
+      id: cred.id,
+      rawId: bufToB64u(cred.rawId),
+      type: cred.type,
+      authenticatorAttachment: cred.authenticatorAttachment || undefined,
+      clientExtensionResults: cred.getClientExtensionResults
+        ? cred.getClientExtensionResults() : {},
+      response: {
+        clientDataJSON: bufToB64u(r.clientDataJSON),
+        authenticatorData: bufToB64u(r.authenticatorData),
+        signature: bufToB64u(r.signature),
+        userHandle: r.userHandle ? bufToB64u(r.userHandle) : null,
+      },
+    };
+  }
+
+  // Map a DOMException to a clean, app-actionable reason. SecurityError is a
+  // developer misconfig (bad rp_id/origin) — log it loudly; a normal user
+  // cancel/timeout (NotAllowedError) is a quiet clean state, not an error.
+  function normalizeError(err) {
+    let reason = "failed";
+    if (err && err.name === "NotAllowedError") reason = "cancelled";
+    else if (err && err.name === "AbortError") reason = "cancelled";
+    else if (err && err.name === "InvalidStateError") reason = "duplicate";
+    else if (err && err.name === "SecurityError") {
+      reason = "misconfigured";
+      console.error(
+        "[chirp.passkeys] SecurityError — the page origin does not match the " +
+        "server rp_id/origin (or the page is not a secure context). WebAuthn " +
+        "is disabled until this is fixed.", err);
+    }
+    const wrapped = new Error("passkey ceremony " + reason);
+    wrapped.name = "PasskeyError";
+    wrapped.passkeyReason = reason;
+    wrapped.cause = err;
+    return wrapped;
+  }
+
+  function isSupported() {
+    return typeof window.PublicKeyCredential !== "undefined" &&
+      !!(navigator.credentials && navigator.credentials.create);
+  }
+  async function isConditionalSupported() {
+    try {
+      return isSupported() &&
+        typeof PublicKeyCredential.isConditionalMediationAvailable === "function" &&
+        (await PublicKeyCredential.isConditionalMediationAvailable());
+    } catch (e) { return false; }
+  }
+
+  async function register(optionsJSON) {
+    if (!isSupported()) {
+      const e = new Error("passkeys unsupported"); e.passkeyReason = "unsupported"; throw e;
+    }
+    try {
+      const publicKey = (PublicKeyCredential.parseCreationOptionsFromJSON)
+        ? PublicKeyCredential.parseCreationOptionsFromJSON(optionsJSON)
+        : decodeCreation(optionsJSON);
+      const cred = await navigator.credentials.create({ publicKey });
+      return (cred.toJSON) ? cred.toJSON() : encodeRegistration(cred);
+    } catch (err) { throw normalizeError(err); }
+  }
+
+  async function authenticate(optionsJSON, opts) {
+    opts = opts || {};
+    if (!isSupported()) {
+      const e = new Error("passkeys unsupported"); e.passkeyReason = "unsupported"; throw e;
+    }
+    try {
+      const publicKey = (PublicKeyCredential.parseRequestOptionsFromJSON)
+        ? PublicKeyCredential.parseRequestOptionsFromJSON(optionsJSON)
+        : decodeRequest(optionsJSON);
+      const request = { publicKey };
+      // Conditional UI / autofill. Full autocomplete + in-flight cancel-on-
+      // password wiring is the scaffold's job (5c); the bridge just plumbs the
+      // mediation mode and an optional AbortSignal.
+      if (opts.conditional) request.mediation = "conditional";
+      if (opts.signal) request.signal = opts.signal;
+      const cred = await navigator.credentials.get(request);
+      return (cred.toJSON) ? cred.toJSON() : encodeAuthentication(cred);
+    } catch (err) { throw normalizeError(err); }
+  }
+
+  window.chirp.passkeys = {
+    version: VERSION,
+    register: register,
+    authenticate: authenticate,
+    isSupported: isSupported,
+    isConditionalSupported: isConditionalSupported,
+  };
+})();
+</script><script nonce="CSP_NONCE">
+(function(){
+  var q=[];
+  window._chirpAlpineData=function(n,f){
+    if(window.Alpine&&Alpine.version){Alpine.data(n,f);}else{q.push([n,f]);}
+  };
+  document.addEventListener("alpine:init",function(){
+    Alpine.store("modals",{});
+    Alpine.store("trays",{});
+    Alpine.safeData=function(n,f){Alpine.data(n,f);};
+    q.forEach(function(r){Alpine.data(r[0],r[1]);});q=[];
+  });
+})();
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/@alpinejs/mask@3.15.8/dist/cdn.min.js" data-chirp="alpine-mask"></script><script defer src="https://cdn.jsdelivr.net/npm/@alpinejs/intersect@3.15.8/dist/cdn.min.js" data-chirp="alpine-intersect"></script><script defer src="https://cdn.jsdelivr.net/npm/@alpinejs/focus@3.15.8/dist/cdn.min.js" data-chirp="alpine-focus"></script><script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.15.8/dist/cdn.min.js" data-chirp="alpine"></script><script data-chirp="sse-lifecycle" nonce="CSP_NONCE">(function(){
+  if(window.__chirpSSELifecycle)return;
+  window.__chirpSSELifecycle=true;
+  function setState(el,state){
+    el.setAttribute("data-sse-state",state);
+    el.dispatchEvent(new CustomEvent("chirp:sse:"+state,{bubbles:true}));
+  }
+  function bind(names,selector,state){
+    names.forEach(function(name){
+      document.body.addEventListener(name,function(evt){
+        var el=evt.target.closest(selector);
+        if(el)setState(el,state);
+      });
+    });
+  }
+  bind(["htmx:sseOpen"],"[sse-connect]","connected");
+  bind(["htmx:sseError","htmx:sseClose"],"[sse-connect]","disconnected");
+  var v4Source="["+CSS.escape("hx-sse:connect")+"]";
+  bind(["htmx:after:sse:connection","htmx:sse:after:connection"],v4Source,"connected");
+  bind(["htmx:sse:error","htmx:sse:close"],v4Source,"disconnected");
+})();
+</script><script data-chirp="safe-target" nonce="CSP_NONCE">(function(){
+  if(window.__chirpSafeTarget)return;
+  window.__chirpSafeTarget=true;
+  var SEL=[
+    '[hx-trigger*="from:"][hx-get]:not([hx-target])',
+    '[hx-trigger*="from:"][hx-post]:not([hx-target])',
+    '[hx-trigger*="from:"][hx-put]:not([hx-target])',
+    '[hx-trigger*="from:"][hx-patch]:not([hx-target])',
+    '[hx-trigger*="from:"][hx-delete]:not([hx-target])'
+  ].join(",");
+  function scan(root){
+    root=root&&root.querySelectorAll?root:document;
+    var els=root.querySelectorAll?root.querySelectorAll(SEL):[];
+    for(var i=0;i<els.length;i++){els[i].setAttribute("hx-target","this")}
+  }
+  scan(document);
+  if(typeof htmx!=="undefined"){
+    htmx.onLoad(scan);
+  }else{
+    ["htmx:load","htmx:after:process"].forEach(function(name){
+      document.addEventListener(name,function(event){
+        var detail=(event&&event.detail)||{};
+        scan(detail.elt||(detail.ctx&&detail.ctx.target)||event.target);
+      });
+    });
+  }
+})();
+</script></body>
+</html>

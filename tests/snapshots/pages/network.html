@@ -1,0 +1,1524 @@
+
+
+<!DOCTYPE html>
+<html lang="en" >
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Explore · Elbysodic
+</title>
+<meta name="csrf-token" content="CSRF_TOKEN"><script nonce="CSP_NONCE">
+try {const mode=localStorage.getItem("elbysodic-theme");document.documentElement.dataset.theme=["dark","light","system"].includes(mode)?mode:"dark"} catch {document.documentElement.dataset.theme="dark"}
+</script>
+    <link rel="icon" href="/elbysodic-static/brand/elbysodic-favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/elbysodic-static/elbysodic-theme.css?v=arrival-1">
+    <style id="elbysodic-program-theme">
+
+    </style>
+    <style id="elbysodic-product-shell">
+      .eb-app-shell {
+        --eb-sidebar-width: 0rem;
+      }
+
+      .eb-app-shell__sidebar {
+        display: none;
+      }
+
+    </style>
+    <script defer src="/elbysodic-static/elbysodic-shell.js?v=arrival-1"></script>
+    <script type="module" src="/elbysodic-static/elbysodic-reference.js?v=system-2"></script>
+    <script defer src="/elbysodic-static/elbysodic-composer.js?v=arrival-1"></script>
+    <script defer src="/elbysodic-static/elbysodic-passkeys.js?v=1"></script>
+  <script src="https://cdn.jsdelivr.net/npm/htmx.org@2.0.10/dist/htmx.min.js" data-chirp="htmx"></script>
+  <script src="https://unpkg.com/htmx-ext-sse@2.2.2/sse.js"></script>
+</head>
+<body>
+<a href="#main" class="rb-skip">Skip to content</a>
+<div class="rb-shell">
+<div class="elbysodic-visually-hidden" role="status" id="ribbon-status"></div>
+<header class="rb-header">
+<a href="/" data-elbysodic-global-link hx-boost="false" class="rb-logo" aria-label="Elbysodic home">
+<img alt="" src="/elbysodic-static/brand/elbysodic-mark-small.svg"><span class="elbysodic-community-brand__name">Elbysodic</span></a>
+<nav class="rb-links" aria-label="Global">
+  <a href="/" data-elbysodic-global-link hx-boost="false" >Home</a>
+  <a href="/network" aria-label="Explore realms" data-elbysodic-global-link hx-boost="false" aria-current="page">Explore</a>
+  <a href="/desk" hx-boost="false"  aria-label="Writer Desk"><span class="rb-desk-prefix">Writer </span>Desk</a>
+  
+</nav>
+
+<button class="rb-icon" type="button" aria-label="Search" aria-haspopup="dialog" popovertarget="ribbon-search"><svg class="elbysodic-icon" width="20" height="20" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-search"></use></svg></button>
+<a href="/notifications" class="rb-icon rb-bell" aria-label="Notifications, 4 unread">
+<svg class="elbysodic-icon" width="20" height="20" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-notifications"></use></svg><i></i></a>
+
+<div popover id="ribbon-search" role="dialog" aria-label="Search">
+  <form class="elbysodic-topbar-search" action="/search" method="get"
+      role="search" aria-label="Search All realms" hx-boost="false" data-search="topbar">
+  
+  <div class="rb-search-label">
+    <label for="elbysodic-topbar-search-input">Search All realms</label>
+    
+    
+    <button type="button" popovertarget="ribbon-search" popovertargetaction="hide" aria-label="Close search" class="rb-icon">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-close"></use></svg>
+    </button>
+    
+  </div>
+  <div class="elbysodic-topbar-search__control">
+    <input id="elbysodic-topbar-search-input" name="q" type="search" enterkeyhint="search"
+           value="" placeholder="What are you looking for?" autofocus>
+    <button class="rb-icon-action" type="submit" aria-label="Submit search" title="Search">
+      <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-search"></use></svg>
+    </button>
+  </div>
+</form>
+
+
+<button type="button" class="rb-guide rb-guide-index" data-reference-index hidden>On this page <span></span></button>
+<section class="rb-reference" data-reference hidden>
+  <div class="rb-search-label">
+    <button type="button" class="rb-guide" data-reference-back>
+      <svg width="16" height="16" aria-hidden="true"><use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-arrow-left"></use></svg>
+      <span>On this page</span>
+    </button>
+    <button type="button" class="rb-icon" aria-label="Close preview" data-reference-close>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-close"></use></svg>
+    </button>
+  </div>
+  <div data-reference-list></div>
+  <div data-reference-detail hidden>
+    <div role="status" aria-live="polite" aria-atomic="true" data-reference-content></div>
+    <div class="rb-story-actions">
+      <button class="rb-guide" type="button" data-reference-retry hidden>Try again</button>
+      <a class="eb-link" hx-boost="false" data-reference-open>Open full page</a>
+    </div>
+  </div>
+</section>
+
+
+</div>
+<div class="elbysodic-shell-identity">
+  <details class="elbysodic-identity-menu" name="ribbon-menu">
+    <summary class="elbysodic-identity-menu__summary"
+             aria-label="Identity menu: starlane playing as Rogue">
+      <span class="elbysodic-identity-menu__summary-avatar" aria-hidden="true">
+        <img src="/elbysodic-static/seed-media/avatars/characters/rogue.jpg" alt="">
+      </span>
+      <span class="elbysodic-identity-menu__summary-badge">4</span>
+    </summary>
+    <div class="elbysodic-identity-menu__panel">
+      <form action="/identity" method="post" hx-boost="false" class="elbysodic-identity-menu__face-form">
+        <input type="hidden" name="_csrf_token" value="CSRF_TOKEN">
+        <input type="hidden" name="intent" value="set_default_character">
+        <input type="hidden" name="membership_id" value="1">
+        <input type="hidden" name="next" value="/network">
+<div class="rb-picker">
+  <div class="rb-picker-row" aria-hidden="true">
+    <span class="rb-picker-avatar">
+      <img src="/elbysodic-static/seed-media/avatars/characters/rogue.jpg" alt="">
+    </span>
+    <span class="rb-picker-copy">
+      <strong>Rogue</strong>
+      <small>Lane · Member in X-Men Apocalypse</small>
+    </span>
+    <svg class="elbysodic-icon elbysodic-icon--sm rb-picker-caret" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-chevron-right"></use>
+</svg>
+
+  </div>
+          <label class="elbysodic-visually-hidden" for="active-character">Playing as</label>
+          <select id="active-character" name="character_id" class="eb-field__input" data-elbysodic-submit-on-change>
+            <option value="89" >Magneto</option>
+<option value="87" selected>Rogue</option>
+<option value="88" >Storm</option>
+
+          </select>
+</div>
+        <noscript><button class="eb-btn" type="submit">Switch</button></noscript>
+      </form>
+      <div class="elbysodic-identity-menu__quick-links">
+        <a href="/members/starlane">Writer</a>
+        <a href="/characters/rogue">Character</a>
+      </div>
+      <div class="elbysodic-identity-menu__compact-tools">
+        <a class="elbysodic-identity-menu__notification-link"
+           href="/notifications"
+>
+          Notifications
+          <span>4 unread</span>
+        </a>
+        <div class="elbysodic-identity-menu__theme-row">
+          <span>Appearance</span>
+          <details class="eb-theme-toggle rb-appearance">
+  <summary>
+    <span class="elbysodic-visually-hidden">Appearance, </span>
+    <span class="rb-mode rb-mode--light"><svg class="elbysodic-icon elbysodic-icon--sm" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-sun"></use>
+</svg>
+<span>Light</span></span>
+    <span class="rb-mode rb-mode--dark"><svg class="elbysodic-icon elbysodic-icon--sm" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-moon"></use>
+</svg>
+<span>Dark</span></span>
+    <span class="rb-mode rb-mode--system"><svg class="elbysodic-icon elbysodic-icon--sm" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-system"></use>
+</svg>
+<span>System</span></span>
+    <svg class="elbysodic-icon elbysodic-icon--sm rb-chevron" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-chevron-right"></use>
+</svg>
+
+  </summary>
+  <div class="rb-appearance__panel" role="group" aria-label="Appearance">
+    <button type="button" data-ribbon-theme="light" aria-pressed="false">
+      <svg class="elbysodic-icon elbysodic-icon--sm" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-sun"></use>
+</svg>
+
+      Light
+      <svg class="elbysodic-icon elbysodic-icon--sm rb-tick" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-check"></use>
+</svg>
+
+    </button>
+    <button type="button" data-ribbon-theme="dark" aria-pressed="false">
+      <svg class="elbysodic-icon elbysodic-icon--sm" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-moon"></use>
+</svg>
+
+      Dark
+      <svg class="elbysodic-icon elbysodic-icon--sm rb-tick" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-check"></use>
+</svg>
+
+    </button>
+    <button type="button" data-ribbon-theme="system" aria-pressed="false">
+      <svg class="elbysodic-icon elbysodic-icon--sm" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-system"></use>
+</svg>
+
+      System
+      <svg class="elbysodic-icon elbysodic-icon--sm rb-tick" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-check"></use>
+</svg>
+
+    </button>
+  </div>
+</details>
+
+        </div>
+        <a class="elbysodic-identity-menu__notification-link" href="/identity">
+          Identity &amp; security
+          <span>account &amp; passkeys</span>
+        </a>
+        <a class="elbysodic-identity-menu__notification-link" href="/logout">
+          Log out
+          <span>clear session</span>
+        </a>
+      </div>
+    </div>
+  </details>
+</div>
+</header>
+<main id="main" tabindex="-1" data-chirp-scroll="auto" hx-boost="false">
+<div id="page-content">
+<div id="chirp-shell-actions"></div>
+<div id="page-root" hx-boost="false">
+<div class="rb-workspace" data-plume="catalog" data-room="network">
+  
+  
+  <div class="rb-content"><div class="eb-container" style="--eb-container-max: 84rem"><div class="eb-stack eb-stack--lg">  <section class="elbysodic-network-explore-command" aria-labelledby="network-explore-heading">
+    <div>
+      <h1 id="network-explore-heading">Find your next story.</h1>
+      <p>Browse realms by premise, pace, open calls, and scenes in motion.</p>
+    </div>
+    <form class="elbysodic-network-search" action="/network" method="get"
+      role="search" aria-label="Search story fit" hx-boost="false" data-search="network">
+  
+  <div class="rb-search-label">
+    <label for="network-search">Search story fit</label>
+    
+    
+  </div>
+  <div class="elbysodic-network-search__control">
+    <input id="network-search" name="q" type="search" enterkeyhint="search"
+           value="" placeholder="mystery, relaxed, wanted" >
+    <button class="rb-icon-action" type="submit" aria-label="Submit search" title="Search">
+      <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-search"></use></svg>
+    </button>
+  </div>
+</form>
+
+
+
+  </section>
+
+  <details class="elbysodic-network-filter-drawer">
+    <summary>
+      <span>Browse by fit</span>
+      <em>15 ways</em>
+    </summary>
+    <section class="elbysodic-network-filter-panel" aria-label="Explore by discovery profile">
+      <div class="elbysodic-network-filter-drawer__chips" aria-label="Popular fits">
+        <a class="elbysodic-network-explore-tag elbysodic-network-explore-tag--hot" href="/network?q=small-town-social-web">
+  <span>small-town social web</span>
+  <em>2</em>
+</a>
+
+        <a class="elbysodic-network-explore-tag elbysodic-network-explore-tag--neutral" href="/network?q=weird-town-mystery">
+  <span>weird-town mystery</span>
+  <em>1</em>
+</a>
+
+        <a class="elbysodic-network-explore-tag elbysodic-network-explore-tag--neutral" href="/network?q=urban-supernatural">
+  <span>urban supernatural</span>
+  <em>2</em>
+</a>
+
+        <a class="elbysodic-network-explore-tag elbysodic-network-explore-tag--neutral" href="/network?q=court-and-faction">
+  <span>court politics</span>
+  <em>1</em>
+</a>
+
+        <a class="elbysodic-network-explore-tag elbysodic-network-explore-tag--neutral" href="/network?q=fame-industry">
+  <span>fame and industry</span>
+  <em>2</em>
+</a>
+
+        <a class="elbysodic-network-explore-tag elbysodic-network-explore-tag--hot" href="/network?q=current-chapter">
+  <span>current chapters</span>
+  <em>1</em>
+</a>
+
+        <a class="elbysodic-network-explore-tag elbysodic-network-explore-tag--neutral" href="/network?q=wanted">
+  <span>open wanted hooks</span>
+  <em>12</em>
+</a>
+
+        <a class="elbysodic-network-explore-tag elbysodic-network-explore-tag--neutral" href="/network?q=relaxed">
+  <span>relaxed activity</span>
+  <em>4</em>
+</a>
+
+        <a class="elbysodic-network-explore-tag elbysodic-network-explore-tag--neutral" href="/network?q=forum-first">
+  <span>forum-first</span>
+  <em>12</em>
+</a>
+
+      </div>
+      <section class="elbysodic-network-filter-group" aria-label="Premise engine">
+  <h2>Premise engine</h2>
+  <div class="elbysodic-network-filter-group__options">
+    <a class="elbysodic-network-explore-tag elbysodic-network-explore-tag--hot" href="/network?q=fame-and-industry-drama">
+  <span>Fame And Industry Drama</span>
+  <em>2</em>
+</a>
+
+    <a class="elbysodic-network-explore-tag elbysodic-network-explore-tag--hot" href="/network?q=small-town-social-web">
+  <span>Small Town Social Web</span>
+  <em>2</em>
+</a>
+
+    <a class="elbysodic-network-explore-tag elbysodic-network-explore-tag--hot" href="/network?q=urban-supernatural-pressure-cooker">
+  <span>Urban Supernatural Pressure Cooker</span>
+  <em>2</em>
+</a>
+
+    <a class="elbysodic-network-explore-tag elbysodic-network-explore-tag--hot" href="/network?q=court-and-faction-fantasy">
+  <span>Court And Faction Fantasy</span>
+  <em>1</em>
+</a>
+
+    <a class="elbysodic-network-explore-tag elbysodic-network-explore-tag--hot" href="/network?q=occult-historical-pressure">
+  <span>Occult Historical Pressure</span>
+  <em>1</em>
+</a>
+
+    <a class="elbysodic-network-explore-tag elbysodic-network-explore-tag--hot" href="/network?q=original-canon-adjacent-au">
+  <span>Original Canon Adjacent AU</span>
+  <em>1</em>
+</a>
+
+    <a class="elbysodic-network-explore-tag elbysodic-network-explore-tag--hot" href="/network?q=strange-frontier">
+  <span>Strange Frontier</span>
+  <em>1</em>
+</a>
+
+    <a class="elbysodic-network-explore-tag elbysodic-network-explore-tag--hot" href="/network?q=survival-trials">
+  <span>Survival Trials</span>
+  <em>1</em>
+</a>
+
+    <a class="elbysodic-network-explore-tag elbysodic-network-explore-tag--hot" href="/network?q=weird-town-mystery">
+  <span>Weird Town Mystery</span>
+  <em>1</em>
+</a>
+
+  </div>
+</section>
+
+      <section class="elbysodic-network-filter-group" aria-label="Play engine">
+  <h2>Play engine</h2>
+  <div class="elbysodic-network-filter-group__options">
+    <a class="elbysodic-network-explore-tag elbysodic-network-explore-tag--neutral" href="/network?q=character-driven">
+  <span>Character Driven</span>
+  <em>4</em>
+</a>
+
+    <a class="elbysodic-network-explore-tag elbysodic-network-explore-tag--neutral" href="/network?q=faction-driven">
+  <span>Faction Driven</span>
+  <em>2</em>
+</a>
+
+    <a class="elbysodic-network-explore-tag elbysodic-network-explore-tag--neutral" href="/network?q=mystery-driven">
+  <span>Mystery Driven</span>
+  <em>2</em>
+</a>
+
+    <a class="elbysodic-network-explore-tag elbysodic-network-explore-tag--neutral" href="/network?q=canon-adjacent">
+  <span>Canon Adjacent</span>
+  <em>1</em>
+</a>
+
+    <a class="elbysodic-network-explore-tag elbysodic-network-explore-tag--neutral" href="/network?q=event-driven">
+  <span>Event Driven</span>
+  <em>1</em>
+</a>
+
+    <a class="elbysodic-network-explore-tag elbysodic-network-explore-tag--neutral" href="/network?q=institution-driven">
+  <span>Institution Driven</span>
+  <em>1</em>
+</a>
+
+    <a class="elbysodic-network-explore-tag elbysodic-network-explore-tag--neutral" href="/network?q=survival-driven">
+  <span>Survival Driven</span>
+  <em>1</em>
+</a>
+
+  </div>
+</section>
+
+      <section class="elbysodic-network-filter-group" aria-label="Lore aperture">
+  <h2>Lore aperture</h2>
+  <div class="elbysodic-network-filter-group__options">
+    <a class="elbysodic-network-explore-tag elbysodic-network-explore-tag--neutral" href="/network?q=low-lore-real-life">
+  <span>Low Lore Real Life</span>
+  <em>4</em>
+</a>
+
+    <a class="elbysodic-network-explore-tag elbysodic-network-explore-tag--neutral" href="/network?q=original-lore">
+  <span>Original Lore</span>
+  <em>4</em>
+</a>
+
+    <a class="elbysodic-network-explore-tag elbysodic-network-explore-tag--neutral" href="/network?q=open-lore">
+  <span>Open Lore</span>
+  <em>2</em>
+</a>
+
+    <a class="elbysodic-network-explore-tag elbysodic-network-explore-tag--neutral" href="/network?q=canon-divergent">
+  <span>Canon Divergent</span>
+  <em>1</em>
+</a>
+
+    <a class="elbysodic-network-explore-tag elbysodic-network-explore-tag--neutral" href="/network?q=semi-open-lore">
+  <span>Semi Open Lore</span>
+  <em>1</em>
+</a>
+
+  </div>
+</section>
+
+      <section class="elbysodic-network-filter-group" aria-label="Start here">
+  <h2>Start here</h2>
+  <div class="elbysodic-network-filter-group__options">
+    <a class="elbysodic-network-explore-tag elbysodic-network-explore-tag--neutral" href="/network?q=public-preview">
+  <span>Public Preview</span>
+  <em>12</em>
+</a>
+
+    <a class="elbysodic-network-explore-tag elbysodic-network-explore-tag--neutral" href="/network?q=profile-app">
+  <span>Profile App</span>
+  <em>12</em>
+</a>
+
+  </div>
+</section>
+
+      <section class="elbysodic-network-filter-group" aria-label="Pace and touchpoints">
+  <h2>Pace and touchpoints</h2>
+  <div class="elbysodic-network-filter-group__options">
+    <a class="elbysodic-network-explore-tag elbysodic-network-explore-tag--neutral" href="/network?q=weekly">
+  <span>Weekly</span>
+  <em>8</em>
+</a>
+
+    <a class="elbysodic-network-explore-tag elbysodic-network-explore-tag--neutral" href="/network?q=relaxed">
+  <span>Relaxed</span>
+  <em>4</em>
+</a>
+
+    <a class="elbysodic-network-explore-tag elbysodic-network-explore-tag--neutral" href="/network?q=forum-first">
+  <span>Forum First</span>
+  <em>12</em>
+</a>
+
+  </div>
+</section>
+
+      <section class="elbysodic-network-filter-group" aria-label="Roster posture">
+  <h2>Roster posture</h2>
+  <div class="elbysodic-network-filter-group__options">
+    <a class="elbysodic-network-explore-tag elbysodic-network-explore-tag--neutral" href="/network?q=canons+and+original+faces">
+  <span>Canons And Original Faces</span>
+  <em>1</em>
+</a>
+
+    <a class="elbysodic-network-explore-tag elbysodic-network-explore-tag--neutral" href="/network?q=crew%2C+smugglers%2C+medics%2C+engineers%2C+envoys%2C+archivists%2C+and+original+faces">
+  <span>Crew, Smugglers, Medics, Engineers, Envoys, Archivists, And Original Faces</span>
+  <em>1</em>
+</a>
+
+    <a class="elbysodic-network-explore-tag elbysodic-network-explore-tag--neutral" href="/network?q=heirs%2C+exiles%2C+monsters%2C+archivists%2C+rebels%2C+officials%2C+and+original+faces">
+  <span>Heirs, Exiles, Monsters, Archivists, Rebels, Officials, And Original Faces</span>
+  <em>1</em>
+</a>
+
+    <a class="elbysodic-network-explore-tag elbysodic-network-explore-tag--neutral" href="/network?q=houses%2C+candidates%2C+instructors%2C+medics%2C+sponsors%2C+and+original+faces">
+  <span>Houses, Candidates, Instructors, Medics, Sponsors, And Original Faces</span>
+  <em>1</em>
+</a>
+
+    <a class="elbysodic-network-explore-tag elbysodic-network-explore-tag--neutral" href="/network?q=houses%2C+factions%2C+rank+claims%2C+magic+roles%2C+and+original+faces">
+  <span>Houses, Factions, Rank Claims, Magic Roles, And Original Faces</span>
+  <em>1</em>
+</a>
+
+    <a class="elbysodic-network-explore-tag elbysodic-network-explore-tag--neutral" href="/network?q=investigators%2C+socialites%2C+criminals%2C+reformers%2C+mediums%2C+workers%2C+and+original+faces">
+  <span>Investigators, Socialites, Criminals, Reformers, Mediums, Workers, And Original Faces</span>
+  <em>1</em>
+</a>
+
+  </div>
+</section>
+
+    </section>
+  </details>
+
+  <section class="elbysodic-network-access-note" aria-label="Network access posture">
+  <strong>Signed in as Lane in X-Men Apocalypse</strong>
+  <span>Your account is active; choose a realm card to enter, preview, or request access.</span>
+</section>
+
+
+  <section class="elbysodic-network-rail" aria-labelledby="explore-results-heading">
+    <div class="elbysodic-network-rail__header">
+      <div>
+        <h2 id="explore-results-heading">
+          Open for browsing
+        </h2>
+      </div>
+      <div class="elbysodic-network-strip__metrics">
+        <span class="elbysodic-metric">
+  <strong>12</strong>
+  <span>realms found</span>
+</span>
+
+      </div>
+    </div>
+    <div class="elbysodic-network-grid" aria-label="Matching public realms">
+      <article class="elbysodic-network-card"
+         style="--elbysodic-network-accent: var(--eb-accent); --elbysodic-network-surface: var(--eb-surface); --elbysodic-network-text: var(--eb-text); --elbysodic-network-display-font: var(--elbysodic-display-font-family);"
+>
+  <a class="elbysodic-network-card__realm-link" href="/c/afterlight-accord" aria-label="Preview Afterlight Accord">
+    <span class="elbysodic-visually-hidden">Preview Afterlight Accord</span>
+  </a>
+  <a class="elbysodic-network-card__poster"
+     href="/c/afterlight-accord"
+>
+    <img src="/elbysodic-static/seed-media/realms/afterlight-hero.jpg" alt="A broken treaty halo above a border town at the last light">
+    <em class="elbysodic-network-card__mark" aria-hidden="true"><img src="/elbysodic-static/seed-media/afterlight-mark.svg" alt=""></em>
+  </a>
+  <div class="elbysodic-network-card__main">
+    <header class="elbysodic-network-card__header">
+      <div>
+        <p class="elbysodic-section-kicker">
+          The Seal Fails
+        </p>
+        <h2>Afterlight Accord</h2>
+      </div>
+    </header>
+    <p class="elbysodic-copy-summary" >A broken treaty town where inherited duties survived the war better than the people did.
+</p>
+    <a class="elbysodic-network-card__lead-action" href="/c/afterlight-accord/world/accord-seal-fails">Read chapter <span aria-hidden="true"><svg class="elbysodic-icon elbysodic-icon--sm" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-arrow-right"></use>
+</svg>
+</span></a>
+    <p class="elbysodic-copy-meta">Public activity Today, 12:00 PM</p>
+    <details class="elbysodic-network-card__joining">
+      <summary>Joining details</summary>
+      <div class="elbysodic-network-card__joining-meta">
+        <p><span class="eb-badge eb-badge--info">Request access open</span>
+
+          <span class="eb-badge eb-badge--info">weekly</span>
+
+</p>
+        <p class="elbysodic-copy-meta">Application guide ready · Claims configured</p>
+      </div>
+    </details>
+  </div>
+  <div class="elbysodic-network-card__actions">
+    <span class="eb-tooltip eb-tooltip--left elbysodic-network-card__tooltip" tabindex="0" data-tooltip="Open calls" data-placement="left">  <a class="elbysodic-network-card__icon-action" href="/c/afterlight-accord/wanted" aria-label="Open calls">
+    <svg class="elbysodic-icon elbysodic-icon--md" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-wanted"></use>
+</svg>
+
+    <span class="elbysodic-visually-hidden">Open calls</span>
+  </a>
+<span role="tooltip" class="eb-tooltip__content">Open calls</span></span>
+
+    <span class="eb-tooltip eb-tooltip--left elbysodic-network-card__tooltip" tabindex="0" data-tooltip="Request access" data-placement="left">  <a class="elbysodic-network-card__icon-action" href="/c/afterlight-accord/request-access" aria-label="Request access">
+    <svg class="elbysodic-icon elbysodic-icon--md" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-inbox"></use>
+</svg>
+
+    <span class="elbysodic-visually-hidden">Request access</span>
+  </a>
+<span role="tooltip" class="eb-tooltip__content">Request access</span></span>
+
+  </div>
+</article>
+
+      <article class="elbysodic-network-card"
+         style="--elbysodic-network-accent: var(--eb-accent); --elbysodic-network-surface: var(--eb-surface); --elbysodic-network-text: var(--eb-text); --elbysodic-network-display-font: var(--elbysodic-display-font-family);"
+>
+  <a class="elbysodic-network-card__realm-link" href="/c/brightline" aria-label="Preview Brightline">
+    <span class="elbysodic-visually-hidden">Preview Brightline</span>
+  </a>
+  <a class="elbysodic-network-card__poster"
+     href="/c/brightline"
+>
+    <img src="/elbysodic-static/seed-media/realms/brightline-hero.jpg" alt="Awards-night stage with a sealed contract beneath a broken spotlight">
+    <em class="elbysodic-network-card__mark" aria-hidden="true"><img src="/elbysodic-static/seed-media/brightline-mark.svg" alt=""></em>
+  </a>
+  <div class="elbysodic-network-card__main">
+    <header class="elbysodic-network-card__header">
+      <div>
+        <p class="elbysodic-section-kicker">
+          Awards Night Sabotage
+        </p>
+        <h2>Brightline</h2>
+      </div>
+    </header>
+    <p class="elbysodic-copy-summary" >A spotlight city where studios, clubs, magazines, patrons, and gossip turn image into leverage.
+</p>
+    <a class="elbysodic-network-card__lead-action" href="/c/brightline/world/awards-night-sabotage">Read chapter <span aria-hidden="true"><svg class="elbysodic-icon elbysodic-icon--sm" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-arrow-right"></use>
+</svg>
+</span></a>
+    <p class="elbysodic-copy-meta">Public activity Today, 12:00 PM</p>
+    <details class="elbysodic-network-card__joining">
+      <summary>Joining details</summary>
+      <div class="elbysodic-network-card__joining-meta">
+        <p><span class="eb-badge eb-badge--info">Request access open</span>
+
+          <span class="eb-badge eb-badge--info">relaxed</span>
+
+</p>
+        <p class="elbysodic-copy-meta">Application guide ready · Claims configured</p>
+      </div>
+    </details>
+  </div>
+  <div class="elbysodic-network-card__actions">
+    <span class="eb-tooltip eb-tooltip--left elbysodic-network-card__tooltip" tabindex="0" data-tooltip="Open calls" data-placement="left">  <a class="elbysodic-network-card__icon-action" href="/c/brightline/wanted" aria-label="Open calls">
+    <svg class="elbysodic-icon elbysodic-icon--md" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-wanted"></use>
+</svg>
+
+    <span class="elbysodic-visually-hidden">Open calls</span>
+  </a>
+<span role="tooltip" class="eb-tooltip__content">Open calls</span></span>
+
+    <span class="eb-tooltip eb-tooltip--left elbysodic-network-card__tooltip" tabindex="0" data-tooltip="Request access" data-placement="left">  <a class="elbysodic-network-card__icon-action" href="/c/brightline/request-access" aria-label="Request access">
+    <svg class="elbysodic-icon elbysodic-icon--md" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-inbox"></use>
+</svg>
+
+    <span class="elbysodic-visually-hidden">Request access</span>
+  </a>
+<span role="tooltip" class="eb-tooltip__content">Request access</span></span>
+
+  </div>
+</article>
+
+      <article class="elbysodic-network-card"
+         style="--elbysodic-network-accent: var(--eb-accent); --elbysodic-network-surface: var(--eb-surface); --elbysodic-network-text: var(--eb-text); --elbysodic-network-display-font: var(--elbysodic-display-font-family);"
+>
+  <a class="elbysodic-network-card__realm-link" href="/c/crownfall" aria-label="Preview Crownfall">
+    <span class="elbysodic-visually-hidden">Preview Crownfall</span>
+  </a>
+  <a class="elbysodic-network-card__poster"
+     href="/c/crownfall"
+>
+    <img src="/elbysodic-static/seed-media/realms/crownfall-hero.jpg" alt="A vacant throne beneath a split crown and rival house banners">
+    <em class="elbysodic-network-card__mark" aria-hidden="true"><img src="/elbysodic-static/seed-media/crownfall-mark.svg" alt=""></em>
+  </a>
+  <div class="elbysodic-network-card__main">
+    <header class="elbysodic-network-card__header">
+      <div>
+        <p class="elbysodic-section-kicker">
+          Broken Coronation
+        </p>
+        <h2>Crownfall</h2>
+      </div>
+    </header>
+    <p class="elbysodic-copy-summary" >A kingdom left without a clean heir, where houses, mages, merchants, rebels, and clergy turn legitimacy into a weapon.
+</p>
+    <a class="elbysodic-network-card__lead-action" href="/c/crownfall/world/broken-coronation">Read chapter <span aria-hidden="true"><svg class="elbysodic-icon elbysodic-icon--sm" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-arrow-right"></use>
+</svg>
+</span></a>
+    <p class="elbysodic-copy-meta">Public activity Today, 12:00 PM</p>
+    <details class="elbysodic-network-card__joining">
+      <summary>Joining details</summary>
+      <div class="elbysodic-network-card__joining-meta">
+        <p><span class="eb-badge eb-badge--info">Request access open</span>
+
+          <span class="eb-badge eb-badge--info">weekly</span>
+
+</p>
+        <p class="elbysodic-copy-meta">Application guide ready · Claims configured</p>
+      </div>
+    </details>
+  </div>
+  <div class="elbysodic-network-card__actions">
+    <span class="eb-tooltip eb-tooltip--left elbysodic-network-card__tooltip" tabindex="0" data-tooltip="Open calls" data-placement="left">  <a class="elbysodic-network-card__icon-action" href="/c/crownfall/wanted" aria-label="Open calls">
+    <svg class="elbysodic-icon elbysodic-icon--md" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-wanted"></use>
+</svg>
+
+    <span class="elbysodic-visually-hidden">Open calls</span>
+  </a>
+<span role="tooltip" class="eb-tooltip__content">Open calls</span></span>
+
+    <span class="eb-tooltip eb-tooltip--left elbysodic-network-card__tooltip" tabindex="0" data-tooltip="Request access" data-placement="left">  <a class="elbysodic-network-card__icon-action" href="/c/crownfall/request-access" aria-label="Request access">
+    <svg class="elbysodic-icon elbysodic-icon--md" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-inbox"></use>
+</svg>
+
+    <span class="elbysodic-visually-hidden">Request access</span>
+  </a>
+<span role="tooltip" class="eb-tooltip__content">Request access</span></span>
+
+  </div>
+</article>
+
+      <article class="elbysodic-network-card"
+         style="--elbysodic-network-accent: var(--eb-accent); --elbysodic-network-surface: var(--eb-surface); --elbysodic-network-text: var(--eb-text); --elbysodic-network-display-font: var(--elbysodic-display-font-family);"
+>
+  <a class="elbysodic-network-card__realm-link" href="/c/emberhouse" aria-label="Preview Emberhouse">
+    <span class="elbysodic-visually-hidden">Preview Emberhouse</span>
+  </a>
+  <a class="elbysodic-network-card__poster"
+     href="/c/emberhouse"
+>
+    <img src="/elbysodic-static/seed-media/realms/emberhouse-hero.jpg" alt="An empty trial hall with one missing stone on the selection board">
+    <em class="elbysodic-network-card__mark" aria-hidden="true"><img src="/elbysodic-static/seed-media/emberhouse-mark.svg" alt=""></em>
+  </a>
+  <div class="elbysodic-network-card__main">
+    <header class="elbysodic-network-card__header">
+      <div>
+        <p class="elbysodic-section-kicker">
+          Tampered Selection
+        </p>
+        <h2>Emberhouse</h2>
+      </div>
+    </header>
+    <p class="elbysodic-copy-summary" >A trial academy where rank, scarcity, sponsors, and adult agendas decide who gets protected.
+</p>
+    <a class="elbysodic-network-card__lead-action" href="/c/emberhouse/world/tampered-selection">Read chapter <span aria-hidden="true"><svg class="elbysodic-icon elbysodic-icon--sm" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-arrow-right"></use>
+</svg>
+</span></a>
+    <p class="elbysodic-copy-meta">Public activity Today, 12:00 PM</p>
+    <details class="elbysodic-network-card__joining">
+      <summary>Joining details</summary>
+      <div class="elbysodic-network-card__joining-meta">
+        <p><span class="eb-badge eb-badge--info">Request access open</span>
+
+          <span class="eb-badge eb-badge--info">weekly</span>
+
+</p>
+        <p class="elbysodic-copy-meta">Application guide ready · Claims configured</p>
+      </div>
+    </details>
+  </div>
+  <div class="elbysodic-network-card__actions">
+    <span class="eb-tooltip eb-tooltip--left elbysodic-network-card__tooltip" tabindex="0" data-tooltip="Open calls" data-placement="left">  <a class="elbysodic-network-card__icon-action" href="/c/emberhouse/wanted" aria-label="Open calls">
+    <svg class="elbysodic-icon elbysodic-icon--md" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-wanted"></use>
+</svg>
+
+    <span class="elbysodic-visually-hidden">Open calls</span>
+  </a>
+<span role="tooltip" class="eb-tooltip__content">Open calls</span></span>
+
+    <span class="eb-tooltip eb-tooltip--left elbysodic-network-card__tooltip" tabindex="0" data-tooltip="Request access" data-placement="left">  <a class="elbysodic-network-card__icon-action" href="/c/emberhouse/request-access" aria-label="Request access">
+    <svg class="elbysodic-icon elbysodic-icon--md" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-inbox"></use>
+</svg>
+
+    <span class="elbysodic-visually-hidden">Request access</span>
+  </a>
+<span role="tooltip" class="eb-tooltip__content">Request access</span></span>
+
+  </div>
+</article>
+
+      <article class="elbysodic-network-card"
+         style="--elbysodic-network-accent: var(--eb-accent); --elbysodic-network-surface: var(--eb-surface); --elbysodic-network-text: var(--eb-text); --elbysodic-network-display-font: var(--elbysodic-display-font-family);"
+>
+  <a class="elbysodic-network-card__realm-link" href="/c/gaslight-ward" aria-label="Preview Gaslight Ward">
+    <span class="elbysodic-visually-hidden">Preview Gaslight Ward</span>
+  </a>
+  <a class="elbysodic-network-card__poster"
+     href="/c/gaslight-ward"
+>
+    <img src="/elbysodic-static/seed-media/realms/gaslight-hero.jpg" alt="A gas lamp cuts through fog as an occult mark appears in the wet street">
+    <em class="elbysodic-network-card__mark" aria-hidden="true"><img src="/elbysodic-static/seed-media/gaslight-mark.svg" alt=""></em>
+  </a>
+  <div class="elbysodic-network-card__main">
+    <header class="elbysodic-network-card__header">
+      <div>
+        <p class="elbysodic-section-kicker">
+          Impossible Murder
+        </p>
+        <h2>Gaslight Ward</h2>
+      </div>
+    </header>
+    <p class="elbysodic-copy-summary" >A period city where class, crime, etiquette, newspapers, police power, and occult bargains collide.
+</p>
+    <a class="elbysodic-network-card__lead-action" href="/c/gaslight-ward/world/impossible-murder">Read chapter <span aria-hidden="true"><svg class="elbysodic-icon elbysodic-icon--sm" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-arrow-right"></use>
+</svg>
+</span></a>
+    <p class="elbysodic-copy-meta">Public activity Today, 12:00 PM</p>
+    <details class="elbysodic-network-card__joining">
+      <summary>Joining details</summary>
+      <div class="elbysodic-network-card__joining-meta">
+        <p><span class="eb-badge eb-badge--info">Request access open</span>
+
+          <span class="eb-badge eb-badge--info">weekly</span>
+
+</p>
+        <p class="elbysodic-copy-meta">Application guide ready · Claims configured</p>
+      </div>
+    </details>
+  </div>
+  <div class="elbysodic-network-card__actions">
+    <span class="eb-tooltip eb-tooltip--left elbysodic-network-card__tooltip" tabindex="0" data-tooltip="Open calls" data-placement="left">  <a class="elbysodic-network-card__icon-action" href="/c/gaslight-ward/wanted" aria-label="Open calls">
+    <svg class="elbysodic-icon elbysodic-icon--md" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-wanted"></use>
+</svg>
+
+    <span class="elbysodic-visually-hidden">Open calls</span>
+  </a>
+<span role="tooltip" class="eb-tooltip__content">Open calls</span></span>
+
+    <span class="eb-tooltip eb-tooltip--left elbysodic-network-card__tooltip" tabindex="0" data-tooltip="Request access" data-placement="left">  <a class="elbysodic-network-card__icon-action" href="/c/gaslight-ward/request-access" aria-label="Request access">
+    <svg class="elbysodic-icon elbysodic-icon--md" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-inbox"></use>
+</svg>
+
+    <span class="elbysodic-visually-hidden">Request access</span>
+  </a>
+<span role="tooltip" class="eb-tooltip__content">Request access</span></span>
+
+  </div>
+</article>
+
+      <article class="elbysodic-network-card"
+         style="--elbysodic-network-accent: var(--eb-accent); --elbysodic-network-surface: var(--eb-surface); --elbysodic-network-text: var(--eb-text); --elbysodic-network-display-font: var(--elbysodic-display-font-family);"
+>
+  <a class="elbysodic-network-card__realm-link" href="/c/harbor-society" aria-label="Preview Harbor Society">
+    <span class="elbysodic-visually-hidden">Preview Harbor Society</span>
+  </a>
+  <a class="elbysodic-network-card__poster"
+     href="/c/harbor-society"
+>
+    <img src="/elbysodic-static/seed-media/realms/harbor-hero.jpg" alt="The Harbor Society club lit for Founders Gala above a moonlit shore">
+    <em class="elbysodic-network-card__mark" aria-hidden="true"><img src="/elbysodic-static/seed-media/harbor-mark.svg" alt=""></em>
+  </a>
+  <div class="elbysodic-network-card__main">
+    <header class="elbysodic-network-card__header">
+      <div>
+        <p class="elbysodic-section-kicker">
+          Founders Gala
+        </p>
+        <h2>Harbor Society</h2>
+      </div>
+    </header>
+    <p class="elbysodic-copy-summary" >A coastal status town where club politics, family favors, and public rituals make every secret useful.
+</p>
+    <a class="elbysodic-network-card__lead-action" href="/c/harbor-society/world/founders-gala">Read chapter <span aria-hidden="true"><svg class="elbysodic-icon elbysodic-icon--sm" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-arrow-right"></use>
+</svg>
+</span></a>
+    <p class="elbysodic-copy-meta">Public activity Today, 12:00 PM</p>
+    <details class="elbysodic-network-card__joining">
+      <summary>Joining details</summary>
+      <div class="elbysodic-network-card__joining-meta">
+        <p><span class="eb-badge eb-badge--info">Request access open</span>
+
+          <span class="eb-badge eb-badge--info">relaxed</span>
+
+</p>
+        <p class="elbysodic-copy-meta">Application guide ready · Claims configured</p>
+      </div>
+    </details>
+  </div>
+  <div class="elbysodic-network-card__actions">
+    <span class="eb-tooltip eb-tooltip--left elbysodic-network-card__tooltip" tabindex="0" data-tooltip="Open calls" data-placement="left">  <a class="elbysodic-network-card__icon-action" href="/c/harbor-society/wanted" aria-label="Open calls">
+    <svg class="elbysodic-icon elbysodic-icon--md" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-wanted"></use>
+</svg>
+
+    <span class="elbysodic-visually-hidden">Open calls</span>
+  </a>
+<span role="tooltip" class="eb-tooltip__content">Open calls</span></span>
+
+    <span class="eb-tooltip eb-tooltip--left elbysodic-network-card__tooltip" tabindex="0" data-tooltip="Request access" data-placement="left">  <a class="elbysodic-network-card__icon-action" href="/c/harbor-society/request-access" aria-label="Request access">
+    <svg class="elbysodic-icon elbysodic-icon--md" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-inbox"></use>
+</svg>
+
+    <span class="elbysodic-visually-hidden">Request access</span>
+  </a>
+<span role="tooltip" class="eb-tooltip__content">Request access</span></span>
+
+  </div>
+</article>
+
+      <article class="elbysodic-network-card"
+         style="--elbysodic-network-accent: var(--eb-accent); --elbysodic-network-surface: var(--eb-surface); --elbysodic-network-text: var(--eb-text); --elbysodic-network-display-font: var(--elbysodic-display-font-family);"
+>
+  <a class="elbysodic-network-card__realm-link" href="/c/nocturne-row" aria-label="Preview Nocturne Row">
+    <span class="elbysodic-visually-hidden">Preview Nocturne Row</span>
+  </a>
+  <a class="elbysodic-network-card__poster"
+     href="/c/nocturne-row"
+>
+    <img src="/elbysodic-static/seed-media/realms/nocturne-hero.jpg" alt="A rain-lit city treaty gate beneath a breached crescent">
+    <em class="elbysodic-network-card__mark" aria-hidden="true"><img src="/elbysodic-static/seed-media/nocturne-mark.svg" alt=""></em>
+  </a>
+  <div class="elbysodic-network-card__main">
+    <header class="elbysodic-network-card__header">
+      <div>
+        <p class="elbysodic-section-kicker">
+          Treaty Breach
+        </p>
+        <h2>Nocturne Row</h2>
+      </div>
+    </header>
+    <p class="elbysodic-copy-summary" >A visible-supernatural city where a treaty breach turns nightlife, law, and old covenants hostile.
+</p>
+    <a class="elbysodic-network-card__lead-action" href="/c/nocturne-row/world/treaty-breach">Read chapter <span aria-hidden="true"><svg class="elbysodic-icon elbysodic-icon--sm" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-arrow-right"></use>
+</svg>
+</span></a>
+    <p class="elbysodic-copy-meta">Public activity Today, 12:00 PM</p>
+    <details class="elbysodic-network-card__joining">
+      <summary>Joining details</summary>
+      <div class="elbysodic-network-card__joining-meta">
+        <p><span class="eb-badge eb-badge--info">Request access open</span>
+
+          <span class="eb-badge eb-badge--info">weekly</span>
+
+</p>
+        <p class="elbysodic-copy-meta">Application guide ready · Claims configured</p>
+      </div>
+    </details>
+  </div>
+  <div class="elbysodic-network-card__actions">
+    <span class="eb-tooltip eb-tooltip--left elbysodic-network-card__tooltip" tabindex="0" data-tooltip="Open calls" data-placement="left">  <a class="elbysodic-network-card__icon-action" href="/c/nocturne-row/wanted" aria-label="Open calls">
+    <svg class="elbysodic-icon elbysodic-icon--md" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-wanted"></use>
+</svg>
+
+    <span class="elbysodic-visually-hidden">Open calls</span>
+  </a>
+<span role="tooltip" class="eb-tooltip__content">Open calls</span></span>
+
+    <span class="eb-tooltip eb-tooltip--left elbysodic-network-card__tooltip" tabindex="0" data-tooltip="Request access" data-placement="left">  <a class="elbysodic-network-card__icon-action" href="/c/nocturne-row/request-access" aria-label="Request access">
+    <svg class="elbysodic-icon elbysodic-icon--md" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-inbox"></use>
+</svg>
+
+    <span class="elbysodic-visually-hidden">Request access</span>
+  </a>
+<span role="tooltip" class="eb-tooltip__content">Request access</span></span>
+
+  </div>
+</article>
+
+      <article class="elbysodic-network-card"
+         style="--elbysodic-network-accent: #ff7aa2; --elbysodic-network-surface: #20232a; --elbysodic-network-text: #f3f0eb; --elbysodic-network-display-font: Inter, ui-sans-serif, system-ui, sans-serif;"
+>
+  <a class="elbysodic-network-card__realm-link" href="/c/rl-nyc" aria-label="Preview RL NYC">
+    <span class="elbysodic-visually-hidden">Preview RL NYC</span>
+  </a>
+  <a class="elbysodic-network-card__poster"
+     href="/c/rl-nyc"
+>
+    <img src="/elbysodic-static/seed-media/realms/nyc-hero.jpg" alt="Night street windows above a subway platform">
+    <em class="elbysodic-network-card__mark" aria-hidden="true"><img src="/elbysodic-static/seed-media/nyc-mark.svg" alt=""></em>
+  </a>
+  <div class="elbysodic-network-card__main">
+    <header class="elbysodic-network-card__header">
+      <div>
+        <p class="elbysodic-section-kicker">
+          The Building Meeting
+        </p>
+        <h2>RL NYC</h2>
+      </div>
+    </header>
+    <p class="elbysodic-copy-summary" >An urban real-life realm built around rent week, night shifts, and creative pressure.
+</p>
+    <a class="elbysodic-network-card__lead-action" href="/c/rl-nyc/world/current-event">Read chapter <span aria-hidden="true"><svg class="elbysodic-icon elbysodic-icon--sm" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-arrow-right"></use>
+</svg>
+</span></a>
+    <p class="elbysodic-copy-meta">Public activity Today, 12:00 PM</p>
+    <details class="elbysodic-network-card__joining">
+      <summary>Joining details</summary>
+      <div class="elbysodic-network-card__joining-meta">
+        <p><span class="eb-badge eb-badge--info">Request access open</span>
+
+          <span class="eb-badge eb-badge--info">relaxed</span>
+
+</p>
+        <p class="elbysodic-copy-meta">Application guide pending · Claims configured</p>
+      </div>
+    </details>
+  </div>
+  <div class="elbysodic-network-card__actions">
+    <span class="eb-tooltip eb-tooltip--left elbysodic-network-card__tooltip" tabindex="0" data-tooltip="Open calls" data-placement="left">  <a class="elbysodic-network-card__icon-action" href="/c/rl-nyc/wanted" aria-label="Open calls">
+    <svg class="elbysodic-icon elbysodic-icon--md" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-wanted"></use>
+</svg>
+
+    <span class="elbysodic-visually-hidden">Open calls</span>
+  </a>
+<span role="tooltip" class="eb-tooltip__content">Open calls</span></span>
+
+    <span class="eb-tooltip eb-tooltip--left elbysodic-network-card__tooltip" tabindex="0" data-tooltip="Request access" data-placement="left">  <a class="elbysodic-network-card__icon-action" href="/c/rl-nyc/request-access" aria-label="Request access">
+    <svg class="elbysodic-icon elbysodic-icon--md" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-inbox"></use>
+</svg>
+
+    <span class="elbysodic-visually-hidden">Request access</span>
+  </a>
+<span role="tooltip" class="eb-tooltip__content">Request access</span></span>
+
+  </div>
+</article>
+
+      <article class="elbysodic-network-card"
+         style="--elbysodic-network-accent: #e38991; --elbysodic-network-surface: #282219; --elbysodic-network-text: #f6eddf; --elbysodic-network-display-font: Georgia, serif;"
+>
+  <a class="elbysodic-network-card__realm-link" href="/c/rl-small-town" aria-label="Preview RL Small Town">
+    <span class="elbysodic-visually-hidden">Preview RL Small Town</span>
+  </a>
+  <a class="elbysodic-network-card__poster"
+     href="/c/rl-small-town"
+>
+    <img src="/elbysodic-static/seed-media/realms/smalltown-hero.jpg" alt="Town square noticeboard and storefront lights">
+    <em class="elbysodic-network-card__mark" aria-hidden="true"><img src="/elbysodic-static/seed-media/smalltown-mark.svg" alt=""></em>
+  </a>
+  <div class="elbysodic-network-card__main">
+    <header class="elbysodic-network-card__header">
+      <div>
+        <p class="elbysodic-section-kicker">
+          The Time Capsule
+        </p>
+        <h2>RL Small Town</h2>
+      </div>
+    </header>
+    <p class="elbysodic-copy-summary" >A small-town social web built around founders week, family ties, and public rituals.
+</p>
+    <a class="elbysodic-network-card__lead-action" href="/c/rl-small-town/world/current-event">Read chapter <span aria-hidden="true"><svg class="elbysodic-icon elbysodic-icon--sm" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-arrow-right"></use>
+</svg>
+</span></a>
+    <p class="elbysodic-copy-meta">Public activity Today, 12:00 PM</p>
+    <details class="elbysodic-network-card__joining">
+      <summary>Joining details</summary>
+      <div class="elbysodic-network-card__joining-meta">
+        <p><span class="eb-badge eb-badge--info">Request access open</span>
+
+          <span class="eb-badge eb-badge--info">relaxed</span>
+
+</p>
+        <p class="elbysodic-copy-meta">Application guide pending · Claims configured</p>
+      </div>
+    </details>
+  </div>
+  <div class="elbysodic-network-card__actions">
+    <span class="eb-tooltip eb-tooltip--left elbysodic-network-card__tooltip" tabindex="0" data-tooltip="Open calls" data-placement="left">  <a class="elbysodic-network-card__icon-action" href="/c/rl-small-town/wanted" aria-label="Open calls">
+    <svg class="elbysodic-icon elbysodic-icon--md" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-wanted"></use>
+</svg>
+
+    <span class="elbysodic-visually-hidden">Open calls</span>
+  </a>
+<span role="tooltip" class="eb-tooltip__content">Open calls</span></span>
+
+    <span class="eb-tooltip eb-tooltip--left elbysodic-network-card__tooltip" tabindex="0" data-tooltip="Request access" data-placement="left">  <a class="elbysodic-network-card__icon-action" href="/c/rl-small-town/request-access" aria-label="Request access">
+    <svg class="elbysodic-icon elbysodic-icon--md" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-inbox"></use>
+</svg>
+
+    <span class="elbysodic-visually-hidden">Request access</span>
+  </a>
+<span role="tooltip" class="eb-tooltip__content">Request access</span></span>
+
+  </div>
+</article>
+
+      <article class="elbysodic-network-card"
+         style="--elbysodic-network-accent: var(--eb-accent); --elbysodic-network-surface: var(--eb-surface); --elbysodic-network-text: var(--eb-text); --elbysodic-network-display-font: var(--elbysodic-display-font-family);"
+>
+  <a class="elbysodic-network-card__realm-link" href="/c/signal-creek" aria-label="Preview Signal Creek">
+    <span class="elbysodic-visually-hidden">Preview Signal Creek</span>
+  </a>
+  <a class="elbysodic-network-card__poster"
+     href="/c/signal-creek"
+>
+    <img src="/elbysodic-static/seed-media/realms/signal-creek-hero.jpg" alt="A radio tower sends impossible rings over a mountain town at midnight">
+    <em class="elbysodic-network-card__mark" aria-hidden="true"><img src="/elbysodic-static/seed-media/signal-creek-mark.svg" alt=""></em>
+  </a>
+  <div class="elbysodic-network-card__main">
+    <header class="elbysodic-network-card__header">
+      <div>
+        <p class="elbysodic-section-kicker">
+          Midnight Signal
+        </p>
+        <h2>Signal Creek</h2>
+      </div>
+    </header>
+    <p class="elbysodic-copy-summary" >A mountain town keeps recording impossible signals after a vanished-year mystery.
+</p>
+    <a class="elbysodic-network-card__lead-action" href="/c/signal-creek/world/midnight-signal">Read chapter <span aria-hidden="true"><svg class="elbysodic-icon elbysodic-icon--sm" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-arrow-right"></use>
+</svg>
+</span></a>
+    <p class="elbysodic-copy-meta">Public activity Today, 12:00 PM</p>
+    <details class="elbysodic-network-card__joining">
+      <summary>Joining details</summary>
+      <div class="elbysodic-network-card__joining-meta">
+        <p><span class="eb-badge eb-badge--info">Request access open</span>
+
+          <span class="eb-badge eb-badge--info">weekly</span>
+
+</p>
+        <p class="elbysodic-copy-meta">Application guide ready · Claims configured</p>
+      </div>
+    </details>
+  </div>
+  <div class="elbysodic-network-card__actions">
+    <span class="eb-tooltip eb-tooltip--left elbysodic-network-card__tooltip" tabindex="0" data-tooltip="Open calls" data-placement="left">  <a class="elbysodic-network-card__icon-action" href="/c/signal-creek/wanted" aria-label="Open calls">
+    <svg class="elbysodic-icon elbysodic-icon--md" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-wanted"></use>
+</svg>
+
+    <span class="elbysodic-visually-hidden">Open calls</span>
+  </a>
+<span role="tooltip" class="eb-tooltip__content">Open calls</span></span>
+
+    <span class="eb-tooltip eb-tooltip--left elbysodic-network-card__tooltip" tabindex="0" data-tooltip="Request access" data-placement="left">  <a class="elbysodic-network-card__icon-action" href="/c/signal-creek/request-access" aria-label="Request access">
+    <svg class="elbysodic-icon elbysodic-icon--md" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-inbox"></use>
+</svg>
+
+    <span class="elbysodic-visually-hidden">Request access</span>
+  </a>
+<span role="tooltip" class="eb-tooltip__content">Request access</span></span>
+
+  </div>
+</article>
+
+      <article class="elbysodic-network-card"
+         style="--elbysodic-network-accent: var(--eb-accent); --elbysodic-network-surface: var(--eb-surface); --elbysodic-network-text: var(--eb-text); --elbysodic-network-display-font: var(--elbysodic-display-font-family);"
+>
+  <a class="elbysodic-network-card__realm-link" href="/c/wayfarer-station" aria-label="Preview Wayfarer Station">
+    <span class="elbysodic-visually-hidden">Preview Wayfarer Station</span>
+  </a>
+  <a class="elbysodic-network-card__poster"
+     href="/c/wayfarer-station"
+>
+    <img src="/elbysodic-static/seed-media/realms/wayfarer-hero.jpg" alt="An orbital station turns its signal lantern toward a missing convoy">
+    <em class="elbysodic-network-card__mark" aria-hidden="true"><img src="/elbysodic-static/seed-media/wayfarer-mark.svg" alt=""></em>
+  </a>
+  <div class="elbysodic-network-card__main">
+    <header class="elbysodic-network-card__header">
+      <div>
+        <p class="elbysodic-section-kicker">
+          Missing Convoy
+        </p>
+        <h2>Wayfarer Station</h2>
+      </div>
+    </header>
+    <p class="elbysodic-copy-summary" >An isolated station at the edge of known space where law is fragile and one signal can change every bargain.
+</p>
+    <a class="elbysodic-network-card__lead-action" href="/c/wayfarer-station/world/missing-convoy">Read chapter <span aria-hidden="true"><svg class="elbysodic-icon elbysodic-icon--sm" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-arrow-right"></use>
+</svg>
+</span></a>
+    <p class="elbysodic-copy-meta">Public activity Today, 12:00 PM</p>
+    <details class="elbysodic-network-card__joining">
+      <summary>Joining details</summary>
+      <div class="elbysodic-network-card__joining-meta">
+        <p><span class="eb-badge eb-badge--info">Request access open</span>
+
+          <span class="eb-badge eb-badge--info">weekly</span>
+
+</p>
+        <p class="elbysodic-copy-meta">Application guide ready · Claims configured</p>
+      </div>
+    </details>
+  </div>
+  <div class="elbysodic-network-card__actions">
+    <span class="eb-tooltip eb-tooltip--left elbysodic-network-card__tooltip" tabindex="0" data-tooltip="Open calls" data-placement="left">  <a class="elbysodic-network-card__icon-action" href="/c/wayfarer-station/wanted" aria-label="Open calls">
+    <svg class="elbysodic-icon elbysodic-icon--md" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-wanted"></use>
+</svg>
+
+    <span class="elbysodic-visually-hidden">Open calls</span>
+  </a>
+<span role="tooltip" class="eb-tooltip__content">Open calls</span></span>
+
+    <span class="eb-tooltip eb-tooltip--left elbysodic-network-card__tooltip" tabindex="0" data-tooltip="Request access" data-placement="left">  <a class="elbysodic-network-card__icon-action" href="/c/wayfarer-station/request-access" aria-label="Request access">
+    <svg class="elbysodic-icon elbysodic-icon--md" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-inbox"></use>
+</svg>
+
+    <span class="elbysodic-visually-hidden">Request access</span>
+  </a>
+<span role="tooltip" class="eb-tooltip__content">Request access</span></span>
+
+  </div>
+</article>
+
+      <article class="elbysodic-network-card"
+         style="--elbysodic-network-accent: var(--eb-accent); --elbysodic-network-surface: var(--eb-surface); --elbysodic-network-text: var(--eb-text); --elbysodic-network-display-font: var(--elbysodic-display-font-family);"
+>
+  <a class="elbysodic-network-card__realm-link" href="/c/x-men-apocalypse" aria-label="Preview X-Men Apocalypse">
+    <span class="elbysodic-visually-hidden">Preview X-Men Apocalypse</span>
+  </a>
+  <a class="elbysodic-network-card__poster"
+     href="/c/x-men-apocalypse"
+>
+    <img src="/elbysodic-static/seed-media/realms/xmen-hero.jpg" alt="Snow-lit academy and B-24 signal lines">
+    <em class="elbysodic-network-card__mark" aria-hidden="true"><img src="/elbysodic-static/seed-media/xmen-mark.svg" alt=""></em>
+  </a>
+  <div class="elbysodic-network-card__main">
+    <header class="elbysodic-network-card__header">
+      <div>
+        <p class="elbysodic-section-kicker">
+          B-24 Winter
+        </p>
+        <h2>X-Men Apocalypse</h2>
+      </div>
+      <div class="elbysodic-network-card__badges">
+        <span class="eb-badge eb-badge--success">current membership</span>
+
+      </div>
+    </header>
+    <p class="elbysodic-copy-summary" >A public mutant crisis realm with school life, factions, and B-24 pressure.
+</p>
+    <a class="elbysodic-network-card__lead-action" href="/c/x-men-apocalypse/world/b-24-winter">Read chapter <span aria-hidden="true"><svg class="elbysodic-icon elbysodic-icon--sm" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-arrow-right"></use>
+</svg>
+</span></a>
+    <p class="elbysodic-copy-meta">Public activity Today, 12:00 PM</p>
+    <details class="elbysodic-network-card__joining">
+      <summary>Joining details</summary>
+      <div class="elbysodic-network-card__joining-meta">
+        <p><span class="eb-badge eb-badge--info">Request access open</span>
+
+          <span class="eb-badge eb-badge--info">weekly</span>
+
+</p>
+        <p class="elbysodic-copy-meta">Application guide ready · Claims configured</p>
+      </div>
+    </details>
+  </div>
+  <div class="elbysodic-network-card__actions">
+    <span class="eb-tooltip eb-tooltip--left elbysodic-network-card__tooltip" tabindex="0" data-tooltip="Open calls" data-placement="left">  <a class="elbysodic-network-card__icon-action" href="/c/x-men-apocalypse/wanted" aria-label="Open calls">
+    <svg class="elbysodic-icon elbysodic-icon--md" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <use href="/elbysodic-static/icons/sidebar.svg?v=ribbon-4#elbysodic-icon-wanted"></use>
+</svg>
+
+    <span class="elbysodic-visually-hidden">Open calls</span>
+  </a>
+<span role="tooltip" class="eb-tooltip__content">Open calls</span></span>
+
+  </div>
+</article>
+
+    </div>
+  </section>
+
+  <section class="elbysodic-network-explore-lanes" aria-label="Relationship browse lanes">
+    <a class="elbysodic-network-explore-lane" href="/network">
+  <span>
+    <strong>Start with a premise</strong>
+    <small>Find the story engine before choosing a face.</small>
+  </span>
+  <em>12 premise</em>
+</a>
+
+    <a class="elbysodic-network-explore-lane" href="/network?q=current-chapter">
+  <span>
+    <strong>Start with a current chapter</strong>
+    <small>World-state pressure and scenes already moving.</small>
+  </span>
+  <em>1 story</em>
+</a>
+
+    <a class="elbysodic-network-explore-lane" href="/network?q=faces">
+  <span>
+    <strong>Start with roster energy</strong>
+    <small>Find realms with visible faces, canons, and claims in motion.</small>
+  </span>
+  <em>12 roster</em>
+</a>
+
+    <a class="elbysodic-network-explore-lane" href="/network?q=wanted">
+  <span>
+    <strong>Start with a wanted hook</strong>
+    <small>Open roles, rivals, factions, and face requests.</small>
+  </span>
+  <em>12 wanted</em>
+</a>
+
+  </section>
+</div></div>
+</div>
+</div>
+
+</div>
+</div></main>
+</div>
+<script data-chirp="passkeys" nonce="CSP_NONCE">
+(function() {
+  if (window.chirp && window.chirp.passkeys) return;
+  window.chirp = window.chirp || {};
+  const VERSION = "1";
+
+  function b64uToBuf(value) {
+    const pad = "=".repeat((4 - (value.length % 4)) % 4);
+    const bin = atob((value + pad).replace(/-/g, "+").replace(/_/g, "/"));
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return bytes.buffer;
+  }
+  function bufToB64u(buf) {
+    const bytes = new Uint8Array(buf);
+    let bin = "";
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+
+  function decodeCreation(options) {
+    const o = Object.assign({}, options);
+    o.challenge = b64uToBuf(o.challenge);
+    o.user = Object.assign({}, o.user, { id: b64uToBuf(o.user.id) });
+    if (Array.isArray(o.excludeCredentials)) {
+      o.excludeCredentials = o.excludeCredentials.map((c) =>
+        Object.assign({}, c, { id: b64uToBuf(c.id) }));
+    }
+    return o;
+  }
+  function decodeRequest(options) {
+    const o = Object.assign({}, options);
+    o.challenge = b64uToBuf(o.challenge);
+    if (Array.isArray(o.allowCredentials)) {
+      o.allowCredentials = o.allowCredentials.map((c) =>
+        Object.assign({}, c, { id: b64uToBuf(c.id) }));
+    }
+    return o;
+  }
+
+  function encodeRegistration(cred) {
+    const r = cred.response;
+    return {
+      id: cred.id,
+      rawId: bufToB64u(cred.rawId),
+      type: cred.type,
+      authenticatorAttachment: cred.authenticatorAttachment || undefined,
+      clientExtensionResults: cred.getClientExtensionResults
+        ? cred.getClientExtensionResults() : {},
+      response: {
+        clientDataJSON: bufToB64u(r.clientDataJSON),
+        attestationObject: bufToB64u(r.attestationObject),
+        transports: r.getTransports ? r.getTransports() : [],
+      },
+    };
+  }
+  function encodeAuthentication(cred) {
+    const r = cred.response;
+    return {
+      id: cred.id,
+      rawId: bufToB64u(cred.rawId),
+      type: cred.type,
+      authenticatorAttachment: cred.authenticatorAttachment || undefined,
+      clientExtensionResults: cred.getClientExtensionResults
+        ? cred.getClientExtensionResults() : {},
+      response: {
+        clientDataJSON: bufToB64u(r.clientDataJSON),
+        authenticatorData: bufToB64u(r.authenticatorData),
+        signature: bufToB64u(r.signature),
+        userHandle: r.userHandle ? bufToB64u(r.userHandle) : null,
+      },
+    };
+  }
+
+  // Map a DOMException to a clean, app-actionable reason. SecurityError is a
+  // developer misconfig (bad rp_id/origin) — log it loudly; a normal user
+  // cancel/timeout (NotAllowedError) is a quiet clean state, not an error.
+  function normalizeError(err) {
+    let reason = "failed";
+    if (err && err.name === "NotAllowedError") reason = "cancelled";
+    else if (err && err.name === "AbortError") reason = "cancelled";
+    else if (err && err.name === "InvalidStateError") reason = "duplicate";
+    else if (err && err.name === "SecurityError") {
+      reason = "misconfigured";
+      console.error(
+        "[chirp.passkeys] SecurityError — the page origin does not match the " +
+        "server rp_id/origin (or the page is not a secure context). WebAuthn " +
+        "is disabled until this is fixed.", err);
+    }
+    const wrapped = new Error("passkey ceremony " + reason);
+    wrapped.name = "PasskeyError";
+    wrapped.passkeyReason = reason;
+    wrapped.cause = err;
+    return wrapped;
+  }
+
+  function isSupported() {
+    return typeof window.PublicKeyCredential !== "undefined" &&
+      !!(navigator.credentials && navigator.credentials.create);
+  }
+  async function isConditionalSupported() {
+    try {
+      return isSupported() &&
+        typeof PublicKeyCredential.isConditionalMediationAvailable === "function" &&
+        (await PublicKeyCredential.isConditionalMediationAvailable());
+    } catch (e) { return false; }
+  }
+
+  async function register(optionsJSON) {
+    if (!isSupported()) {
+      const e = new Error("passkeys unsupported"); e.passkeyReason = "unsupported"; throw e;
+    }
+    try {
+      const publicKey = (PublicKeyCredential.parseCreationOptionsFromJSON)
+        ? PublicKeyCredential.parseCreationOptionsFromJSON(optionsJSON)
+        : decodeCreation(optionsJSON);
+      const cred = await navigator.credentials.create({ publicKey });
+      return (cred.toJSON) ? cred.toJSON() : encodeRegistration(cred);
+    } catch (err) { throw normalizeError(err); }
+  }
+
+  async function authenticate(optionsJSON, opts) {
+    opts = opts || {};
+    if (!isSupported()) {
+      const e = new Error("passkeys unsupported"); e.passkeyReason = "unsupported"; throw e;
+    }
+    try {
+      const publicKey = (PublicKeyCredential.parseRequestOptionsFromJSON)
+        ? PublicKeyCredential.parseRequestOptionsFromJSON(optionsJSON)
+        : decodeRequest(optionsJSON);
+      const request = { publicKey };
+      // Conditional UI / autofill. Full autocomplete + in-flight cancel-on-
+      // password wiring is the scaffold's job (5c); the bridge just plumbs the
+      // mediation mode and an optional AbortSignal.
+      if (opts.conditional) request.mediation = "conditional";
+      if (opts.signal) request.signal = opts.signal;
+      const cred = await navigator.credentials.get(request);
+      return (cred.toJSON) ? cred.toJSON() : encodeAuthentication(cred);
+    } catch (err) { throw normalizeError(err); }
+  }
+
+  window.chirp.passkeys = {
+    version: VERSION,
+    register: register,
+    authenticate: authenticate,
+    isSupported: isSupported,
+    isConditionalSupported: isConditionalSupported,
+  };
+})();
+</script><script nonce="CSP_NONCE">
+(function(){
+  var q=[];
+  window._chirpAlpineData=function(n,f){
+    if(window.Alpine&&Alpine.version){Alpine.data(n,f);}else{q.push([n,f]);}
+  };
+  document.addEventListener("alpine:init",function(){
+    Alpine.store("modals",{});
+    Alpine.store("trays",{});
+    Alpine.safeData=function(n,f){Alpine.data(n,f);};
+    q.forEach(function(r){Alpine.data(r[0],r[1]);});q=[];
+  });
+})();
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/@alpinejs/mask@3.15.8/dist/cdn.min.js" data-chirp="alpine-mask"></script><script defer src="https://cdn.jsdelivr.net/npm/@alpinejs/intersect@3.15.8/dist/cdn.min.js" data-chirp="alpine-intersect"></script><script defer src="https://cdn.jsdelivr.net/npm/@alpinejs/focus@3.15.8/dist/cdn.min.js" data-chirp="alpine-focus"></script><script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.15.8/dist/cdn.min.js" data-chirp="alpine"></script><script data-chirp="sse-lifecycle" nonce="CSP_NONCE">(function(){
+  if(window.__chirpSSELifecycle)return;
+  window.__chirpSSELifecycle=true;
+  function setState(el,state){
+    el.setAttribute("data-sse-state",state);
+    el.dispatchEvent(new CustomEvent("chirp:sse:"+state,{bubbles:true}));
+  }
+  function bind(names,selector,state){
+    names.forEach(function(name){
+      document.body.addEventListener(name,function(evt){
+        var el=evt.target.closest(selector);
+        if(el)setState(el,state);
+      });
+    });
+  }
+  bind(["htmx:sseOpen"],"[sse-connect]","connected");
+  bind(["htmx:sseError","htmx:sseClose"],"[sse-connect]","disconnected");
+  var v4Source="["+CSS.escape("hx-sse:connect")+"]";
+  bind(["htmx:after:sse:connection","htmx:sse:after:connection"],v4Source,"connected");
+  bind(["htmx:sse:error","htmx:sse:close"],v4Source,"disconnected");
+})();
+</script><script data-chirp="safe-target" nonce="CSP_NONCE">(function(){
+  if(window.__chirpSafeTarget)return;
+  window.__chirpSafeTarget=true;
+  var SEL=[
+    '[hx-trigger*="from:"][hx-get]:not([hx-target])',
+    '[hx-trigger*="from:"][hx-post]:not([hx-target])',
+    '[hx-trigger*="from:"][hx-put]:not([hx-target])',
+    '[hx-trigger*="from:"][hx-patch]:not([hx-target])',
+    '[hx-trigger*="from:"][hx-delete]:not([hx-target])'
+  ].join(",");
+  function scan(root){
+    root=root&&root.querySelectorAll?root:document;
+    var els=root.querySelectorAll?root.querySelectorAll(SEL):[];
+    for(var i=0;i<els.length;i++){els[i].setAttribute("hx-target","this")}
+  }
+  scan(document);
+  if(typeof htmx!=="undefined"){
+    htmx.onLoad(scan);
+  }else{
+    ["htmx:load","htmx:after:process"].forEach(function(name){
+      document.addEventListener(name,function(event){
+        var detail=(event&&event.detail)||{};
+        scan(detail.elt||(detail.ctx&&detail.ctx.target)||event.target);
+      });
+    });
+  }
+})();
+</script></body>
+</html>

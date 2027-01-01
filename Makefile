@@ -8,7 +8,7 @@ CHIRP_APP ?= elbysodic.web.contract_app:app
 CONTRACT_DIFF_BASE ?= origin/main
 CONTRACT_BASELINE ?= tests/fixtures/chirp_hypermedia_baseline.json
 
-.PHONY: all help setup install test test-cov test-cov-parallel-safe test-cov-process lint lint-fix format format-check ty app-check kida-check milo-check contract-diff contract-baseline-check check ci docs docs-check docs-preview changelog changelog-draft changelog-check build clean shell
+.PHONY: all help setup install test test-cov test-cov-parallel-safe test-cov-process lint lint-fix format format-check ty app-check kida-check milo-check contract-diff contract-baseline-check snapshots-update check ci docs docs-check docs-preview changelog changelog-draft changelog-check build clean shell
 
 all: help
 
@@ -32,6 +32,7 @@ help:
 	@echo "  make milo-check      - Verify the typed CLI and MCP contracts"
 	@echo "  make contract-diff   - Diff hypermedia contracts vs $(CONTRACT_DIFF_BASE)"
 	@echo "  make contract-baseline-check - Verify committed contract JSON baseline"
+	@echo "  make snapshots-update - Rewrite the golden page snapshots (review the diff before committing)"
 	@echo "  make check           - Run lint, format, types, strict app, Kida, Milo, docs, contract baseline, and client checks"
 	@echo "  make ci              - Run the full local gate (includes contract-diff)"
 	@echo "  make docs            - Build the Bengal handbook into public/"
@@ -97,6 +98,9 @@ contract-diff:
 
 contract-baseline-check:
 	uv run chirp check $(CHIRP_APP) --baseline $(CONTRACT_BASELINE)
+
+snapshots-update:
+	ELBYSODIC_UPDATE_SNAPSHOTS=1 uv run pytest tests/test_page_snapshots.py -q --tb=short
 
 check:
 	uv run python -m elbysodic.checks

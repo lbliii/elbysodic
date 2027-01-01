@@ -49,6 +49,15 @@ protects tenants, identities, privacy, writing workflows, and PBP vocabulary.
 
 - Add targeted regression tests for every accepted steward finding.
 - Prefer semantic assertions over brittle HTML snapshots.
+- The golden page snapshots in tests/snapshots/pages/ are the one
+  deliberate exception: they pin the five main pages byte for byte so template
+  refactors can be proven to change nothing. The app clock is frozen through
+  elbysodic.clock.freeze_clock and idempotency keys are fixed through
+  elbysodic.web.commands.set_fixed_idempotency_key; only CSRF tokens and CSP
+  nonces, which Chirp generates itself, are normalized by regex. When a page
+  changes on purpose, run make snapshots-update and review
+  git diff tests/snapshots/pages before committing. New clock reads in app
+  code should go through elbysodic.clock so snapshots stay deterministic.
 - Expand fixture realism when generic data hides PBP-specific failure modes.
 - Keep test names descriptive enough to function as executable product memory.
 
